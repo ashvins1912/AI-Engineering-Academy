@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "tsx server.ts",
+    "start": "node server.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b",
@@ -27,7 +28,10 @@
     "validate:learner-state": "node scripts/validate-learner-state.mjs"
   },
   "dependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
     "@vitejs/plugin-react": "latest",
+    "express": "^5.3.0",
     "lucide-react": "latest",
     "mammoth": "^1.9.0",
     "mermaid": "^12.3.0",
@@ -35,6 +39,7 @@
     "react": "latest",
     "react-dom": "latest",
     "react-type-animation": "^3.2.0",
+    "tsx": "^4.23.15",
     "typescript": "latest",
     "vite": "latest"
   },

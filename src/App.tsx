@@ -33,10 +33,13 @@ import HarnessEngineeringStudio from './components/HarnessEngineeringStudio'
 import MLRoadmap2026Studio from './components/MLRoadmap2026Studio'
 import BuildAiSystemsStudio from './components/BuildAiSystemsStudio'
 import AiToolsProtocolsStudio from './components/AiToolsProtocolsStudio'
+import VisualDeepLearningAtlas from './components/VisualDeepLearningAtlas'
 import AtlasLessonShell from './components/AtlasLessonShell'
+import VisitorCounterWidget from './components/VisitorCounterWidget'
+import { useSiteVisitors } from './hooks/useSiteVisitors'
 
 type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops'
-type StudioTrack = 'ml-2026' | 'ds-de' | 'foundations'
+type StudioTrack = 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
 type FrontierOpsTab = 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 type ModalTab = 'learn' | 'practice' | 'assess'
@@ -79,7 +82,7 @@ const persistList = (key: string, value: string[]) => {
 
 export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceView>('overview')
-  const [studioTrack, setStudioTrack] = useState<StudioTrack>('ml-2026')
+  const [studioTrack, setStudioTrack] = useState<StudioTrack>('visual-dl')
   const [frontierOpsTab, setFrontierOpsTab] = useState<FrontierOpsTab>('ai-tools')
   const [query, setQuery] = useState('')
   const [lessonFilter, setLessonFilter] = useState<LessonFilter>('all')
@@ -89,6 +92,7 @@ export default function App() {
   const [atlasLessonId, setAtlasLessonId] = useState<string>(curriculum[0].modules[0].lessons[0].id)
   const [modalTab, setModalTab] = useState<ModalTab>('learn')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const { stats: visitorStats, loading: visitorLoading } = useSiteVisitors()
 
   useEffect(() => {
     persistList('ai-academy.completed.v1', completed)
@@ -341,6 +345,16 @@ export default function App() {
                   <strong className="bc-tabular">{progress}%</strong>
                   <span>Personal mastery ({completed.length}/{total})</span>
                 </div>
+                <div>
+                  <strong className="bc-tabular">
+                    {visitorLoading && !visitorStats
+                      ? '—'
+                      : (visitorStats?.uniqueVisitors ?? 0).toLocaleString()}
+                  </strong>
+                  <span>
+                    Unique visitors ({(visitorStats?.totalVisits ?? 0).toLocaleString()} visits)
+                  </span>
+                </div>
               </div>
             </section>
 
@@ -480,17 +494,30 @@ export default function App() {
                     and real production failure modes vs. mitigations.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className="bc-btn-primary atp-spotlight-cta"
-                  onClick={() => {
-                    setFrontierOpsTab('ai-tools')
-                    navigateWorkspace('frontier-ops')
-                  }}
-                >
-                  <span>Open RAG, MCP, ACP &amp; AI Tools Studio</span>
-                  <ArrowRight size={15} />
-                </button>
+                <div className="atp-header-actions">
+                  <button
+                    type="button"
+                    className="bc-btn-primary atp-spotlight-cta"
+                    onClick={() => {
+                      setFrontierOpsTab('ai-tools')
+                      navigateWorkspace('frontier-ops')
+                    }}
+                  >
+                    <span>Open RAG, MCP, ACP &amp; AI Tools Studio</span>
+                    <ArrowRight size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="bc-btn-secondary atp-spotlight-cta"
+                    onClick={() => {
+                      setStudioTrack('visual-dl')
+                      navigateWorkspace('studio')
+                    }}
+                  >
+                    <span>8 Neural Nets, GPT/BERT &amp; vLLM KV Lab</span>
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
               </div>
             </section>
 
@@ -568,6 +595,15 @@ export default function App() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={studioTrack === 'visual-dl'}
+                  className={studioTrack === 'visual-dl' ? 'active' : ''}
+                  onClick={() => setStudioTrack('visual-dl')}
+                >
+                  8 Neural Nets, GPT/BERT &amp; vLLM KV (3)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={studioTrack === 'ml-2026'}
                   className={studioTrack === 'ml-2026' ? 'active' : ''}
                   onClick={() => setStudioTrack('ml-2026')}
@@ -595,6 +631,7 @@ export default function App() {
               </div>
             </div>
 
+            {studioTrack === 'visual-dl' && <VisualDeepLearningAtlas />}
             {studioTrack === 'ml-2026' && (
               <MLRoadmap2026Studio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
             )}
@@ -735,21 +772,24 @@ export default function App() {
       </main>
 
       <footer className="ux-footer">
-        <div className="ux-footer-inner">
-          <span>AI Engineering Academy · Independent Curriculum Platform</span>
-          <div className="ux-footer-links">
-            <button type="button" onClick={() => navigateWorkspace('vlab')}>
-              Virtual Lab
-            </button>
-            <button type="button" onClick={() => navigateWorkspace('studio')}>
-              Guided Studio
-            </button>
-            <button type="button" onClick={() => navigateWorkspace('curriculum')}>
-              12-Stage Path
-            </button>
-            <button type="button" onClick={() => navigateWorkspace('frontier-ops')}>
-              Frontier &amp; Ops
-            </button>
+        <div className="ux-footer-stack">
+          <VisitorCounterWidget stats={visitorStats} loading={visitorLoading} />
+          <div className="ux-footer-inner">
+            <span>AI Engineering Academy · Independent Curriculum Platform</span>
+            <div className="ux-footer-links">
+              <button type="button" onClick={() => navigateWorkspace('vlab')}>
+                Virtual Lab
+              </button>
+              <button type="button" onClick={() => navigateWorkspace('studio')}>
+                Guided Studio
+              </button>
+              <button type="button" onClick={() => navigateWorkspace('curriculum')}>
+                12-Stage Path
+              </button>
+              <button type="button" onClick={() => navigateWorkspace('frontier-ops')}>
+                Frontier &amp; Ops
+              </button>
+            </div>
           </div>
         </div>
       </footer>
