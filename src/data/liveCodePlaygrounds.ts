@@ -1,5 +1,7 @@
 import type { Lesson } from './curriculum'
 import type { BeginnerCurriculumTopic } from './beginnerCurriculumTypes'
+import { selectDlTransformerNlpTemplate } from './dlTransformerNlpPlaygrounds'
+import { selectAiToolsProtocolTemplate } from './aiToolsProtocolsData'
 
 export type CodeBadgeType = 'INPUT' | 'COMPUTE' | 'GUARD' | 'OUTPUT' | 'STATE'
 
@@ -914,7 +916,7 @@ function buildAttentionTemplate(): DomainTemplate {
         'emitMetric("Causal Future Leak", futureLeak.toFixed(2), "weight", futureLeak === 0 ? "optimal" : "breaking");',
         'emitMetric("Peak Self-Focus", (Math.max(...weights[2]) * 100).toFixed(1), "%", "optimal");',
         'emitMetric("Scaling Factor", `1 / √${dk}`, "norm", "optimal");',
-        'emitArtifact("Attention Weights & Context", { tokens, causalMask, weights, context });'
+        'emitArtifact("Attention Weights & Context", { matrixTitle: causalMask ? "Causal Self-Attention Weight Matrix" : "Bidirectional Self-Attention Matrix", rowLabels: tokens, colLabels: tokens, matrix: weights, tokens: tokens.map((t, i) => ({ text: t, tag: `max=${(Math.max(...weights[i]) * 100).toFixed(0)}%` })), context });'
       ]
     }
   ])
@@ -1923,14 +1925,18 @@ function buildCapstoneE2ETemplate(): DomainTemplate {
 
 function selectTemplateForSlug(slug: string, stageNum: number): DomainTemplate {
   const s = slug.toLowerCase()
-  if (s.includes('vector') || s.includes('pca') || s === 'embeddings' || s === 'rag-embeddings') return buildVectorsTemplate()
+  const dlNlpTemplate = selectDlTransformerNlpTemplate(s)
+  if (dlNlpTemplate) return dlNlpTemplate
+  const aiToolsProtocolTemplate = selectAiToolsProtocolTemplate(s)
+  if (aiToolsProtocolTemplate) return aiToolsProtocolTemplate
+  if (s.includes('vector') || s.includes('pca') || s === 'rag-embeddings') return buildVectorsTemplate()
   if (s.includes('calculus') || s.includes('optim') || s.includes('gradient')) return buildCalculusTemplate()
   if (s.includes('prob') || s === 'metrics') return buildProbabilityTemplate()
   if (s.includes('async') || s.includes('event-driven')) return buildAsyncBatchingTemplate()
   if (s.includes('python') || s.includes('numpy') || s.includes('data-quality') || s.includes('data-pipeline')) return buildDataPipelineTemplate()
   if (s.includes('regression') || s.includes('tree') || s.includes('svm') || s.includes('cluster') || s.includes('bias-variance')) return buildRegressionTemplate()
-  if (s.includes('perceptron') || s.includes('forward') || s.includes('backprop') || s.includes('cnn') || s.includes('sequence') || s.includes('training') || s.includes('neural')) return buildNeuralBackpropTemplate()
-  if (s.includes('attention') || s.includes('multihead') || s.includes('decoder') || s.includes('sampling') || s.includes('token')) return buildAttentionTemplate()
+  if (s.includes('neural')) return buildNeuralBackpropTemplate()
+  if (s.includes('attention')) return buildAttentionTemplate()
   if (s.includes('finetun') || s.includes('lora')) return buildFinetuningTemplate()
   if (s.includes('rag') || s.includes('chunk') || s.includes('ingest') || s.includes('retriev') || s.includes('rerank') || s.includes('generat') || s.includes('multimodal')) return buildChunkingRagTemplate()
   if (s.includes('mcp') || s.includes('a2a') || s.includes('acp') || s.includes('protocol') || s.includes('tooling')) return buildMcpProtocolTemplate()

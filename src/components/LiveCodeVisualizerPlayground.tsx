@@ -3,11 +3,13 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
+  Braces,
   Check,
   CheckCircle2,
   Code2,
   Copy,
   Cpu,
+  Eye,
   Layers,
   Pause,
   Play,
@@ -38,6 +40,7 @@ export default function LiveCodeVisualizerPlayground({ spec, compact = false }: 
   const [runNonce, setRunNonce] = useState<number>(0)
   const [runResult, setRunResult] = useState<SandboxRunResult | null>(null)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [artifactView, setArtifactView] = useState<'visual' | 'json'>('visual')
 
   const activePreset = useMemo(
     () => spec.presets.find(p => p.id === presetId) ?? spec.presets[0],
@@ -609,16 +612,43 @@ export default function LiveCodeVisualizerPlayground({ spec, compact = false }: 
 
           {runResult && runResult.artifacts.length > 0 && (
             <div className="lcv-artifact-box">
-              {runResult.artifacts.map((art, idx) => (
-                <div key={`${art.title}-${idx}`} className="lcv-artifact-card">
-                  <div className="lcv-artifact-head">
-                    <span>LIVE EXECUTION ARTIFACT · {art.title.toUpperCase()}</span>
+              {runResult.artifacts.map((art, idx) => {
+                const hasVisuals = hasRenderableVisualArtifact(art.data)
+                return (
+                  <div key={`${art.title}-${idx}`} className="lcv-artifact-card">
+                    <div className="lcv-artifact-head">
+                      <span>LIVE VIRTUAL OUTPUT · {art.title.toUpperCase()}</span>
+                      {hasVisuals && (
+                        <div className="lcv-art-toggle" role="group" aria-label="Artifact output mode">
+                          <button
+                            type="button"
+                            className={artifactView === 'visual' ? 'active' : ''}
+                            onClick={() => setArtifactView('visual')}
+                          >
+                            <Eye size={12} />
+                            <span>Visual</span>
+                          </button>
+                          <button
+                            type="button"
+                            className={artifactView === 'json' ? 'active' : ''}
+                            onClick={() => setArtifactView('json')}
+                          >
+                            <Braces size={12} />
+                            <span>JSON</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    {hasVisuals && artifactView === 'visual' ? (
+                      <LiveArtifactVisualizer data={art.data as Record<string, unknown>} />
+                    ) : (
+                      <pre className="lcv-artifact-pre">
+                        <code>{JSON.stringify(art.data, null, 2)}</code>
+                      </pre>
+                    )}
                   </div>
-                  <pre className="lcv-artifact-pre">
-                    <code>{JSON.stringify(art.data, null, 2)}</code>
-                  </pre>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>
@@ -626,3 +656,284 @@ export default function LiveCodeVisualizerPlayground({ spec, compact = false }: 
     </section>
   )
 }
+
+interface VisualBarItem {
+  label: string
+  value: number
+  display: string
+  tone?: string
+}
+
+interface VisualTokenItem {
+  text: string
+  tag?: string
+}
+
+function isNumericMatrix(val: unknown): val is number[][] {
+  return (
+    Array.isArray(val) &&
+    val.length > 0 &&
+    val.every(
+      row =>
+        Array.isArray(row) &&
+        row.length > 0 &&
+        row.every(cell => typeof cell === 'number' && Number.isFinite(cell))
+    )
+  )
+}
+
+function isNumberArray(val: unknown): val is number[] {
+  return (
+    Array.isArray(val) &&
+    val.length >= 2 &&
+    val.every(v => typeof v === 'number' && Number.isFinite(v))
+  )
+}
+
+function hasRenderableVisualArtifact(data: unknown): boolean {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false
+  const rec = data as Record<string, unknown>
+  return (
+    isNumericMatrix(rec.matrix) ||
+    isNumericMatrix(rec.weights) ||
+    isNumericMatrix(rec.secondaryMatrix) ||
+    Array.isArray(rec.bars) ||
+    Array.isArray(rec.tokens) ||
+    isNumberArray(rec.lossCurve)
+  )
+}
+
+function heatBucketClass(val: number, minVal: number, maxVal: number): string {
+  const span = maxVal - minVal
+  const norm = span <= 1e-9 ? (val > 0 ? 1 : 0) : (val - minVal) / span
+  const bucket = Math.max(0, Math.min(5, Math.round(norm * 5)))
+  return `heat-${bucket}`
+}
+
+function tokenTagTone(tag?: string): string {
+  if (!tag) return 'tone-default'
+  if (tag.includes('ORG') || tag.includes('MODEL')) return 'tone-sky'
+  if (tag.includes('LOC') || tag.includes('METRIC')) return 'tone-emerald'
+  if (tag.includes('STEP') || tag.includes('%')) return 'tone-indigo'
+  if (tag === 'O') return 'tone-muted'
+  return 'tone-sky'
+}
+
+function MatrixHeatmapView({
+  title,
+  matrix,
+  rowLabels,
+  colLabels
+}: {
+  title: string
+  matrix: number[][]
+  rowLabels?: string[]
+  colLabels?: string[]
+}) {
+  const flat = matrix.flat()
+  const minVal = Math.min(...flat)
+  const maxVal = Math.max(...flat)
+
+  return (
+    <div className="lcv-viz-block">
+      <div className="lcv-viz-block-label">{title}</div>
+      <div className="lcv-matrix-scroll">
+        <table className="lcv-heatmap-table bc-tabular">
+          {colLabels && colLabels.length === matrix[0].length && (
+            <thead>
+              <tr>
+                {rowLabels && <th aria-hidden="true" />}
+                {colLabels.map((c, idx) => (
+                  <th key={`${c}-${idx}`}>{c}</th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {matrix.map((row, rIdx) => (
+              <tr key={rIdx}>
+                {rowLabels && rowLabels[rIdx] && (
+                  <th scope="row" className="lcv-hm-rowhead">
+                    {rowLabels[rIdx]}
+                  </th>
+                )}
+                {row.map((cell, cIdx) => (
+                  <td
+                    key={cIdx}
+                    className={`lcv-hm-cell ${heatBucketClass(cell, minVal, maxVal)}`}
+                    title={`[${rIdx}, ${cIdx}] = ${cell}`}
+                  >
+                    {Number.isInteger(cell) ? cell : cell.toFixed(2)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+function SparklineCurveView({
+  title,
+  primary,
+  secondary
+}: {
+  title: string
+  primary: number[]
+  secondary?: number[]
+}) {
+  const allVals = secondary ? [...primary, ...secondary] : primary
+  const minVal = Math.min(...allVals)
+  const maxVal = Math.max(...allVals)
+  const span = Math.max(1e-6, maxVal - minVal)
+  const w = 280
+  const h = 76
+  const padX = 10
+  const padY = 8
+
+  const toPoints = (arr: number[]) =>
+    arr
+      .map((v, i) => {
+        const x = padX + (i / Math.max(1, arr.length - 1)) * (w - padX * 2)
+        const y = h - padY - ((v - minVal) / span) * (h - padY * 2)
+        return `${x.toFixed(1)},${y.toFixed(1)}`
+      })
+      .join(' ')
+
+  return (
+    <div className="lcv-viz-block">
+      <div className="lcv-viz-block-label">
+        <span>{title}</span>
+        <span className="lcv-spark-range bc-tabular">
+          start {primary[0].toFixed(3)} → end {primary[primary.length - 1].toFixed(3)}
+        </span>
+      </div>
+      <svg
+        className="lcv-spark-svg"
+        viewBox={`0 0 ${w} ${h}`}
+        role="img"
+        aria-label={title}
+      >
+        <line x1={padX} y1={h - padY} x2={w - padX} y2={h - padY} className="lcv-spark-axis" />
+        <line x1={padX} y1={padY} x2={w - padX} y2={padY} className="lcv-spark-grid" />
+        {secondary && secondary.length >= 2 && (
+          <polyline fill="none" className="lcv-spark-line-secondary" points={toPoints(secondary)} />
+        )}
+        <polyline fill="none" className="lcv-spark-line-primary" points={toPoints(primary)} />
+      </svg>
+    </div>
+  )
+}
+
+function LiveArtifactVisualizer({ data }: { data: Record<string, unknown> }) {
+  const primaryMatrix = isNumericMatrix(data.matrix)
+    ? data.matrix
+    : isNumericMatrix(data.weights)
+      ? data.weights
+      : null
+  const secondaryMatrix = isNumericMatrix(data.secondaryMatrix) ? data.secondaryMatrix : null
+  const rowLabels = Array.isArray(data.rowLabels)
+    ? data.rowLabels.map(String)
+    : undefined
+  const colLabels = Array.isArray(data.colLabels)
+    ? data.colLabels.map(String)
+    : undefined
+
+  const tokens: VisualTokenItem[] = Array.isArray(data.tokens)
+    ? data.tokens
+        .map(item => {
+          if (typeof item === 'string') return { text: item }
+          if (item && typeof item === 'object' && 'text' in item) {
+            const rec = item as { text: unknown; tag?: unknown }
+            return { text: String(rec.text), tag: rec.tag ? String(rec.tag) : undefined }
+          }
+          return null
+        })
+        .filter((x): x is VisualTokenItem => x !== null)
+    : []
+
+  const bars: VisualBarItem[] = Array.isArray(data.bars)
+    ? data.bars
+        .filter(
+          (b): b is VisualBarItem =>
+            Boolean(b && typeof b === 'object' && 'label' in b && 'value' in b)
+        )
+        .map(b => ({
+          label: String(b.label),
+          value: Math.max(0, Math.min(1, Number(b.value) || 0)),
+          display: String(b.display ?? b.value),
+          tone: b.tone ? String(b.tone) : 'optimal'
+        }))
+    : []
+
+  const lossCurve = isNumberArray(data.lossCurve) ? data.lossCurve : null
+  const compareCurve = isNumberArray(data.compareCurve) ? data.compareCurve : undefined
+
+  return (
+    <div className="lcv-viz-output">
+      {tokens.length > 0 && (
+        <div className="lcv-viz-block">
+          <div className="lcv-viz-block-label">Live Token / Entity Sequence ({tokens.length})</div>
+          <div className="lcv-token-strip">
+            {tokens.map((tok, i) => (
+              <span key={`${tok.text}-${i}`} className={`lcv-tok-chip ${tokenTagTone(tok.tag)}`}>
+                <span className="lcv-tok-text">{tok.text}</span>
+                {tok.tag && <small className="lcv-tok-tag bc-tabular">{tok.tag}</small>}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {lossCurve && (
+        <SparklineCurveView
+          title={String(data.curveTitle ?? 'Live Convergence Trajectory')}
+          primary={lossCurve}
+          secondary={compareCurve}
+        />
+      )}
+
+      {primaryMatrix && (
+        <MatrixHeatmapView
+          title={String(data.matrixTitle ?? 'Live Computed Matrix')}
+          matrix={primaryMatrix}
+          rowLabels={rowLabels}
+          colLabels={colLabels}
+        />
+      )}
+
+      {secondaryMatrix && (
+        <MatrixHeatmapView
+          title={String(data.secondaryMatrixTitle ?? 'Reference Matrix')}
+          matrix={secondaryMatrix}
+        />
+      )}
+
+      {bars.length > 0 && (
+        <div className="lcv-viz-block">
+          <div className="lcv-viz-block-label">
+            {String(data.barsTitle ?? 'Live Computed Distribution')}
+          </div>
+          <div className="lcv-bar-list">
+            {bars.map((bar, idx) => (
+              <div key={`${bar.label}-${idx}`} className="lcv-bar-row">
+                <div className="lcv-bar-meta">
+                  <span>{bar.label}</span>
+                  <strong className="bc-tabular">{bar.display}</strong>
+                </div>
+                <progress
+                  className={`lcv-progress tone-${bar.tone ?? 'optimal'}`}
+                  value={bar.value}
+                  max={1}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+

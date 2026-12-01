@@ -32,11 +32,12 @@ import DataScienceEngineeringStudio from './components/DataScienceEngineeringStu
 import HarnessEngineeringStudio from './components/HarnessEngineeringStudio'
 import MLRoadmap2026Studio from './components/MLRoadmap2026Studio'
 import BuildAiSystemsStudio from './components/BuildAiSystemsStudio'
+import AiToolsProtocolsStudio from './components/AiToolsProtocolsStudio'
 import AtlasLessonShell from './components/AtlasLessonShell'
 
 type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops'
 type StudioTrack = 'ml-2026' | 'ds-de' | 'foundations'
-type FrontierOpsTab = 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
+type FrontierOpsTab = 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 type ModalTab = 'learn' | 'practice' | 'assess'
 
@@ -79,7 +80,7 @@ const persistList = (key: string, value: string[]) => {
 export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceView>('overview')
   const [studioTrack, setStudioTrack] = useState<StudioTrack>('ml-2026')
-  const [frontierOpsTab, setFrontierOpsTab] = useState<FrontierOpsTab>('build-ai')
+  const [frontierOpsTab, setFrontierOpsTab] = useState<FrontierOpsTab>('ai-tools')
   const [query, setQuery] = useState('')
   const [lessonFilter, setLessonFilter] = useState<LessonFilter>('all')
   const [completed, setCompleted] = useState<string[]>(() => readList('ai-academy.completed.v1'))
@@ -468,6 +469,29 @@ export default function App() {
                   </button>
                 </article>
               </div>
+
+              <div className="atp-overview-spotlight">
+                <div className="atp-spotlight-copy">
+                  <span className="atp-eyebrow sky">NEW INTERACTIVE DEEP DIVE · 8 ESSENTIAL AI SYSTEMS</span>
+                  <h3>RAG, MCP, ACP, A2A, Tool Routing, Guardrails, Semantic Cache &amp; Observability</h3>
+                  <p>
+                    Explore internal architecture DFDs with animated wire payloads, interactive live
+                    application simulators, step-by-step build blueprints, runnable code sandboxes,
+                    and real production failure modes vs. mitigations.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="bc-btn-primary atp-spotlight-cta"
+                  onClick={() => {
+                    setFrontierOpsTab('ai-tools')
+                    navigateWorkspace('frontier-ops')
+                  }}
+                >
+                  <span>Open RAG, MCP, ACP &amp; AI Tools Studio</span>
+                  <ArrowRight size={15} />
+                </button>
+              </div>
             </section>
 
             {/* Quick Stage Jump Index */}
@@ -628,6 +652,15 @@ export default function App() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={frontierOpsTab === 'ai-tools'}
+                  className={frontierOpsTab === 'ai-tools' ? 'active' : ''}
+                  onClick={() => setFrontierOpsTab('ai-tools')}
+                >
+                  RAG, MCP, ACP &amp; AI Tools (8)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={frontierOpsTab === 'build-ai'}
                   className={frontierOpsTab === 'build-ai' ? 'active' : ''}
                   onClick={() => setFrontierOpsTab('build-ai')}
@@ -682,6 +715,9 @@ export default function App() {
               </div>
             </div>
 
+            {frontierOpsTab === 'ai-tools' && (
+              <AiToolsProtocolsStudio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
+            )}
             {frontierOpsTab === 'build-ai' && (
               <BuildAiSystemsStudio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
             )}
