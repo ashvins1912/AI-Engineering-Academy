@@ -2,7 +2,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import express from 'express'
 import type { NextFunction, Request, Response } from 'express'
-import { createServer as createViteServer } from 'vite'
 import {
   extractClientIp,
   getPublicVisitorStats,
@@ -10,8 +9,13 @@ import {
 } from './server/visitorStore.ts'
 
 const PORT = Number(process.env.PORT) || 3000
-const IS_PROD = process.env.NODE_ENV === 'production'
 const DIST_DIR = path.resolve(process.cwd(), 'dist')
+const IS_DEV_SCRIPT = process.env.npm_lifecycle_event === 'dev'
+const IS_PROD =
+  !IS_DEV_SCRIPT &&
+  (process.env.NODE_ENV === 'production' ||
+    process.env.npm_lifecycle_event === 'start' ||
+    (Boolean(process.env.K_SERVICE) && fs.existsSync(DIST_DIR)))
 
 function createRateLimiter(maxHits: number, windowMs: number) {
   const hits = new Map<string, { count: number; resetAt: number }>()
@@ -44,11 +48,11 @@ async function startServer() {
   app.disable('x-powered-by')
   app.use(express.json({ limit: '16kb' }))
 
-  const trackLimiter = createRateLimiter(60, 15 * 60 * 1000)
-  const statsLimiter = createRateLimiter(120, 15 * 60 * 1000)
+  const trackLimiter = createRateLimiter(120, 15 * 60 * 1000)
+  const statsLimiter = createRateLimiter(240, 15 * 60 * 1000)
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ ok: true })
+    res.json({ ok: true, mode: IS_PROD ? 'production' : 'development' })
   })
 
   app.get('/api/visitors/stats', statsLimiter, async (_req: Request, res: Response) => {
@@ -56,7 +60,9 @@ async function startServer() {
       const stats = await getPublicVisitorStats()
       res.setHeader('Cache-Control', 'no-store')
       res.json(stats)
-    } catch {
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'unknown_error'
+      console.error('[visitors/stats] error:', code)
       res.status(500).json({ error: 'Unable to load visitor statistics.' })
     }
   })
@@ -66,12 +72,19 @@ async function startServer() {
       const outcome = await recordSiteVisit(req, req.body)
       res.setHeader('Cache-Control', 'no-store')
       res.json(outcome)
-    } catch {
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'unknown_error'
+      console.error('[visitors/track] error:', code)
       res.status(500).json({ error: 'Unable to record site visit.' })
     }
   })
 
+  app.all('/api/{*splat}', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API route not found.' })
+  })
+
   if (!IS_PROD) {
+    const { createServer: createViteServer } = await import('vite')
     const vite = await createViteServer({
       server: { middlewareMode: true, hmr: false },
       appType: 'spa'
@@ -85,7 +98,9 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AI Engineering Academy server listening on http://0.0.0.0:${PORT}`)
+    console.log(
+      `AI Engineering Academy server (${IS_PROD ? 'production' : 'development'}) listening on http://0.0.0.0:${PORT}`
+    )
   })
 }
 

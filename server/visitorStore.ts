@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import net from 'node:net'
+import os from 'node:os'
 import path from 'node:path'
 import type { Request } from 'express'
 
@@ -93,14 +94,62 @@ export interface PublicVisitorStats {
   lastUpdatedAt: string
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'backend', 'data')
-const STORE_PATH = path.resolve(DATA_DIR, 'visitors.encrypted.json')
+const PRIMARY_DATA_DIR = path.resolve(process.cwd(), 'backend', 'data')
+const FALLBACK_DATA_DIR = path.resolve(os.tmpdir(), 'ai-academy-visitors')
+const STORE_FILENAME = 'visitors.encrypted.json'
 const MAX_STORED_RECORDS = 50000
 const VISIT_BURST_WINDOW_MS = 30_000
 
-// Verify strict path confinement inside backend/data/
-if (!STORE_PATH.startsWith(DATA_DIR + path.sep)) {
-  throw new Error('Visitor store path escapes confined data directory')
+let activeDataDir: string = PRIMARY_DATA_DIR
+let activeStorePath: string = path.resolve(PRIMARY_DATA_DIR, STORE_FILENAME)
+let storeDirResolved = false
+let memoryStore: PersistedVisitorStore | null = null
+
+function assertConfinedPath(baseDir: string, targetPath: string): void {
+  if (!targetPath.startsWith(baseDir + path.sep)) {
+    throw new Error('Visitor store path escapes confined data directory')
+  }
+}
+
+assertConfinedPath(PRIMARY_DATA_DIR, path.resolve(PRIMARY_DATA_DIR, STORE_FILENAME))
+assertConfinedPath(FALLBACK_DATA_DIR, path.resolve(FALLBACK_DATA_DIR, STORE_FILENAME))
+
+async function canWriteToDir(dir: string): Promise<boolean> {
+  try {
+    await fs.mkdir(dir, { recursive: true })
+    const probe = path.resolve(dir, `.probe.${process.pid}.${Date.now()}`)
+    assertConfinedPath(dir, probe)
+    await fs.writeFile(probe, 'ok', 'utf8')
+    await fs.unlink(probe)
+    const candidateFile = path.resolve(dir, STORE_FILENAME)
+    assertConfinedPath(dir, candidateFile)
+    try {
+      await fs.access(candidateFile, fs.constants.R_OK | fs.constants.W_OK)
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code
+      if (code && code !== 'ENOENT') return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function ensureWritableLocation(): Promise<{ dataDir: string; storePath: string }> {
+  if (storeDirResolved) {
+    return { dataDir: activeDataDir, storePath: activeStorePath }
+  }
+  if (await canWriteToDir(PRIMARY_DATA_DIR)) {
+    activeDataDir = PRIMARY_DATA_DIR
+    activeStorePath = path.resolve(PRIMARY_DATA_DIR, STORE_FILENAME)
+  } else {
+    await fs.mkdir(FALLBACK_DATA_DIR, { recursive: true }).catch(() => {})
+    activeDataDir = FALLBACK_DATA_DIR
+    activeStorePath = path.resolve(FALLBACK_DATA_DIR, STORE_FILENAME)
+  }
+  assertConfinedPath(activeDataDir, activeStorePath)
+  storeDirResolved = true
+  return { dataDir: activeDataDir, storePath: activeStorePath }
 }
 
 const envEncryptionKey = process.env.VISITOR_ENCRYPTION_KEY?.trim() || ''
@@ -425,9 +474,9 @@ async function resolveVisitorLocation(
   }
 }
 
-async function readStore(): Promise<PersistedVisitorStore> {
+async function readStoreFromPath(filePath: string): Promise<PersistedVisitorStore | null> {
   try {
-    const raw = await fs.readFile(STORE_PATH, 'utf8')
+    const raw = await fs.readFile(filePath, 'utf8')
     const parsed = JSON.parse(raw) as Partial<PersistedVisitorStore>
     if (
       parsed &&
@@ -463,22 +512,55 @@ async function readStore(): Promise<PersistedVisitorStore> {
       }
     }
   } catch {
-    // Store does not exist yet or was empty — initialize cleanly
+    return null
   }
-  return createEmptyStore()
+  return null
+}
+
+async function readStore(): Promise<PersistedVisitorStore> {
+  if (memoryStore) return memoryStore
+  const { storePath } = await ensureWritableLocation()
+  const loaded =
+    (await readStoreFromPath(storePath)) ||
+    (storePath !== path.resolve(PRIMARY_DATA_DIR, STORE_FILENAME)
+      ? await readStoreFromPath(path.resolve(PRIMARY_DATA_DIR, STORE_FILENAME))
+      : null)
+  memoryStore = loaded ?? createEmptyStore()
+  return memoryStore
+}
+
+async function writeToLocation(
+  dataDir: string,
+  storePath: string,
+  store: PersistedVisitorStore
+): Promise<void> {
+  assertConfinedPath(dataDir, storePath)
+  await fs.mkdir(dataDir, { recursive: true })
+  const tmpPath = path.resolve(
+    dataDir,
+    `visitors.encrypted.${process.pid}.${Date.now()}.tmp`
+  )
+  assertConfinedPath(dataDir, tmpPath)
+  await fs.writeFile(tmpPath, JSON.stringify(store, null, 2), { encoding: 'utf8', mode: 0o600 })
+  await fs.rename(tmpPath, storePath)
 }
 
 async function writeStoreAtomic(store: PersistedVisitorStore): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true })
-  const tmpPath = path.resolve(
-    DATA_DIR,
-    `visitors.encrypted.${process.pid}.${Date.now()}.tmp`
-  )
-  if (!tmpPath.startsWith(DATA_DIR + path.sep)) {
-    throw new Error('Temp path escapes confined data directory')
+  memoryStore = store
+  const { dataDir, storePath } = await ensureWritableLocation()
+  try {
+    await writeToLocation(dataDir, storePath, store)
+  } catch {
+    // If primary directory became read-only in a deployed container, switch cleanly to tmpdir
+    const fallbackPath = path.resolve(FALLBACK_DATA_DIR, STORE_FILENAME)
+    activeDataDir = FALLBACK_DATA_DIR
+    activeStorePath = fallbackPath
+    storeDirResolved = true
+    await writeToLocation(FALLBACK_DATA_DIR, fallbackPath, store).catch(err => {
+      const code = err instanceof Error ? err.message : 'write_failed'
+      console.error('[visitorStore] disk persist fallback warning:', code)
+    })
   }
-  await fs.writeFile(tmpPath, JSON.stringify(store, null, 2), { encoding: 'utf8', mode: 0o600 })
-  await fs.rename(tmpPath, STORE_PATH)
 }
 
 function projectPublicStats(store: PersistedVisitorStore): PublicVisitorStats {
@@ -626,5 +708,5 @@ export async function recordSiteVisit(
 }
 
 export function getVisitorStoreFilePath(): string {
-  return STORE_PATH
+  return activeStorePath
 }

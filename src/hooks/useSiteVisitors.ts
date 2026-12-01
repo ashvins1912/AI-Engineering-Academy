@@ -63,33 +63,73 @@ function collectNonLoginSignals() {
   }
 }
 
-// Guard against React StrictMode double-effect sending two POSTs on initial mount
-let initialTrackPromise: Promise<TrackResponse | null> | null = null
+function isJsonResponse(res: Response): boolean {
+  const ct = res.headers.get('content-type') || ''
+  return ct.toLowerCase().includes('application/json')
+}
 
-async function trackOnce(): Promise<TrackResponse | null> {
-  if (!initialTrackPromise) {
-    initialTrackPromise = fetch('/api/visitors/track', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(collectNonLoginSignals())
-    })
-      .then(async res => {
-        if (!res.ok) return null
-        return (await res.json()) as TrackResponse
-      })
-      .catch(() => null)
-  }
-  return initialTrackPromise
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => window.setTimeout(resolve, ms))
+}
+
+// Guard against React StrictMode double-effect while still retrying transient failures
+let activeTrackPromise: Promise<TrackResponse | null> | null = null
+let lastSuccessfulTrack: TrackResponse | null = null
+
+async function trackWithRetry(): Promise<TrackResponse | null> {
+  if (lastSuccessfulTrack) return lastSuccessfulTrack
+  if (activeTrackPromise) return activeTrackPromise
+
+  const payload = JSON.stringify(collectNonLoginSignals())
+  const retryDelaysMs = [0, 600, 1500]
+
+  activeTrackPromise = (async () => {
+    for (let attempt = 0; attempt < retryDelaysMs.length; attempt++) {
+      if (retryDelaysMs[attempt] > 0) {
+        await sleep(retryDelaysMs[attempt])
+      }
+      try {
+        const res = await fetch('/api/visitors/track', {
+          method: 'POST',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: payload
+        })
+        if (res.ok && isJsonResponse(res)) {
+          const data = (await res.json()) as TrackResponse
+          if (data?.stats && typeof data.stats.uniqueVisitors === 'number') {
+            lastSuccessfulTrack = data
+            return data
+          }
+        }
+      } catch {
+        // Retry on transient cold-start or network error
+      }
+    }
+    return null
+  })().finally(() => {
+    activeTrackPromise = null
+  })
+
+  return activeTrackPromise
 }
 
 export function useSiteVisitors() {
-  const [stats, setStats] = useState<PublicVisitorStats | null>(null)
-  const [isNewVisitor, setIsNewVisitor] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [stats, setStats] = useState<PublicVisitorStats | null>(
+    () => lastSuccessfulTrack?.stats ?? null
+  )
+  const [isNewVisitor, setIsNewVisitor] = useState<boolean>(
+    () => Boolean(lastSuccessfulTrack?.isNewVisitor)
+  )
+  const [loading, setLoading] = useState<boolean>(() => !lastSuccessfulTrack)
 
   useEffect(() => {
     let mounted = true
-    trackOnce().then(result => {
+    trackWithRetry().then(result => {
       if (!mounted) return
       if (result?.stats) {
         setStats(result.stats)
@@ -104,10 +144,16 @@ export function useSiteVisitors() {
 
   const refreshStats = useCallback(async () => {
     try {
-      const res = await fetch('/api/visitors/stats', { cache: 'no-store' })
-      if (!res.ok) return
+      const res = await fetch('/api/visitors/stats', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      })
+      if (!res.ok || !isJsonResponse(res)) return
       const data = (await res.json()) as PublicVisitorStats
-      setStats(data)
+      if (typeof data.uniqueVisitors === 'number') {
+        setStats(data)
+      }
     } catch {
       // Keep last known stats when offline
     }
