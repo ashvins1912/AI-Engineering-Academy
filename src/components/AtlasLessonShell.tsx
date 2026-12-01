@@ -126,7 +126,7 @@ export default function AtlasLessonShell({
       { id: 'atlas-compare', label: 'Trade-Off Table', depth: 1 },
       { id: 'atlas-interview', label: 'Interview Cheat-Sheet', depth: 1 },
       { id: 'atlas-interactive', label: 'Interactive Simulator', depth: 1 },
-      { id: 'atlas-lab', label: 'Hands-On Lab & Code', depth: 1 },
+      { id: 'atlas-lab', label: 'Live Code & Playground', depth: 1 },
       { id: 'atlas-assess', label: 'Mastery Assessment', depth: 1 }
     ]
   }, [blueprint.stages])
@@ -453,7 +453,7 @@ export default function AtlasLessonShell({
                 onClick={() => jumpToSection('atlas-lab')}
               >
                 <Code2 size={14} />
-                <span>Jump to Lab</span>
+                <span>Live Code Playground</span>
               </button>
             </div>
           </header>
@@ -674,7 +674,7 @@ export default function AtlasLessonShell({
           <section id="atlas-lab" className="atlas-section">
             <div className="atlas-section-kicker emerald">
               <Code2 size={14} />
-              <span>07 · HANDS-ON LAB &amp; PRODUCTION CODE</span>
+              <span>07 · LIVE CODE SNIPPET, EXPLAINER &amp; ANIMATED PLAYGROUND</span>
             </div>
             <h2>Lab Target: {activeLesson.lab}</h2>
 

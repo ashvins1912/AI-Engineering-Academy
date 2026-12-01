@@ -28,6 +28,8 @@ import type { RoadmapPhase, RoadmapTrack } from '../data/mlRoadmap2026Types'
 import { runInVirtualSandbox, type SandboxRunResult } from '../utils/sandboxRunner'
 import MermaidDiagram from './MermaidDiagram'
 import TokenStreamTypewriter from './TokenStreamTypewriter'
+import LiveCodeVisualizerPlayground from './LiveCodeVisualizerPlayground'
+import { getLivePlaygroundForTopic } from '../data/liveCodePlaygrounds'
 
 const ALL_TRACKS: RoadmapTrack[] = [...mlRoadmapTracksPart1, ...mlRoadmapTracksPart2]
 const ALL_TOPIC_IDS = new Set(ALL_TRACKS.flatMap(t => t.topics.map(tp => tp.id)))
@@ -79,7 +81,6 @@ export default function MLRoadmap2026Studio({ onLaunchVirtualLab }: Props) {
   const [activeTab, setActiveTab] = useState<TrackTab>('topics')
   const [selectedTopicId, setSelectedTopicId] = useState(ALL_TRACKS[0].topics[0].id)
   const [masteredTopics, setMasteredTopics] = useState<string[]>(readMasteredTopics)
-  const [copiedTopicSnippet, setCopiedTopicSnippet] = useState(false)
 
   // DFD Animation state
   const [dfdStepIdx, setDfdStepIdx] = useState(0)
@@ -146,7 +147,6 @@ export default function MLRoadmap2026Studio({ onLaunchVirtualLab }: Props) {
     setDfdStepIdx(0)
     setIsPlayingDfd(false)
     setCodeView('sandbox')
-    setCopiedTopicSnippet(false)
     setCopiedPlayCode(false)
     if (!track.topics.some(tp => tp.id === selectedTopicId)) {
       setSelectedTopicId(track.topics[0].id)
@@ -216,16 +216,11 @@ export default function MLRoadmap2026Studio({ onLaunchVirtualLab }: Props) {
     setSimStateByTrack(prev => ({ ...prev, [track.id]: defaultSimValues(track) }))
   }
 
-  const copyText = async (text: string, which: 'topic' | 'play') => {
+  const copyText = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      if (which === 'topic') {
-        setCopiedTopicSnippet(true)
-        window.setTimeout(() => setCopiedTopicSnippet(false), 1800)
-      } else {
-        setCopiedPlayCode(true)
-        window.setTimeout(() => setCopiedPlayCode(false), 1800)
-      }
+      setCopiedPlayCode(true)
+      window.setTimeout(() => setCopiedPlayCode(false), 1800)
     } catch {
       // Clipboard unavailable in restricted context
     }
@@ -462,7 +457,6 @@ export default function MLRoadmap2026Studio({ onLaunchVirtualLab }: Props) {
                       className={`ml26-topic-btn ${isSel ? 'active' : ''} ${isDone ? 'done' : ''}`}
                       onClick={() => {
                         setSelectedTopicId(tp.id)
-                        setCopiedTopicSnippet(false)
                       }}
                     >
                       <span className="ml26-topic-idx bc-tabular">
@@ -519,22 +513,16 @@ export default function MLRoadmap2026Studio({ onLaunchVirtualLab }: Props) {
                   </div>
                 </div>
 
-                <div className="ml26-snippet-box">
-                  <div className="ml26-snippet-head">
-                    <span className="dsde-kicker">PRODUCTION PYTHON REFERENCE</span>
-                    <button
-                      type="button"
-                      className="bc-btn-secondary"
-                      onClick={() => void copyText(activeTopic.pythonSnippet, 'topic')}
-                    >
-                      {copiedTopicSnippet ? <Check size={13} /> : <Copy size={13} />}
-                      <span>{copiedTopicSnippet ? 'Copied' : 'Copy Snippet'}</span>
-                    </button>
-                  </div>
-                  <pre>
-                    <code>{activeTopic.pythonSnippet}</code>
-                  </pre>
-                </div>
+                <LiveCodeVisualizerPlayground
+                  spec={getLivePlaygroundForTopic({
+                    id: activeTopic.id,
+                    title: activeTopic.title,
+                    stageLabel: `TRACK ${String(track.number).padStart(2, '0')} · ${track.title}`,
+                    stageNum: Math.min(12, Math.max(1, track.number)),
+                    pythonSnippet: activeTopic.pythonSnippet
+                  })}
+                  compact
+                />
 
                 <footer className="ml26-topic-pager">
                   <button
@@ -842,8 +830,7 @@ export default function MLRoadmap2026Studio({ onLaunchVirtualLab }: Props) {
                     className="bc-btn-secondary"
                     onClick={() =>
                       void copyText(
-                        codeView === 'sandbox' ? activeCode : track.pythonReference,
-                        'play'
+                        codeView === 'sandbox' ? activeCode : track.pythonReference
                       )
                     }
                   >

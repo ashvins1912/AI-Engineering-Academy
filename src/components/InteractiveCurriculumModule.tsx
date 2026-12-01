@@ -28,7 +28,9 @@ import {
   type BeginnerCurriculumTopic
 } from '../data/beginnerCurriculum'
 import { interactiveTopicOutcomes } from '../data/withWithoutBestPractices'
+import { getLivePlaygroundForBeginnerTopic } from '../data/liveCodePlaygrounds'
 import TokenStreamTypewriter from './TokenStreamTypewriter'
+import LiveCodeVisualizerPlayground from './LiveCodeVisualizerPlayground'
 import MermaidDiagram from './MermaidDiagram'
 
 const STORAGE_KEY = 'ai-academy.beginner-curriculum.mastered.v1'
@@ -439,25 +441,10 @@ export default function InteractiveCurriculumModule() {
               </div>
             </div>
 
-            <div className="bc-code-panel">
-              <div className="bc-code-bar">
-                <span className="bc-code-title">
-                  <Code2 size={14} />
-                  <span>{topic.simpleEnglish.codeTitle}</span>
-                </span>
-                <button
-                  type="button"
-                  className="bc-btn-ghost"
-                  onClick={() => handleCopy('snippet', topic.simpleEnglish.codeSnippet)}
-                >
-                  {copiedKey === 'snippet' ? <Check size={13} /> : <Copy size={13} />}
-                  <span>{copiedKey === 'snippet' ? 'Copied' : 'Copy Code'}</span>
-                </button>
-              </div>
-              <pre className="bc-code-pre">
-                <code>{topic.simpleEnglish.codeSnippet}</code>
-              </pre>
-            </div>
+            <LiveCodeVisualizerPlayground
+              spec={getLivePlaygroundForBeginnerTopic(topic)}
+              compact
+            />
             {focusedSection === 'analogy' && (
               <div className="bc-step-continue">
                 <button type="button" className="bc-btn-primary" onClick={() => setFocusedSection('dfd')}>

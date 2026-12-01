@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Clipboard, Code2, Play, Terminal, Wrench } from 'lucide-react'
 import type { Lesson } from '../data/curriculum'
+import { getLivePlaygroundForLesson } from '../data/liveCodePlaygrounds'
 import { CodeRunPlayground } from './CodeRunPlayground'
+import LiveCodeVisualizerPlayground from './LiveCodeVisualizerPlayground'
 
 type PracticeSpec = {
   language: string
@@ -55,6 +57,10 @@ export default function LessonPractice({ lesson }: { lesson: Lesson }) {
   const slug = slugOf(lesson.id)
   const base = useMemo(() => baseForStage(stage), [stage])
   const spec: PracticeSpec = { ...base, ...(specs[slug] ?? {}) }
+  const liveSpec = useMemo(
+    () => getLivePlaygroundForLesson(lesson, stage, spec.code),
+    [lesson, stage, spec.code]
+  )
   const setup = [...new Set([...base.install, ...(specs[slug]?.install ?? [])])]
   const [step, setStep] = useState(0)
   const [copied, setCopied] = useState(false)
@@ -98,12 +104,17 @@ export default function LessonPractice({ lesson }: { lesson: Lesson }) {
     <div className="practice-subhead"><Terminal size={17}/><div><strong>1. Configure your local environment</strong><span>Commands are a learning setup, not dependencies added to this Academy website.</span></div></div>
     <div className="practice-setup"><div className="practice-setup-meta"><span>ENVIRONMENT SETUP</span><span>Python 3.11+ · isolated virtual environment</span></div><pre><code>{[...setup, '# Create lesson.py and paste the example below'].join('\n')}</code></pre></div>
 
-    <div className="practice-subhead"><Code2 size={17}/><div><strong>2. Implement the core mechanism</strong><span>Start with the smallest working example; then adapt it to the lesson exercise.</span></div></div>
+    <div className="practice-subhead"><Code2 size={17}/><div><strong>2. Implement the core mechanism</strong><span>Inspect every line, animate the virtual execution flow, edit values, and run live right in your browser.</span></div></div>
+    <LiveCodeVisualizerPlayground spec={liveSpec} />
+
     <div className="practice-code-head"><span>{spec.language.toUpperCase()} · STARTER IMPLEMENTATION</span><button onClick={copy}><Clipboard size={13}/>{copied ? 'Copied' : 'Copy code'}</button></div>
     <pre className="practice-code"><code>{spec.code}</code></pre>
     <div className="practice-run"><div><strong><Play size={14}/> Run and inspect</strong><code>{spec.run}</code></div><p><b>Expected observation:</b> {spec.expected}</p></div>
 
-    <CodeRunPlayground lessonId={slug} lessonTitle={lesson.title} starterSource={spec.code}/>
+    <details className="lcv-remote-runner-details">
+      <summary>Optional Remote Python 3.11 Backend Runner (for connected host APIs)</summary>
+      <CodeRunPlayground lessonId={slug} lessonTitle={lesson.title} starterSource={spec.code}/>
+    </details>
 
     <div className="practice-subhead"><Wrench size={17}/><div><strong>3. Debug deliberately</strong><span>Introduce one fault at a time and observe the failure boundary.</span></div></div>
     <ul className="practice-checks">{debug.map((item, i) => <li key={i}>{item}</li>)}</ul>

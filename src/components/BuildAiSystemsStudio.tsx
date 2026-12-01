@@ -20,6 +20,8 @@ import {
   XCircle
 } from 'lucide-react'
 import TokenStreamTypewriter from './TokenStreamTypewriter'
+import LiveCodeVisualizerPlayground from './LiveCodeVisualizerPlayground'
+import { getLivePlaygroundForTopic } from '../data/liveCodePlaygrounds'
 import {
   aiSystemModules,
   ARCHITECT_PRESETS,
@@ -292,6 +294,17 @@ export default function BuildAiSystemsStudio({ onLaunchVirtualLab }: Props) {
                 </article>
               ))}
             </div>
+
+            <LiveCodeVisualizerPlayground
+              spec={getLivePlaygroundForTopic({
+                id: mod.id,
+                title: mod.title,
+                stageLabel: `BUILD AI SYSTEMS · ${mod.title.split('(')[0].trim().toUpperCase()}`,
+                stageNum: 4,
+                pythonSnippet: mod.codeFiles[0]?.code
+              })}
+              compact
+            />
           </div>
         )}
 
