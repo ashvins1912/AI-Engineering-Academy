@@ -3,7 +3,13 @@ import fs from 'node:fs/promises'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
-import type { Request } from 'express'
+export interface VisitorHttpRequest {
+  headers: Record<string, string | string[] | undefined>
+  ip?: string
+  socket?: {
+    remoteAddress?: string
+  } | null
+}
 
 export interface EncryptedEnvelope {
   alg: 'aes-256-gcm'
@@ -286,7 +292,7 @@ function normalizeIpCandidate(raw: string | undefined): string | null {
   return net.isIP(trimmed) !== 0 ? trimmed : null
 }
 
-export function extractClientIp(req: Request): string {
+export function extractClientIp(req: VisitorHttpRequest): string {
   const headerCandidates: (string | undefined)[] = [
     typeof req.headers['cf-connecting-ip'] === 'string' ? req.headers['cf-connecting-ip'] : undefined,
     typeof req.headers['x-forwarded-for'] === 'string'
@@ -362,14 +368,14 @@ function parseUserAgent(ua: string): {
   return { browserFamily, osFamily, deviceType }
 }
 
-function getHeaderString(req: Request, name: string): string | undefined {
+function getHeaderString(req: VisitorHttpRequest, name: string): string | undefined {
   const val = req.headers[name]
   if (typeof val === 'string') return sanitizeText(val, 96)
   return undefined
 }
 
 async function resolveVisitorLocation(
-  req: Request,
+  req: VisitorHttpRequest,
   ip: string,
   signals: ClientVisitorSignals
 ): Promise<GeoSnapshot> {
@@ -414,7 +420,7 @@ async function resolveVisitorLocation(
         method: 'GET',
         redirect: 'error',
         headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(1500)
+        signal: AbortSignal.timeout(600)
       })
       if (resp.ok) {
         const data = (await resp.json()) as Record<string, unknown>
@@ -604,7 +610,7 @@ export async function getPublicVisitorStats(): Promise<PublicVisitorStats> {
 }
 
 export async function recordSiteVisit(
-  req: Request,
+  req: VisitorHttpRequest,
   rawBody: unknown
 ): Promise<{ isNewVisitor: boolean; stats: PublicVisitorStats }> {
   const ipAddress = extractClientIp(req)

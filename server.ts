@@ -8,14 +8,44 @@ import {
   recordSiteVisit
 } from './server/visitorStore.ts'
 
-const PORT = Number(process.env.PORT) || 3000
+function parseCliArg(names: string[]): string | undefined {
+  const args = process.argv.slice(2)
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    for (const name of names) {
+      if (arg === name && i + 1 < args.length) return args[i + 1]
+      if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1)
+    }
+  }
+  return undefined
+}
+
+const cliPortRaw = parseCliArg(['--port', '-p'])
+const cliPort = cliPortRaw ? Number(cliPortRaw) : NaN
+const envPort = process.env.PORT ? Number(process.env.PORT) : NaN
+const PORT =
+  Number.isInteger(cliPort) && cliPort > 0 && cliPort < 65536
+    ? cliPort
+    : Number.isInteger(envPort) && envPort > 0 && envPort < 65536
+      ? envPort
+      : 3000
+const HOST = parseCliArg(['--host']) || '0.0.0.0'
+
 const DIST_DIR = path.resolve(process.cwd(), 'dist')
-const IS_DEV_SCRIPT = process.env.npm_lifecycle_event === 'dev'
 const IS_PROD =
-  !IS_DEV_SCRIPT &&
-  (process.env.NODE_ENV === 'production' ||
-    process.env.npm_lifecycle_event === 'start' ||
-    (Boolean(process.env.K_SERVICE) && fs.existsSync(DIST_DIR)))
+  process.env.npm_lifecycle_event === 'start' ||
+  process.env.npm_lifecycle_event === 'preview' ||
+  process.env.NODE_ENV === 'production' ||
+  (process.env.npm_lifecycle_event !== 'dev' &&
+    process.env.NODE_ENV !== 'development' &&
+    fs.existsSync(DIST_DIR))
+
+const ALLOWED_ORIGINS = new Set(
+  (process.env.VISITOR_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(origin => /^https?:\/\/[^/\s]+$/i.test(origin))
+)
 
 function createRateLimiter(maxHits: number, windowMs: number) {
   const hits = new Map<string, { count: number; resetAt: number }>()
@@ -42,16 +72,35 @@ function createRateLimiter(maxHits: number, windowMs: number) {
   }
 }
 
+function applyVisitorCors(req: Request, res: Response, next: NextFunction) {
+  const origin = req.headers.origin
+  if (typeof origin === 'string' && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Vary', 'Origin')
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept')
+    if (req.method === 'OPTIONS') {
+      res.status(204).end()
+      return
+    }
+  }
+  next()
+}
+
 async function startServer() {
   const app = express()
   app.set('trust proxy', true)
   app.disable('x-powered-by')
   app.use(express.json({ limit: '16kb' }))
+  app.use(express.text({ type: 'text/plain', limit: '16kb' }))
 
   const trackLimiter = createRateLimiter(120, 15 * 60 * 1000)
   const statsLimiter = createRateLimiter(240, 15 * 60 * 1000)
 
+  app.use('/api/visitors', applyVisitorCors)
+
   app.get('/api/health', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store')
     res.json({ ok: true, mode: IS_PROD ? 'production' : 'development' })
   })
 
@@ -69,12 +118,40 @@ async function startServer() {
 
   app.post('/api/visitors/track', trackLimiter, async (req: Request, res: Response) => {
     try {
-      const outcome = await recordSiteVisit(req, req.body)
+      let body: unknown = req.body
+      if (typeof body === 'string') {
+        try {
+          body = JSON.parse(body)
+        } catch {
+          body = {}
+        }
+      }
+      const outcome = await recordSiteVisit(req, body)
       res.setHeader('Cache-Control', 'no-store')
       res.json(outcome)
     } catch (err) {
       const code = err instanceof Error ? err.message : 'unknown_error'
       console.error('[visitors/track] error:', code)
+      res.status(500).json({ error: 'Unable to record site visit.' })
+    }
+  })
+
+  // Lightweight GET fallback for proxies/environments that restrict POST JSON requests
+  app.get('/api/visitors/hit', trackLimiter, async (req: Request, res: Response) => {
+    try {
+      const querySignals = {
+        path: typeof req.query.path === 'string' ? req.query.path : undefined,
+        timezone: typeof req.query.tz === 'string' ? req.query.tz : undefined,
+        language: typeof req.query.lang === 'string' ? req.query.lang : undefined,
+        screen: typeof req.query.screen === 'string' ? req.query.screen : undefined,
+        platform: typeof req.query.platform === 'string' ? req.query.platform : undefined
+      }
+      const outcome = await recordSiteVisit(req, querySignals)
+      res.setHeader('Cache-Control', 'no-store')
+      res.json(outcome)
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'unknown_error'
+      console.error('[visitors/hit] error:', code)
       res.status(500).json({ error: 'Unable to record site visit.' })
     }
   })
@@ -97,9 +174,9 @@ async function startServer() {
     })
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, HOST, () => {
     console.log(
-      `AI Engineering Academy server (${IS_PROD ? 'production' : 'development'}) listening on http://0.0.0.0:${PORT}`
+      `AI Engineering Academy server (${IS_PROD ? 'production' : 'development'}) listening on http://${HOST}:${PORT}`
     )
   })
 }

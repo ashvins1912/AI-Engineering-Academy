@@ -7,7 +7,7 @@
     "dev": "tsx server.ts",
     "start": "node server.ts",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "node server.ts",
     "typecheck": "tsc -b",
     "validate:curriculum": "node scripts/validate-curriculum.mjs",
     "validate:phase3": "node scripts/validate-phase3.mjs",
