@@ -120,7 +120,7 @@ const trainingProject = readFileSync(new URL('../examples/stage-03/training_proj
 const trainingTests = readFileSync(new URL('../examples/stage-03/test_training_project.py', import.meta.url), 'utf8')
 const stage3ModelCard = readFileSync(new URL('../examples/stage-03/MODEL_CARD.md', import.meta.url), 'utf8')
 for (const id of ['perceptron','forward','backprop','optimizers','cnn','sequence','training']) {
-  assert.ok(stage3Mastery.includes(`id:'${id}'`), `Missing Stage 3 interactive topic: ${id}`)
+  assert.ok(new RegExp(`id\\s*:\\s*'${id}'`).test(stage3Mastery), `Missing Stage 3 interactive topic: ${id}`)
   assert.ok(stage3Pack.includes(`## ${id} —`), `Missing Stage 3 lab pack topic: ${id}`)
 }
 for (const section of ['Worked example','Animation storyboard','Failure lab','Mastery gate']) assert.ok(stage3Guide.includes(section), `Missing Stage 3 guide section: ${section}`)
