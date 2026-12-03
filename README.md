@@ -99,7 +99,7 @@ The home page also includes a step-through production AI request flow, covering 
 
 ## Roadmap to 5/5 learning-product readiness
 
-See the [evidence-based improvement roadmap](docs/ROADMAP_TO_5_OF_5.md) for the quality gates, 93-topic learning-studio target contract, staged delivery plan, learner mastery model, animation standards, CI strategy and recommended primary resources required to reach a verifiable 5/5 learning experience.
+See the [evidence-based improvement roadmap](docs/ROADMAP_TO_5_OF_5.md) for the quality gates, 106-topic learning-studio target contract, staged delivery plan, learner mastery model, animation standards, CI strategy and recommended primary resources required to reach a verifiable 5/5 learning experience.
 
 ## Topic content quality contract
 

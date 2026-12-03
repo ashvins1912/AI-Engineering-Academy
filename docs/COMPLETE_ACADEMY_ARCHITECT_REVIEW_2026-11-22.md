@@ -280,4 +280,4 @@ This pass did not execute all 106 topics, all Python examples, every visualizer,
 
 The Academy has enough breadth. The next improvement should be **depth, coverage and consistency**.
 
-Make the Topic Learning Studio a first-class part of every one of the 106 lessons. Build it from canonical topic data, preserve bespoke simulations where they add value, and make CI prove that every topic has a real learning experience. The end state is not 93 decorative animations: it is 93 coherent learning units where the explanation, diagram, simulator, code, tests, failure drills and assessment all teach and verify the same concept.
+Make the Topic Learning Studio a first-class part of every one of the 106 lessons. Build it from canonical topic data, preserve bespoke simulations where they add value, and make CI prove that every topic has a real learning experience. The end state is not 106 decorative animations: it is 106 coherent learning units where the explanation, diagram, simulator, code, tests, failure drills and assessment all teach and verify the same concept.
