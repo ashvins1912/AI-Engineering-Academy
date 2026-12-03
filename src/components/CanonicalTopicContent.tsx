@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Code2, ExternalLink, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Code2, ExternalLink, RotateCcw } from 'lucide-react'
 import MermaidDiagram from './MermaidDiagram'
 
 type QuizQuestion = { question: string; options: string[]; correctIndex: number; explanation: string }
