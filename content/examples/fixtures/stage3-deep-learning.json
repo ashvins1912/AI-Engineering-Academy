@@ -41,7 +41,7 @@
     "sequence": {
       "title": "RNNs, LSTMs and sequence models",
       "input": "x=[1,0,-1], h₀=0; hₜ=tanh(xₜ+0.5hₜ₋₁)",
-      "expected": "h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace.",
+      "expected": "h₁≈0.762, h₂≈0.364, h₃≈−0.674 for the stated recurrence; reversed input produces a different sequence.",
       "implementation": "examples/stage-03/advanced_deep_learning.py",
       "tests": "examples/stage-03/test_advanced_deep_learning.py"
     },
