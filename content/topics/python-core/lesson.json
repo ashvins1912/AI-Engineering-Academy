@@ -1,0 +1,366 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "python-core",
+    "title": "Python for data work",
+    "stage": 1,
+    "estimatedMinutes": 65
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Build a small, testable Python data-processing command-line program.",
+      "Use functions, type hints, pathlib, exceptions and generators to structure ingestion code.",
+      "Validate malformed records and report row-level errors without silently discarding data."
+    ],
+    "prerequisites": [
+      "Basic programming concepts",
+      "Command line and file paths"
+    ],
+    "glossary": [
+      {
+        "term": "Pure function",
+        "definition": "A function whose output depends only on its inputs and that has no externally visible side effects."
+      },
+      {
+        "term": "Generator",
+        "definition": "An iterator that yields values lazily, allowing records to be processed without loading everything into memory."
+      },
+      {
+        "term": "Type hint",
+        "definition": "A declaration of intended value types that improves readability and enables static analysis."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "AI workflows often fail before model training because files, schemas, types and missing values are handled inconsistently.",
+    "plainLanguage": "A reliable data program has clear steps: read the file, parse rows, validate required fields, convert types, detect duplicates and report what happened. Keep these steps in small functions so they can be tested without repeatedly reading files.",
+    "mentalModel": "Treat every boundary as a contract: file input, parsed record, validated record and transformed output. Errors should say which row and field failed.",
+    "limitations": [
+      "Type hints do not validate data at runtime; external files still require explicit parsing and validation."
+    ],
+    "everydayAnalogy": "A customs checkpoint processes each package through separate gates: identity, contents, allowed format and duplicate tracking. A data pipeline should make each gate visible and explain why a record is rejected.",
+    "mathMadeSimple": "For a CSV value string '12.5', parsing produces the finite float 12.5. A blank value is not zero and must follow an explicit missing-value policy.",
+    "productionImpact": "Production ingestion needs bounded memory, structured logs, explicit schemas, idempotent processing and privacy-aware error reporting. Never log secrets or entire sensitive records by default."
+  },
+  "useCase": {
+    "scenario": "An analytics team receives a CSV export with missing IDs, malformed numbers and duplicate records.",
+    "actors": [
+      "File producer",
+      "Python ingestion CLI",
+      "Data-quality validator"
+    ],
+    "inputs": [
+      "CSV file",
+      "Required column list",
+      "Numeric conversion rules"
+    ],
+    "constraints": [
+      "Files may be large or malformed.",
+      "Invalid records must be reported with source row numbers."
+    ],
+    "outputs": [
+      "Validated records",
+      "Rejected-row report",
+      "Non-zero exit status for invalid input"
+    ],
+    "successMetric": "Valid and invalid rows are classified deterministically and all malformed fixtures have regression tests."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage1-python-core.mmd",
+    "components": [
+      "File reader",
+      "CSV parser",
+      "Schema validator",
+      "Type converter",
+      "Duplicate detector"
+    ],
+    "dataFlow": [
+      {
+        "from": "CSV file",
+        "to": "CSV parser",
+        "payload": "raw row",
+        "purpose": "Parse records without losing line numbers"
+      },
+      {
+        "from": "CSV parser",
+        "to": "Schema validator",
+        "payload": "field map",
+        "purpose": "Check required fields and types"
+      },
+      {
+        "from": "Type converter",
+        "to": "Duplicate detector",
+        "payload": "normalized record",
+        "purpose": "Detect invalid values and repeated identifiers"
+      }
+    ],
+    "trustBoundaries": [
+      "Raw learner or source data is untrusted until parsed and validated.",
+      "The local learning example does not receive production credentials or external data."
+    ],
+    "failurePaths": [
+      "Malformed input file: The CLI crashes or returns partial data without a useful error.",
+      "Silent coercion: Blank or invalid values become zero or another default.",
+      "Unbounded memory: Large files exhaust memory."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage1-foundations.json",
+    "steps": [
+      {
+        "label": "Read and parse",
+        "explanation": "Open the CSV and parse one row at a time.",
+        "expectedState": "Raw fields retain source line numbers"
+      },
+      {
+        "label": "Validate and normalize",
+        "explanation": "Check required fields and convert values.",
+        "expectedState": "Valid records have typed values"
+      },
+      {
+        "label": "Classify and report",
+        "explanation": "Detect duplicates and collect row-level issues.",
+        "expectedState": "Accepted records and rejected-row report"
+      }
+    ],
+    "accessibility": [
+      "Every step has an equivalent text explanation and inspectable input/output values.",
+      "Keyboard navigation and reduced-motion presentation must preserve the same sequence."
+    ],
+    "animation": {
+      "objective": "Explore python for data work using the same deterministic fixture as the code exercise.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Read and parse",
+          "narration": "Open the CSV and parse one row at a time.",
+          "input": "Raw fields retain source line numbers",
+          "transformation": "Open the CSV and parse one row at a time.",
+          "output": "Raw fields retain source line numbers",
+          "visualState": "Raw fields retain source line numbers"
+        },
+        {
+          "step": 2,
+          "title": "Validate and normalize",
+          "narration": "Check required fields and convert values.",
+          "input": "Raw fields retain source line numbers",
+          "transformation": "Check required fields and convert values.",
+          "output": "Valid records have typed values",
+          "visualState": "Valid records have typed values"
+        },
+        {
+          "step": 3,
+          "title": "Classify and report",
+          "narration": "Detect duplicates and collect row-level issues.",
+          "input": "Valid records have typed values",
+          "transformation": "Detect duplicates and collect row-level issues.",
+          "output": "Accepted records and rejected-row report",
+          "visualState": "Accepted records and rejected-row report"
+        }
+      ],
+      "controls": [
+        {
+          "name": "batchSize",
+          "min": 1,
+          "max": 1000,
+          "defaultValue": 100,
+          "effect": "Larger batches trade memory for fewer processing operations."
+        },
+        {
+          "name": "strictMode",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 1,
+          "effect": "Strict mode rejects the run when invalid records are found."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Each animation step exposes its input, transformation and output as text. Keyboard controls and reduced-motion mode preserve the complete numerical sequence without relying on movement or color."
+    }
+  },
+  "workedExample": {
+    "problem": "Parse a CSV record and distinguish a valid numeric value from a missing field.",
+    "input": "id=u-17, value='12.5'",
+    "steps": [
+      {
+        "operation": "Parse fields",
+        "reasoning": "Read the record as strings while preserving source row number.",
+        "result": "id='u-17', value='12.5'"
+      },
+      {
+        "operation": "Convert and validate",
+        "reasoning": "Convert the value and require a non-empty identifier.",
+        "result": "id='u-17', value=12.5"
+      },
+      {
+        "operation": "Apply duplicate policy",
+        "reasoning": "Check whether the identifier has already been accepted.",
+        "result": "Record accepted once; repeated ID is rejected"
+      }
+    ],
+    "expectedOutput": "A valid typed record is accepted; blank values and duplicate identifiers are reported as errors."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-01/foundations.py",
+      "runCommand": "python examples/stage-01/foundations.py python-core",
+      "testsPath": "examples/stage-01/test_foundations.py",
+      "expectedResult": "Valid and invalid rows are classified deterministically and all malformed fixtures have regression tests.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-01/project_pipeline.py",
+      "runCommand": "python examples/stage-01/project_pipeline.py --input examples/stage-01/fixtures/tabular_project.csv --output build/stage-01/python-core-pipeline.json --cutoff 2025-01-01",
+      "testsPath": "examples/stage-01/test_project_pipeline.py",
+      "expectedResult": "The integrated Stage 1 pipeline runs locally with deterministic input, validated transformations and regression tests. This is a production-shaped teaching project, not a deployed production service.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Malformed input file",
+      "symptom": "The CLI crashes or returns partial data without a useful error.",
+      "rootCause": "Parsing exceptions are swallowed or lack row context.",
+      "recovery": "Return a structured error with file, row and field while preserving process status.",
+      "regressionTest": "Test malformed quoting and truncated records."
+    },
+    {
+      "name": "Silent coercion",
+      "symptom": "Blank or invalid values become zero or another default.",
+      "rootCause": "Conversion policy is implicit and data quality is hidden.",
+      "recovery": "Separate missing-value policy from numeric parsing and reject invalid conversions.",
+      "regressionTest": "Test blank strings, whitespace and non-numeric values."
+    },
+    {
+      "name": "Unbounded memory",
+      "symptom": "Large files exhaust memory.",
+      "rootCause": "All rows are loaded before validation.",
+      "recovery": "Use a generator or streaming reader and bounded aggregation.",
+      "regressionTest": "Test with a generated large fixture and assert incremental processing."
+    }
+  ],
+  "practice": {
+    "guided": "Write a pure function that validates one record.",
+    "independent": "Build a generator-based CSV reader and row-level error report.",
+    "realWorld": "Add tests for malformed files, Unicode and duplicate identifiers.",
+    "expertExtension": "Extend the CLI with schema versioning, structured logs and streaming metrics.",
+    "guidedExercise": {
+      "title": "Implement python for data work",
+      "instructions": "Complete the starter task for python for data work. Preserve the input contract, calculate intermediate values, and make the assertions pass. Explain why the expected result is correct.",
+      "starterCode": "# TODO: implement python-core\n# Use the deterministic fixture and validate inputs before computing.\n",
+      "solutionCode": "# Reference solution is implemented in examples/stage-01/foundations.py\n# Run: python examples/stage-01/foundations.py python-core\n",
+      "unitTests": "assert validate_record({'id':'u-17','value':'12.5'}) == {'id':'u-17','value':12.5}"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Build a reusable CSV ingestion CLI with typed output and row-level errors.",
+      "steps": [
+        "Build a reusable CSV ingestion CLI with typed output and row-level errors.",
+        "Keep filesystem access separate from pure validation functions.",
+        "Add a clean-environment command and deterministic test fixtures."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "Why should a blank numeric field not automatically become zero?",
+        "options": [
+          "Zero is always the correct default",
+          "Missingness is different information and needs an explicit policy",
+          "Python cannot parse empty strings",
+          "CSV files cannot contain empty fields"
+        ],
+        "correctIndex": 1,
+        "explanation": "Replacing missing values with zero changes the data meaning and can bias downstream statistics."
+      },
+      {
+        "question": "Which failure mode is most important to test when implementing python for data work?",
+        "options": [
+          "Ignore the error and continue",
+          "Create a named negative test for the failure and verify recovery",
+          "Increase the number of comments",
+          "Only test a happy-path example"
+        ],
+        "correctIndex": 0,
+        "explanation": "Parsing exceptions are swallowed or lack row context. The implementation should reproduce the symptom, apply a documented recovery and keep a regression test."
+      },
+      {
+        "question": "How should an engineer prove a python for data work implementation is reliable?",
+        "options": [
+          "Compare against a deterministic fixture and test edge cases",
+          "Trust the visual output without checking values",
+          "Use a single manual run",
+          "Skip versioning the input data"
+        ],
+        "correctIndex": 0,
+        "explanation": "Independent correctness evidence combines deterministic fixtures, automated tests, edge cases and documented assumptions."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain the concept and its assumptions",
+        "weight": 20,
+        "evidence": "Closed-book explanation with correct vocabulary and limitations"
+      },
+      {
+        "criterion": "Reproduce the worked calculation",
+        "weight": 20,
+        "evidence": "Correct intermediate values and expected output"
+      },
+      {
+        "criterion": "Implement and test the operation",
+        "weight": 35,
+        "evidence": "Runnable code and passing positive/negative tests"
+      },
+      {
+        "criterion": "Diagnose a realistic failure",
+        "weight": 25,
+        "evidence": "Root cause, recovery and regression test"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable implementation with passing positive and negative tests.",
+      "Worked-example derivation, failure diagnosis and a short architecture explanation."
+    ]
+  },
+  "references": [
+    {
+      "title": "Python tutorial",
+      "url": "https://docs.python.org/3/tutorial/",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Python unittest documentation",
+      "url": "https://docs.python.org/3/library/unittest.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "with path.open(newline='') as handle",
+      "explanation": "Use pathlib and a context manager so the file is closed reliably."
+    },
+    {
+      "lines": "for row_number, row in enumerate(reader, start=2)",
+      "explanation": "Process records incrementally while retaining their source location."
+    },
+    {
+      "lines": "validate_record(row)",
+      "explanation": "Keep validation deterministic and testable independently from file I/O."
+    }
+  ]
+}
