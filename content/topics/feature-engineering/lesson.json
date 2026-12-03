@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "feature-engineering",
+    "title": "Feature engineering",
+    "stage": 2,
+    "estimatedMinutes": 75
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Explain the objective and assumptions of Feature engineering.",
+      "Reproduce the numerical fixture and show intermediate calculations.",
+      "Inspect or implement the central algorithm and test normal and invalid inputs."
+    ],
+    "prerequisites": [
+      "Python functions and data structures",
+      "Basic algebra and probability"
+    ],
+    "glossary": [
+      {
+        "term": "Objective",
+        "definition": "The mathematical quantity or decision rule applied by Feature engineering."
+      },
+      {
+        "term": "Generalization",
+        "definition": "Performance on future examples from the intended deployment population."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Create useful features while respecting event time, entity boundaries and reproducibility.",
+    "plainLanguage": "Create useful features while respecting event time, entity boundaries and reproducibility. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "mentalModel": "Treat Feature engineering as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
+    "limitations": [
+      "The method depends on its assumptions and representative data.",
+      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+    ],
+    "everydayAnalogy": "Think of Feature engineering as a specialist tool: verify its input conditions and a known example before trusting its output.",
+    "mathMadeSimple": "Count events with cutoff−window ≤ event_time < cutoff.",
+    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+  },
+  "useCase": {
+    "scenario": "An ML team applies Feature engineering to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
+    "actors": [
+      "ML engineer",
+      "Data platform",
+      "Model evaluator"
+    ],
+    "inputs": [
+      "prediction_day=30; event_days=[23,24,29,30,31]",
+      "Feature schema and target definition"
+    ],
+    "constraints": [
+      "Fit learned transformations on training data only.",
+      "Validate types, ranges and finite values.",
+      "Do not interpret predictive association as causality."
+    ],
+    "outputs": [
+      "prior seven-day window contains 23,24,29; count=3",
+      "Runnable output and regression tests"
+    ],
+    "successMetric": "The fixture matches and evaluation boundaries are respected."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage2-feature-engineering.mmd",
+    "components": [
+      "Validated dataset",
+      "Training partition",
+      "Fitted algorithm",
+      "Evaluation report"
+    ],
+    "dataFlow": [
+      {
+        "from": "Raw data",
+        "to": "Validator",
+        "payload": "Rows and schema",
+        "purpose": "Reject malformed input"
+      },
+      {
+        "from": "Validator",
+        "to": "Training split",
+        "payload": "Validated rows",
+        "purpose": "Establish learning population"
+      },
+      {
+        "from": "Training split",
+        "to": "Algorithm",
+        "payload": "Training-only examples",
+        "purpose": "Fit model state"
+      },
+      {
+        "from": "Algorithm",
+        "to": "Report",
+        "payload": "Predictions and scores",
+        "purpose": "Evaluate and audit"
+      }
+    ],
+    "trustBoundaries": [
+      "Training and evaluation datasets remain separate.",
+      "External requests are untrusted until validated."
+    ],
+    "failurePaths": [
+      "Invalid inputs are rejected before fitting or prediction.",
+      "Leakage requires rebuilding the split and pipeline.",
+      "Distribution shift triggers investigation and model review."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage2-classical-ml.json",
+    "steps": [
+      {
+        "label": "Define task",
+        "explanation": "State the objective and assumptions for Feature engineering.",
+        "expectedState": "prediction_day=30; event_days=[23,24,29,30,31]"
+      },
+      {
+        "label": "Calculate",
+        "explanation": "Count events with cutoff−window ≤ event_time < cutoff.",
+        "expectedState": "prior seven-day window contains 23,24,29; count=3"
+      },
+      {
+        "label": "Verify",
+        "explanation": "Inspect count_prior_window_events and run the linked regression tests.",
+        "expectedState": "The fixture matches and relevant tests pass."
+      }
+    ],
+    "accessibility": [
+      "All values and steps are available as text.",
+      "Keyboard and reduced-motion use preserve the explanation."
+    ],
+    "animation": {
+      "objective": "Inspect the numerical mechanism of Feature engineering.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Define task",
+          "narration": "State the objective and assumptions for Feature engineering.",
+          "input": "prediction_day=30; event_days=[23,24,29,30,31]",
+          "transformation": "State the objective and assumptions for Feature engineering.",
+          "output": "prediction_day=30; event_days=[23,24,29,30,31]",
+          "visualState": "prediction_day=30; event_days=[23,24,29,30,31]"
+        },
+        {
+          "step": 2,
+          "title": "Calculate",
+          "narration": "Count events with cutoff−window ≤ event_time < cutoff.",
+          "input": "prediction_day=30; event_days=[23,24,29,30,31]",
+          "transformation": "Count events with cutoff−window ≤ event_time < cutoff.",
+          "output": "prior seven-day window contains 23,24,29; count=3",
+          "visualState": "prior seven-day window contains 23,24,29; count=3"
+        },
+        {
+          "step": 3,
+          "title": "Verify",
+          "narration": "Inspect count_prior_window_events and run the linked regression tests.",
+          "input": "prior seven-day window contains 23,24,29; count=3",
+          "transformation": "Inspect count_prior_window_events and run the linked regression tests.",
+          "output": "The fixture matches and relevant tests pass.",
+          "visualState": "The fixture matches and relevant tests pass."
+        }
+      ],
+      "controls": [
+        {
+          "name": "fixtureParameter",
+          "min": 0,
+          "max": 10,
+          "defaultValue": 5,
+          "effect": "Recompute intermediate values using the documented formula."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Text values and keyboard controls preserve the full sequence."
+    }
+  },
+  "workedExample": {
+    "problem": "Calculate the fixture for Feature engineering.",
+    "input": "prediction_day=30; event_days=[23,24,29,30,31]",
+    "steps": [
+      {
+        "operation": "Identify inputs",
+        "reasoning": "Write down data and assumptions.",
+        "result": "prediction_day=30; event_days=[23,24,29,30,31]"
+      },
+      {
+        "operation": "Apply the formula",
+        "reasoning": "Count events with cutoff−window ≤ event_time < cutoff.",
+        "result": "prior seven-day window contains 23,24,29; count=3"
+      }
+    ],
+    "expectedOutput": "prior seven-day window contains 23,24,29; count=3"
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-02/topic_extensions.py",
+      "runCommand": "python -m unittest test_topic_extensions -v",
+      "testsPath": "examples/stage-02/test_topic_extensions.py",
+      "expectedResult": "The Feature engineering fixture and regression tests pass.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-02/model_comparison.py",
+      "runCommand": "python examples/stage-02/model_comparison.py --input examples/stage-02/fixtures/student-outcomes.csv --output build/stage-02/model-comparison.json --folds 3",
+      "testsPath": "examples/stage-02/test_model_comparison.py",
+      "expectedResult": "Three model families are compared with fold-local preprocessing.",
+      "role": "integrated-pipeline"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Invalid input",
+      "symptom": "An exception or misleading output occurs.",
+      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
+      "recovery": "Validate schema before numerical operations.",
+      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+    },
+    {
+      "name": "Evaluation leakage",
+      "symptom": "Validation quality is implausibly high.",
+      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
+      "recovery": "Fit on training data only and use group/time-aware splits.",
+      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+    }
+  ],
+  "practice": {
+    "guided": "Calculate prediction_day=30; event_days=[23,24,29,30,31] and explain prior seven-day window contains 23,24,29; count=3.",
+    "independent": "Implement the central Feature engineering operation and add positive and negative tests.",
+    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
+    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "guidedExercise": {
+      "title": "Build Feature engineering",
+      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "starterCode": "# Feature engineering\n# TODO: implement the numerical operation.\n",
+      "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
+      "unitTests": "# Assert: prior seven-day window contains 23,24,29; count=3"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add Feature engineering to the reproducible Stage 2 workflow.",
+      "steps": [
+        "Validate input contract.",
+        "Fit preprocessing on training rows only.",
+        "Export predictions and audit metrics."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What should be checked before applying Feature engineering?",
+        "options": [
+          "Task, input contract and assumptions",
+          "Only training accuracy",
+          "Final test data during tuning"
+        ],
+        "correctIndex": 0,
+        "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
+      },
+      {
+        "question": "Why fit preprocessing inside training folds?",
+        "options": [
+          "Prevent validation leakage",
+          "Increase feature count",
+          "Avoid tests"
+        ],
+        "correctIndex": 0,
+        "explanation": "Validation data must not influence fitted preprocessing state."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain assumptions",
+        "weight": 20,
+        "evidence": "Clear explanation and limitations"
+      },
+      {
+        "criterion": "Reproduce fixture",
+        "weight": 20,
+        "evidence": "Correct intermediate values"
+      },
+      {
+        "criterion": "Implement and test",
+        "weight": 35,
+        "evidence": "Runnable code and regression tests"
+      },
+      {
+        "criterion": "Evaluate and diagnose",
+        "weight": 25,
+        "evidence": "Leakage-safe evaluation and failure analysis"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable code and passing tests.",
+      "Worked calculation.",
+      "Evaluation and failure report."
+    ]
+  },
+  "references": [
+    {
+      "title": "scikit-learn User Guide",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "scikit-learn Common pitfalls",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "Input validation",
+      "explanation": "Check types, dimensions and finite values."
+    },
+    {
+      "lines": "count_prior_window_events",
+      "explanation": "Count events with cutoff−window ≤ event_time < cutoff."
+    },
+    {
+      "lines": "Training-only fit",
+      "explanation": "Fit learned state on training rows only."
+    },
+    {
+      "lines": "Regression tests",
+      "explanation": "Use deterministic fixtures and negative tests."
+    }
+  ]
+}
