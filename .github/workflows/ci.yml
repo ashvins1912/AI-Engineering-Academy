@@ -35,6 +35,7 @@ jobs:
       - run: npm run validate:learner-state
       - run: npm run audit:topic-migration
       - run: npm run audit:topic-coverage
+      - run: npm run report:topic-readiness
       - run: npm run validate:stage1
       - run: npm run validate:stage2
       - run: npm run validate:stage3
