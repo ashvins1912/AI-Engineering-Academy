@@ -17,8 +17,9 @@ for (const entry of readdirSync(topicRoot, { withFileTypes: true })) {
 }
 const component = readFileSync(join(root, 'src/components/CanonicalTopicContent.tsx'), 'utf8')
 const studio = readFileSync(join(root, 'src/components/TopicLearningStudio.tsx'), 'utf8')
-const requiredFields = ['explanation.plainLanguage','learning.outcomes','architecture.dataFlow','workedExample.steps','visual.animation.stages','implementations.map','failures.map','practice.scenarioQuiz','assessment.rubric','references.map']
+const requiredFields = ['progressKey','readCanonicalProgress','saveProgress','evidenceLabels','masteryComplete','localStorage.setItem','explanation.plainLanguage','learning.outcomes','architecture.dataFlow','workedExample.steps','visual.animation.stages','implementations.map','failures.map','practice.scenarioQuiz','assessment.rubric','references.map']
 for (const field of requiredFields) if (!component.includes(field)) throw new Error('Canonical renderer does not expose ' + field)
 if (!studio.includes('<CanonicalTopicContent topicId={topicId}/>')) throw new Error('Canonical topic renderer is not mounted in the shared lesson studio')
 if (!component.includes("import.meta.glob('../../content/topics/*/lesson.json')")) throw new Error('Canonical lesson JSON glob loader is missing')
-console.log('PASS ' + records.length + ' canonical lesson records, architecture diagrams, storyboard steps and learner-facing renderer bindings.')
+if (!component.includes('self-reported checkpoints') || !component.includes('pass threshold')) throw new Error('Mastery progress must disclose evidence limitations and threshold semantics')
+console.log('PASS ' + records.length + ' canonical lesson records, architecture diagrams, storyboard steps, persisted mastery evidence and learner-facing renderer bindings.')
