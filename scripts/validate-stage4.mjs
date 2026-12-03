@@ -15,7 +15,7 @@ const studio = readFileSync('src/components/TopicLearningStudio.tsx', 'utf8')
 const lessonIds = ['tokenization','embeddings','attention','multihead','decoder','sampling','finetuning','inference']
 const uiIds = ['tokenization','embeddings','attention','masking','multihead','block','decoding','engineering']
 for (const id of lessonIds) if (!labs.includes(`## ${id} —`)) throw new Error(`Missing Stage 4 individual lesson lab: ${id}`)
-for (const id of uiIds) if (!component.includes(`id:'${id}'`)) throw new Error(`Missing Stage 4 interactive mastery gate: ${id}`)
+for (const id of uiIds) if (!new RegExp(`id\\s*:\\s*'${id}'`).test(component)) throw new Error(`Missing Stage 4 interactive mastery gate: ${id}`)
 for (const section of ['**Worked calculation:**','**Numerical animation storyboard:**','**Implementation:**','**Failure lab:**','**Assessment gate:**']) {
   if (guide.split(section).length - 1 < 8) throw new Error(`Expected eight Stage 4 guide sections: ${section}`)
 }
