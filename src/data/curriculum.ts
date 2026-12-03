@@ -36,6 +36,97 @@ const lesson = (id: string, title: string, depth: string, lab: string): Lesson =
 })
 
 const lessonOverrides: Record<string, Partial<Lesson>> = {
+  'data-preparation': {
+    intuition: "Preprocessing is part of the learned model: the median imputer, category vocabulary and scaler statistics must be learned from training data only. A deployable pipeline preserves the exact transformation sequence and handles previously unseen categories explicitly.",
+    workedExample: "A numeric column [10, missing, 20] has training median 15. A categorical column [east, west, east] becomes two one-hot columns. If the validation row contains north, OneHotEncoder(handle_unknown='ignore') produces [0,0] rather than crashing. Fit all statistics on the training fold only.",
+    workflow: ["Inspect schema, units, missingness, duplicates and target leakage","Separate numeric, categorical, text and timestamp feature families","Create train/validation/test splits before fitting any transform","Build ColumnTransformer branches with explicit imputation, encoding and scaling","Fit the full Pipeline inside cross-validation folds","Test unknown categories, missing columns, nulls and schema drift","Persist the fitted pipeline and schema contract with the model"],
+    exercises: ["Compare median and most-frequent imputation on a fixed fixture","Prove a scaler fitted before splitting leaks validation distribution information","Add an unseen category and verify inference remains deterministic"],
+    productionNote: "Version the feature schema and preprocessing pipeline together; reject incompatible inputs with actionable 4xx errors rather than silently filling arbitrary values.",
+  },
+  'feature-engineering': {
+    intuition: "Feature engineering converts raw events into information available at prediction time. Every feature needs a definition, unit, source, freshness, null policy and temporal availability rule. The most predictive feature is useless if it is not available when the prediction is made.",
+    workedExample: "For a subscription prediction at midnight on day 30, calculate events_count_7d from events in [day 23, day 30). Do not include a cancellation event recorded on day 31. A rolling mean must be shifted so the current target window is not included.",
+    workflow: ["Define entity, prediction timestamp and label window","Inventory raw fields, units, lineage and availability timestamps","Create aggregation, interaction and transformation features using point-in-time joins","Handle high-cardinality categories and rare values explicitly","Validate feature distributions and null rates by time/cohort","Run leakage tests and ablation against a baseline","Version feature definitions and monitor online/offline skew"],
+    exercises: ["Build a 7-day rolling count and prove no future event is included","Compare raw and log1p-transformed skewed values","Create a feature contract and test offline/online parity"],
+    productionNote: "Use point-in-time-correct joins and immutable feature definitions; feature stores do not automatically prevent leakage.",
+  },
+  'regularized-regression': {
+    intuition: "Regularization adds a complexity penalty to the data-fit objective. Ridge shrinks correlated coefficients smoothly, Lasso can set coefficients exactly to zero, and Elastic Net mixes both penalties. Polynomial expansion increases flexibility and therefore needs stronger validation.",
+    workedExample: "For centered x with sum of squared deviations 5 and covariance sum 10, OLS slope is 2. Ridge with alpha=5 has slope 10/(5+5)=1. The intercept is recomputed as mean(y)-slope×mean(x).",
+    workflow: ["Fit an unregularized baseline and inspect residuals","Scale numeric features inside a Pipeline","Add Ridge, Lasso and ElasticNet estimators","Tune alpha and l1_ratio using cross-validation","Compare coefficient shrinkage and feature stability","Increase polynomial degree and inspect train/validation divergence","Select the simplest model meeting the quality target"],
+    exercises: ["Calculate the one-feature Ridge coefficient by hand","Show Lasso coefficient sparsity as alpha changes","Explain why scaling is necessary before comparing penalty magnitudes"],
+    productionNote: "Persist the scaler and estimator together; tune penalties only within training folds and report coefficient instability under correlated features.",
+  },
+  'naive-bayes': {
+    intuition: "Naive Bayes applies Bayes' rule and simplifies the likelihood by assuming features are conditionally independent given the class. That assumption is often imperfect, yet the model can be an effective fast baseline, especially for sparse text.",
+    workedExample: "Suppose P(spam)=0.4, P(offer|spam)=0.7, P(link|spam)=0.8, while P(ham)=0.6, P(offer|ham)=0.1, P(link|ham)=0.2. Unnormalized posteriors are spam 0.224 and ham 0.012; normalized spam probability is 0.949.",
+    workflow: ["Define class priors from training labels","Choose Gaussian, Multinomial or Bernoulli likelihood based on feature type","Estimate class-conditional likelihoods from training data","Apply additive smoothing to prevent zero likelihoods","Accumulate log probabilities for numerical stability","Normalize posteriors and inspect calibration","Compare against TF-IDF Logistic Regression and Linear SVM"],
+    exercises: ["Calculate a two-feature posterior by hand","Change smoothing alpha and inspect rare-token behavior","Explain why negative standardized features violate Multinomial NB assumptions"],
+    productionNote: "Use non-negative counts for MultinomialNB, fit vectorizers inside CV, and do not assume raw posterior estimates are well calibrated.",
+  },
+  'ensemble-learning': {
+    intuition: "Bagging reduces variance by training diverse copies on bootstrap samples and aggregating them. Random forests additionally randomize candidate features. Stacking learns how to combine model families, but its meta-model must train on out-of-fold predictions.",
+    workedExample: "Five base classifiers vote [1,1,0,1,0]. Majority vote predicts class 1 with 3/5 votes. A bootstrap sample may contain repeated row indices and omit other rows; out-of-bag rows can estimate performance but do not replace a final holdout.",
+    workflow: ["Train a single estimator baseline","Generate bootstrap samples with an explicit seed","Fit base estimators and collect per-model predictions","Aggregate by mean, majority vote or a calibrated combiner","Measure out-of-bag and cross-validation performance","For stacking, generate out-of-fold meta-features only","Compare variance, latency, memory and explanation costs"],
+    exercises: ["Reproduce a bootstrap index list from a fixed seed","Calculate a majority vote and a soft-vote average","Demonstrate leakage from training a stacker on in-sample base predictions"],
+    productionNote: "Version every base model and combiner; measure inference fan-out and avoid stacking complexity without stable out-of-fold gains.",
+  },
+  'boosting': {
+    intuition: "Boosting builds an additive model sequentially. AdaBoost raises the weight of misclassified observations; gradient boosting fits new learners to the negative gradient of the chosen loss. A low learning rate usually requires more rounds, and validation—not training loss—determines when to stop.",
+    workedExample: "For a binary AdaBoost stump with weighted error 0.2, learner weight is 0.5×ln((1−0.2)/0.2)=0.693. A learner with error 0.5 has zero useful vote; error above 0.5 should be flipped or rejected.",
+    workflow: ["Create a baseline and a fixed validation partition","Train the first weak learner and calculate weighted error or loss gradient","Compute learner contribution and update sample weights/residual fit","Repeat while tracking train and validation metrics","Tune depth, rounds, learning rate and subsampling within CV","Use early stopping against validation loss","Inspect feature importance, calibration and cohort errors"],
+    exercises: ["Calculate AdaBoost learner weight for errors 0.1, 0.2 and 0.5","Explain why lower learning rate often needs more estimators","Compare validation curves and identify overfitting"],
+    productionNote: "Pin the exact XGBoost/LightGBM/CatBoost version and categorical semantics; constrain thread counts and memory, and record the early-stopped iteration.",
+  },
+  'gmm': {
+    intuition: "A Gaussian mixture represents data as a weighted sum of Gaussian components. EM alternates soft assignment (responsibility) with parameter updates for weights, means and covariance. Unlike K-means, a point can belong partly to several components.",
+    workedExample: "For a point x=2, two unit-variance components with equal priors and means 1 and 3 have equal Gaussian likelihoods by symmetry, so responsibilities are 0.5 and 0.5. Moving x toward 1 increases component one's responsibility.",
+    workflow: ["Choose component count and covariance structure","Initialize means, weights and covariance with a seeded method","E-step: calculate log likelihoods and normalized responsibilities","M-step: update effective counts, weights, means and covariance","Track log likelihood and convergence tolerance","Repeat with multiple initializations and regularization","Compare BIC/AIC and inspect whether components are interpretable"],
+    exercises: ["Calculate equal responsibilities for a symmetric two-component point","Explain singular covariance and why regularization helps","Compare hard K-means assignments with GMM soft responsibilities"],
+    productionNote: "Use multiple initializations and covariance regularization; a high likelihood or low BIC does not prove the components correspond to meaningful business segments.",
+  },
+  'anomaly-detection': {
+    intuition: "Anomaly detection ranks observations that differ from a reference distribution or local neighborhood. Isolation Forest isolates points quickly, LOF compares local density, and One-Class SVM learns a boundary around nominal examples. Scores are not automatically probabilities.",
+    workedExample: "For values [10,11,10,12,11,25], mean is 13.17 and the value 25 is far from the center. A robust median/MAD score is less distorted by that same extreme observation than a standard z-score.",
+    workflow: ["Define normal population and contamination assumptions","Build a robust statistical baseline","Fit Isolation Forest, LOF or One-Class SVM with correct novelty mode","Choose threshold using validation labels or review capacity","Measure precision among reviewed alerts and missed-event cost","Slice alerts by cohort and inspect drift","Create human review, feedback and safe suppression workflow"],
+    exercises: ["Compare mean/std and median/MAD under one extreme outlier","Change contamination and inspect alert volume","Explain why anomaly scores should not be called calibrated probabilities"],
+    productionNote: "Set an explicit alert budget and analyst feedback loop; avoid automatically taking irreversible action from an uncalibrated anomaly score.",
+  },
+  'feature-selection': {
+    intuition: "Feature selection can improve speed, reduce noise and simplify explanations, but selection is itself model fitting. Filter, wrapper and embedded approaches must run inside each training fold to avoid optimistic estimates.",
+    workedExample: "A feature with high training correlation may have near-zero held-out permutation importance. Shuffle one column in validation data and measure score drop; repeat across seeds and correlated features to inspect stability.",
+    workflow: ["Create an all-feature baseline","Apply filter scores such as mutual information or correlation within folds","Compare wrapper subsets under a bounded compute budget","Inspect embedded L1 or tree-based selection","Measure held-out permutation importance and stability","Check correlated feature groups and cohort slices","Document removed features and domain justification"],
+    exercises: ["Calculate a simple correlation score on a tiny fixture","Compare L1 selection with permutation importance","Show why correlated features can mask each other's importance"],
+    productionNote: "Treat SHAP and permutation as model explanations, not causal effects; record the background data and model version used for every explanation.",
+  },
+  'validation': {
+    intuition: "Validation must mimic the deployment data-generating process. Random folds are unsafe when the same person, device or future period appears on both sides. Preprocessing, feature selection and resampling must be fitted inside each training fold.",
+    workedExample: "If a customer has five transactions, a row-random split may put four in train and one in validation. GroupKFold keeps all five in one partition, preventing identity leakage. For future prediction, TimeSeriesSplit trains only on earlier timestamps.",
+    workflow: ["Define entity, time boundary and label horizon","Remove duplicates or group related observations before splitting","Choose stratified, group, time-based or nested CV based on deployment","Fit every transform and selector inside the fold pipeline","Audit group overlap and temporal ordering","Use nested CV when estimating a tuned model-selection procedure","Reserve final test data for one final evaluation"],
+    exercises: ["Compare random split with GroupKFold on repeated customers","Assert max(train_time) < min(validation_time) for temporal folds","Demonstrate leakage from fitting PCA before cross-validation"],
+    productionNote: "Persist split strategy and fold IDs with experiment results; do not repeatedly inspect the final test set while changing features or thresholds.",
+  },
+  'hyperparameter-tuning': {
+    intuition: "Hyperparameter search is a resource-allocation problem. Grid search is exhaustive over a small grid, randomized search explores broad distributions efficiently, and Bayesian search uses previous trials to prioritize promising regions. Search itself can overfit validation data.",
+    workedExample: "A 6×5 grid has 30 configurations. Randomized search with 12 trials evaluates fewer candidates and can cover wider ranges. A nested CV outer fold estimates the whole tuning procedure rather than the best score on the same search folds.",
+    workflow: ["Define a baseline and a small hypothesis-driven search space","Choose objective metric and compute budget before running trials","Use randomized search for broad spaces and grid for small discrete spaces","Use nested CV when unbiased selection estimates are required","Apply early stopping only against an appropriate validation partition","Select threshold and calibration using validation/out-of-fold predictions","Log seeds, package versions, folds, parameters and trial metrics"],
+    exercises: ["Calculate the grid size and estimate compute cost","Explain why selecting the best CV score is optimistically biased","Compare random search with grid search under equal trial budgets"],
+    productionNote: "Use bounded parallelism and persist every trial; do not select hyperparameters on the final test set or hide failed trials.",
+  },
+  'ml-engineering': {
+    intuition: "The production model is the full fitted pipeline plus schema and provenance, not only a classifier file. Serving must validate inputs, load a trusted artifact once, expose health/readiness, and monitor drift and latency with a rollback path.",
+    workedExample: "A pipeline accepts age, monthly_spend, region and plan. A request with age=-5 must fail schema validation; an unseen region must be handled by the fitted encoder policy; a model version is returned with each prediction for traceability.",
+    workflow: ["Define input/output schema and prediction-time feature contract","Build a preprocessing-plus-estimator Pipeline","Evaluate on leakage-safe folds and holdout","Persist a trusted artifact and manifest with code/data/package versions","Load the artifact at service startup and validate readiness","Add authenticated prediction endpoint, request limits and redacted telemetry","Monitor schema drift, input drift, latency, errors and delayed labels; keep rollback"],
+    exercises: ["Write a schema test for invalid age and unseen category","Verify pipeline save/load produces identical predictions","Simulate a new model release and rollback to the prior version"],
+    productionNote: "Never load untrusted pickle/joblib files; never train inside a request handler; keep secrets server-side and separate readiness from liveness.",
+  },
+  'model-interpretability': {
+    intuition: "Interpretability methods describe how a fitted model behaves on a dataset or example. Coefficients, permutation importance, partial dependence and SHAP answer different questions; none alone establishes causation or guarantees an explanation is faithful under distribution shift.",
+    workedExample: "If shuffling feature A lowers held-out AUC by 0.08 while feature B lowers it by 0.01, A has greater permutation importance on that evaluation population. Correlated substitutes can make both appear less important individually.",
+    workflow: ["Define the decision and audience for the explanation","Check model performance and calibration before explaining","Inspect coefficients or tree structure where meaningful","Calculate held-out permutation importance with repeated seeds","Use partial dependence or SHAP with a documented background sample","Compare explanations across cohorts and correlated features","Communicate uncertainty, scope and causal limitations"],
+    exercises: ["Calculate permutation score drop on a small fixture","Show how correlated features share importance","Explain why a high SHAP value does not prove an intervention will change the outcome"],
+    productionNote: "Version model, explainer, background data and feature schema together; avoid exposing sensitive attributes or unsupported causal claims.",
+  },
   vectors: {
     intuition: 'A vector is an ordered list of numbers that represents a point, direction or feature set. A matrix is a rule that transforms vectors. Shapes are contracts: multiplying an (m × n) matrix by an (n × 1) vector produces an (m × 1) vector.',
     workedExample: 'Let a = [2, 3] and b = [4, 1]. Their dot product is 2×4 + 3×1 = 11. It measures alignment and is the core operation behind a linear model score. For A = [[1,2],[3,4]] and x = [2,1], Ax = [4,10].',
@@ -408,6 +499,27 @@ const curriculumSeed: Stage[] = [
    lesson('clustering','Clustering','K-means, initialization, DBSCAN and cluster validation.','Animate centroid updates'),
    lesson('pca','Dimensionality reduction','Covariance, eigenvectors, PCA and representation trade-offs.','Project high-dimensional points'),
    lesson('metrics','Model evaluation','Cross-validation, precision, recall, ROC-AUC, imbalance and error analysis.','Explore threshold trade-offs')
+  ]},
+  {id:'data-and-regularization',title:'Data preparation, feature engineering and regularization',description:'Build leakage-safe feature pipelines and control model complexity.',lessons:[
+   lesson('data-preparation','Data preparation and leakage-safe preprocessing','Missingness, outliers, categorical encoding, scaling, column transformers, data validation and train-only fit semantics.','Build a mixed-type preprocessing pipeline'),
+   lesson('feature-engineering','Feature engineering and representation','Domain features, date/text aggregation, interactions, transformations, cardinality, feature contracts and temporal availability.','Engineer and validate a reproducible feature set'),
+   lesson('regularized-regression','Regularized and polynomial regression','Ridge L2, Lasso L1, Elastic Net, polynomial expansion, bias-variance and alpha selection.','Compare OLS, Ridge and Lasso under controlled noise')
+  ]},
+  {id:'probabilistic-and-ensemble',title:'Probabilistic models and ensemble learning',description:'Compare probabilistic assumptions, aggregation and sequential learning.',lessons:[
+   lesson('naive-bayes','Naive Bayes classifiers','Bayes rule, priors, likelihoods, conditional independence, Gaussian/Multinomial/Bernoulli variants and smoothing.','Trace posterior probabilities from feature evidence'),
+   lesson('ensemble-learning','Bagging, random forests and stacking','Bootstrap sampling, variance reduction, feature subsampling, out-of-bag estimates, voting and out-of-fold stacking.','Inspect bootstrap samples and ensemble aggregation'),
+   lesson('boosting','Boosting algorithms','AdaBoost weighted errors, gradient boosting, learning rate, depth, subsampling, early stopping and modern boosting libraries.','Trace sequential weak learners and validation loss'),
+   lesson('gmm','Gaussian mixture models and EM','Gaussian components, covariance types, responsibilities, expectation-maximization, convergence and model selection.','Animate soft assignments and EM updates')
+  ]},
+  {id:'model-analysis',title:'Anomaly detection, feature analysis and validation',description:'Find unusual observations, select features and validate generalization honestly.',lessons:[
+   lesson('anomaly-detection','Anomaly and novelty detection','Isolation Forest, Local Outlier Factor, One-Class SVM, robust statistics, contamination and alert budgets.','Rank anomalies and tune a review threshold'),
+   lesson('feature-selection','Feature selection and model interpretation','Filter, wrapper and embedded selection, permutation importance, correlated features, SHAP and causal limits.','Compare selected features and held-out permutation importance'),
+   lesson('validation','Validation strategy and data leakage','Train/validation/test, stratified/group/time splits, nested CV, duplicate entities, leakage and uncertainty.','Visualize fold boundaries and detect leakage')
+  ]},
+  {id:'optimization-and-delivery',title:'Model selection, tuning and ML engineering',description:'Optimize model selection and package the complete pipeline for safe inference.',lessons:[
+   lesson('hyperparameter-tuning','Hyperparameter optimization and calibration','Grid/randomized/Bayesian search, search budgets, early stopping, threshold selection, probability calibration and nested CV.','Compare search strategies on a reproducible objective'),
+   lesson('ml-engineering','Classical ML engineering and deployment','Pipelines, model artifacts, schema validation, FastAPI inference, versioning, monitoring, drift, rollback and reproducibility.','Package and serve a validated model pipeline'),
+   lesson('model-interpretability','Model interpretation and error analysis','Coefficients, partial dependence, permutation importance, SHAP, calibration, cohort slicing, uncertainty and explanation limitations.','Explain predictions without claiming causality')
   ]}
  ]},
  {id:'stage-3',title:'Deep Learning',outcome:'Explain and implement neural network learning mechanics.',modules:[

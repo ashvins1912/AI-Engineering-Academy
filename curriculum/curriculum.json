@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "title": "AI Engineering Academy",
   "stages": [
     {
@@ -15,7 +15,11 @@
       "title": "Classical Machine Learning",
       "modules": [
         "Supervised learning",
-        "Unsupervised learning and evaluation"
+        "Unsupervised learning and evaluation",
+        "Data preparation, feature engineering and regularization",
+        "Probabilistic models and ensemble learning",
+        "Anomaly detection, feature analysis and validation",
+        "Model selection, tuning and ML engineering"
       ]
     },
     {
@@ -87,9 +91,24 @@
       "modules": [
         "Enterprise knowledge and operations platform"
       ]
+    },
+    {
+      "id": "stage-12",
+      "title": "Advanced AI Engineering & Production Mastery",
+      "modules": [
+        "Advanced agent orchestration",
+        "Agent protocol interoperability",
+        "Advanced retrieval and context engineering",
+        "Evaluation at scale and continuous quality",
+        "AI red teaming and adversarial validation",
+        "Inference performance and capacity engineering",
+        "Multimodal AI systems",
+        "Enterprise AI governance and lifecycle controls",
+        "Advanced production practicum"
+      ]
     }
   ],
-  "lessonBlueprintCount": 84,
+  "lessonBlueprintCount": 106,
   "lessonContract": [
     "objectives",
     "prerequisites",

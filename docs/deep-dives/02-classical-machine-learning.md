@@ -229,6 +229,10 @@ Test no predicted positives, no actual positives, rare positives, a subgroup wit
 ### Assessment gate
 Calculate metrics by hand; explain ROC-AUC versus PR-AUC; distinguish ranking from calibration; define metrics and slices before model training.
 
+## Expanded topic coverage
+
+The original seven lessons remain the core sequence. The new Stage 02 modules extend that sequence with data preparation, feature engineering, regularized regression, Naive Bayes, bagging/stacking, boosting, Gaussian mixtures, anomaly detection, feature selection, leakage-safe validation, hyperparameter optimization, ML engineering and model interpretation. Use the [Complete Classical ML Builder Playbook](classical-ml-complete-playbook.md) for full derivations, SDK examples, diagrams, failure labs and production recipes; use the [Virtual Playground Specification](labs/classical-ml-playground-spec.md) for simulator acceptance criteria.
+
 ## Stage 2 integrated project — Reproducible model comparison
 
 Run:

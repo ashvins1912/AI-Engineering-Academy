@@ -88,7 +88,18 @@ export default function ClassicalMLPlayground({ topicId }: { topicId: string }) 
     ...p, distance: Math.hypot(p.x - 4.5, p.y - 4.5)
   })).sort((a, b) => a.distance - b.distance).slice(0, k), [k])
 
-  const isRegression = topicId === 'linear-regression'
+  const isRegression = topicId === 'linear-regression' || topicId === 'regularized-regression'
+  const isNaiveBayes = topicId === 'naive-bayes'
+  const isEnsemble = topicId === 'ensemble-learning'
+  const isBoosting = topicId === 'boosting'
+  const isGmm = topicId === 'gmm'
+  const isAnomaly = topicId === 'anomaly-detection'
+  const isFeatureSelection = topicId === 'feature-selection'
+  const isValidation = topicId === 'validation'
+  const isHyperparameter = topicId === 'hyperparameter-tuning'
+  const isMlEngineering = topicId === 'ml-engineering'
+  const isFeatureEngineering = topicId === 'feature-engineering'
+  const isInterpretability = topicId === 'model-interpretability'
   const isLogistic = topicId === 'logistic-regression'
   const isTree = topicId === 'trees'
   const isCluster = topicId === 'clustering'
@@ -103,6 +114,17 @@ export default function ClassicalMLPlayground({ topicId }: { topicId: string }) 
     : isMetrics ? 'Classification metrics lab'
     : isPca ? 'PCA intuition lab'
     : isNeighbour ? 'K-nearest-neighbour distance lab'
+    : isNaiveBayes ? 'Naive Bayes posterior explorer'
+    : isEnsemble ? 'Ensemble voting lab'
+    : isBoosting ? 'AdaBoost learner-weight lab'
+    : isGmm ? 'Gaussian mixture responsibility lab'
+    : isAnomaly ? 'Anomaly score lab'
+    : isFeatureSelection ? 'Feature selection and permutation lab'
+    : isValidation ? 'Validation and leakage detective'
+    : isHyperparameter ? 'Hyperparameter search lab'
+    : isMlEngineering ? 'Model pipeline and deployment lab'
+    : isFeatureEngineering ? 'Feature engineering lab'
+    : isInterpretability ? 'Model interpretation lab'
     : 'Classical ML algorithm lab'
 
   return (
@@ -185,7 +207,20 @@ export default function ClassicalMLPlayground({ topicId }: { topicId: string }) 
         </div>
       </>}
 
-      {!isRegression && !isLogistic && !isTree && !isCluster && !isMetrics && !isPca && !isNeighbour && (
+
+      {isNaiveBayes && <div style={panel}><strong>Posterior calculation</strong><p style={muted}>P(spam)=.4, P(ham)=.6. Evidence: offer and link.</p><div style={metric}>Spam unnormalized: 0.4×0.7×0.8 = 0.224</div><div style={metric}>Ham unnormalized: 0.6×0.1×0.2 = 0.012</div><div style={metric}>P(spam | evidence) = {(0.224/(0.224+0.012)).toFixed(3)}</div><p style={muted}>The values are normalized by the sum of both class likelihoods. Smoothing prevents unseen feature counts from collapsing likelihood to zero.</p></div>}
+      {isEnsemble && <div style={panel}><strong>Bagging vote trace</strong>{[1,1,0,1,0].map((v,i)=><div key={i} style={{display:'flex',justifyContent:'space-between',padding:6,borderBottom:'1px solid var(--border, #334155)'}}>Base estimator {i+1}<strong>class {v}</strong></div>)}<div style={metric}>Majority vote = class 1 (3 / 5)</div><p style={muted}>Each learner contributes one vote. Bootstrap sampling and feature subsampling create diversity; stacking requires out-of-fold base predictions.</p></div>}
+      {isBoosting && <div style={panel}><strong>AdaBoost learner weight</strong><label style={field}>Weighted error: <strong>{alpha===0?0.01:Math.min(.49,alpha/10).toFixed(2)}</strong><input type="range" min=".1" max="4.9" step=".1" value={alpha||.1} onChange={e=>setAlpha(Number(e.target.value))}/></label><div style={metric}>Learner weight α = {(.5*Math.log((1-Math.min(.49,Math.max(.01,alpha/10)))/Math.min(.49,Math.max(.01,alpha/10)))).toFixed(3)}</div><p style={muted}>For weighted error ε, learner weight is ½ ln((1−ε)/ε). At ε=0.5 the learner adds no useful vote.</p></div>}
+      {isGmm && <div style={panel}><strong>Two-component Gaussian mixture</strong><p style={muted}>Equal priors, unit standard deviation, means μ₁=1 and μ₂=3. Move the observation and compare responsibilities.</p><label style={field}>Observation x: <strong>{split.toFixed(1)}</strong><input type="range" min="0" max="4" step=".1" value={split>4?4:split} onChange={e=>setSplit(Number(e.target.value))}/></label>{(() => {const a=Math.exp(-.5*(split-1)**2),b=Math.exp(-.5*(split-3)**2);return <><div style={metric}>Responsibility 1: {(a/(a+b)).toFixed(3)}</div><div style={metric}>Responsibility 2: {(b/(a+b)).toFixed(3)}</div></>})()}<p style={muted}>The E-step computes soft assignments. The M-step updates weights, means and covariance using those responsibilities.</p></div>}
+      {isAnomaly && <div style={panel}><strong>Robust anomaly ranking</strong><p style={muted}>Fixture: 10, 11, 10, 12, 11, 25. Median=11; median absolute deviation=1.</p><div style={metric}>Robust deviation of 25 = 14 MAD units</div><p style={muted}>This robust score is a teaching baseline, not a calibrated probability or a production alert threshold.</p></div>}
+      {isFeatureSelection && <div style={panel}><strong>Held-out permutation importance</strong><div style={metric}>Feature A score drop: 0.080</div><div style={metric}>Feature B score drop: 0.010</div><p style={muted}>Shuffle one feature at a time on held-out data and measure score degradation. Correlated features may mask each other's contribution; importance is not causality.</p></div>}
+      {isValidation && <div style={panel}><strong>Group-aware validation</strong><div style={metric}>Entity records: 5</div><p style={muted}>A random row split can place records from the same customer in both partitions. GroupKFold keeps the entity together. For temporal prediction, require max(train timestamp) &lt; min(validation timestamp).</p><div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{['train','train','train','train','train'].map((v,i)=><span key={i} style={{padding:8,borderRadius:6,border:'1px solid var(--border, #334155)'}}>Group {i+1}: {v}</span>)}</div></div>}
+      {isHyperparameter && <div style={panel}><strong>Search budget comparison</strong><div style={metric}>Grid: 6 × 5 = 30 trials</div><div style={metric}>Randomized search: 12 trials</div><p style={muted}>The search method should match the search-space geometry and compute budget. Use nested CV when you need to estimate the entire tuning procedure without reusing the final test set.</p></div>}
+      {isMlEngineering && <div style={panel}><strong>Inference pipeline contract</strong><div style={muted}>Input schema → fitted preprocessing → estimator → output + model version</div><div style={metric}>Invalid age = −5 → HTTP 422</div><p style={muted}>Persist preprocessing and estimator together, load a trusted artifact once at startup, validate the schema and keep training outside request handlers.</p></div>}
+      {isFeatureEngineering && <div style={panel}><strong>Point-in-time feature contract</strong><div style={metric}>Prediction timestamp: day 30</div><div style={metric}>Allowed event window: day 23–30</div><p style={muted}>Events after the prediction timestamp must not enter a feature. Point-in-time joins protect against future leakage.</p></div>}
+      {isInterpretability && <div style={panel}><strong>Explanation scope</strong><div style={metric}>Permutation score drop A: 0.080</div><div style={metric}>Permutation score drop B: 0.010</div><p style={muted}>This says A mattered more to this model on this evaluation sample. It does not prove changing A causes the outcome to change.</p></div>}
+
+      {!isRegression && !isLogistic && !isTree && !isCluster && !isMetrics && !isPca && !isNeighbour && !isNaiveBayes && !isEnsemble && !isBoosting && !isGmm && !isAnomaly && !isFeatureSelection && !isValidation && !isHyperparameter && !isMlEngineering && !isFeatureEngineering && !isInterpretability && (
         <p style={muted}>This topic uses its specialist lab above. The expanded playbook contains the additional algorithm families and implementation references.</p>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
