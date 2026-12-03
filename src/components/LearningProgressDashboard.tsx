@@ -15,6 +15,7 @@ type ReviewPlans = Record<string, ReviewPlan>
 const reviewPlanKey = 'ai-academy.revision-plan.v1'
 const dailyTargetKey = 'ai-academy.daily-review-target.v1'
 const todayKey = () => { const date = new Date(); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') }
+const mondayKey = (key: string) => { const date = new Date(key + 'T12:00:00'); date.setDate(date.getDate() - ((date.getDay() + 6) % 7)); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') }
 const addDays = (dateKey: string, days: number) => { const date = new Date(dateKey + 'T12:00:00'); date.setDate(date.getDate() + days); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') }
 const intervalFor = (score: number | null, threshold: number) => score === null || score < threshold ? 1 : score >= 90 ? 14 : score >= 80 ? 7 : 3
 const topicLoaders = import.meta.glob('../../content/topics/*/lesson.json') as Record<string, () => Promise<{ default: TopicRecord }>>
@@ -43,7 +44,7 @@ export default function LearningProgressDashboard({ onOpenLesson }: { onOpenLess
   const [loadError, setLoadError] = useState('')
   const [reviewPlans, setReviewPlans] = useState<ReviewPlans>(() => { try { const value: unknown = JSON.parse(localStorage.getItem(reviewPlanKey) ?? '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value as ReviewPlans : {} } catch { return {} } })
   const [dailyTarget, setDailyTarget] = useState(() => { try { const value = Number(localStorage.getItem(dailyTargetKey)); return Number.isInteger(value) && value >= 1 && value <= 5 ? value : 2 } catch { return 2 } })
-  const [studyStart, setStudyStart] = useState(() => { try { const value = localStorage.getItem(studyStartKey); return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : todayKey() } catch { return todayKey() } })
+  const [studyStart, setStudyStart] = useState(() => { try { const value = localStorage.getItem(studyStartKey); return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? mondayKey(value) : mondayKey(todayKey()) } catch { return todayKey() } })
   const [studyMinutes, setStudyMinutes] = useState(() => { try { const value = Number(localStorage.getItem(studyMinutesKey)); return [60, 90, 120, 150].includes(value) ? value : 90 } catch { return 90 } })
   const [weeklyCheckins, setWeeklyCheckins] = useState<Record<string, boolean>>(() => { try { const value: unknown = JSON.parse(localStorage.getItem(weeklyCheckinsKey) ?? '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, boolean> : {} } catch { return {} } })
   const [selectedWeek, setSelectedWeek] = useState(1)
@@ -104,6 +105,7 @@ export default function LearningProgressDashboard({ onOpenLesson }: { onOpenLess
   const formatDate = (key: string) => dateFromKey(key).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
   const calendarDay = (week: number, day: number) => dateKeyFromDate(new Date(dateFromKey(studyStart).getTime() + ((week - 1) * 7 + day) * 86400000))
   const currentWeek = Math.max(1, Math.min(STUDY_WEEKS, Math.floor((dateFromKey(todayKey()).getTime() - dateFromKey(studyStart).getTime()) / 604800000) + 1))
+  useEffect(() => { setSelectedWeek(currentWeek) }, [studyStart, currentWeek])
   const boundedWeek = Math.max(1, Math.min(STUDY_WEEKS, selectedWeek))
   const calendarWeeks = Array.from({ length: STUDY_WEEKS }, (_, index) => {
     const week = index + 1
@@ -155,7 +157,7 @@ export default function LearningProgressDashboard({ onOpenLesson }: { onOpenLess
       <section className="lpd-section lpd-study-calendar">
         <div className="lpd-section-heading"><div><h2><CalendarDays size={18}/> 16-week guided study calendar</h2><p>Follow a steady weekly rhythm: five focused study days, one weekly assessment day and one catch-up or recovery day.</p></div><span className="lpd-count">{records.length} curriculum topics</span></div>
         <div className="lpd-calendar-controls">
-          <label>Start date <input type="date" value={studyStart} onChange={event => { setStudyStart(event.target.value); setSelectedWeek(1) }}/></label>
+          <label>Week 1 Monday <input type="date" value={studyStart} onChange={event => { setStudyStart(mondayKey(event.target.value)); setSelectedWeek(1) }}/></label>
           <label>Daily study target <select value={studyMinutes} onChange={event => setStudyMinutes(Number(event.target.value))}><option value={60}>60 minutes</option><option value={90}>90 minutes</option><option value={120}>2 hours</option><option value={150}>2.5 hours</option></select></label>
           <label>Study days <strong>Mon–Fri</strong></label>
         </div>
