@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 
 type Point = { x: number; y: number }
 const points: Point[] = [{ x: 1, y: 3 }, { x: 2, y: 5 }, { x: 3, y: 7 }, { x: 4, y: 9 }]
@@ -11,10 +11,10 @@ const probabilities = [
   { p: 0.92, y: 1 }, { p: 0.78, y: 1 }, { p: 0.63, y: 0 },
   { p: 0.48, y: 1 }, { p: 0.31, y: 0 }, { p: 0.12, y: 0 }
 ]
-const panel: React.CSSProperties = { border: '1px solid var(--border, #334155)', borderRadius: 14, padding: 16, background: 'var(--surface, rgba(15,23,42,.35))' }
-const metric: React.CSSProperties = { fontSize: 22, fontWeight: 750, fontVariantNumeric: 'tabular-nums' }
-const muted: React.CSSProperties = { color: 'var(--muted, #94a3b8)', fontSize: 12 }
-const field: React.CSSProperties = { display: 'grid', gap: 6, minWidth: 150, flex: '1 1 150px' }
+const panel: CSSProperties = { border: '1px solid var(--border, #334155)', borderRadius: 14, padding: 16, background: 'var(--surface, rgba(15,23,42,.35))' }
+const metric: CSSProperties = { fontSize: 22, fontWeight: 750, fontVariantNumeric: 'tabular-nums' }
+const muted: CSSProperties = { color: 'var(--muted, #94a3b8)', fontSize: 12 }
+const field: CSSProperties = { display: 'grid', gap: 6, minWidth: 150, flex: '1 1 150px' }
 
 function mean(values: number[]) { return values.reduce((a, b) => a + b, 0) / values.length }
 function gini(labels: number[]) {
