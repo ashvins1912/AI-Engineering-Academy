@@ -89,7 +89,7 @@ const stage2Python = readFileSync(new URL('../examples/stage-02/classical_ml.py'
 const stage2Tests = readFileSync(new URL('../examples/stage-02/test_classical_ml.py', import.meta.url), 'utf8')
 const modelProject = readFileSync(new URL('../examples/stage-02/model_comparison.py', import.meta.url), 'utf8')
 const modelTests = readFileSync(new URL('../examples/stage-02/test_model_comparison.py', import.meta.url), 'utf8')
-for (const id of ['linear-regression','logistic-regression','trees','svm-knn','clustering','pca','metrics']) {
+for (const id of ['linear-regression','logistic-regression','trees','svm-knn','clustering','pca','metrics','data-preparation','feature-engineering','regularized-regression','naive-bayes','ensemble-learning','boosting','gmm','anomaly-detection','feature-selection','validation','hyperparameter-tuning','ml-engineering','model-interpretability']) {
   assert.ok(stage2Mastery.includes(`id:'${id}'`), `Missing Stage 2 interactive topic: ${id}`)
   assert.ok(stage2Pack.includes(`## ${id} —`), `Missing Stage 2 lab pack topic: ${id}`)
 }
@@ -107,7 +107,7 @@ const modelCard = readFileSync(new URL('../examples/stage-02/MODEL_CARD.md', imp
 for (const token of ['Intended use','Prohibited use','Limitations','rollback']) assert.ok(modelCard.includes(token), `Missing model-card section: ${token}`)
 for (const token of ['Information gain','Bagging vote experiment','Nearest neighbors','Variance decomposition','Required evidence','Mastery gate passed']) assert.ok(stage2Mastery.includes(token), `Missing Stage 2 workbench feature: ${token}`)
 assert.ok(studio.includes('<Stage2MasteryLabs initialTopic={topicId}/>'), 'Stage 2 mastery labs must be integrated into the lesson studio')
-console.log('PASS seven Stage 2 mastery topics, ten reference algorithms and cross-validated model-comparison project')
+console.log('PASS 20 Stage 2 mastery topics, ten reference algorithms and cross-validated model-comparison project')
 
 
 // Stage 3 deep-learning mastery, numerical references and checkpointed project.
