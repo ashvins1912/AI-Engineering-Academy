@@ -10,6 +10,7 @@ const project = readFileSync('examples/stage-04/mini_causal_lm.py', 'utf8')
 const projectTests = readFileSync('examples/stage-04/test_mini_causal_lm.py', 'utf8')
 const component = readFileSync('src/components/Stage4MasteryLabs.tsx', 'utf8')
 const app = readFileSync('src/App.tsx', 'utf8')
+const studio = readFileSync('src/components/TopicLearningStudio.tsx', 'utf8')
 
 const lessonIds = ['tokenization','embeddings','attention','multihead','decoder','sampling','finetuning','inference']
 const uiIds = ['tokenization','embeddings','attention','masking','multihead','block','decoding','engineering']
@@ -42,5 +43,5 @@ for (const marker of ['apply_rope','multi_head_attention','transformer_block','g
 for (const marker of ['gateCount','Check mastery gate','setTemperature','setTopK','setTopP','setRank','setLayers','setContext']) {
   if (!component.includes(marker)) throw new Error(`Missing Stage 4 interactive control: ${marker}`)
 }
-if (!app.includes('<Stage4MasteryLabs/>')) throw new Error('Stage 4 mastery labs are not integrated into the Academy UI')
+if (!app.includes('<TopicLearningStudio lesson={selectedLesson}/>') || !studio.includes('<Stage4MasteryLabs initialTopic={stage4Topic}/>')) throw new Error('Stage 4 mastery labs are not integrated into the lesson studio')
 console.log(`PASS Stage 4: eight lesson labs, eight interactive gates, 14 numerical references, ${testCount} tests and integrated causal-transformer project`)
