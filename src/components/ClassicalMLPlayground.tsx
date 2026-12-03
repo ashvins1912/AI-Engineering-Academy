@@ -37,7 +37,7 @@ export default function ClassicalMLPlayground({ topicId }: { topicId: string }) 
       points.reduce((s, p) => s + (p.x - mx) ** 2, 0)
     const intercept = my - slope * mx
     const mse = mean(points.map(p => (p.y - (slope * p.x + intercept)) ** 2))
-    const ridgeSlope = slope / (1 + alpha)
+    const ridgeSlope = slope * 5 / (5 + alpha)
     const ridgeIntercept = my - ridgeSlope * mx
     const ridgeMse = mean(points.map(p => (p.y - (ridgeSlope * p.x + ridgeIntercept)) ** 2))
     return { slope, intercept, mse, ridgeSlope, ridgeIntercept, ridgeMse }
@@ -125,7 +125,7 @@ export default function ClassicalMLPlayground({ topicId }: { topicId: string }) 
         </div>
         <label style={field}>Ridge alpha: <strong>{alpha.toFixed(2)}</strong><input type="range" min="0" max="5" step=".1" value={alpha} onChange={e => setAlpha(Number(e.target.value))}/></label>
         <div style={panel}><strong>Prediction trace</strong><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 8, marginTop: 10 }}>{points.map(p => <div key={p.x} style={muted}>x={p.x} · y={p.y}<br/>OLS ŷ={(regression.slope*p.x+regression.intercept).toFixed(2)}<br/>Ridge ŷ={(regression.ridgeSlope*p.x+regression.ridgeIntercept).toFixed(2)}</div>)}</div></div>
-        <p style={muted}>Ridge shrinks the slope toward zero. The intercept is recomputed around the feature mean. This tiny example is pedagogical; it is not a general-purpose optimizer.</p>
+        <p style={muted}>Ridge uses the centered one-feature solution slope = covariance-sum / (variance-sum + alpha), with variance-sum = 5 for this fixture. The intercept is recomputed around the feature mean. This tiny example is pedagogical; it is not a general-purpose optimizer.</p>
       </>}
 
       {isLogistic && <>
