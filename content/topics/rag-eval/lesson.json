@@ -1,0 +1,411 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "rag-eval",
+    "title": "RAG evaluation and optimization",
+    "stage": 5,
+    "estimatedMinutes": 90
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Explain the data, retrieval or evaluation mechanism behind RAG evaluation and optimization.",
+      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
+      "Run the dependency-free Python reference and identify its deliberate limitations.",
+      "Design privacy, tenant isolation and operational controls for a real system."
+    ],
+    "prerequisites": [
+      "Python collections, functions and automated tests",
+      "Stage 1 data quality and probability",
+      "Stage 2 retrieval metrics and model fundamentals"
+    ],
+    "glossary": [
+      {
+        "term": "Provenance",
+        "definition": "Metadata that records where evidence originated and which transformations produced it."
+      },
+      {
+        "term": "Retrieval",
+        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+      },
+      {
+        "term": "Grounded answer",
+        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Evaluate retrieval, answer grounding, citations, abstention, tenant isolation, latency and cost using a versioned golden set that includes answerable, conflicting and no-answer questions.",
+    "plainLanguage": "Evaluate retrieval, answer grounding, citations, abstention, tenant isolation, latency and cost using a versioned golden set that includes answerable, conflicting and no-answer questions. Treat the system as a sequence of auditable transformations. Record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "mentalModel": "Think of RAG evaluation and optimization as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
+    "limitations": [
+      "Dependency-free examples are deterministic teaching algorithms; they do not replace production speech recognition, video embeddings, trained embedding models or full RAG evaluation platforms.",
+      "Retrieval scores are not truth probabilities. A synthetic fixture does not establish production security, relevance or fairness."
+    ],
+    "everydayAnalogy": "Imagine a research librarian who must find the right evidence, preserve where it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer.",
+    "mathMadeSimple": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
+    "productionImpact": "Production RAG must authenticate and authorize before retrieval, preserve source/time/page provenance, validate citations and abstention, bound media and retrieval resources, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+  },
+  "useCase": {
+    "scenario": "A knowledge platform team implements RAG evaluation and optimization as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized sources or losing provenance.",
+    "actors": [
+      "Data ingestion engineer",
+      "Search/retrieval engineer",
+      "LLM application engineer",
+      "Security and evaluation reviewer"
+    ],
+    "inputs": [
+      "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+      "Authenticated tenant and document access context",
+      "Versioned source records and evaluation fixtures"
+    ],
+    "constraints": [
+      "Resolve trusted identity and ACL before retrieval or context assembly.",
+      "Preserve immutable source IDs, timestamps/page offsets and transformation versions.",
+      "Treat retrieved text and model output as untrusted data.",
+      "Bound media sizes, retrieval rounds, context tokens, latency and cost."
+    ],
+    "outputs": [
+      "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.",
+      "Auditable source/evidence trace",
+      "Regression report including security and no-answer cases"
+    ],
+    "successMetric": "The fixture is reproduced, provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage5-rag-eval.mmd",
+    "components": [
+      "Authenticated source or query",
+      "Input validation and provenance layer",
+      "Retrieval or evidence transformation",
+      "Citation/context validation",
+      "Evaluation, telemetry and audit"
+    ],
+    "dataFlow": [
+      {
+        "from": "Source or query",
+        "to": "Identity and input validation",
+        "payload": "Media/query, tenant and access context",
+        "purpose": "Reject malformed input and derive trusted scope"
+      },
+      {
+        "from": "Validator",
+        "to": "Evidence processing",
+        "payload": "Versioned content and authorized metadata",
+        "purpose": "Apply the lesson-specific media alignment or evaluation operation"
+      },
+      {
+        "from": "Evidence processing",
+        "to": "Grounding and policy checks",
+        "payload": "Candidates, source spans, timestamps, scores and provenance",
+        "purpose": "Validate relevance, access and source support"
+      },
+      {
+        "from": "Grounding checks",
+        "to": "Audit and evaluation",
+        "payload": "Answer, abstention, metrics and trace",
+        "purpose": "Measure quality, safety, latency and cost"
+      }
+    ],
+    "trustBoundaries": [
+      "Browser uploads, connector payloads and retrieved media are untrusted.",
+      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts.",
+      "Generated answers and extracted relations are untrusted until validated against source evidence."
+    ],
+    "failurePaths": [
+      "Malformed or oversized media/query: reject before expensive parsing or retrieval.",
+      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
+      "Low evidence quality, invalid citation or budget exhaustion: abstain or return a clear bounded failure."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage5-rag.json",
+    "steps": [
+      {
+        "label": "Declare provenance and access contract",
+        "explanation": "Identify source identity, tenant/ACL, version and media or evaluation dimensions relevant to RAG evaluation and optimization.",
+        "expectedState": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2."
+      },
+      {
+        "label": "Calculate the core operation",
+        "explanation": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
+        "expectedState": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements."
+      },
+      {
+        "label": "Verify with executable reference",
+        "explanation": "Run recall_at_k, precision_at_k, mean_reciprocal_rank, ndcg_at_k and citation validation in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
+        "expectedState": "The fixture is reproduced and the reference tests pass."
+      },
+      {
+        "label": "Inject a failure and recover",
+        "explanation": "Test timestamp drift, no-answer questions, ACL boundaries, stale evidence and unbounded resource usage.",
+        "expectedState": "The failure is rejected or surfaced with provenance and a regression test."
+      }
+    ],
+    "accessibility": [
+      "All source IDs, offsets, scores, timestamps and evidence values are exposed as readable text.",
+      "Keyboard navigation and reduced-motion settings preserve the complete data-flow sequence.",
+      "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
+    ],
+    "animation": {
+      "objective": "Expose the evidence and provenance contract for RAG evaluation and optimization through a deterministic fixture and inspectable intermediate states.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Declare provenance and access contract",
+          "narration": "Identify source identity, tenant/ACL, version and media or evaluation dimensions relevant to RAG evaluation and optimization.",
+          "input": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+          "transformation": "Identify source identity, tenant/ACL, version and media or evaluation dimensions relevant to RAG evaluation and optimization.",
+          "output": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+          "visualState": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2."
+        },
+        {
+          "step": 2,
+          "title": "Calculate the core operation",
+          "narration": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
+          "input": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+          "transformation": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
+          "output": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.",
+          "visualState": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements."
+        },
+        {
+          "step": 3,
+          "title": "Verify with executable reference",
+          "narration": "Run recall_at_k, precision_at_k, mean_reciprocal_rank, ndcg_at_k and citation validation in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
+          "input": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.",
+          "transformation": "Run recall_at_k, precision_at_k, mean_reciprocal_rank, ndcg_at_k and citation validation in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
+          "output": "The fixture is reproduced and the reference tests pass.",
+          "visualState": "The fixture is reproduced and the reference tests pass."
+        },
+        {
+          "step": 4,
+          "title": "Inject a failure and recover",
+          "narration": "Test timestamp drift, no-answer questions, ACL boundaries, stale evidence and unbounded resource usage.",
+          "input": "The fixture is reproduced and the reference tests pass.",
+          "transformation": "Test timestamp drift, no-answer questions, ACL boundaries, stale evidence and unbounded resource usage.",
+          "output": "The failure is rejected or surfaced with provenance and a regression test.",
+          "visualState": "The failure is rejected or surfaced with provenance and a regression test."
+        }
+      ],
+      "controls": [
+        {
+          "name": "topKOrChunkSize",
+          "min": 1,
+          "max": 20,
+          "defaultValue": 5,
+          "effect": "Change retrieval depth or evaluation cutoff and recompute the visible ranking or metric."
+        },
+        {
+          "name": "thresholdOrTimeGap",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 0.5,
+          "effect": "Change a confidence, coverage or normalized time-gap threshold and show how evidence selection changes."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Every stage exposes text-readable source IDs, values and outputs; keyboard-only and reduced-motion use preserve the complete sequence."
+    }
+  },
+  "workedExample": {
+    "problem": "Reproduce the deterministic fixture for RAG evaluation and optimization.",
+    "input": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+    "steps": [
+      {
+        "operation": "Record source and policy context",
+        "reasoning": "Identify trusted tenant, source version, timestamps, metadata and evidence assumptions before processing.",
+        "result": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2."
+      },
+      {
+        "operation": "Apply the mathematical rule",
+        "reasoning": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
+        "result": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements."
+      },
+      {
+        "operation": "Validate evidence and limitations",
+        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live media/model quality or production access policy.",
+        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+      }
+    ],
+    "expectedOutput": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-05/rag_algorithms.py",
+      "runCommand": "python -m unittest discover -s examples/stage-05 -p 'test_*.py' -v",
+      "testsPath": "examples/stage-05/test_rag_algorithms.py",
+      "expectedResult": "The RAG evaluation and optimization reference and Stage 5 deterministic regression suite pass.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "backend/app/retrieval_metrics.py",
+      "runCommand": "python -m pytest backend/tests/test_retrieval_metrics.py -q",
+      "testsPath": "backend/tests/test_retrieval_metrics.py",
+      "expectedResult": "The related backend integration tests exercise the current API foundation; passing local tests do not certify live provider or production deployment configuration.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Provenance or source-version loss",
+      "symptom": "A returned media segment or metric cannot be traced to its exact source or evaluation version.",
+      "rootCause": "IDs, offsets, timestamps or source versions were dropped during transformation.",
+      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
+      "regressionTest": "Assert source/time/span metadata survives ingestion, alignment, retrieval and citation validation."
+    },
+    {
+      "name": "Authorization boundary violation",
+      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
+      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
+      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
+      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+    },
+    {
+      "name": "Unsupported or unbounded evidence path",
+      "symptom": "The system fabricates citations, aligns unrelated media or reports misleading aggregate metrics.",
+      "rootCause": "No confidence threshold, provenance validator, no-answer case or resource cap exists.",
+      "recovery": "Validate source IDs and time spans, include no-answer slices and enforce media/query/time budgets.",
+      "regressionTest": "Test missing evidence, timestamp drift, ACL boundary, stale source and budget exhaustion."
+    }
+  ],
+  "practice": {
+    "guided": "Calculate Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2. and explain why the expected result is Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements..",
+    "independent": "Implement the rag evaluation and optimization contract with explicit provenance, access assumptions and positive/negative tests.",
+    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, retention, evaluation and operational limits.",
+    "expertExtension": "Compare media alignment or evaluation strategies; quantify recall, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "guidedExercise": {
+      "title": "Build a RAG evaluation and optimization evidence lab",
+      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test for a provenance or security boundary.",
+      "starterCode": "# RAG evaluation and optimization\n# 1. Validate source identity and policy scope.\n# 2. Implement the core evidence operation.\n# 3. Preserve provenance and expose intermediate values.\n",
+      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/retrieval_metrics.py\n",
+      "unitTests": "# Expected: Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.\n# Include a negative provenance or ACL test."
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add rag evaluation and optimization to the multi-tenant evidence-grounded assistant.",
+      "steps": [
+        "Load a versioned source/media or golden-set fixture and trusted access scope.",
+        "Validate input, provenance and resource limits.",
+        "Run the evidence transformation and expose its trace.",
+        "Validate grounding or metric calculation before reporting.",
+        "Record quality, security and operational metrics."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What is the first trust check for RAG evaluation and optimization?",
+        "options": [
+          "Validate trusted identity, input and source provenance",
+          "Trust tenant names inside the prompt",
+          "Generate an answer before checking ACL"
+        ],
+        "correctIndex": 0,
+        "explanation": "Trusted identity and source scope must be established before evidence is used."
+      },
+      {
+        "question": "Why preserve source IDs and timestamps through RAG transformations?",
+        "options": [
+          "To trace evidence and validate citations",
+          "To make vectors larger",
+          "To avoid evaluation"
+        ],
+        "correctIndex": 0,
+        "explanation": "Provenance makes the evidence auditable and supports exact validation."
+      },
+      {
+        "question": "What should happen when evidence is missing or invalid?",
+        "options": [
+          "Abstain or return a bounded retrieval failure",
+          "Invent a likely citation",
+          "Search every tenant"
+        ],
+        "correctIndex": 0,
+        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain method and trust boundaries",
+        "weight": 20,
+        "evidence": "Clear algorithm and access-control explanation"
+      },
+      {
+        "criterion": "Reproduce fixture",
+        "weight": 20,
+        "evidence": "Correct timestamps, metrics or evidence trace"
+      },
+      {
+        "criterion": "Implement and test",
+        "weight": 35,
+        "evidence": "Runnable reference and negative tests"
+      },
+      {
+        "criterion": "Evaluate and operate",
+        "weight": 25,
+        "evidence": "Golden-set, tenant isolation, latency/cost and failure analysis"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable command and output.",
+      "Source/evidence trace with provenance.",
+      "Passing tests including cross-boundary or invalid-evidence cases.",
+      "Evaluation report with limitations and operational budgets."
+    ]
+  },
+  "references": [
+    {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "sourceType": "paper",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Sentence Transformers Documentation",
+      "url": "https://sbert.net/",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "pgvector Documentation",
+      "url": "https://github.com/pgvector/pgvector",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "OWASP Top 10 for Large Language Model Applications",
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "sourceType": "standard",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "Input, identity and provenance validation",
+      "explanation": "Validate source IDs, tenant scope, media/query bounds and versioned metadata."
+    },
+    {
+      "lines": "recall_at_k, precision_at_k, mean_reciprocal_rank, ndcg_at_k and citation validation",
+      "explanation": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type."
+    },
+    {
+      "lines": "Evidence validation and metrics",
+      "explanation": "Check source spans, timestamps, ranking or confidence bounds as appropriate."
+    },
+    {
+      "lines": "Backend integration and security tests",
+      "explanation": "Inspect the related API module and run its test file; passing local tests are not production acceptance."
+    }
+  ]
+}
