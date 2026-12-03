@@ -1,0 +1,7 @@
+flowchart TD
+  X["Parameters and batch"] --> L["Compute objective"]
+  L --> G["Compute gradient"]
+  G --> U["Update parameters"]
+  U --> S{"Stop condition?"}
+  S -->|No| L
+  S -->|Yes| O["Report metrics and stop reason"]
