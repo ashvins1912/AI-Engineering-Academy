@@ -6,6 +6,7 @@ const implementation = readFileSync('examples/stage-01/foundations.py', 'utf8')
 const tests = readFileSync('examples/stage-01/test_foundations.py', 'utf8')
 const interactive = readFileSync('src/components/Stage1MasteryLabs.tsx', 'utf8')
 const app = readFileSync('src/App.tsx', 'utf8')
+const studio = readFileSync('src/components/TopicLearningStudio.tsx', 'utf8')
 const project = readFileSync('examples/stage-01/project_pipeline.py', 'utf8')
 const projectTests = readFileSync('examples/stage-01/test_project_pipeline.py', 'utf8')
 const topics = ['Vectors, matrices and tensor shapes','Probability and statistics','Derivatives and gradients','Optimization foundations','Python for data work','NumPy and Pandas','Data quality and leakage']
