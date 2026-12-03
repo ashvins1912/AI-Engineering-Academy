@@ -36,9 +36,10 @@ import AiToolsProtocolsStudio from './components/AiToolsProtocolsStudio'
 import VisualDeepLearningAtlas from './components/VisualDeepLearningAtlas'
 import AtlasLessonShell from './components/AtlasLessonShell'
 import VisitorCounterWidget from './components/VisitorCounterWidget'
+import LearningProgressDashboard from './components/LearningProgressDashboard'
 import { useSiteVisitors } from './hooks/useSiteVisitors'
 
-type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops'
+type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops' | 'progress'
 type StudioTrack = 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
 type FrontierOpsTab = 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
@@ -49,7 +50,8 @@ const WORKSPACE_NAV_ITEMS: { id: WorkspaceView; label: string }[] = [
   { id: 'vlab', label: 'Virtual Lab' },
   { id: 'studio', label: 'Guided Studio' },
   { id: 'curriculum', label: '12-Stage Path' },
-  { id: 'frontier-ops', label: 'Frontier & Ops' }
+  { id: 'frontier-ops', label: 'Frontier & Ops' },
+  { id: 'progress', label: 'My Progress' }
 ]
 
 const validLessonIds = new Set(
@@ -565,6 +567,8 @@ export default function App() {
           </div>
         )}
 
+        {workspace === 'progress' && <div className="ux-workspace-view"><LearningProgressDashboard onOpenLesson={openAtlasLesson} /></div>}
+
         {/* ================================================================
             WORKSPACE 2: VIRTUAL LAB, LIVE RUN ENV & ALL SIMULATORS WALL
         ================================================================= */}
@@ -795,6 +799,9 @@ export default function App() {
               </button>
               <button type="button" onClick={() => navigateWorkspace('frontier-ops')}>
                 Frontier &amp; Ops
+              </button>
+              <button type="button" onClick={() => navigateWorkspace('progress')}>
+                My Progress
               </button>
             </div>
           </div>
