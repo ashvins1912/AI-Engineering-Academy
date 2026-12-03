@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "calculus",
+    "title": "Derivatives and gradients",
+    "stage": 1,
+    "estimatedMinutes": 55
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Interpret a derivative as local rate of change and slope.",
+      "Compute analytic derivatives and verify them with finite differences.",
+      "Use partial derivatives and the chain rule to explain how gradients flow through a simple computation."
+    ],
+    "prerequisites": [
+      "Functions and coordinate graphs",
+      "Basic algebra and powers"
+    ],
+    "glossary": [
+      {
+        "term": "Derivative",
+        "definition": "The instantaneous rate at which a scalar function changes with its input."
+      },
+      {
+        "term": "Partial derivative",
+        "definition": "The rate of change with respect to one variable while other variables are held fixed."
+      },
+      {
+        "term": "Gradient",
+        "definition": "The vector of partial derivatives that points toward the steepest local increase."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Learning algorithms need to know how a small parameter change affects a loss function. Derivatives provide this local sensitivity.",
+    "plainLanguage": "A derivative tells us how quickly a function changes near a point. If a small increase in a parameter makes the loss rise, the derivative is positive; if it makes loss fall, it is negative. For many parameters, one partial derivative is computed per parameter and collected into a gradient vector.",
+    "mentalModel": "Change one input slightly, observe the change in output, divide by the input change, and take the limit. The chain rule multiplies local sensitivities through composed operations.",
+    "limitations": [
+      "A derivative describes local behavior and does not guarantee a global minimum; non-differentiable points and numerical precision also require care."
+    ],
+    "everydayAnalogy": "A car's speedometer estimates how quickly position changes at this instant. A derivative is the mathematical speedometer for a function, while a gradient gives the direction and rate of change across several controls.",
+    "mathMadeSimple": "For f(w)=(w−3)^2, f'(w)=2(w−3). At w=1, f'(1)=−4. A central difference with epsilon 0.00001 should be close to −4.",
+    "productionImpact": "Gradient checks catch broken custom layers and training code. Tolerances must account for floating-point precision; finite differences are a debugging reference, not the default training algorithm."
+  },
+  "useCase": {
+    "scenario": "An engineer implements a custom loss or neural-network layer and needs to verify that its derivative is correct before training.",
+    "actors": [
+      "Loss function",
+      "Parameter vector",
+      "Gradient checker"
+    ],
+    "inputs": [
+      "Function f(w)=(w−3)^2",
+      "Evaluation point w=1",
+      "Finite-difference epsilon 1e−5"
+    ],
+    "constraints": [
+      "Epsilon must be positive and appropriately scaled.",
+      "Numerical comparisons require a tolerance."
+    ],
+    "outputs": [
+      "Analytic derivative −4",
+      "Numerical derivative approximately −4"
+    ],
+    "successMetric": "Analytic and central-difference derivatives agree within the documented tolerance across multiple test points."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage1-calculus.mmd",
+    "components": [
+      "Scalar function",
+      "Analytic derivative",
+      "Finite-difference probe",
+      "Tolerance assertion"
+    ],
+    "dataFlow": [
+      {
+        "from": "Scalar function",
+        "to": "Analytic derivative",
+        "payload": "f(w)",
+        "purpose": "Differentiate symbolically"
+      },
+      {
+        "from": "Scalar function",
+        "to": "Finite-difference probe",
+        "payload": "f(w+ε), f(w−ε)",
+        "purpose": "Estimate local slope numerically"
+      },
+      {
+        "from": "Analytic derivative",
+        "to": "Tolerance assertion",
+        "payload": "gradient values",
+        "purpose": "Compare independent calculations"
+      }
+    ],
+    "trustBoundaries": [
+      "Raw learner or source data is untrusted until parsed and validated.",
+      "The local learning example does not receive production credentials or external data."
+    ],
+    "failurePaths": [
+      "Sign error: Gradient points in the wrong direction.",
+      "Poor epsilon choice: Finite differences are noisy or biased.",
+      "Nondifferentiable point: The derivative comparison fails at a kink."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage1-foundations.json",
+    "steps": [
+      {
+        "label": "Choose a point",
+        "explanation": "Evaluate f(w) at w=1.",
+        "expectedState": "f(1)=4"
+      },
+      {
+        "label": "Derive local sensitivity",
+        "explanation": "Differentiate the square expression.",
+        "expectedState": "f'(w)=2(w−3)"
+      },
+      {
+        "label": "Verify numerically",
+        "explanation": "Probe on both sides of the point.",
+        "expectedState": "[f(1+ε)−f(1−ε)]/(2ε)≈−4"
+      }
+    ],
+    "accessibility": [
+      "Every step has an equivalent text explanation and inspectable input/output values.",
+      "Keyboard navigation and reduced-motion presentation must preserve the same sequence."
+    ],
+    "animation": {
+      "objective": "Explore derivatives and gradients using the same deterministic fixture as the code exercise.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Choose a point",
+          "narration": "Evaluate f(w) at w=1.",
+          "input": "f(1)=4",
+          "transformation": "Evaluate f(w) at w=1.",
+          "output": "f(1)=4",
+          "visualState": "f(1)=4"
+        },
+        {
+          "step": 2,
+          "title": "Derive local sensitivity",
+          "narration": "Differentiate the square expression.",
+          "input": "f(1)=4",
+          "transformation": "Differentiate the square expression.",
+          "output": "f'(w)=2(w−3)",
+          "visualState": "f'(w)=2(w−3)"
+        },
+        {
+          "step": 3,
+          "title": "Verify numerically",
+          "narration": "Probe on both sides of the point.",
+          "input": "f'(w)=2(w−3)",
+          "transformation": "Probe on both sides of the point.",
+          "output": "[f(1+ε)−f(1−ε)]/(2ε)≈−4",
+          "visualState": "[f(1+ε)−f(1−ε)]/(2ε)≈−4"
+        }
+      ],
+      "controls": [
+        {
+          "name": "epsilon",
+          "min": 0.000001,
+          "max": 0.1,
+          "defaultValue": 0.00001,
+          "effect": "Changing epsilon trades truncation error against floating-point cancellation."
+        },
+        {
+          "name": "evaluationPoint",
+          "min": -2,
+          "max": 8,
+          "defaultValue": 1,
+          "effect": "Moving the point changes the local slope according to the derivative."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Each animation step exposes its input, transformation and output as text. Keyboard controls and reduced-motion mode preserve the complete numerical sequence without relying on movement or color."
+    }
+  },
+  "workedExample": {
+    "problem": "Differentiate a quadratic and verify the slope numerically.",
+    "input": "f(w)=(w−3)^2 at w=1",
+    "steps": [
+      {
+        "operation": "Apply the power and chain rules",
+        "reasoning": "Differentiate the outer square and inner linear expression.",
+        "result": "f'(w)=2(w−3)"
+      },
+      {
+        "operation": "Evaluate the derivative",
+        "reasoning": "Substitute w=1.",
+        "result": "f'(1)=2(−2)=−4"
+      }
+    ],
+    "expectedOutput": "The local slope is −4; a central finite difference approaches the same value."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-01/foundations.py",
+      "runCommand": "python examples/stage-01/foundations.py calculus",
+      "testsPath": "examples/stage-01/test_foundations.py",
+      "expectedResult": "Analytic and central-difference derivatives agree within the documented tolerance across multiple test points.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-01/project_pipeline.py",
+      "runCommand": "python examples/stage-01/project_pipeline.py --input examples/stage-01/fixtures/tabular_project.csv --output build/stage-01/calculus-pipeline.json --cutoff 2025-01-01",
+      "testsPath": "examples/stage-01/test_project_pipeline.py",
+      "expectedResult": "The integrated Stage 1 pipeline runs locally with deterministic input, validated transformations and regression tests. This is a production-shaped teaching project, not a deployed production service.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Sign error",
+      "symptom": "Gradient points in the wrong direction.",
+      "rootCause": "Subtraction order or chain-rule sign is incorrect.",
+      "recovery": "Compare against a hand-derived derivative at a simple point.",
+      "regressionTest": "Test a quadratic at points on both sides of its minimum."
+    },
+    {
+      "name": "Poor epsilon choice",
+      "symptom": "Finite differences are noisy or biased.",
+      "rootCause": "Epsilon is too large or too close to machine precision.",
+      "recovery": "Sweep several epsilon values and inspect error.",
+      "regressionTest": "Test a known smooth function over a range of epsilon values."
+    },
+    {
+      "name": "Nondifferentiable point",
+      "symptom": "The derivative comparison fails at a kink.",
+      "rootCause": "The classical derivative does not exist at the selected point.",
+      "recovery": "Identify the discontinuity in slope and use a suitable subgradient or avoid the point.",
+      "regressionTest": "Test absolute value at zero separately from smooth points."
+    }
+  ],
+  "practice": {
+    "guided": "Differentiate a linear, quadratic and cubic function.",
+    "independent": "Implement forward and central finite differences.",
+    "realWorld": "Verify a two-variable gradient with coordinate-wise perturbations.",
+    "expertExtension": "Investigate nondifferentiable points and finite-precision error.",
+    "guidedExercise": {
+      "title": "Implement derivatives and gradients",
+      "instructions": "Complete the starter task for derivatives and gradients. Preserve the input contract, calculate intermediate values, and make the assertions pass. Explain why the expected result is correct.",
+      "starterCode": "# TODO: implement calculus\n# Use the deterministic fixture and validate inputs before computing.\n",
+      "solutionCode": "# Reference solution is implemented in examples/stage-01/foundations.py\n# Run: python examples/stage-01/foundations.py calculus\n",
+      "unitTests": "assert abs(central_difference(lambda x:x*x,3.0,1e-5)-6.0) < 1e-6"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add a gradient-check utility to a small neural-network training exercise.",
+      "steps": [
+        "Add a gradient-check utility to a small neural-network training exercise.",
+        "Record analytic versus numerical gradients for multiple parameters.",
+        "Fail the build if a custom gradient exceeds tolerance."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "Why use central differences for a numerical derivative?",
+        "options": [
+          "It removes the need for function evaluations",
+          "It uses values on both sides and usually reduces first-order truncation error",
+          "It always returns an exact derivative",
+          "It works at every discontinuity"
+        ],
+        "correctIndex": 1,
+        "explanation": "Central differences use symmetric probes around the point and are generally more accurate than a forward difference for smooth functions at a similar step size."
+      },
+      {
+        "question": "Which failure mode is most important to test when implementing derivatives and gradients?",
+        "options": [
+          "Ignore the error and continue",
+          "Create a named negative test for the failure and verify recovery",
+          "Increase the number of comments",
+          "Only test a happy-path example"
+        ],
+        "correctIndex": 0,
+        "explanation": "Subtraction order or chain-rule sign is incorrect. The implementation should reproduce the symptom, apply a documented recovery and keep a regression test."
+      },
+      {
+        "question": "How should an engineer prove a derivatives and gradients implementation is reliable?",
+        "options": [
+          "Compare against a deterministic fixture and test edge cases",
+          "Trust the visual output without checking values",
+          "Use a single manual run",
+          "Skip versioning the input data"
+        ],
+        "correctIndex": 0,
+        "explanation": "Independent correctness evidence combines deterministic fixtures, automated tests, edge cases and documented assumptions."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain the concept and its assumptions",
+        "weight": 20,
+        "evidence": "Closed-book explanation with correct vocabulary and limitations"
+      },
+      {
+        "criterion": "Reproduce the worked calculation",
+        "weight": 20,
+        "evidence": "Correct intermediate values and expected output"
+      },
+      {
+        "criterion": "Implement and test the operation",
+        "weight": 35,
+        "evidence": "Runnable code and passing positive/negative tests"
+      },
+      {
+        "criterion": "Diagnose a realistic failure",
+        "weight": 25,
+        "evidence": "Root cause, recovery and regression test"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable implementation with passing positive and negative tests.",
+      "Worked-example derivation, failure diagnosis and a short architecture explanation."
+    ]
+  },
+  "references": [
+    {
+      "title": "SciPy optimization tutorial",
+      "url": "https://docs.scipy.org/doc/scipy/tutorial/optimize.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Deep Learning — Numerical Computation",
+      "url": "https://www.deeplearningbook.org/contents/numerical.html",
+      "sourceType": "book",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "f(w) = (w - 3) ** 2",
+      "explanation": "Define a smooth objective whose derivative can be derived exactly."
+    },
+    {
+      "lines": "gradient(w) = 2 * (w - 3)",
+      "explanation": "Apply the chain rule to compute the local rate of change."
+    },
+    {
+      "lines": "(f(w + ε) - f(w - ε)) / (2ε)",
+      "explanation": "Estimate the same slope independently and compare within tolerance."
+    }
+  ]
+}
