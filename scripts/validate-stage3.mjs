@@ -15,7 +15,7 @@ const studio = readFileSync('src/components/TopicLearningStudio.tsx', 'utf8')
 const topics = ['perceptron','forward','backprop','optimizers','cnn','sequence','training']
 for (const id of topics) {
   if (!labs.includes(`## ${id} —`)) throw new Error(`Missing Stage 3 individual lab: ${id}`)
-  if (!component.includes(`id:'${id}'`)) throw new Error(`Missing Stage 3 interactive gate: ${id}`)
+  if (!new RegExp(`id\\s*:\\s*'${id}'`).test(component)) throw new Error(`Missing Stage 3 interactive gate: ${id}`)
 }
 for (const section of ['**Worked example:**','**Animation storyboard:**','**Implementation:**','**Failure lab:**','**Mastery gate:**']) {
   if (guide.split(section).length - 1 < 7) throw new Error(`Expected seven Stage 3 guide sections: ${section}`)
