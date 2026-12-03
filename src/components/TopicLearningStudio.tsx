@@ -75,6 +75,17 @@ export default function TopicLearningStudio({ lesson }: Props) {
   const activeNodeId = workflowDiagram.nodeIds[Math.min(step, workflowDiagram.nodeIds.length - 1)]
 
   const current = steps[step]
+  const stepExplanation = useMemo(() => {
+    const exercise = lesson.exercises.length
+      ? lesson.exercises[Math.max(0, (step - 3) % lesson.exercises.length)]
+      : 'Explain the operation, its assumptions and one failure mode.'
+    if (step === 0) return `Concept and assumptions: ${lesson.intuition} Prerequisites: ${lesson.prerequisites.join('; ')}.`
+    if (step === 1) return `Data flow: ${lesson.workflow[step] ?? current} The worked example for this topic is: ${lesson.workedExample}`
+    if (step === 2) return `Worked example: ${lesson.workedExample}`
+    if (step === steps.length - 1) return `Production guidance: ${lesson.productionNote}`
+    if (step === 3) return `Builder approach: ${lesson.lab}. Current operation: ${current}`
+    return `Practice and verify: ${exercise}`
+  }, [lesson, step, steps.length, current])
   const nextIndex = Math.min(step + 1, steps.length - 1)
   const options = useMemo(() => {
     const candidates = [nextIndex, Math.max(0, step - 1), steps.length - 1]
@@ -179,7 +190,7 @@ export default function TopicLearningStudio({ lesson }: Props) {
       </div>
 
       <div className="topic-studio-scenario">
-        <label htmlFor="topic-studio-scenario">Experiment scenario / worked-example input</label>
+        <label htmlFor="topic-studio-scenario">Scenario notes / experiment hypothesis</label>
         <textarea
           id="topic-studio-scenario"
           value={scenario}
@@ -190,7 +201,7 @@ export default function TopicLearningStudio({ lesson }: Props) {
           }}
           rows={3}
         />
-        <small>Trace your custom input through the live animated DFD and inspect each transformation below.</small>
+        <small>Record a hypothesis or edge case here. This notes field does not execute code; use the topic playground controls below to change computed algorithm inputs where supported.</small>
       </div>
 
       <div className="topic-studio-visual" aria-live="polite">
@@ -231,11 +242,7 @@ export default function TopicLearningStudio({ lesson }: Props) {
             <div>
               <small>HOW IT WORKS AT THIS STEP</small>
               <p>
-                {step === 0
-                  ? 'Validates inputs, assumptions, and trust boundaries before processing begins.'
-                  : step === steps.length - 1
-                    ? 'Verifies output quality, safety invariants, and measurable evidence before release.'
-                    : 'Transforms intermediate state cleanly and prepares verified inputs for the next node in the DFD.'}
+                {stepExplanation}
               </p>
             </div>
             <div>
