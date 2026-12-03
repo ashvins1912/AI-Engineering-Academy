@@ -166,7 +166,8 @@
           "narration": "KV bytes=2×L×S×n_kv×d_head×bytes×batch. Weight bytes≈parameter_count×bytes_per_parameter. Memory estimates are lower-bound planning aids; measure real peak allocation and p50/p95 latency under representative concurrency.",
           "transformation": "KV bytes=2×L×S×n_kv×d_head×bytes×batch. Weight bytes≈parameter_count×bytes_per_parameter. Memory estimates are lower-bound planning aids; measure real peak allocation and p50/p95 latency under representative concurrency.",
           "output": "KV cache≈256 MiB for K and V alone. Actual peak memory is higher after weights, activations, workspace and allocator overhead.",
-          "visualState": "KV cache≈256 MiB for K and V alone. Actual peak memory is higher after weights, activations, workspace and allocator overhead."
+          "visualState": "KV cache≈256 MiB for K and V alone. Actual peak memory is higher after weights, activations, workspace and allocator overhead.",
+          "input": "layers=32, context=2048, KV heads=8, head dim=128, bytes/value=2, batch=1"
         },
         {
           "step": 3,
@@ -174,7 +175,8 @@
           "narration": "Run kv_cache_bytes and estimate_inference_memory from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
           "transformation": "Run kv_cache_bytes and estimate_inference_memory from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
           "output": "The numerical fixture matches and the tests pass.",
-          "visualState": "The numerical fixture matches and the tests pass."
+          "visualState": "The numerical fixture matches and the tests pass.",
+          "input": "KV cache≈256 MiB for K and V alone. Actual peak memory is higher after weights, activations, workspace and allocator overhead."
         },
         {
           "step": 4,
@@ -182,7 +184,8 @@
           "narration": "Ignoring KV cache, multiplying context/batch incorrectly, assuming parameter precision equals all runtime precision, unbounded generation and missing cancellation or overload controls.",
           "transformation": "Ignoring KV cache, multiplying context/batch incorrectly, assuming parameter precision equals all runtime precision, unbounded generation and missing cancellation or overload controls.",
           "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
-          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "input": "The numerical fixture matches and the tests pass."
         }
       ],
       "controls": [
