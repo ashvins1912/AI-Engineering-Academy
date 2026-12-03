@@ -166,7 +166,8 @@
           "narration": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
           "transformation": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
           "output": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%.",
-          "visualState": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%."
+          "visualState": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%.",
+          "input": "adapt a 4096×4096 weight matrix with LoRA rank r=8"
         },
         {
           "step": 3,
@@ -174,7 +175,8 @@
           "narration": "Run lora_parameter_count from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
           "transformation": "Run lora_parameter_count from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
           "output": "The numerical fixture matches and the tests pass.",
-          "visualState": "The numerical fixture matches and the tests pass."
+          "visualState": "The numerical fixture matches and the tests pass.",
+          "input": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%."
         },
         {
           "step": 4,
@@ -182,7 +184,8 @@
           "narration": "Train/eval duplicate leakage, license or privacy mismatch, adapter/base-model version mismatch, prompt-format drift and assuming low-rank adapters remove all GPU memory needs.",
           "transformation": "Train/eval duplicate leakage, license or privacy mismatch, adapter/base-model version mismatch, prompt-format drift and assuming low-rank adapters remove all GPU memory needs.",
           "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
-          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "input": "The numerical fixture matches and the tests pass."
         }
       ],
       "controls": [
