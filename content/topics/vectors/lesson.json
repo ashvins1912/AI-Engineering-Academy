@@ -1,0 +1,358 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "vectors",
+    "title": "Vectors, matrices and tensor shapes",
+    "stage": 1,
+    "estimatedMinutes": 45
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Calculate dot products and small matrix products by hand and in Python.",
+      "Predict tensor shapes before executing an operation and explain every axis.",
+      "Detect invalid dimensions, broadcasting mistakes and accidental transposes."
+    ],
+    "prerequisites": [
+      "Python lists and numeric types",
+      "Basic arithmetic and coordinate pairs"
+    ],
+    "glossary": [
+      {
+        "term": "Vector",
+        "definition": "An ordered collection of numeric components with a defined length and coordinate meaning."
+      },
+      {
+        "term": "Matrix",
+        "definition": "A two-dimensional array that can represent data or a linear transformation."
+      },
+      {
+        "term": "Tensor shape",
+        "definition": "The ordered sizes of an array's axes, such as batch, sequence and feature dimensions."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "AI models repeatedly transform batches of feature vectors. Shape mistakes can silently mix axes or cause matrix operations to fail.",
+    "plainLanguage": "A vector is a list of numbers with an order. A matrix is a grid of numbers that transforms vectors. A tensor is the same idea extended to more axes. In AI code, each axis has a job: examples, tokens, image height, image width or features. Write down those meanings before multiplying arrays.",
+    "mentalModel": "Read shapes as contracts. Matrix multiplication consumes the inner dimensions and preserves the outer dimensions; a dot product multiplies matching coordinates and adds them.",
+    "limitations": [
+      "Shape compatibility does not prove that axes have the intended semantic meaning; two wrongly ordered axes can still multiply successfully."
+    ],
+    "everydayAnalogy": "Think of a matrix as a machine with one input socket for each feature and one output socket for each result. The number of input sockets must match the vector length, while the number of output sockets determines the result length.",
+    "mathMadeSimple": "For A=[[1,2],[3,4]] and x=[2,1], Ax=[1×2+2×1, 3×2+4×1]=[4,10]. The shapes are (2,2)×(2,)→(2,).",
+    "productionImpact": "Shape assertions at model boundaries prevent silent broadcasting and expensive runtime failures. The integrated pipeline demonstrates typed, reproducible transformations; it is a local teaching project, not a deployed service."
+  },
+  "useCase": {
+    "scenario": "A tabular classifier receives a batch of two records with two numeric features and applies a 2×2 weight matrix.",
+    "actors": [
+      "Data loader",
+      "Feature transformation",
+      "Model layer"
+    ],
+    "inputs": [
+      "Matrix A=[[1,2],[3,4]]",
+      "Feature vector x=[2,1]"
+    ],
+    "constraints": [
+      "The inner dimensions must match.",
+      "Each axis must retain its documented meaning."
+    ],
+    "outputs": [
+      "Transformed vector [4,10]",
+      "Output shape (2,)"
+    ],
+    "successMetric": "All expected values and output shapes match the deterministic fixture."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage1-vectors.mmd",
+    "components": [
+      "Feature batch",
+      "Weight matrix",
+      "Checked matrix multiplication",
+      "Output tensor"
+    ],
+    "dataFlow": [
+      {
+        "from": "Feature batch",
+        "to": "Weight matrix",
+        "payload": "shape=(2,)",
+        "purpose": "Provide ordered input features"
+      },
+      {
+        "from": "Weight matrix",
+        "to": "Checked matrix multiplication",
+        "payload": "shape=(2,2)",
+        "purpose": "Apply the learned linear transform"
+      },
+      {
+        "from": "Checked matrix multiplication",
+        "to": "Output tensor",
+        "payload": "values=[4,10]",
+        "purpose": "Produce two output features"
+      }
+    ],
+    "trustBoundaries": [
+      "Raw learner or source data is untrusted until parsed and validated.",
+      "The local learning example does not receive production credentials or external data."
+    ],
+    "failurePaths": [
+      "Inner-dimension mismatch: Matrix multiplication raises a shape error.",
+      "Accidental transpose: The operation runs but output meaning is wrong.",
+      "Invalid broadcasting: A result has an unexpected repeated or expanded dimension."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage1-foundations.json",
+    "steps": [
+      {
+        "label": "Read the shapes",
+        "explanation": "The matrix has two rows and two columns; the vector has two features.",
+        "expectedState": "A=(2,2), x=(2,)"
+      },
+      {
+        "label": "Multiply and accumulate",
+        "explanation": "Each matrix row is dotted with the input vector.",
+        "expectedState": "row 1: 1×2+2×1=4; row 2: 3×2+4×1=10"
+      },
+      {
+        "label": "Verify the output contract",
+        "explanation": "The result has one value per matrix row.",
+        "expectedState": "y=[4,10], shape=(2,)"
+      }
+    ],
+    "accessibility": [
+      "Every step has an equivalent text explanation and inspectable input/output values.",
+      "Keyboard navigation and reduced-motion presentation must preserve the same sequence."
+    ],
+    "animation": {
+      "objective": "Explore vectors, matrices and tensor shapes using the same deterministic fixture as the code exercise.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Read the shapes",
+          "narration": "The matrix has two rows and two columns; the vector has two features.",
+          "input": "A=(2,2), x=(2,)",
+          "transformation": "The matrix has two rows and two columns; the vector has two features.",
+          "output": "A=(2,2), x=(2,)",
+          "visualState": "A=(2,2), x=(2,)"
+        },
+        {
+          "step": 2,
+          "title": "Multiply and accumulate",
+          "narration": "Each matrix row is dotted with the input vector.",
+          "input": "A=(2,2), x=(2,)",
+          "transformation": "Each matrix row is dotted with the input vector.",
+          "output": "row 1: 1×2+2×1=4; row 2: 3×2+4×1=10",
+          "visualState": "row 1: 1×2+2×1=4; row 2: 3×2+4×1=10"
+        },
+        {
+          "step": 3,
+          "title": "Verify the output contract",
+          "narration": "The result has one value per matrix row.",
+          "input": "row 1: 1×2+2×1=4; row 2: 3×2+4×1=10",
+          "transformation": "The result has one value per matrix row.",
+          "output": "y=[4,10], shape=(2,)",
+          "visualState": "y=[4,10], shape=(2,)"
+        }
+      ],
+      "controls": [
+        {
+          "name": "featureValue",
+          "min": -5,
+          "max": 5,
+          "defaultValue": 2,
+          "effect": "Changing an input feature changes each row's dot product."
+        },
+        {
+          "name": "matrixWeight",
+          "min": -3,
+          "max": 3,
+          "defaultValue": 1,
+          "effect": "Changing a matrix coefficient changes the corresponding weighted contribution."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Each animation step exposes its input, transformation and output as text. Keyboard controls and reduced-motion mode preserve the complete numerical sequence without relying on movement or color."
+    }
+  },
+  "workedExample": {
+    "problem": "Apply a small linear transformation to one feature vector.",
+    "input": "A=[[1,2],[3,4]], x=[2,1]",
+    "steps": [
+      {
+        "operation": "First row dot product",
+        "reasoning": "Multiply matching coordinates and add.",
+        "result": "1×2+2×1=4"
+      },
+      {
+        "operation": "Second row dot product",
+        "reasoning": "Repeat for the second matrix row.",
+        "result": "3×2+4×1=10"
+      }
+    ],
+    "expectedOutput": "Ax=[4,10] with output shape (2,)."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-01/foundations.py",
+      "runCommand": "python examples/stage-01/foundations.py vectors",
+      "testsPath": "examples/stage-01/test_foundations.py",
+      "expectedResult": "All expected values and output shapes match the deterministic fixture.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-01/project_pipeline.py",
+      "runCommand": "python examples/stage-01/project_pipeline.py --input examples/stage-01/fixtures/tabular_project.csv --output build/stage-01/vectors-pipeline.json --cutoff 2025-01-01",
+      "testsPath": "examples/stage-01/test_project_pipeline.py",
+      "expectedResult": "The integrated Stage 1 pipeline runs locally with deterministic input, validated transformations and regression tests. This is a production-shaped teaching project, not a deployed production service.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Inner-dimension mismatch",
+      "symptom": "Matrix multiplication raises a shape error.",
+      "rootCause": "The number of columns in the left matrix differs from the number of rows in the right matrix.",
+      "recovery": "Assert inner dimensions before multiplication and show both shapes in the error.",
+      "regressionTest": "Test a 2×3 matrix multiplied by a 2×2 matrix."
+    },
+    {
+      "name": "Accidental transpose",
+      "symptom": "The operation runs but output meaning is wrong.",
+      "rootCause": "A feature axis was confused with the batch or output axis.",
+      "recovery": "Name axes and assert the complete expected output shape.",
+      "regressionTest": "Test a fixture where transposing changes the output shape."
+    },
+    {
+      "name": "Invalid broadcasting",
+      "symptom": "A result has an unexpected repeated or expanded dimension.",
+      "rootCause": "Broadcasting aligns axes from the right and a singleton dimension was unintended.",
+      "recovery": "Inspect each aligned dimension and use explicit reshape only when semantically correct.",
+      "regressionTest": "Test compatible and incompatible broadcast shapes."
+    }
+  ],
+  "practice": {
+    "guided": "Calculate a 3×2 matrix times a length-2 vector by hand.",
+    "independent": "Implement checked dot and matrix multiplication without NumPy.",
+    "realWorld": "Trace batch, sequence and feature dimensions through a tiny model.",
+    "expertExtension": "Extend the implementation to batched matrix multiplication and compare memory layouts.",
+    "guidedExercise": {
+      "title": "Implement vectors, matrices and tensor shapes",
+      "instructions": "Complete the starter task for vectors, matrices and tensor shapes. Preserve the input contract, calculate intermediate values, and make the assertions pass. Explain why the expected result is correct.",
+      "starterCode": "# TODO: implement vectors\n# Use the deterministic fixture and validate inputs before computing.\n",
+      "solutionCode": "# Reference solution is implemented in examples/stage-01/foundations.py\n# Run: python examples/stage-01/foundations.py vectors\n",
+      "unitTests": "assert matvec([[2,0],[1,3]],[4,2]) == [8,10]"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add a shape-checking layer to the Stage 1 tabular pipeline.",
+      "steps": [
+        "Add a shape-checking layer to the Stage 1 tabular pipeline.",
+        "Document every feature and batch axis in the pipeline.",
+        "Add a negative test for a transposed or mismatched matrix."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What determines the output length of A @ x?",
+        "options": [
+          "The number of rows in A",
+          "The number of columns in x only",
+          "The sum of all dimensions",
+          "The number of elements in A"
+        ],
+        "correctIndex": 0,
+        "explanation": "Each row of A produces one dot product, so the output length equals the number of rows."
+      },
+      {
+        "question": "Which failure mode is most important to test when implementing vectors, matrices and tensor shapes?",
+        "options": [
+          "Ignore the error and continue",
+          "Create a named negative test for the failure and verify recovery",
+          "Increase the number of comments",
+          "Only test a happy-path example"
+        ],
+        "correctIndex": 0,
+        "explanation": "The number of columns in the left matrix differs from the number of rows in the right matrix. The implementation should reproduce the symptom, apply a documented recovery and keep a regression test."
+      },
+      {
+        "question": "How should an engineer prove a vectors, matrices and tensor shapes implementation is reliable?",
+        "options": [
+          "Compare against a deterministic fixture and test edge cases",
+          "Trust the visual output without checking values",
+          "Use a single manual run",
+          "Skip versioning the input data"
+        ],
+        "correctIndex": 0,
+        "explanation": "Independent correctness evidence combines deterministic fixtures, automated tests, edge cases and documented assumptions."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain the concept and its assumptions",
+        "weight": 20,
+        "evidence": "Closed-book explanation with correct vocabulary and limitations"
+      },
+      {
+        "criterion": "Reproduce the worked calculation",
+        "weight": 20,
+        "evidence": "Correct intermediate values and expected output"
+      },
+      {
+        "criterion": "Implement and test the operation",
+        "weight": 35,
+        "evidence": "Runnable code and passing positive/negative tests"
+      },
+      {
+        "criterion": "Diagnose a realistic failure",
+        "weight": 25,
+        "evidence": "Root cause, recovery and regression test"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable implementation with passing positive and negative tests.",
+      "Worked-example derivation, failure diagnosis and a short architecture explanation."
+    ]
+  },
+  "references": [
+    {
+      "title": "NumPy quickstart",
+      "url": "https://numpy.org/doc/stable/user/quickstart.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Linear algebra foundations",
+      "url": "https://www.deeplearningbook.org/contents/linear_algebra.html",
+      "sourceType": "book",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "A.shape and x.shape",
+      "explanation": "Inspect dimensions before computing. The dimensions are a contract between adjacent operations."
+    },
+    {
+      "lines": "sum(A[i][j] * x[j] for j in range(n))",
+      "explanation": "Each output coordinate is a dot product between one matrix row and the input vector."
+    },
+    {
+      "lines": "assert len(result) == rows",
+      "explanation": "Validate the output shape so a later layer cannot silently receive the wrong axis layout."
+    }
+  ]
+}
