@@ -25,7 +25,8 @@
     "validate:stage5": "node scripts/validate-stage5.mjs",
     "audit:topic-coverage": "node scripts/audit-topic-coverage.mjs",
     "validate:code-run-playground": "node scripts/validate-code-run-playground.mjs",
-    "validate:learner-state": "node scripts/validate-learner-state.mjs"
+    "validate:learner-state": "node scripts/validate-learner-state.mjs",
+    "report:topic-readiness": "node scripts/generate-topic-readiness-report.mjs"
   },
   "dependencies": {
     "@types/express": "^5.0.6",
