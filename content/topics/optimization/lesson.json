@@ -1,0 +1,362 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "optimization",
+    "title": "Optimization foundations",
+    "stage": 1,
+    "estimatedMinutes": 60
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Explain the objective function, parameter, gradient and learning rate.",
+      "Perform a gradient-descent update and predict its effect on loss.",
+      "Diagnose divergence, slow convergence, poor conditioning and invalid stop conditions."
+    ],
+    "prerequisites": [
+      "Derivatives and gradients",
+      "Vectors and basic Python loops"
+    ],
+    "glossary": [
+      {
+        "term": "Objective function",
+        "definition": "A scalar quantity that an optimization algorithm attempts to minimize or maximize."
+      },
+      {
+        "term": "Learning rate",
+        "definition": "A scale factor controlling the size of each parameter update."
+      },
+      {
+        "term": "Conditioning",
+        "definition": "How sensitive an optimization problem is to changes in its inputs or parameters."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Training a model requires repeatedly changing parameters to reduce an objective while avoiding unstable or wasteful updates.",
+    "plainLanguage": "Optimization is a controlled search for parameter values that make a chosen loss smaller. Gradient descent measures the local slope and steps in the opposite direction. A step that is too small wastes time; a step that is too large can jump past the useful region or diverge.",
+    "mentalModel": "Compute loss, compute gradient, update parameters, measure again, and stop only when a defined condition or budget is reached.",
+    "limitations": [
+      "A decreasing training loss does not guarantee generalization, and non-convex objectives may contain saddle points or many local minima."
+    ],
+    "everydayAnalogy": "Walking downhill in fog resembles gradient descent. The slope tells you which direction goes down locally, while step size determines whether you make steady progress or leap past the valley.",
+    "mathMadeSimple": "For L(w)=mean((wx−y)^2), x=[1,2,3], y=[2,4,6], w=0, the gradient is −2·mean(xy)=−18.6667. With η=0.1, w becomes about 1.8667.",
+    "productionImpact": "Training jobs should log loss, gradient norm, learning rate, step count, elapsed time and stop reason. Detect non-finite values and save reproducible configuration and checkpoints."
+  },
+  "useCase": {
+    "scenario": "A learner trains a one-parameter linear model and compares stable, slow and divergent learning-rate settings.",
+    "actors": [
+      "Training data",
+      "Loss function",
+      "Optimizer",
+      "Training monitor"
+    ],
+    "inputs": [
+      "Features [1,2,3]",
+      "Targets [2,4,6]",
+      "Initial weight 0",
+      "Learning rate 0.1"
+    ],
+    "constraints": [
+      "The learning rate must be positive and finite.",
+      "The run must have a maximum step budget and detect non-finite loss."
+    ],
+    "outputs": [
+      "Updated parameter values",
+      "Loss and gradient trace",
+      "Explicit stop reason"
+    ],
+    "successMetric": "A stable configuration reduces loss and approaches the optimum; an unstable run is detected rather than marked successful."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage1-optimization.mmd",
+    "components": [
+      "Parameter initialization",
+      "Loss and gradient calculation",
+      "Optimizer update",
+      "Convergence monitor"
+    ],
+    "dataFlow": [
+      {
+        "from": "Training batch",
+        "to": "Loss and gradient calculation",
+        "payload": "x and y",
+        "purpose": "Evaluate model error"
+      },
+      {
+        "from": "Loss and gradient calculation",
+        "to": "Optimizer update",
+        "payload": "gradient",
+        "purpose": "Move opposite the gradient"
+      },
+      {
+        "from": "Optimizer update",
+        "to": "Convergence monitor",
+        "payload": "new parameters and loss",
+        "purpose": "Check finite values, progress and budget"
+      }
+    ],
+    "trustBoundaries": [
+      "Raw learner or source data is untrusted until parsed and validated.",
+      "The local learning example does not receive production credentials or external data."
+    ],
+    "failurePaths": [
+      "Learning-rate divergence: Loss increases or becomes non-finite.",
+      "Wrong gradient sign: The optimizer consistently moves uphill.",
+      "False convergence: Training stops while loss is still changing or NaN."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage1-foundations.json",
+    "steps": [
+      {
+        "label": "Measure the current loss",
+        "explanation": "Evaluate the objective at w=0.",
+        "expectedState": "L(w) is finite and positive"
+      },
+      {
+        "label": "Compute the gradient",
+        "explanation": "Use the training examples to calculate dL/dw.",
+        "expectedState": "gradient≈−18.6667"
+      },
+      {
+        "label": "Update and re-evaluate",
+        "explanation": "Apply w←w−η·gradient.",
+        "expectedState": "w≈1.8667; loss decreases"
+      }
+    ],
+    "accessibility": [
+      "Every step has an equivalent text explanation and inspectable input/output values.",
+      "Keyboard navigation and reduced-motion presentation must preserve the same sequence."
+    ],
+    "animation": {
+      "objective": "Explore optimization foundations using the same deterministic fixture as the code exercise.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Measure the current loss",
+          "narration": "Evaluate the objective at w=0.",
+          "input": "L(w) is finite and positive",
+          "transformation": "Evaluate the objective at w=0.",
+          "output": "L(w) is finite and positive",
+          "visualState": "L(w) is finite and positive"
+        },
+        {
+          "step": 2,
+          "title": "Compute the gradient",
+          "narration": "Use the training examples to calculate dL/dw.",
+          "input": "L(w) is finite and positive",
+          "transformation": "Use the training examples to calculate dL/dw.",
+          "output": "gradient≈−18.6667",
+          "visualState": "gradient≈−18.6667"
+        },
+        {
+          "step": 3,
+          "title": "Update and re-evaluate",
+          "narration": "Apply w←w−η·gradient.",
+          "input": "gradient≈−18.6667",
+          "transformation": "Apply w←w−η·gradient.",
+          "output": "w≈1.8667; loss decreases",
+          "visualState": "w≈1.8667; loss decreases"
+        }
+      ],
+      "controls": [
+        {
+          "name": "learningRate",
+          "min": 0.001,
+          "max": 1,
+          "defaultValue": 0.1,
+          "effect": "Changing the step size changes convergence speed and stability."
+        },
+        {
+          "name": "iterations",
+          "min": 1,
+          "max": 30,
+          "defaultValue": 8,
+          "effect": "More iterations allow further updates but do not guarantee convergence."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Each animation step exposes its input, transformation and output as text. Keyboard controls and reduced-motion mode preserve the complete numerical sequence without relying on movement or color."
+    }
+  },
+  "workedExample": {
+    "problem": "Perform one gradient-descent update for a one-weight linear model.",
+    "input": "x=[1,2,3], y=[2,4,6], w=0, η=0.1",
+    "steps": [
+      {
+        "operation": "Calculate the gradient",
+        "reasoning": "Use mean squared error and differentiate with respect to w.",
+        "result": "gradient≈−18.6667"
+      },
+      {
+        "operation": "Update the parameter",
+        "reasoning": "Subtract learning rate times gradient.",
+        "result": "w₁=0−0.1×(−18.6667)≈1.8667"
+      }
+    ],
+    "expectedOutput": "The parameter moves toward the optimal value 2 and the loss falls."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-01/foundations.py",
+      "runCommand": "python examples/stage-01/foundations.py optimization",
+      "testsPath": "examples/stage-01/test_foundations.py",
+      "expectedResult": "A stable configuration reduces loss and approaches the optimum; an unstable run is detected rather than marked successful.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-01/project_pipeline.py",
+      "runCommand": "python examples/stage-01/project_pipeline.py --input examples/stage-01/fixtures/tabular_project.csv --output build/stage-01/optimization-pipeline.json --cutoff 2025-01-01",
+      "testsPath": "examples/stage-01/test_project_pipeline.py",
+      "expectedResult": "The integrated Stage 1 pipeline runs locally with deterministic input, validated transformations and regression tests. This is a production-shaped teaching project, not a deployed production service.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Learning-rate divergence",
+      "symptom": "Loss increases or becomes non-finite.",
+      "rootCause": "The step size is too large for the local curvature or feature scale.",
+      "recovery": "Reduce the learning rate, normalize features and inspect the update trace.",
+      "regressionTest": "Assert that divergent loss is not reported as convergence."
+    },
+    {
+      "name": "Wrong gradient sign",
+      "symptom": "The optimizer consistently moves uphill.",
+      "rootCause": "The update adds rather than subtracts the gradient.",
+      "recovery": "Compare one update with a hand calculation.",
+      "regressionTest": "Test a convex quadratic with a known minimum."
+    },
+    {
+      "name": "False convergence",
+      "symptom": "Training stops while loss is still changing or NaN.",
+      "rootCause": "The stop condition ignores gradient norm, finite values or maximum steps.",
+      "recovery": "Use explicit finite checks and documented tolerance criteria.",
+      "regressionTest": "Test NaN loss and max-step termination."
+    }
+  ],
+  "practice": {
+    "guided": "Calculate one update for a quadratic objective by hand.",
+    "independent": "Implement batch and mini-batch gradient descent with a fixed seed.",
+    "realWorld": "Compare three learning rates and explain each trajectory.",
+    "expertExtension": "Add momentum, gradient clipping and a learning-rate schedule.",
+    "guidedExercise": {
+      "title": "Implement optimization foundations",
+      "instructions": "Complete the starter task for optimization foundations. Preserve the input contract, calculate intermediate values, and make the assertions pass. Explain why the expected result is correct.",
+      "starterCode": "# TODO: implement optimization\n# Use the deterministic fixture and validate inputs before computing.\n",
+      "solutionCode": "# Reference solution is implemented in examples/stage-01/foundations.py\n# Run: python examples/stage-01/foundations.py optimization\n",
+      "unitTests": "assert abs(gradient_step(1.0,-4.0,0.05)-1.2) < 1e-9"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Build a training trace that logs loss, gradient norm and learning rate.",
+      "steps": [
+        "Build a training trace that logs loss, gradient norm and learning rate.",
+        "Add early stopping with a clear reason and a maximum step budget.",
+        "Compare stable and unstable configurations in a reproducible report."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What is the standard gradient-descent update?",
+        "options": [
+          "w ← w + η∇L",
+          "w ← w − η∇L",
+          "w ← η/L",
+          "w ← ∇L − w"
+        ],
+        "correctIndex": 1,
+        "explanation": "The negative gradient points toward local decrease for a differentiable objective; the learning rate scales the update."
+      },
+      {
+        "question": "Which failure mode is most important to test when implementing optimization foundations?",
+        "options": [
+          "Ignore the error and continue",
+          "Create a named negative test for the failure and verify recovery",
+          "Increase the number of comments",
+          "Only test a happy-path example"
+        ],
+        "correctIndex": 0,
+        "explanation": "The step size is too large for the local curvature or feature scale. The implementation should reproduce the symptom, apply a documented recovery and keep a regression test."
+      },
+      {
+        "question": "How should an engineer prove a optimization foundations implementation is reliable?",
+        "options": [
+          "Compare against a deterministic fixture and test edge cases",
+          "Trust the visual output without checking values",
+          "Use a single manual run",
+          "Skip versioning the input data"
+        ],
+        "correctIndex": 0,
+        "explanation": "Independent correctness evidence combines deterministic fixtures, automated tests, edge cases and documented assumptions."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain the concept and its assumptions",
+        "weight": 20,
+        "evidence": "Closed-book explanation with correct vocabulary and limitations"
+      },
+      {
+        "criterion": "Reproduce the worked calculation",
+        "weight": 20,
+        "evidence": "Correct intermediate values and expected output"
+      },
+      {
+        "criterion": "Implement and test the operation",
+        "weight": 35,
+        "evidence": "Runnable code and passing positive/negative tests"
+      },
+      {
+        "criterion": "Diagnose a realistic failure",
+        "weight": 25,
+        "evidence": "Root cause, recovery and regression test"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable implementation with passing positive and negative tests.",
+      "Worked-example derivation, failure diagnosis and a short architecture explanation."
+    ]
+  },
+  "references": [
+    {
+      "title": "PyTorch optimizer documentation",
+      "url": "https://pytorch.org/docs/stable/optim.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "SciPy optimization tutorial",
+      "url": "https://docs.scipy.org/doc/scipy/tutorial/optimize.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "loss = objective(parameters, batch)",
+      "explanation": "Measure the current error on a defined batch."
+    },
+    {
+      "lines": "gradients = differentiate(loss, parameters)",
+      "explanation": "Compute the local sensitivity of the objective to every parameter."
+    },
+    {
+      "lines": "parameters -= learning_rate * gradients",
+      "explanation": "Move opposite the gradient and record whether the new state improves the objective."
+    }
+  ]
+}
