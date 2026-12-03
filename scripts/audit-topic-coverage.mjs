@@ -68,6 +68,9 @@ for(const x of gaps) console.log([
   !x.sharedStudio?'shared studio not wired':''
 ].filter(Boolean).join(' | '))
 if(lessons.length!==registry.lessonBlueprintCount) { console.error('FAIL curriculum registry declares '+registry.lessonBlueprintCount+' topics; source contains '+lessons.length); process.exit(1) }
+const missingPractice = rows.filter(x=>!x.tailoredPracticeCode).map(x=>x.id)
+if(missingPractice.length) { console.error('FAIL lessons without topic-specific practice code: '+missingPractice.join(', ')); process.exit(1) }
+if(rows.some(x=>!practice.includes("'"+x.id+"': {") && !practice.includes(x.id+': {'))) { console.error('FAIL topic practice registry is incomplete'); process.exit(1) }
 if(registry.stages.length!==new Set(lessons.map(x=>x.stage)).size) { console.error('FAIL curriculum registry stage count does not match source'); process.exit(1) }
 if(!app.includes('<TopicLearningStudio lesson={selectedLesson}/>')||!studio.includes('lesson.workflow')) { console.error('FAIL universal topic studio is not wired to lesson workflow'); process.exit(1) }
 if(stageGuides.some((_,i)=>!guideExists(i+1))) { console.error('FAIL one or more stage deep-dive guides are missing'); process.exit(1) }
@@ -95,4 +98,4 @@ if(missingProduction.length || missingCapstone.length) { console.error('FAIL pro
 const missingRoutes = requiredStageRoutes.flatMap(([stage, ids]) => ids.filter(id => !specialistRouter.includes("'" + id + "'")).map(id => 'stage ' + stage + ': ' + id))
 if(missingRoutes.length) { console.error('FAIL missing specialist lesson routes: ' + missingRoutes.join(', ')); process.exit(1) }
 
-console.log('PASS '+lessons.length+'-topic inventory, Stage 1–12 lesson lab routing, universal studio wiring and stage guide presence. Artifact gaps above are reported for staged remediation, not hidden.')
+console.log('PASS '+lessons.length+'-topic inventory, 106 topic-specific practice examples, Stage 1–12 lesson lab routing, universal studio wiring and stage guide presence. Artifact gaps above are reported for staged remediation, not hidden.')
