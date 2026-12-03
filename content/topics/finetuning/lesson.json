@@ -1,0 +1,408 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "finetuning",
+    "title": "Fine-tuning and parameter-efficient adaptation",
+    "stage": 4,
+    "estimatedMinutes": 90
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Explain the core mathematical and systems concepts behind Fine-tuning and parameter-efficient adaptation.",
+      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
+      "Run the dependency-free Python reference and interpret the relevant regression tests.",
+      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+    ],
+    "prerequisites": [
+      "Python functions, lists, dictionaries and basic testing",
+      "Stage 1 linear algebra and probability",
+      "Stage 3 neural-network and tensor fundamentals"
+    ],
+    "glossary": [
+      {
+        "term": "Token",
+        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+      },
+      {
+        "term": "Hidden state",
+        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+      },
+      {
+        "term": "Context window",
+        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Choose between full supervised fine-tuning and parameter-efficient methods, understand low-rank adapters, and protect evaluation from duplicate or prompt-format leakage.",
+    "plainLanguage": "Choose between full supervised fine-tuning and parameter-efficient methods, understand low-rank adapters, and protect evaluation from duplicate or prompt-format leakage. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "mentalModel": "Treat Fine-tuning and parameter-efficient adaptation as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
+    "limitations": [
+      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
+      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+    ],
+    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "mathMadeSimple": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
+    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+  },
+  "useCase": {
+    "scenario": "An AI engineering team needs to explain, implement and verify Fine-tuning and parameter-efficient adaptation before selecting a model, adaptation approach or serving configuration for a real application.",
+    "actors": [
+      "LLM engineer",
+      "Model researcher",
+      "Inference/platform engineer",
+      "Security and evaluation reviewer"
+    ],
+    "inputs": [
+      "adapt a 4096×4096 weight matrix with LoRA rank r=8",
+      "Versioned tokenizer/model assumptions",
+      "Small deterministic reference fixture"
+    ],
+    "constraints": [
+      "Tokenizer and model vocabulary contracts must remain aligned.",
+      "Causal tasks must not expose future tokens to earlier positions.",
+      "Training data, held-out evaluation and runtime prompts require explicit privacy and access boundaries.",
+      "Generation and serving must have enforceable resource and token budgets."
+    ],
+    "outputs": [
+      "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%.",
+      "Executable reference trace and regression tests",
+      "Design decision with limitations and operational cost notes"
+    ],
+    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage4-finetuning.mmd",
+    "components": [
+      "Text or token input contract",
+      "Tokenizer / representation / model stage",
+      "Attention or adaptation computation",
+      "Generation or inference output",
+      "Evaluation and resource guardrails"
+    ],
+    "dataFlow": [
+      {
+        "from": "Text or token source",
+        "to": "Input contract validator",
+        "payload": "Unicode text, token IDs or tensor dimensions",
+        "purpose": "Validate vocabulary, lengths, shapes and configuration"
+      },
+      {
+        "from": "Validator",
+        "to": "Transformer computation",
+        "payload": "Versioned token and position representations",
+        "purpose": "Apply the lesson's model operation"
+      },
+      {
+        "from": "Transformer computation",
+        "to": "Output or generation policy",
+        "payload": "Hidden states, attention weights or logits",
+        "purpose": "Produce an interpretable model result"
+      },
+      {
+        "from": "Output policy",
+        "to": "Evaluation and telemetry",
+        "payload": "Token IDs, trace, metrics and resource estimate",
+        "purpose": "Check quality, budget and failure behavior"
+      }
+    ],
+    "trustBoundaries": [
+      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
+      "Training examples and held-out evaluation data are separate trust zones.",
+      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+    ],
+    "failurePaths": [
+      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
+      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
+      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage4-transformers.json",
+    "steps": [
+      {
+        "label": "Define the input contract",
+        "explanation": "Name all text, token, tensor, sequence, model or serving dimensions and assumptions for Fine-tuning and parameter-efficient adaptation.",
+        "expectedState": "adapt a 4096×4096 weight matrix with LoRA rank r=8"
+      },
+      {
+        "label": "Calculate the mechanism",
+        "explanation": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
+        "expectedState": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%."
+      },
+      {
+        "label": "Verify with the reference",
+        "explanation": "Run lora_parameter_count from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
+        "expectedState": "The numerical fixture matches and the tests pass."
+      },
+      {
+        "label": "Inspect a failure mode",
+        "explanation": "Train/eval duplicate leakage, license or privacy mismatch, adapter/base-model version mismatch, prompt-format drift and assuming low-rank adapters remove all GPU memory needs.",
+        "expectedState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+      }
+    ],
+    "accessibility": [
+      "Every token, vector, mask, probability and memory value is available as text.",
+      "Keyboard navigation and reduced-motion settings preserve the complete computation trace.",
+      "Use labels and numeric values—not color alone—to distinguish heads, token positions and mask states."
+    ],
+    "animation": {
+      "objective": "Reveal the internal computation of Fine-tuning and parameter-efficient adaptation with deterministic values and explicit shape/resource annotations.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Define the input contract",
+          "narration": "Name all text, token, tensor, sequence, model or serving dimensions and assumptions for Fine-tuning and parameter-efficient adaptation.",
+          "input": "adapt a 4096×4096 weight matrix with LoRA rank r=8",
+          "transformation": "Name all text, token, tensor, sequence, model or serving dimensions and assumptions for Fine-tuning and parameter-efficient adaptation.",
+          "output": "adapt a 4096×4096 weight matrix with LoRA rank r=8",
+          "visualState": "adapt a 4096×4096 weight matrix with LoRA rank r=8"
+        },
+        {
+          "step": 2,
+          "title": "Calculate the mechanism",
+          "narration": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
+          "transformation": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
+          "output": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%.",
+          "visualState": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%."
+        },
+        {
+          "step": 3,
+          "title": "Verify with the reference",
+          "narration": "Run lora_parameter_count from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
+          "transformation": "Run lora_parameter_count from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
+          "output": "The numerical fixture matches and the tests pass.",
+          "visualState": "The numerical fixture matches and the tests pass."
+        },
+        {
+          "step": 4,
+          "title": "Inspect a failure mode",
+          "narration": "Train/eval duplicate leakage, license or privacy mismatch, adapter/base-model version mismatch, prompt-format drift and assuming low-rank adapters remove all GPU memory needs.",
+          "transformation": "Train/eval duplicate leakage, license or privacy mismatch, adapter/base-model version mismatch, prompt-format drift and assuming low-rank adapters remove all GPU memory needs.",
+          "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+        }
+      ],
+      "controls": [
+        {
+          "name": "contextOrRank",
+          "min": 1,
+          "max": 64,
+          "defaultValue": 8,
+          "effect": "Change a context, rank or token-budget parameter and recompute the displayed estimate or candidate set."
+        },
+        {
+          "name": "temperatureOrHeadCount",
+          "min": 1,
+          "max": 8,
+          "defaultValue": 2,
+          "effect": "Change a generation temperature or head-count teaching parameter and show its impact while preserving validity constraints."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "All intermediate numerical values are text-readable and the full sequence remains accessible without motion or pointer input."
+    }
+  },
+  "workedExample": {
+    "problem": "Calculate the deterministic fixture for Fine-tuning and parameter-efficient adaptation.",
+    "input": "adapt a 4096×4096 weight matrix with LoRA rank r=8",
+    "steps": [
+      {
+        "operation": "Record dimensions and assumptions",
+        "reasoning": "List every token, tensor shape, version, mask and resource parameter that affects the result.",
+        "result": "adapt a 4096×4096 weight matrix with LoRA rank r=8"
+      },
+      {
+        "operation": "Apply the mathematical rule",
+        "reasoning": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
+        "result": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%."
+      },
+      {
+        "operation": "Check the operational meaning",
+        "reasoning": "Compare with the reference and state what the toy example does not establish about a trained model or production service.",
+        "result": "The specified computation is reproduced; real-world quality and serving performance require separate evaluation."
+      }
+    ],
+    "expectedOutput": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-04/advanced_transformers.py",
+      "runCommand": "python -m unittest discover -s examples/stage-04 -p 'test_*.py' -v",
+      "testsPath": "examples/stage-04/test_advanced_transformers.py",
+      "expectedResult": "The Fine-tuning and parameter-efficient adaptation reference behavior and Stage 4 regression tests pass.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-04/mini_causal_lm.py",
+      "runCommand": "python examples/stage-04/mini_causal_lm.py",
+      "testsPath": "examples/stage-04/test_mini_causal_lm.py",
+      "expectedResult": "The integrated fixed-weight toy pipeline prints token IDs, positional traces, causal attention, generation and memory estimates. It is an educational trace, not a trained or production LLM.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Representation or version mismatch",
+      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
+      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
+      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
+      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+    },
+    {
+      "name": "Attention or generation contract violation",
+      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
+      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
+      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
+      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+    },
+    {
+      "name": "Resource and data governance failure",
+      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
+      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
+      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
+      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+    }
+  ],
+  "practice": {
+    "guided": "Reproduce adapt a 4096×4096 weight matrix with LoRA rank r=8 and explain why the expected output is Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%..",
+    "independent": "Implement a minimal fine-tuning and parameter-efficient adaptation operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
+    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
+    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "guidedExercise": {
+      "title": "Build a Fine-tuning and parameter-efficient adaptation trace",
+      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "starterCode": "# Fine-tuning and parameter-efficient adaptation\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
+      "solutionCode": "# Reference implementation: examples/stage-04/advanced_transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
+      "unitTests": "# Expected: Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%.\n# Add a negative test for: Train/eval duplicate leakage, license or privacy mismatch, adapter/base-model version mismatch, prompt-format drift and assuming low-rank adapters remove all GPU memory needs."
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Integrate fine-tuning and parameter-efficient adaptation into the deterministic mini causal-LM trace.",
+      "steps": [
+        "Load a small deterministic token/tensor fixture.",
+        "Validate vocabulary, shape, mask or resource assumptions.",
+        "Reveal each computation stage and intermediate value.",
+        "Compare the output with the Python reference and regression tests.",
+        "Document one failure mode and the operational limitation."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What is the most important first check for Fine-tuning and parameter-efficient adaptation?",
+        "options": [
+          "Versioned input and shape/context contract",
+          "Only the final generated sentence",
+          "The brand of GPU"
+        ],
+        "correctIndex": 0,
+        "explanation": "The contract determines whether the token or tensor computation is valid."
+      },
+      {
+        "question": "Why is a causal mask required for next-token training?",
+        "options": [
+          "To prevent a position from seeing future target tokens",
+          "To make tokenization faster",
+          "To increase vocabulary size"
+        ],
+        "correctIndex": 0,
+        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+      },
+      {
+        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "options": [
+          "A reproducible computation trace, not trained-model quality",
+          "Production factual accuracy",
+          "A complete provider integration"
+        ],
+        "correctIndex": 0,
+        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain algorithm and assumptions",
+        "weight": 20,
+        "evidence": "Clear derivation and system boundary explanation"
+      },
+      {
+        "criterion": "Reproduce numerical trace",
+        "weight": 20,
+        "evidence": "Correct token IDs, values, masks or memory calculation"
+      },
+      {
+        "criterion": "Implement and test",
+        "weight": 35,
+        "evidence": "Runnable reference and negative tests"
+      },
+      {
+        "criterion": "Evaluate operational trade-offs",
+        "weight": 25,
+        "evidence": "Versioning, privacy, latency, memory and failure analysis"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable reference command and output.",
+      "Hand calculation or tensor/mask trace.",
+      "Passing regression tests including negative cases.",
+      "Model/resource design note with limitations."
+    ]
+  },
+  "references": [
+    {
+      "title": "The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "sourceType": "article",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "sourceType": "paper",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Hugging Face Transformers Documentation",
+      "url": "https://huggingface.co/docs/transformers/index",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Hugging Face PEFT Documentation",
+      "url": "https://huggingface.co/docs/peft/index",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "Input and vocabulary validation",
+      "explanation": "Check tokenizer/model version, token IDs, context lengths and tensor dimensions."
+    },
+    {
+      "lines": "lora_parameter_count",
+      "explanation": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs."
+    },
+    {
+      "lines": "Intermediate attention/generation trace",
+      "explanation": "Inspect logits, masks, probabilities, head shapes, token IDs and stop reasons."
+    },
+    {
+      "lines": "Resource estimate and integrated project",
+      "explanation": "Calculate KV cache and memory components, then compare with the toy pipeline output without claiming real model benchmarks."
+    }
+  ]
+}
