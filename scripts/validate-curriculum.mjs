@@ -4,7 +4,7 @@ const source = readFileSync(new URL('../src/data/curriculum.ts', import.meta.url
 const stageIds = [...source.matchAll(/id:\s*'stage-\d+'/g)].map(match => match[0])
 const lessonIds = [...source.matchAll(/lesson\('([^']+)'/g)].map(match => match[1])
 const overrideBlock = source.slice(source.indexOf('const lessonOverrides'), source.indexOf('const curriculumSeed'))
-const overriddenLessonIds = new Set([...overrideBlock.matchAll(/^\\s*'([^']+)'\\s*:/gm)].map(match => match[1]))
+const overriddenLessonIds = new Set([...overrideBlock.matchAll(/'([^']+)': \{/g)].map(match => match[1]))
 const missingTopicOverrides = lessonIds.filter(id => !overriddenLessonIds.has(id))
 const registry = JSON.parse(readFileSync(new URL('../curriculum/curriculum.json', import.meta.url), 'utf8'))
 const required = ['vectors', 'calculus', 'linear-regression', 'attention', 'chunking', 'visual-rag', 'agent-loop', 'mcp-architecture', 'a2a', 'ibm-acp', 'client-acp', 'capstone-design', 'agent-orchestration', 'protocol-interop', 'advanced-retrieval', 'evaluation-scale', 'ai-red-team', 'inference-performance', 'multimodal-systems']
