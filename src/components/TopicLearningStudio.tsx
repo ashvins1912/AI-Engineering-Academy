@@ -27,6 +27,7 @@ import TransformerLabs from './TransformerLabs'
 import RAGLabs from './RAGLabs'
 import TopicSpecialistLab from './TopicSpecialistLab'
 import TokenStreamTypewriter from './TokenStreamTypewriter'
+import CanonicalTopicContent from './CanonicalTopicContent'
 
 type Props = { lesson: Lesson }
 
@@ -172,6 +173,7 @@ export default function TopicLearningStudio({ lesson }: Props) {
       {stage === 5 && <Stage5MasteryLabs initialTopic={topicId}/>}
       {stage === 5 && <RAGLabs/>}
       <TopicSpecialistLab stage={stage} topicId={topicId}/>
+      <CanonicalTopicContent topicId={topicId}/>
 
       <div className="topic-studio-tabs" aria-label="Learning studio sections">
         <span className="active">
