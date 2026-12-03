@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "gmm",
+    "title": "Gaussian mixture models and EM",
+    "stage": 2,
+    "estimatedMinutes": 75
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Explain the objective and assumptions of Gaussian mixture models and EM.",
+      "Reproduce the numerical fixture and show intermediate calculations.",
+      "Inspect or implement the central algorithm and test normal and invalid inputs."
+    ],
+    "prerequisites": [
+      "Python functions and data structures",
+      "Basic algebra and probability"
+    ],
+    "glossary": [
+      {
+        "term": "Objective",
+        "definition": "The mathematical quantity or decision rule applied by Gaussian mixture models and EM."
+      },
+      {
+        "term": "Generalization",
+        "definition": "Performance on future examples from the intended deployment population."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Represent data as weighted probability mixtures using soft assignments and iterative updates.",
+    "plainLanguage": "Represent data as weighted probability mixtures using soft assignments and iterative updates. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "mentalModel": "Treat Gaussian mixture models and EM as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
+    "limitations": [
+      "The method depends on assumptions and representative data.",
+      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+    ],
+    "everydayAnalogy": "Think of Gaussian mixture models and EM as a specialist tool: verify its input conditions and a known example before trusting its output.",
+    "mathMadeSimple": "Responsibility=prior×density divided by total density; EM alternates E and M steps.",
+    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+  },
+  "useCase": {
+    "scenario": "An ML team applies Gaussian mixture models and EM to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
+    "actors": [
+      "ML engineer",
+      "Data platform",
+      "Model evaluator"
+    ],
+    "inputs": [
+      "means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2",
+      "Feature schema and target definition"
+    ],
+    "constraints": [
+      "Fit learned transformations on training data only.",
+      "Validate types, ranges and finite values.",
+      "Do not interpret predictive association as causality."
+    ],
+    "outputs": [
+      "responsibilities=[.5,.5] by symmetry",
+      "Runnable output and regression tests"
+    ],
+    "successMetric": "The fixture matches and evaluation boundaries are respected."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage2-gmm.mmd",
+    "components": [
+      "Validated dataset",
+      "Training partition",
+      "Fitted algorithm",
+      "Evaluation report"
+    ],
+    "dataFlow": [
+      {
+        "from": "Raw data",
+        "to": "Validator",
+        "payload": "Rows and schema",
+        "purpose": "Reject malformed input"
+      },
+      {
+        "from": "Validator",
+        "to": "Training split",
+        "payload": "Validated rows",
+        "purpose": "Establish learning population"
+      },
+      {
+        "from": "Training split",
+        "to": "Algorithm",
+        "payload": "Training-only examples",
+        "purpose": "Fit model state"
+      },
+      {
+        "from": "Algorithm",
+        "to": "Report",
+        "payload": "Predictions and scores",
+        "purpose": "Evaluate and audit"
+      }
+    ],
+    "trustBoundaries": [
+      "Training and evaluation datasets remain separate.",
+      "External requests are untrusted until validated."
+    ],
+    "failurePaths": [
+      "Invalid inputs are rejected before fitting or prediction.",
+      "Leakage requires rebuilding the split and pipeline.",
+      "Distribution shift triggers investigation and model review."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage2-classical-ml.json",
+    "steps": [
+      {
+        "label": "Define task",
+        "explanation": "State the objective and assumptions for Gaussian mixture models and EM.",
+        "expectedState": "means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2"
+      },
+      {
+        "label": "Calculate",
+        "explanation": "Responsibility=prior×density divided by total density; EM alternates E and M steps.",
+        "expectedState": "responsibilities=[.5,.5] by symmetry"
+      },
+      {
+        "label": "Verify",
+        "explanation": "Inspect gaussian_mixture_responsibilities and gaussian_mixture_em and run the linked regression tests.",
+        "expectedState": "The fixture matches and relevant tests pass."
+      }
+    ],
+    "accessibility": [
+      "All values and steps are available as text.",
+      "Keyboard and reduced-motion use preserve the explanation."
+    ],
+    "animation": {
+      "objective": "Inspect the numerical mechanism of Gaussian mixture models and EM.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Define task",
+          "narration": "State the objective and assumptions for Gaussian mixture models and EM.",
+          "input": "means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2",
+          "transformation": "State the objective and assumptions for Gaussian mixture models and EM.",
+          "output": "means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2",
+          "visualState": "means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2"
+        },
+        {
+          "step": 2,
+          "title": "Calculate",
+          "narration": "Responsibility=prior×density divided by total density; EM alternates E and M steps.",
+          "input": "means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2",
+          "transformation": "Responsibility=prior×density divided by total density; EM alternates E and M steps.",
+          "output": "responsibilities=[.5,.5] by symmetry",
+          "visualState": "responsibilities=[.5,.5] by symmetry"
+        },
+        {
+          "step": 3,
+          "title": "Verify",
+          "narration": "Inspect gaussian_mixture_responsibilities and gaussian_mixture_em and run the linked regression tests.",
+          "input": "responsibilities=[.5,.5] by symmetry",
+          "transformation": "Inspect gaussian_mixture_responsibilities and gaussian_mixture_em and run the linked regression tests.",
+          "output": "The fixture matches and relevant tests pass.",
+          "visualState": "The fixture matches and relevant tests pass."
+        }
+      ],
+      "controls": [
+        {
+          "name": "fixtureParameter",
+          "min": 0,
+          "max": 10,
+          "defaultValue": 5,
+          "effect": "Recompute intermediate values using the documented formula."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Text values and keyboard controls preserve the full sequence."
+    }
+  },
+  "workedExample": {
+    "problem": "Calculate the fixture for Gaussian mixture models and EM.",
+    "input": "means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2",
+    "steps": [
+      {
+        "operation": "Identify inputs",
+        "reasoning": "Write down data and assumptions.",
+        "result": "means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2"
+      },
+      {
+        "operation": "Apply the formula",
+        "reasoning": "Responsibility=prior×density divided by total density; EM alternates E and M steps.",
+        "result": "responsibilities=[.5,.5] by symmetry"
+      }
+    ],
+    "expectedOutput": "responsibilities=[.5,.5] by symmetry"
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-02/topic_extensions.py",
+      "runCommand": "python -m unittest test_topic_extensions -v",
+      "testsPath": "examples/stage-02/test_topic_extensions.py",
+      "expectedResult": "The Gaussian mixture models and EM fixture and regression tests pass.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-02/model_comparison.py",
+      "runCommand": "python examples/stage-02/model_comparison.py --input examples/stage-02/fixtures/student-outcomes.csv --output build/stage-02/model-comparison.json --folds 3",
+      "testsPath": "examples/stage-02/test_model_comparison.py",
+      "expectedResult": "Three model families are compared with fold-local preprocessing.",
+      "role": "integrated-pipeline"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Invalid input",
+      "symptom": "An exception or misleading output occurs.",
+      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
+      "recovery": "Validate schema before numerical operations.",
+      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+    },
+    {
+      "name": "Evaluation leakage",
+      "symptom": "Validation quality is implausibly high.",
+      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
+      "recovery": "Fit on training data only and use group/time-aware splits.",
+      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+    }
+  ],
+  "practice": {
+    "guided": "Calculate means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2 and explain responsibilities=[.5,.5] by symmetry.",
+    "independent": "Implement the central Gaussian mixture models and EM operation and add positive and negative tests.",
+    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
+    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "guidedExercise": {
+      "title": "Build Gaussian mixture models and EM",
+      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "starterCode": "# Gaussian mixture models and EM\n# TODO: implement the numerical operation.\n",
+      "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
+      "unitTests": "# Assert: responsibilities=[.5,.5] by symmetry"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add Gaussian mixture models and EM to the reproducible Stage 2 workflow.",
+      "steps": [
+        "Validate input contract.",
+        "Fit preprocessing on training rows only.",
+        "Export predictions and audit metrics."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What should be checked before applying Gaussian mixture models and EM?",
+        "options": [
+          "Task, input contract and assumptions",
+          "Only training accuracy",
+          "Final test data during tuning"
+        ],
+        "correctIndex": 0,
+        "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
+      },
+      {
+        "question": "Why fit preprocessing inside training folds?",
+        "options": [
+          "Prevent validation leakage",
+          "Increase feature count",
+          "Avoid tests"
+        ],
+        "correctIndex": 0,
+        "explanation": "Validation data must not influence fitted preprocessing state."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain assumptions",
+        "weight": 20,
+        "evidence": "Clear explanation and limitations"
+      },
+      {
+        "criterion": "Reproduce fixture",
+        "weight": 20,
+        "evidence": "Correct intermediate values"
+      },
+      {
+        "criterion": "Implement and test",
+        "weight": 35,
+        "evidence": "Runnable code and regression tests"
+      },
+      {
+        "criterion": "Evaluate and diagnose",
+        "weight": 25,
+        "evidence": "Leakage-safe evaluation and failure analysis"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable code and passing tests.",
+      "Worked calculation.",
+      "Evaluation and failure report."
+    ]
+  },
+  "references": [
+    {
+      "title": "scikit-learn User Guide",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "scikit-learn Common pitfalls",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "Input validation",
+      "explanation": "Check types, dimensions and finite values."
+    },
+    {
+      "lines": "gaussian_mixture_responsibilities and gaussian_mixture_em",
+      "explanation": "Responsibility=prior×density divided by total density; EM alternates E and M steps."
+    },
+    {
+      "lines": "Training-only fit",
+      "explanation": "Fit learned state on training rows only."
+    },
+    {
+      "lines": "Regression tests",
+      "explanation": "Use deterministic fixtures and negative tests."
+    }
+  ]
+}
