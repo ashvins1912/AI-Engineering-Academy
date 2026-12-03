@@ -166,7 +166,8 @@
           "narration": "Q=XWQ, K=XWK, V=XWV. Attention(Q,K,V)=softmax(QKᵀ/√dₖ)V. Softmax normalizes over the key axis; scaling controls score magnitude as dₖ grows.",
           "transformation": "Q=XWQ, K=XWK, V=XWV. Attention(Q,K,V)=softmax(QKᵀ/√dₖ)V. Softmax normalizes over the key axis; scaling controls score magnitude as dₖ grows.",
           "output": "Scores=[1/√2,0]; weights≈[0.67,0.33]; output≈[0.67,0.66]. Weights sum to one.",
-          "visualState": "Scores=[1/√2,0]; weights≈[0.67,0.33]; output≈[0.67,0.66]. Weights sum to one."
+          "visualState": "Scores=[1/√2,0]; weights≈[0.67,0.33]; output≈[0.67,0.66]. Weights sum to one.",
+          "input": "Q=K=I₂; V=[[1,0],[0,2]]; first query q=[1,0]"
         },
         {
           "step": 3,
@@ -174,7 +175,8 @@
           "narration": "Run scaled_dot_product_attention and softmax from examples/stage-04/transformers.py and the Stage 4 regression suite.",
           "transformation": "Run scaled_dot_product_attention and softmax from examples/stage-04/transformers.py and the Stage 4 regression suite.",
           "output": "The numerical fixture matches and the tests pass.",
-          "visualState": "The numerical fixture matches and the tests pass."
+          "visualState": "The numerical fixture matches and the tests pass.",
+          "input": "Scores=[1/√2,0]; weights≈[0.67,0.33]; output≈[0.67,0.66]. Weights sum to one."
         },
         {
           "step": 4,
@@ -182,7 +184,8 @@
           "narration": "Softmax on wrong axis, omitted √dₖ scaling, unstable exponentials, Q/K dimension mismatch, all-masked row and multiplying weights by K instead of V.",
           "transformation": "Softmax on wrong axis, omitted √dₖ scaling, unstable exponentials, Q/K dimension mismatch, all-masked row and multiplying weights by K instead of V.",
           "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
-          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "input": "The numerical fixture matches and the tests pass."
         }
       ],
       "controls": [
