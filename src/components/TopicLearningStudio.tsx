@@ -16,6 +16,7 @@ import {
 import type { Lesson } from '../data/curriculum'
 import { buildWorkflowMermaid, getLessonOutcomeProfile } from '../data/withWithoutBestPractices'
 import FoundationTopicLab from './FoundationTopicLab'
+import MathLabs from './MathLabs'
 import MermaidDiagram from './MermaidDiagram'
 import Stage2MasteryLabs from './Stage2MasteryLabs'
 import ClassicalMLPlayground from './ClassicalMLPlayground'
@@ -161,6 +162,7 @@ export default function TopicLearningStudio({ lesson }: Props) {
       </header>
 
       <FoundationTopicLab topicId={topicId}/>
+      {stage === 1 && <MathLabs/>}
       {stage === 2 && <><Stage2MasteryLabs initialTopic={topicId}/><ClassicalMLPlayground topicId={topicId}/></>}
       {stage === 3 && <Stage3MasteryLabs initialTopic={topicId}/>}
       {stage === 4 && <Stage4MasteryLabs initialTopic={stage4Topic}/>}
