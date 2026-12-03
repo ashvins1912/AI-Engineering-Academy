@@ -1,0 +1,6 @@
+flowchart TD
+  D["Versioned dataset"] --> Q["Schema, range, uniqueness checks"]
+  Q --> S["Entity/time-aware split"]
+  S --> T["Fit transforms on training only"]
+  T --> V["Transform validation/test"]
+  V --> E["Leakage tests and data card"]
