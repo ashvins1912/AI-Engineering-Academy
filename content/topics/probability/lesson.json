@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "probability",
+    "title": "Probability and statistics",
+    "stage": 1,
+    "estimatedMinutes": 55
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Compute conditional probability and Bayes' rule from a clearly defined sample space.",
+      "Explain prior, likelihood, evidence and posterior without reversing conditional probabilities.",
+      "Use seeded simulation to compare empirical estimates with theoretical probabilities."
+    ],
+    "prerequisites": [
+      "Fractions, ratios and percentages",
+      "Basic Python loops and functions"
+    ],
+    "glossary": [
+      {
+        "term": "Prior",
+        "definition": "The probability assigned to a hypothesis before observing new evidence."
+      },
+      {
+        "term": "Likelihood",
+        "definition": "The probability of observed evidence under a particular hypothesis."
+      },
+      {
+        "term": "Posterior",
+        "definition": "The updated probability of a hypothesis after conditioning on evidence."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "AI decisions are made under uncertainty. Engineers need to reason about base rates, false positives, sampling variation and the reliability of measured metrics.",
+    "plainLanguage": "Probability starts by defining what can happen and how likely each outcome is. Conditional probability asks how likely an event is after learning another event occurred. Bayes' rule combines a prior belief with how likely the evidence is under competing explanations to calculate an updated belief.",
+    "mentalModel": "Separate prior, likelihood and evidence. Bayes' rule is prior×likelihood divided by the total probability of the evidence across all hypotheses.",
+    "limitations": [
+      "A probability model is only as trustworthy as its assumptions and data; an incorrect base rate or sampling process produces a misleading posterior."
+    ],
+    "everydayAnalogy": "A medical screening test is like a smoke alarm. Even a sensitive alarm can produce many false alerts when actual fires are rare. To interpret one alarm, consider both its reliability and how common fires are.",
+    "mathMadeSimple": "With P(A)=0.2, P(B|A)=0.8 and P(B|not A)=0.1, P(B)=0.8×0.2+0.1×0.8=0.24. P(A|B)=0.16/0.24=0.667.",
+    "productionImpact": "Probability informs classification thresholds, alerting, anomaly detection and uncertainty communication. Production reports should include base rates, sample size, confidence intervals and segment-level checks."
+  },
+  "useCase": {
+    "scenario": "A fraud detector flags a transaction. An operator needs the probability that the transaction is actually fraudulent given the flag.",
+    "actors": [
+      "Risk analyst",
+      "Classifier",
+      "Decision policy"
+    ],
+    "inputs": [
+      "Fraud prevalence 0.20",
+      "Sensitivity 0.80",
+      "False-positive rate 0.10"
+    ],
+    "constraints": [
+      "Probabilities must lie in [0,1].",
+      "The evidence probability must be non-zero."
+    ],
+    "outputs": [
+      "Evidence probability 0.24",
+      "Posterior fraud probability approximately 0.667"
+    ],
+    "successMetric": "Theoretical Bayes posterior matches the deterministic calculation and seeded simulation within a stated tolerance."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage1-probability.mmd",
+    "components": [
+      "Prior population",
+      "Conditional test behavior",
+      "Evidence partition",
+      "Posterior estimate"
+    ],
+    "dataFlow": [
+      {
+        "from": "Prior population",
+        "to": "Evidence partition",
+        "payload": "prior=0.20",
+        "purpose": "Set the base rate"
+      },
+      {
+        "from": "Conditional test behavior",
+        "to": "Evidence partition",
+        "payload": "sensitivity=0.80; FPR=0.10",
+        "purpose": "Compute evidence under each hypothesis"
+      },
+      {
+        "from": "Evidence partition",
+        "to": "Posterior estimate",
+        "payload": "P(B)=0.24",
+        "purpose": "Normalize the joint probability"
+      }
+    ],
+    "trustBoundaries": [
+      "Raw learner or source data is untrusted until parsed and validated.",
+      "The local learning example does not receive production credentials or external data."
+    ],
+    "failurePaths": [
+      "Base-rate neglect: A positive alert is treated as near-certain fraud.",
+      "Conditional reversal: P(A|B) is incorrectly reported as P(B|A).",
+      "Small-sample overconfidence: An empirical estimate is treated as exact."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage1-foundations.json",
+    "steps": [
+      {
+        "label": "Start with the base rate",
+        "explanation": "Out of 1000 cases, 200 belong to A and 800 do not.",
+        "expectedState": "P(A)=0.20"
+      },
+      {
+        "label": "Count evidence in each group",
+        "explanation": "160 A cases and 80 not-A cases produce evidence B.",
+        "expectedState": "P(B)=240/1000=0.24"
+      },
+      {
+        "label": "Update using Bayes' rule",
+        "explanation": "Among 240 evidence cases, 160 are A.",
+        "expectedState": "P(A|B)=160/240≈0.667"
+      }
+    ],
+    "accessibility": [
+      "Every step has an equivalent text explanation and inspectable input/output values.",
+      "Keyboard navigation and reduced-motion presentation must preserve the same sequence."
+    ],
+    "animation": {
+      "objective": "Explore probability and statistics using the same deterministic fixture as the code exercise.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Start with the base rate",
+          "narration": "Out of 1000 cases, 200 belong to A and 800 do not.",
+          "input": "P(A)=0.20",
+          "transformation": "Out of 1000 cases, 200 belong to A and 800 do not.",
+          "output": "P(A)=0.20",
+          "visualState": "P(A)=0.20"
+        },
+        {
+          "step": 2,
+          "title": "Count evidence in each group",
+          "narration": "160 A cases and 80 not-A cases produce evidence B.",
+          "input": "P(A)=0.20",
+          "transformation": "160 A cases and 80 not-A cases produce evidence B.",
+          "output": "P(B)=240/1000=0.24",
+          "visualState": "P(B)=240/1000=0.24"
+        },
+        {
+          "step": 3,
+          "title": "Update using Bayes' rule",
+          "narration": "Among 240 evidence cases, 160 are A.",
+          "input": "P(B)=240/1000=0.24",
+          "transformation": "Among 240 evidence cases, 160 are A.",
+          "output": "P(A|B)=160/240≈0.667",
+          "visualState": "P(A|B)=160/240≈0.667"
+        }
+      ],
+      "controls": [
+        {
+          "name": "prevalence",
+          "min": 0.01,
+          "max": 0.9,
+          "defaultValue": 0.2,
+          "effect": "Changing prevalence changes the prior and therefore the posterior."
+        },
+        {
+          "name": "falsePositiveRate",
+          "min": 0.01,
+          "max": 0.5,
+          "defaultValue": 0.1,
+          "effect": "Increasing false positives adds more evidence from the negative population."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Each animation step exposes its input, transformation and output as text. Keyboard controls and reduced-motion mode preserve the complete numerical sequence without relying on movement or color."
+    }
+  },
+  "workedExample": {
+    "problem": "Calculate the posterior probability of fraud after a positive flag.",
+    "input": "P(A)=0.2, P(B|A)=0.8, P(B|not A)=0.1",
+    "steps": [
+      {
+        "operation": "Compute evidence",
+        "reasoning": "Add evidence from both populations.",
+        "result": "P(B)=0.8×0.2+0.1×0.8=0.24"
+      },
+      {
+        "operation": "Compute posterior",
+        "reasoning": "Divide the joint probability by the evidence probability.",
+        "result": "P(A|B)=0.16/0.24≈0.667"
+      }
+    ],
+    "expectedOutput": "The posterior probability is approximately 66.7%, not 80%."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-01/foundations.py",
+      "runCommand": "python examples/stage-01/foundations.py probability",
+      "testsPath": "examples/stage-01/test_foundations.py",
+      "expectedResult": "Theoretical Bayes posterior matches the deterministic calculation and seeded simulation within a stated tolerance.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-01/project_pipeline.py",
+      "runCommand": "python examples/stage-01/project_pipeline.py --input examples/stage-01/fixtures/tabular_project.csv --output build/stage-01/probability-pipeline.json --cutoff 2025-01-01",
+      "testsPath": "examples/stage-01/test_project_pipeline.py",
+      "expectedResult": "The integrated Stage 1 pipeline runs locally with deterministic input, validated transformations and regression tests. This is a production-shaped teaching project, not a deployed production service.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Base-rate neglect",
+      "symptom": "A positive alert is treated as near-certain fraud.",
+      "rootCause": "The prior prevalence is ignored.",
+      "recovery": "Calculate the total evidence probability using both positive and negative populations.",
+      "regressionTest": "Test a rare-event fixture with a high false-positive contribution."
+    },
+    {
+      "name": "Conditional reversal",
+      "symptom": "P(A|B) is incorrectly reported as P(B|A).",
+      "rootCause": "The denominator and event being conditioned on were swapped.",
+      "recovery": "Write the sample-space statement before substituting numbers.",
+      "regressionTest": "Use a fixture where the two conditional probabilities differ."
+    },
+    {
+      "name": "Small-sample overconfidence",
+      "symptom": "An empirical estimate is treated as exact.",
+      "rootCause": "Sampling variability and sample size are ignored.",
+      "recovery": "Report trial count and an uncertainty interval; repeat with multiple seeds.",
+      "regressionTest": "Verify estimates vary across small samples and stabilize with larger samples."
+    }
+  ],
+  "practice": {
+    "guided": "Calculate a posterior from a two-branch probability tree.",
+    "independent": "Implement Bayes' rule and a seeded Monte Carlo simulation.",
+    "realWorld": "Explain how a low base rate changes the interpretation of an alert.",
+    "expertExtension": "Add confidence intervals and compare posterior estimates across subgroups.",
+    "guidedExercise": {
+      "title": "Implement probability and statistics",
+      "instructions": "Complete the starter task for probability and statistics. Preserve the input contract, calculate intermediate values, and make the assertions pass. Explain why the expected result is correct.",
+      "starterCode": "# TODO: implement probability\n# Use the deterministic fixture and validate inputs before computing.\n",
+      "solutionCode": "# Reference solution is implemented in examples/stage-01/foundations.py\n# Run: python examples/stage-01/foundations.py probability\n",
+      "unitTests": "assert abs(posterior(0.10,0.90,0.05)-0.6666666667) < 1e-8"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add an uncertainty report to a binary classification pipeline.",
+      "steps": [
+        "Add an uncertainty report to a binary classification pipeline.",
+        "Compare theoretical probabilities with seeded empirical estimates.",
+        "Document how base-rate shifts affect the operating threshold."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "A test has 90% sensitivity. Does that mean 90% of positive alerts are true positives?",
+        "options": [
+          "Yes, always",
+          "No; the prior prevalence and false-positive rate also matter",
+          "Only when the sample size is above 100",
+          "Only for balanced datasets"
+        ],
+        "correctIndex": 1,
+        "explanation": "Sensitivity is P(test positive given condition). The posterior P(condition given positive) also depends on prevalence and false positives."
+      },
+      {
+        "question": "Which failure mode is most important to test when implementing probability and statistics?",
+        "options": [
+          "Ignore the error and continue",
+          "Create a named negative test for the failure and verify recovery",
+          "Increase the number of comments",
+          "Only test a happy-path example"
+        ],
+        "correctIndex": 0,
+        "explanation": "The prior prevalence is ignored. The implementation should reproduce the symptom, apply a documented recovery and keep a regression test."
+      },
+      {
+        "question": "How should an engineer prove a probability and statistics implementation is reliable?",
+        "options": [
+          "Compare against a deterministic fixture and test edge cases",
+          "Trust the visual output without checking values",
+          "Use a single manual run",
+          "Skip versioning the input data"
+        ],
+        "correctIndex": 0,
+        "explanation": "Independent correctness evidence combines deterministic fixtures, automated tests, edge cases and documented assumptions."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain the concept and its assumptions",
+        "weight": 20,
+        "evidence": "Closed-book explanation with correct vocabulary and limitations"
+      },
+      {
+        "criterion": "Reproduce the worked calculation",
+        "weight": 20,
+        "evidence": "Correct intermediate values and expected output"
+      },
+      {
+        "criterion": "Implement and test the operation",
+        "weight": 35,
+        "evidence": "Runnable code and passing positive/negative tests"
+      },
+      {
+        "criterion": "Diagnose a realistic failure",
+        "weight": 25,
+        "evidence": "Root cause, recovery and regression test"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable implementation with passing positive and negative tests.",
+      "Worked-example derivation, failure diagnosis and a short architecture explanation."
+    ]
+  },
+  "references": [
+    {
+      "title": "SciPy statistics reference",
+      "url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "OpenIntro Statistics",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceType": "book",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "prior * likelihood",
+      "explanation": "Compute the joint probability for the hypothesis and observed evidence."
+    },
+    {
+      "lines": "sum of evidence across hypotheses",
+      "explanation": "The denominator includes every mutually exclusive explanation that could produce the evidence."
+    },
+    {
+      "lines": "posterior = joint / evidence",
+      "explanation": "Normalize the joint probability to obtain the updated conditional probability."
+    }
+  ]
+}
