@@ -9,6 +9,7 @@ const evaluationTests = readFileSync('examples/stage-05/test_evaluate_golden_set
 const mastery = readFileSync('src/components/Stage5MasteryLabs.tsx', 'utf8')
 const workbench = readFileSync('src/components/RAGLabs.tsx', 'utf8')
 const app = readFileSync('src/App.tsx', 'utf8')
+const studio = readFileSync('src/components/TopicLearningStudio.tsx', 'utf8')
 const golden = JSON.parse(readFileSync('examples/stage-05/fixtures/golden_queries.json', 'utf8'))
 const corpus = JSON.parse(readFileSync('examples/stage-05/fixtures/rag_corpus.json', 'utf8'))
 
@@ -44,5 +45,5 @@ for (const file of [
 for (const marker of ['Document ingestion and indexing pipeline','Chunking strategy explorer','Dense, sparse and hybrid retrieval','Candidate reranking and context assembly','GraphRAG and knowledge graph traversal','Visual RAG: page, layout, table and image evidence','RAG evaluation and retrieval benchmark']) {
   if (!workbench.includes(marker)) throw new Error(`Missing RAG engineering workbench: ${marker}`)
 }
-for (const marker of ['stage-5','<Stage5MasteryLabs/>','<RAGLabs/>']) if (!app.includes(marker)) throw new Error(`Stage 5 UI integration missing: ${marker}`)
+if (!app.includes('<TopicLearningStudio lesson={selectedLesson}/>') || !studio.includes('<Stage5MasteryLabs initialTopic={topicId}/>') || !studio.includes('{stage === 5 && <RAGLabs/>}')) throw new Error('Stage 5 mastery and RAG workbenches are not integrated into the lesson studio')
 console.log(`PASS Stage 5: 12 detailed lesson labs, 12 interactive mastery gates, 16 RAG algorithms, ${testCount} tests and ${golden.queries.length}-query golden set`)
