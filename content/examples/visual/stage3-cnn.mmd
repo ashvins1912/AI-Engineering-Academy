@@ -1,0 +1,7 @@
+flowchart TD
+ A[Convolutional neural networks fixture] --> B[Validate shapes, state and values]
+ B --> C[Forward computation / state transition]
+ C --> D[Expose intermediate tensors and values]
+ D --> E[Gradient, optimizer or evaluation step]
+ E --> F[Regression tests and failure analysis]
+ F -. improve assumptions .-> B
