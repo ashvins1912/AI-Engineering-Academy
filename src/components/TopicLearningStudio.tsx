@@ -34,7 +34,7 @@ const stageFromId = (id: string) => Number(id.match(/stage-(\d+)/)?.[1] ?? 0)
 const slugFromId = (id: string) => id.split(':').pop() ?? id
 
 /**
- * Universal interactive learning studio applied to ALL 93 curriculum lessons across Stages 1–12.
+ * Universal interactive learning studio applied to all 106 curriculum lessons across Stages 1–12.
  * Guarantees every concept provides:
  * 1) Live Mermaid Visualization synced to animated steps
  * 2) Plain-English step explanation & editable scenario
