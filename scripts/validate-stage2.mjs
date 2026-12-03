@@ -18,7 +18,20 @@ const topics = [
   ['svm-knn', 'KNN and support vector machines'],
   ['clustering', 'Clustering and dimensionality reduction'],
   ['pca', 'Clustering and dimensionality reduction'],
-  ['metrics', 'Model evaluation and error analysis']
+  ['metrics', 'Model evaluation and error analysis'],
+  ['data-preparation', 'Data preparation'],
+  ['feature-engineering', 'Feature engineering'],
+  ['regularized-regression', 'Regularized regression'],
+  ['naive-bayes', 'Naive Bayes'],
+  ['ensemble-learning', 'Ensemble learning'],
+  ['boosting', 'Boosting'],
+  ['gmm', 'Gaussian mixtures'],
+  ['anomaly-detection', 'Anomaly detection'],
+  ['feature-selection', 'Feature selection'],
+  ['validation', 'Validation strategy'],
+  ['hyperparameter-tuning', 'Hyperparameter tuning'],
+  ['ml-engineering', 'ML engineering'],
+  ['model-interpretability', 'Model interpretation']
 ]
 for (const [id] of topics) {
   if (!labs.includes(`## ${id} —`)) throw new Error(`Missing Stage 2 individual lab: ${id}`)
@@ -58,4 +71,4 @@ for (const marker of ['gateCount', 'Check mastery gate', 'setTreeCut', 'setThres
   if (!component.includes(marker)) throw new Error(`Missing interactive Stage 2 control: ${marker}`)
 }
 if (!app.includes('<Stage2MasteryLabs/>')) throw new Error('Stage 2 mastery labs are not integrated into the Academy UI')
-console.log(`PASS Stage 2: seven topic labs, interactive controls, 16 reference functions, ${testCount} unit tests and leakage-safe model-comparison project`)
+console.log(`PASS Stage 2: ${topics.length} topic labs, interactive controls, 16 reference functions, ${testCount} unit tests and leakage-safe model-comparison project`)

@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs'
 const source = readFileSync(new URL('../src/data/curriculum.ts', import.meta.url), 'utf8')
 const stageIds = [...source.matchAll(/id:\s*'stage-\d+'/g)].map(match => match[0])
 const lessonIds = [...source.matchAll(/lesson\('([^']+)'/g)].map(match => match[1])
+const overrideBlock = source.slice(source.indexOf('const lessonOverrides'), source.indexOf('const curriculumSeed'))
+const overriddenLessonIds = new Set([...overrideBlock.matchAll(/^\\s*'([^']+)'\\s*:/gm)].map(match => match[1]))
+const missingTopicOverrides = lessonIds.filter(id => !overriddenLessonIds.has(id))
+const registry = JSON.parse(readFileSync(new URL('../curriculum/curriculum.json', import.meta.url), 'utf8'))
 const required = ['vectors', 'calculus', 'linear-regression', 'attention', 'chunking', 'visual-rag', 'agent-loop', 'mcp-architecture', 'a2a', 'ibm-acp', 'client-acp', 'capstone-design', 'agent-orchestration', 'protocol-interop', 'advanced-retrieval', 'evaluation-scale', 'ai-red-team', 'inference-performance', 'multimodal-systems']
 const missing = required.filter(id => !lessonIds.includes(id))
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
@@ -69,6 +73,8 @@ const checks = [
   ['production playbooks exist', missingProductionPlaybooks.length === 0],
   ['lesson workbench links production playbooks', playbookLinks.every(file => practice.includes(file))],
   ['12 learning stages', stageIds.length === 12],
+  ['all curriculum lessons have topic-specific content overrides', missingTopicOverrides.length === 0],
+  ['machine-readable registry matches curriculum count and stage count', registry.lessonBlueprintCount === lessonIds.length && registry.stages.length === stageIds.length],
   ['at least 80 lesson blueprints', lessonIds.length >= 80],
   ['stage-namespaced progress identifiers', source.includes('id: `${stage.id}:${item.id}`')],
   ['required deep-dive topics', missing.length === 0],
@@ -87,6 +93,7 @@ for (const [label, passed] of checks) console.log(`${passed ? 'PASS' : 'FAIL'} $
 if (missingProductionPlaybooks.length) console.error(`Missing production playbooks: ${missingProductionPlaybooks.join(', ')}`)
 if (missing.length) console.error(`Missing lesson identifiers: ${missing.join(', ')}`)
 if (missingGuides.length) console.error(`Missing deep-dive guides: ${missingGuides.join(', ')}`)
+if (missingTopicOverrides.length) console.error(`Missing topic-specific content overrides: ${missingTopicOverrides.join(', ')}`)
 if (missingLessonLabs.length) console.error(`Missing individual lesson labs: ${missingLessonLabs.map(({ id }) => id).join(', ')}`)
 if (incompleteLessonLabs.length) console.error(`Incomplete individual lesson labs: ${incompleteLessonLabs.map(({ id, stage }) => `${stage}:${id}`).join(', ')}`)
 if (checks.some(([, passed]) => !passed)) process.exit(1)
