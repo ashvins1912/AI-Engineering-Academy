@@ -1,0 +1,6 @@
+flowchart TD
+ A[Visual RAG page image] --> B[Validate page size and coordinates]
+ B --> C[OCR / layout and region extraction]
+ C --> D[Attach page, box and confidence provenance]
+ D --> E[Validate citation region and evidence]
+ E --> F[Regression and quality checks]
