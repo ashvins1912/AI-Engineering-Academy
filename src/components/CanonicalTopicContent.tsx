@@ -168,7 +168,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
         <div className="canonical-controls">
           <button type="button" onClick={() => setActiveStep(value => Math.max(0, value - 1))} disabled={activeStep === 0}><ArrowLeft size={14}/> Previous</button>
           <button type="button" onClick={() => setActiveStep(0)}><RotateCcw size={14}/> Reset</button>
-          <button type="button" onClick={() => setActiveStep(value => Math.min(stages.length - 1, value + 1))} disabled={activeStep === stages.length - 1}>Next <ArrowRight size={14}/></button>
+          <button type="button" onClick={() => { const next = Math.min(stages.length - 1, activeStep + 1); setActiveStep(next); if (next === stages.length - 1) saveProgress({ ...progress, walkthroughCompleted: true }) }} disabled={activeStep === stages.length - 1}>Next <ArrowRight size={14}/></button>
         </div>
         <p className="canonical-accessibility">{lesson.visual.animation.accessibilitySummary}</p>
       </section>
