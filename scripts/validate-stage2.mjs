@@ -10,6 +10,7 @@ const project = readFileSync('examples/stage-02/model_comparison.py', 'utf8')
 const projectTests = readFileSync('examples/stage-02/test_model_comparison.py', 'utf8')
 const component = readFileSync('src/components/Stage2MasteryLabs.tsx', 'utf8')
 const app = readFileSync('src/App.tsx', 'utf8')
+const studio = readFileSync('src/components/TopicLearningStudio.tsx', 'utf8')
 
 const topics = [
   ['linear-regression', 'Linear regression'],
@@ -70,5 +71,5 @@ for (const marker of ['fit_scaler(train)', 'validation_used_for_fit', 'fit_bagge
 for (const marker of ['gateCount', 'Check mastery gate', 'setTreeCut', 'setThreshold', 'setClusterStep', 'setPcaAngle', 'setTp']) {
   if (!component.includes(marker)) throw new Error(`Missing interactive Stage 2 control: ${marker}`)
 }
-if (!app.includes('<Stage2MasteryLabs/>')) throw new Error('Stage 2 mastery labs are not integrated into the Academy UI')
+if (!app.includes('<TopicLearningStudio lesson={selectedLesson}/>') || !studio.includes('<Stage2MasteryLabs initialTopic={topicId}/>') || !studio.includes('<ClassicalMLPlayground topicId={topicId}/>')) throw new Error('Stage 2 mastery and Classical ML workbenches are not integrated into the lesson studio')
 console.log(`PASS Stage 2: ${topics.length} topic labs, interactive controls, 16 reference functions, ${testCount} unit tests and leakage-safe model-comparison project`)
