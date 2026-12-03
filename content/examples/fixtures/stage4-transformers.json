@@ -1,0 +1,63 @@
+{
+  "stage": 4,
+  "title": "Transformer and LLM deterministic numerical fixtures",
+  "note": "All values are small synthetic teaching fixtures. Python examples are executable numerical references; no trained foundation model or paid compute is required.",
+  "topics": {
+    "tokenization": {
+      "title": "Tokenization and vocabulary",
+      "input": "text='low'; initial symbols=['l','o','w']; ordered merges=[('l','o'),('lo','w')]",
+      "expected": "The ordered merges produce ['low']; token count is one. A whitespace count alone cannot reproduce subword boundaries.",
+      "implementation": "examples/stage-04/advanced_transformers.py",
+      "tests": "examples/stage-04/test_advanced_transformers.py"
+    },
+    "embeddings": {
+      "title": "Embeddings and positional information",
+      "input": "token ID 5 has embedding=[0.2,0.1,0.4]; position vector=[0.04,0.08,-0.02]",
+      "expected": "Position-aware vector=[0.24,0.18,0.38]. The same token ID retrieves the same base embedding before position information is applied.",
+      "implementation": "examples/stage-04/transformers.py",
+      "tests": "examples/stage-04/test_transformers.py"
+    },
+    "attention": {
+      "title": "Self-attention Q, K and V",
+      "input": "Q=K=I₂; V=[[1,0],[0,2]]; first query q=[1,0]",
+      "expected": "Scores=[1/√2,0]; weights≈[0.67,0.33]; output≈[0.67,0.66]. Weights sum to one.",
+      "implementation": "examples/stage-04/transformers.py",
+      "tests": "examples/stage-04/test_transformers.py"
+    },
+    "multihead": {
+      "title": "Multi-head attention and transformer blocks",
+      "input": "hidden vector=[1,2,3,4,5,6,7,8], heads=2",
+      "expected": "Head 1=[1,2,3,4]; head 2=[5,6,7,8]; concatenation restores hidden width 8.",
+      "implementation": "examples/stage-04/advanced_transformers.py",
+      "tests": "examples/stage-04/test_advanced_transformers.py"
+    },
+    "decoder": {
+      "title": "Decoder-only LLMs and causal masking",
+      "input": "token IDs=[10,11,12,13]; sequence length=3 causal visibility",
+      "expected": "Inputs=[10,11,12]; targets=[11,12,13]; mask=[[1,0,0],[1,1,0],[1,1,1]]. Future-token attention weights are zero.",
+      "implementation": "examples/stage-04/transformers.py",
+      "tests": "examples/stage-04/test_transformers.py"
+    },
+    "sampling": {
+      "title": "Generation and decoding",
+      "input": "logits=[2,1,0], temperature=1, top_k=2, top_p=0.9, fixed seed=7",
+      "expected": "Greedy selection is token 0. Sampling filters the candidate set and is reproducible for a fixed seed and configuration.",
+      "implementation": "examples/stage-04/transformers.py",
+      "tests": "examples/stage-04/test_transformers.py"
+    },
+    "finetuning": {
+      "title": "Fine-tuning and parameter-efficient adaptation",
+      "input": "adapt a 4096×4096 weight matrix with LoRA rank r=8",
+      "expected": "Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%.",
+      "implementation": "examples/stage-04/advanced_transformers.py",
+      "tests": "examples/stage-04/test_advanced_transformers.py"
+    },
+    "inference": {
+      "title": "Inference engineering and memory estimation",
+      "input": "layers=32, context=2048, KV heads=8, head dim=128, bytes/value=2, batch=1",
+      "expected": "KV cache≈256 MiB for K and V alone. Actual peak memory is higher after weights, activations, workspace and allocator overhead.",
+      "implementation": "examples/stage-04/advanced_transformers.py",
+      "tests": "examples/stage-04/test_advanced_transformers.py"
+    }
+  }
+}
