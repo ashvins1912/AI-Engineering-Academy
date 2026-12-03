@@ -60,6 +60,22 @@ The existing migration/coverage scripts report these gaps, but the current CI po
 
 **Recommendation:** preserve a staged migration, but establish explicit per-stage targets and fail CI when a topic is marked as migrated without all required artifacts. Do not require all 106 JSON files in one risky change.
 
+
+### Where the 52 missing foundational artifacts are concentrated
+
+The inventory check confirms this is not evenly distributed: Stages 1–5 have **0/54** canonical JSON topic records, while Stages 6–12 have **54/54**. This changes the first migration priority: do not spread the remaining work across all stages. Complete the foundational path in order before treating the advanced tracks as the model for new learners.
+
+| Stage | Canonical topic JSON | Migration target |
+|---|---:|---|
+| 1 — Mathematics, Python and data | 0/7 | First |
+| 2 — Classical ML | 0/20 | Second |
+| 3 — Deep learning | 0/7 | Third |
+| 4 — Transformers and LLMs | 0/8 | Fourth |
+| 5 — RAG and knowledge systems | 0/12 | Fifth |
+| 6–12 — Agents through advanced mastery | 54/54 | Maintain and review |
+
+The first content batch should therefore be Stage 1's seven topics, followed by Stage 2. Each migration must add real topic-specific artifacts and verify every referenced path; copying a JSON template and changing only the title is not an acceptable completion.
+
 ### A starter example is not a complete implementation
 
 The 106 practice entries are valuable, but many are short demonstrations or local snippets. A learner needs more than code that prints an expected value. For every major skill, provide:
