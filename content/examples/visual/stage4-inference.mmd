@@ -1,0 +1,7 @@
+flowchart TD
+ A[Inference engineering and memory estimation input] --> B[Validate version, dimensions and budget]
+ B --> C[Core transformer / LLM operation]
+ C --> D[Inspect intermediate tokens, tensors or state]
+ D --> E[Output policy and evaluation]
+ E --> F[Regression, safety and resource checks]
+ F -. revise contract .-> B
