@@ -22,7 +22,7 @@ It is best described today as a **broad AI engineering curriculum with a growing
 | Beginner accessibility | Partial | Stage 1 is a useful start, but there is no fully explicit diagnostic, Python bridge, prerequisite remediation or first-project pathway |
 | Mathematical and algorithmic depth | Moderate | Good first-principles work in selected topics; depth and worked derivations are not yet uniform |
 | Modern AI/LLM stack coverage | Moderate | Core concepts and several frameworks are present; model APIs, serving stacks, data platforms and cloud alternatives need systematic hands-on coverage |
-| Topic-level content completeness | Partial | 79 of 106 topics currently have canonical `content/topics/<id>/lesson.json` artifacts (about 75%) after the Stage 1 and Stage 2 migrations |
+| Topic-level content completeness | Partial | 86 of 106 topics currently have canonical `content/topics/<id>/lesson.json` artifacts (about 81%) after the Stage 1, Stage 2 and Stage 3 migrations |
 | Topic-specific starter practice | Strong baseline | All 106 lesson IDs have explicit starter practice specifications; a starter snippet is not equivalent to a complete tested project |
 | End-to-end implementation | Uneven | Stage projects and playbooks exist, but complete, runnable reference projects are concentrated in selected topics/stages |
 | Evaluation and assessment | Promising, incomplete | Rubrics and mastery gates exist; objective evidence, delayed recall and transfer assessment are not yet universal |
@@ -49,7 +49,7 @@ It is best described today as a **broad AI engineering curriculum with a growing
 
 ### Measurable content-migration gap
 
-The repository now contains **79 matching canonical topic JSON lesson artifacts for 106 curriculum topics** (about 75%). The initial inventory had 52 matching artifacts; Stage 1 added seven and Stage 2 added twenty. Two additional JSON directories are unreferenced legacy artifacts and are not counted as curriculum coverage.
+The repository now contains **86 matching canonical topic JSON lesson artifacts for 106 curriculum topics** (about 81%). The initial inventory had 52 matching artifacts; Stage 1 added seven, Stage 2 added twenty and Stage 3 added seven. Two additional JSON directories are unreferenced legacy artifacts and are not counted as curriculum coverage.
 
 This is important because the topic schema requires a structured learning contract: outcomes, prerequisites, glossary, plain-language explanation, mental model, limitations, real use case, architecture/data flow, visualization fixture, worked example, from-scratch and production implementations, failure cases, progressive practice, assessment and references.
 
@@ -63,7 +63,7 @@ The existing migration/coverage scripts report these gaps, but the current CI po
 
 ### Where the remaining 27 foundational artifacts are concentrated
 
-The inventory check confirms this is not evenly distributed: Stages 1–2 now have **27/27** canonical topic records, Stages 3–5 remain at **0/27**, and Stages 6–12 retain **52/52**. Current matching coverage is **79/106**; the remaining migration target is 27 topics in Stages 3–5. Continue in sequence so the foundational path is complete before advanced tracks are treated as the model for new learners.
+The inventory check confirms this is not evenly distributed: Stages 1–3 now have **34/34** canonical topic records, Stages 4–5 remain at **0/20**, and Stages 6–12 retain **52/52**. Current matching coverage is **86/106**; the remaining migration target is 20 topics in Stages 4–5. Continue in sequence so the foundational path is complete before advanced tracks are treated as the model for new learners.
 
 | Stage | Canonical topic JSON | Migration target |
 |---|---:|---|
@@ -74,7 +74,7 @@ The inventory check confirms this is not evenly distributed: Stages 1–2 now ha
 | 5 — RAG and knowledge systems | 0/12 | Fifth |
 | 6–12 — Agents through advanced mastery | 52/52 | Maintain and review |
 
-The first two content batches are complete: Stage 1's seven topics and Stage 2's twenty topics. Stage 2 adds 20 canonical lesson records, 20 topic-specific Mermaid diagrams, a shared visual fixture, dependency-free reference extensions and regression tests. The next migration target is Stage 3's seven deep-learning topics. Each batch must verify every referenced path and avoid changing only a title in a copied template.
+The first three content batches are complete: Stage 1's seven topics, Stage 2's twenty topics and Stage 3's seven deep-learning topics. Stage 3 adds seven canonical lesson records, seven topic-specific Mermaid computation flows and a shared deterministic fixture index, referencing the existing Python implementations and gradient/checkpoint regression suites. The next migration target is Stage 4's eight transformer and LLM topics. Each batch must verify every referenced path and avoid changing only a title in a copied template.
 
 ### A starter example is not a complete implementation
 
