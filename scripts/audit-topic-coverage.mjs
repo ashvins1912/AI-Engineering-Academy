@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 const root = new URL('../', import.meta.url)
 const read = path => readFileSync(new URL(path, root), 'utf8')
 const curriculum = read('src/data/curriculum.ts')
+const registry = JSON.parse(read('curriculum/curriculum.json'))
 const app = read('src/App.tsx')
 const practice = read('src/components/LessonPractice.tsx')
 const studio = read('src/components/TopicLearningStudio.tsx')
@@ -66,7 +67,8 @@ for(const x of gaps) console.log([
   !x.tailoredPracticeCode?'no dedicated code override (generic starter may apply)':'',
   !x.sharedStudio?'shared studio not wired':''
 ].filter(Boolean).join(' | '))
-if(lessons.length!==93) { console.error('FAIL expected 93 curriculum topics; found '+lessons.length); process.exit(1) }
+if(lessons.length!==registry.lessonBlueprintCount) { console.error('FAIL curriculum registry declares '+registry.lessonBlueprintCount+' topics; source contains '+lessons.length); process.exit(1) }
+if(registry.stages.length!==new Set(lessons.map(x=>x.stage)).size) { console.error('FAIL curriculum registry stage count does not match source'); process.exit(1) }
 if(!app.includes('<TopicLearningStudio lesson={selectedLesson}/>')||!studio.includes('lesson.workflow')) { console.error('FAIL universal topic studio is not wired to lesson workflow'); process.exit(1) }
 if(stageGuides.some((_,i)=>!guideExists(i+1))) { console.error('FAIL one or more stage deep-dive guides are missing'); process.exit(1) }
 const missingFoundationLabs = requiredFoundationLabs.filter(id => !foundationLab.includes("topicId==='" + id + "'"))
@@ -93,4 +95,4 @@ if(missingProduction.length || missingCapstone.length) { console.error('FAIL pro
 const missingRoutes = requiredStageRoutes.flatMap(([stage, ids]) => ids.filter(id => !specialistRouter.includes("'" + id + "'")).map(id => 'stage ' + stage + ': ' + id))
 if(missingRoutes.length) { console.error('FAIL missing specialist lesson routes: ' + missingRoutes.join(', ')); process.exit(1) }
 
-console.log('PASS 93-topic inventory, Stage 1–12 lesson lab routing, universal studio wiring and stage guide presence. Artifact gaps above are reported for staged remediation, not hidden.')
+console.log('PASS '+lessons.length+'-topic inventory, Stage 1–12 lesson lab routing, universal studio wiring and stage guide presence. Artifact gaps above are reported for staged remediation, not hidden.')
