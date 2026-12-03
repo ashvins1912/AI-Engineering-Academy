@@ -1,0 +1,56 @@
+{
+  "stage": 3,
+  "title": "Deep learning deterministic numerical fixtures",
+  "note": "These fixtures are intentionally small and deterministic. Python reference implementations and tests are the executable source of truth; values are educational, not model-quality claims.",
+  "topics": {
+    "perceptron": {
+      "title": "Perceptrons and multilayer networks",
+      "input": "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5",
+      "expected": "sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it.",
+      "implementation": "examples/stage-03/deep_learning.py",
+      "tests": "examples/stage-03/test_deep_learning.py"
+    },
+    "forward": {
+      "title": "Forward propagation and tensor contracts",
+      "input": "X shape=(2,3), W₁=(3,4), b₁=(4,), W₂=(4,2), b₂=(2,)",
+      "expected": "Hidden activation shape=(2,4); logits shape=(2,2). Batch size remains 2 and feature widths match matrix multiplication.",
+      "implementation": "examples/stage-03/deep_learning.py",
+      "tests": "examples/stage-03/test_deep_learning.py"
+    },
+    "backprop": {
+      "title": "Loss, backpropagation and gradient checks",
+      "input": "x=0.8, w=0.4, b=0.1, y=1; z=wx+b=0.42; sigmoid(z)≈0.603",
+      "expected": "For sigmoid plus half-squared error, dL/dw=(p−y)p(1−p)x, which is negative; a small gradient-descent step increases w and moves p toward y.",
+      "implementation": "examples/stage-03/advanced_deep_learning.py",
+      "tests": "examples/stage-03/test_advanced_deep_learning.py"
+    },
+    "optimizers": {
+      "title": "Optimizers and regularization",
+      "input": "θ=1, gradient=0.5, learning rate=0.1; initial optimizer state is empty",
+      "expected": "One SGD step gives θ=0.95. Momentum and Adam keep state and therefore follow different trajectories on subsequent steps.",
+      "implementation": "examples/stage-03/deep_learning.py",
+      "tests": "examples/stage-03/test_deep_learning.py"
+    },
+    "cnn": {
+      "title": "Convolutional neural networks",
+      "input": "image=[[1,2,3],[4,5,6],[7,8,9]], kernel=[[1,1],[1,1]], stride=1, valid padding",
+      "expected": "Feature map=[[12,16],[24,28]]. A 2×2 max pool over this output returns [[28]] when stride is 2.",
+      "implementation": "examples/stage-03/deep_learning.py",
+      "tests": "examples/stage-03/test_deep_learning.py"
+    },
+    "sequence": {
+      "title": "RNNs, LSTMs and sequence models",
+      "input": "x=[1,0,-1], h₀=0; hₜ=tanh(xₜ+0.5hₜ₋₁)",
+      "expected": "h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace.",
+      "implementation": "examples/stage-03/advanced_deep_learning.py",
+      "tests": "examples/stage-03/test_advanced_deep_learning.py"
+    },
+    "training": {
+      "title": "Generalization and training systems",
+      "input": "validation_losses=[0.9,0.7,0.5,0.55,0.6], patience=2",
+      "expected": "Best epoch=3; stop epoch=5. A resumable checkpoint preserves model parameters, optimizer velocities, scheduler epoch, RNG metadata and data position.",
+      "implementation": "examples/stage-03/training_project.py",
+      "tests": "examples/stage-03/test_training_project.py"
+    }
+  }
+}
