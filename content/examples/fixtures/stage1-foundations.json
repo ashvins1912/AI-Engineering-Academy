@@ -1,0 +1,113 @@
+{
+  "vectors": {
+    "matrix": [
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "vector": [
+      2,
+      1
+    ],
+    "expected": [
+      4,
+      10
+    ],
+    "shape": {
+      "matrix": [
+        2,
+        2
+      ],
+      "vector": [
+        2
+      ],
+      "result": [
+        2
+      ]
+    }
+  },
+  "probability": {
+    "prior": 0.2,
+    "sensitivity": 0.8,
+    "falsePositiveRate": 0.1,
+    "expectedEvidence": 0.24,
+    "expectedPosterior": 0.6666666667
+  },
+  "calculus": {
+    "function": "f(w)=(w-3)^2",
+    "point": 1,
+    "epsilon": 0.00001,
+    "expectedDerivative": -4
+  },
+  "optimization": {
+    "features": [
+      1,
+      2,
+      3
+    ],
+    "targets": [
+      2,
+      4,
+      6
+    ],
+    "initialWeight": 0,
+    "learningRate": 0.1,
+    "expectedOptimalWeight": 2
+  },
+  "pythonCore": {
+    "records": [
+      {
+        "id": "u-17",
+        "value": "12.5"
+      },
+      {
+        "id": "u-18",
+        "value": ""
+      },
+      {
+        "id": "u-17",
+        "value": "9.0"
+      }
+    ],
+    "expectedValid": 1,
+    "expectedRejected": 2
+  },
+  "numpyPandas": {
+    "team": [
+      "A",
+      "A",
+      "B"
+    ],
+    "score": [
+      10,
+      20,
+      5
+    ],
+    "active": [
+      true,
+      false,
+      true
+    ],
+    "expectedGroupSums": {
+      "A": 10,
+      "B": 5
+    }
+  },
+  "dataQuality": {
+    "train": [
+      0,
+      2,
+      4
+    ],
+    "validation": [
+      1000
+    ],
+    "expectedTrainMean": 2,
+    "leakyGlobalMean": 251.5
+  }
+}
