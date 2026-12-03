@@ -27,7 +27,8 @@
     "validate:code-run-playground": "node scripts/validate-code-run-playground.mjs",
     "validate:learner-state": "node scripts/validate-learner-state.mjs",
     "report:topic-readiness": "node scripts/generate-topic-readiness-report.mjs",
-    "validate:canonical-topic-ui": "node scripts/validate-canonical-topic-ui.mjs"
+    "validate:canonical-topic-ui": "node scripts/validate-canonical-topic-ui.mjs",
+    "validate:learning-dashboard": "node scripts/validate-learning-dashboard.mjs"
   },
   "dependencies": {
     "@types/express": "^5.0.6",
