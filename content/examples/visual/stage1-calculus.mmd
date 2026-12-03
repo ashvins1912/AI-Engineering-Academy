@@ -1,0 +1,6 @@
+flowchart TD
+  F["Function f(w)"] --> D["Analytic derivative"]
+  F --> N["Finite-difference estimate"]
+  D --> C["Compare within tolerance"]
+  N --> C
+  C --> R["Gradient used by optimizer"]
