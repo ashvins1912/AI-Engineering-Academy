@@ -166,7 +166,8 @@
           "narration": "At query position i, causal attention permits key positions j≤i. KV cache bytes≈2×layers×sequence×KV_heads×head_dim×bytes_per_value×batch.",
           "transformation": "At query position i, causal attention permits key positions j≤i. KV cache bytes≈2×layers×sequence×KV_heads×head_dim×bytes_per_value×batch.",
           "output": "Inputs=[10,11,12]; targets=[11,12,13]; mask=[[1,0,0],[1,1,0],[1,1,1]]. Future-token attention weights are zero.",
-          "visualState": "Inputs=[10,11,12]; targets=[11,12,13]; mask=[[1,0,0],[1,1,0],[1,1,1]]. Future-token attention weights are zero."
+          "visualState": "Inputs=[10,11,12]; targets=[11,12,13]; mask=[[1,0,0],[1,1,0],[1,1,1]]. Future-token attention weights are zero.",
+          "input": "token IDs=[10,11,12,13]; sequence length=3 causal visibility"
         },
         {
           "step": 3,
@@ -174,7 +175,8 @@
           "narration": "Run causal_mask, shifted_lm_examples, kv_cache_bytes and generate_autoregressive from examples/stage-04/transformers.py and the Stage 4 regression suite.",
           "transformation": "Run causal_mask, shifted_lm_examples, kv_cache_bytes and generate_autoregressive from examples/stage-04/transformers.py and the Stage 4 regression suite.",
           "output": "The numerical fixture matches and the tests pass.",
-          "visualState": "The numerical fixture matches and the tests pass."
+          "visualState": "The numerical fixture matches and the tests pass.",
+          "input": "Inputs=[10,11,12]; targets=[11,12,13]; mask=[[1,0,0],[1,1,0],[1,1,1]]. Future-token attention weights are zero."
         },
         {
           "step": 4,
@@ -182,7 +184,8 @@
           "narration": "Mask polarity inverted, future-token leakage, shifted targets reversed, stale cache reused after weight change, context overflow and missing stop condition.",
           "transformation": "Mask polarity inverted, future-token leakage, shifted targets reversed, stale cache reused after weight change, context overflow and missing stop condition.",
           "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
-          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "input": "The numerical fixture matches and the tests pass."
         }
       ],
       "controls": [
