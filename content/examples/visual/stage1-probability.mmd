@@ -1,0 +1,6 @@
+flowchart TD
+  A["Prior P(A)"] --> J["Joint probability"]
+  B["Likelihood P(B|A)"] --> J
+  C["Alternative likelihood P(B|¬A)"] --> N["Evidence P(B)"]
+  J --> N
+  N --> P["Posterior P(A|B)"]
