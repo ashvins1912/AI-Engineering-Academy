@@ -168,6 +168,13 @@
           "max": 10,
           "defaultValue": 5,
           "effect": "Recompute intermediate values using the documented formula."
+        },
+        {
+          "name": "regularizationOrWindow",
+          "min": 0,
+          "max": 10,
+          "defaultValue": 2,
+          "effect": "Change a second model or feature parameter and recompute the lesson fixture without changing held-out data."
         }
       ],
       "playback": {
@@ -230,6 +237,13 @@
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+    },
+    {
+      "name": "Assumption mismatch",
+      "symptom": "The model appears to work but the result does not answer the intended question.",
+      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
+      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
+      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
     }
   ],
   "practice": {
@@ -272,6 +286,16 @@
         ],
         "correctIndex": 0,
         "explanation": "Validation data must not influence fitted preprocessing state."
+      },
+      {
+        "question": "What evidence is required before treating naive-bayes as mastered?",
+        "options": [
+          "A reproducible calculation, tests and failure analysis",
+          "A single screenshot",
+          "Training score only"
+        ],
+        "correctIndex": 0,
+        "explanation": "Mastery requires reproducible correctness evidence, tests and diagnosis of limitations."
       }
     ]
   },
