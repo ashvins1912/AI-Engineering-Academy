@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "anomaly-detection",
+    "title": "Anomaly detection",
+    "stage": 2,
+    "estimatedMinutes": 75
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Explain the objective and assumptions of Anomaly detection.",
+      "Reproduce the numerical fixture and show intermediate calculations.",
+      "Inspect or implement the central algorithm and test normal and invalid inputs."
+    ],
+    "prerequisites": [
+      "Python functions and data structures",
+      "Basic algebra and probability"
+    ],
+    "glossary": [
+      {
+        "term": "Objective",
+        "definition": "The mathematical quantity or decision rule applied by Anomaly detection."
+      },
+      {
+        "term": "Generalization",
+        "definition": "Performance on future examples from the intended deployment population."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Rank unusual observations and choose review thresholds without assuming rare means erroneous.",
+    "plainLanguage": "Rank unusual observations and choose review thresholds without assuming rare means erroneous. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "mentalModel": "Treat Anomaly detection as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
+    "limitations": [
+      "The method depends on assumptions and representative data.",
+      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+    ],
+    "everydayAnalogy": "Think of Anomaly detection as a specialist tool: verify its input conditions and a known example before trusting its output.",
+    "mathMadeSimple": "Robust z≈.6745×(x−median)/MAD; define behavior when MAD=0.",
+    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+  },
+  "useCase": {
+    "scenario": "An ML team applies Anomaly detection to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
+    "actors": [
+      "ML engineer",
+      "Data platform",
+      "Model evaluator"
+    ],
+    "inputs": [
+      "values=[10,11,10,12,11,25]",
+      "Feature schema and target definition"
+    ],
+    "constraints": [
+      "Fit learned transformations on training data only.",
+      "Validate types, ranges and finite values.",
+      "Do not interpret predictive association as causality."
+    ],
+    "outputs": [
+      "25 has largest robust deviation; median=11; MAD=1",
+      "Runnable output and regression tests"
+    ],
+    "successMetric": "The fixture matches and evaluation boundaries are respected."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage2-anomaly-detection.mmd",
+    "components": [
+      "Validated dataset",
+      "Training partition",
+      "Fitted algorithm",
+      "Evaluation report"
+    ],
+    "dataFlow": [
+      {
+        "from": "Raw data",
+        "to": "Validator",
+        "payload": "Rows and schema",
+        "purpose": "Reject malformed input"
+      },
+      {
+        "from": "Validator",
+        "to": "Training split",
+        "payload": "Validated rows",
+        "purpose": "Establish learning population"
+      },
+      {
+        "from": "Training split",
+        "to": "Algorithm",
+        "payload": "Training-only examples",
+        "purpose": "Fit model state"
+      },
+      {
+        "from": "Algorithm",
+        "to": "Report",
+        "payload": "Predictions and scores",
+        "purpose": "Evaluate and audit"
+      }
+    ],
+    "trustBoundaries": [
+      "Training and evaluation datasets remain separate.",
+      "External requests are untrusted until validated."
+    ],
+    "failurePaths": [
+      "Invalid inputs are rejected before fitting or prediction.",
+      "Leakage requires rebuilding the split and pipeline.",
+      "Distribution shift triggers investigation and model review."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage2-classical-ml.json",
+    "steps": [
+      {
+        "label": "Define task",
+        "explanation": "State the objective and assumptions for Anomaly detection.",
+        "expectedState": "values=[10,11,10,12,11,25]"
+      },
+      {
+        "label": "Calculate",
+        "explanation": "Robust z≈.6745×(x−median)/MAD; define behavior when MAD=0.",
+        "expectedState": "25 has largest robust deviation; median=11; MAD=1"
+      },
+      {
+        "label": "Verify",
+        "explanation": "Inspect robust_mad_scores and run the linked regression tests.",
+        "expectedState": "The fixture matches and relevant tests pass."
+      }
+    ],
+    "accessibility": [
+      "All values and steps are available as text.",
+      "Keyboard and reduced-motion use preserve the explanation."
+    ],
+    "animation": {
+      "objective": "Inspect the numerical mechanism of Anomaly detection.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Define task",
+          "narration": "State the objective and assumptions for Anomaly detection.",
+          "input": "values=[10,11,10,12,11,25]",
+          "transformation": "State the objective and assumptions for Anomaly detection.",
+          "output": "values=[10,11,10,12,11,25]",
+          "visualState": "values=[10,11,10,12,11,25]"
+        },
+        {
+          "step": 2,
+          "title": "Calculate",
+          "narration": "Robust z≈.6745×(x−median)/MAD; define behavior when MAD=0.",
+          "input": "values=[10,11,10,12,11,25]",
+          "transformation": "Robust z≈.6745×(x−median)/MAD; define behavior when MAD=0.",
+          "output": "25 has largest robust deviation; median=11; MAD=1",
+          "visualState": "25 has largest robust deviation; median=11; MAD=1"
+        },
+        {
+          "step": 3,
+          "title": "Verify",
+          "narration": "Inspect robust_mad_scores and run the linked regression tests.",
+          "input": "25 has largest robust deviation; median=11; MAD=1",
+          "transformation": "Inspect robust_mad_scores and run the linked regression tests.",
+          "output": "The fixture matches and relevant tests pass.",
+          "visualState": "The fixture matches and relevant tests pass."
+        }
+      ],
+      "controls": [
+        {
+          "name": "fixtureParameter",
+          "min": 0,
+          "max": 10,
+          "defaultValue": 5,
+          "effect": "Recompute intermediate values using the documented formula."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Text values and keyboard controls preserve the full sequence."
+    }
+  },
+  "workedExample": {
+    "problem": "Calculate the fixture for Anomaly detection.",
+    "input": "values=[10,11,10,12,11,25]",
+    "steps": [
+      {
+        "operation": "Identify inputs",
+        "reasoning": "Write down data and assumptions.",
+        "result": "values=[10,11,10,12,11,25]"
+      },
+      {
+        "operation": "Apply the formula",
+        "reasoning": "Robust z≈.6745×(x−median)/MAD; define behavior when MAD=0.",
+        "result": "25 has largest robust deviation; median=11; MAD=1"
+      }
+    ],
+    "expectedOutput": "25 has largest robust deviation; median=11; MAD=1"
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-02/topic_extensions.py",
+      "runCommand": "python -m unittest test_topic_extensions -v",
+      "testsPath": "examples/stage-02/test_topic_extensions.py",
+      "expectedResult": "The Anomaly detection fixture and regression tests pass.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-02/model_comparison.py",
+      "runCommand": "python examples/stage-02/model_comparison.py --input examples/stage-02/fixtures/student-outcomes.csv --output build/stage-02/model-comparison.json --folds 3",
+      "testsPath": "examples/stage-02/test_model_comparison.py",
+      "expectedResult": "Three model families are compared with fold-local preprocessing.",
+      "role": "integrated-pipeline"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Invalid input",
+      "symptom": "An exception or misleading output occurs.",
+      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
+      "recovery": "Validate schema before numerical operations.",
+      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+    },
+    {
+      "name": "Evaluation leakage",
+      "symptom": "Validation quality is implausibly high.",
+      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
+      "recovery": "Fit on training data only and use group/time-aware splits.",
+      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+    }
+  ],
+  "practice": {
+    "guided": "Calculate values=[10,11,10,12,11,25] and explain 25 has largest robust deviation; median=11; MAD=1.",
+    "independent": "Implement the central Anomaly detection operation and add positive and negative tests.",
+    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
+    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "guidedExercise": {
+      "title": "Build Anomaly detection",
+      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "starterCode": "# Anomaly detection\n# TODO: implement the numerical operation.\n",
+      "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
+      "unitTests": "# Assert: 25 has largest robust deviation; median=11; MAD=1"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add Anomaly detection to the reproducible Stage 2 workflow.",
+      "steps": [
+        "Validate input contract.",
+        "Fit preprocessing on training rows only.",
+        "Export predictions and audit metrics."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What should be checked before applying Anomaly detection?",
+        "options": [
+          "Task, input contract and assumptions",
+          "Only training accuracy",
+          "Final test data during tuning"
+        ],
+        "correctIndex": 0,
+        "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
+      },
+      {
+        "question": "Why fit preprocessing inside training folds?",
+        "options": [
+          "Prevent validation leakage",
+          "Increase feature count",
+          "Avoid tests"
+        ],
+        "correctIndex": 0,
+        "explanation": "Validation data must not influence fitted preprocessing state."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain assumptions",
+        "weight": 20,
+        "evidence": "Clear explanation and limitations"
+      },
+      {
+        "criterion": "Reproduce fixture",
+        "weight": 20,
+        "evidence": "Correct intermediate values"
+      },
+      {
+        "criterion": "Implement and test",
+        "weight": 35,
+        "evidence": "Runnable code and regression tests"
+      },
+      {
+        "criterion": "Evaluate and diagnose",
+        "weight": 25,
+        "evidence": "Leakage-safe evaluation and failure analysis"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable code and passing tests.",
+      "Worked calculation.",
+      "Evaluation and failure report."
+    ]
+  },
+  "references": [
+    {
+      "title": "scikit-learn User Guide",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "scikit-learn Common pitfalls",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "Input validation",
+      "explanation": "Check types, dimensions and finite values."
+    },
+    {
+      "lines": "robust_mad_scores",
+      "explanation": "Robust z≈.6745×(x−median)/MAD; define behavior when MAD=0."
+    },
+    {
+      "lines": "Training-only fit",
+      "explanation": "Fit learned state on training rows only."
+    },
+    {
+      "lines": "Regression tests",
+      "explanation": "Use deterministic fixtures and negative tests."
+    }
+  ]
+}
