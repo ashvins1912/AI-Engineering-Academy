@@ -3,6 +3,22 @@ import { ArrowLeft, ArrowRight, BookOpen, Code2, ExternalLink, RotateCcw } from 
 import MermaidDiagram from './MermaidDiagram'
 
 type QuizQuestion = { question: string; options: string[]; correctIndex: number; explanation: string }
+type CanonicalProgress = { lastScore: number | null; quizTotal: number; quizCompleted: boolean; evidence: boolean[]; walkthroughCompleted: boolean; updatedAt: string }
+const progressKey = (id: string) => 'ai-academy.canonical-progress.v1.' + id
+const emptyProgress = (): CanonicalProgress => ({ lastScore: null, quizTotal: 0, quizCompleted: false, evidence: [false, false, false], walkthroughCompleted: false, updatedAt: '' })
+function readCanonicalProgress(id: string): CanonicalProgress {
+  try {
+    const raw = localStorage.getItem(progressKey(id))
+    if (!raw) return emptyProgress()
+    const value: unknown = JSON.parse(raw)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return emptyProgress()
+    const record = value as Record<string, unknown>
+    const evidence = Array.isArray(record.evidence) ? [0, 1, 2].map(index => record.evidence[index] === true) : [false, false, false]
+    const lastScore = typeof record.lastScore === 'number' && Number.isInteger(record.lastScore) && record.lastScore >= 0 ? record.lastScore : null
+    const quizTotal = typeof record.quizTotal === 'number' && Number.isInteger(record.quizTotal) && record.quizTotal >= 0 ? record.quizTotal : 0
+    return { lastScore: lastScore !== null && lastScore <= quizTotal ? lastScore : null, quizTotal, quizCompleted: record.quizCompleted === true && quizTotal > 0, evidence, walkthroughCompleted: record.walkthroughCompleted === true, updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt.slice(0, 40) : '' }
+  } catch { return emptyProgress() }
+}
 type CanonicalLesson = {
   topic: { id: string; title: string; stage: number; estimatedMinutes: number }
   state: string
@@ -34,10 +50,11 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
   const [activeStep, setActiveStep] = useState(0)
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [quizChecked, setQuizChecked] = useState(false)
+  const [progress, setProgress] = useState<CanonicalProgress>(() => emptyProgress())
 
   useEffect(() => {
     let cancelled = false
-    setLesson(null); setDiagram(''); setLoadError(''); setActiveStep(0); setAnswers({}); setQuizChecked(false)
+    setLesson(null); setDiagram(''); setLoadError(''); setActiveStep(0); setAnswers({}); setQuizChecked(false); setProgress(readCanonicalProgress(topicId))
     const path = '../../content/topics/' + topicId + '/lesson.json'
     const loader = topicLoaders[path]
     if (!loader) {
@@ -75,6 +92,16 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
   const current = stages[Math.min(activeStep, stages.length - 1)]
   const quiz = lesson.practice.scenarioQuiz
   const score = quiz.filter((question, index) => answers[index] === question.correctIndex).length
+
+  const saveProgress = (next: CanonicalProgress) => {
+    const updated = { ...next, updatedAt: new Date().toISOString() }
+    setProgress(updated)
+    try { localStorage.setItem(progressKey(topicId), JSON.stringify(updated)) } catch { /* browser storage can be unavailable */ }
+  }
+  const evidenceLabels = ['I ran the implementation and inspected its output.', 'I ran the tests and checked an edge case.', 'I diagnosed a failure and can explain the root cause and fix.']
+  const evidenceComplete = progress.evidence.every(Boolean)
+  const quizPassed = progress.quizCompleted && progress.lastScore !== null && progress.quizTotal > 0 && progress.lastScore / progress.quizTotal * 100 >= lesson.assessment.passThreshold
+  const masteryComplete = quizPassed && evidenceComplete && progress.walkthroughCompleted
 
   return (
     <section className="canonical-topic" aria-labelledby="canonical-topic-title">
@@ -130,7 +157,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
         <h4>Visual walkthrough</h4>
         <p>{lesson.visual.animation.objective}</p>
         <div className="canonical-step-track" role="group" aria-label="Animation storyboard steps">
-          {stages.map((item, index) => <button type="button" key={item.step} className={index === activeStep ? 'active' : index < activeStep ? 'visited' : ''} onClick={() => setActiveStep(index)} aria-current={index === activeStep ? 'step' : undefined}>Step {item.step}<span>{item.title}</span></button>)}
+          {stages.map((item, index) => <button type="button" key={item.step} className={index === activeStep ? 'active' : index < activeStep ? 'visited' : ''} onClick={() => { setActiveStep(index); if (index === stages.length - 1) saveProgress({ ...progress, walkthroughCompleted: true }) }} aria-current={index === activeStep ? 'step' : undefined}>Step {item.step}<span>{item.title}</span></button>)}
         </div>
         <article className="canonical-active-step" aria-live="polite">
           <small>{String(current.step).padStart(2, '0')} / {stages.length} · {current.title}</small>
@@ -166,7 +193,16 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
       <section className="canonical-section">
         <h4>Scenario-based knowledge check</h4>
         {quiz.map((question, index) => <fieldset className="canonical-question" key={index}><legend>{index + 1}. {question.question}</legend>{question.options.map((option, optionIndex) => <label key={optionIndex}><input type="radio" name={topicId + '-quiz-' + index} checked={answers[index] === optionIndex} onChange={() => {setAnswers(previous => ({...previous, [index]: optionIndex}));setQuizChecked(false)}}/><span>{option}</span></label>)}{quizChecked && <p className={answers[index] === question.correctIndex ? 'correct' : 'incorrect'}>{answers[index] === question.correctIndex ? 'Correct. ' : 'Review. '}{question.explanation}</p>}</fieldset>)}
-        <div className="canonical-controls"><button type="button" onClick={() => setQuizChecked(true)} disabled={Object.keys(answers).length !== quiz.length}>Check answers</button><button type="button" onClick={() => {setAnswers({});setQuizChecked(false)}}><RotateCcw size={14}/> Retry</button>{quizChecked && <strong aria-live="polite">Score: {score}/{quiz.length}</strong>}</div>
+        <div className="canonical-controls"><button type="button" onClick={() => { setQuizChecked(true); saveProgress({ ...progress, lastScore: score, quizTotal: quiz.length, quizCompleted: true }) }} disabled={!quiz.length || Object.keys(answers).length !== quiz.length}>Check answers &amp; save</button><button type="button" onClick={() => {setAnswers({});setQuizChecked(false)}}><RotateCcw size={14}/> Retry quiz</button>{quizChecked && <strong aria-live="polite">Score: ${score}/${quiz.length}</strong>}</div>
+        {progress.quizCompleted && <p className="canonical-progress-note" role="status">Last saved quiz: ${progress.lastScore}/${progress.quizTotal} · {progress.updatedAt ? new Date(progress.updatedAt).toLocaleString() : 'Saved on this device'}</p>}
+      </section>
+
+      <section className="canonical-section">
+        <h4>Practical evidence checklist</h4>
+        <p>Mark evidence only after you have completed the work. These are self-reported checkpoints, not automatically verified execution results.</p>
+        <div className="canonical-evidence-list">{evidenceLabels.map((label, index) => <label key={index}><input type="checkbox" checked={progress.evidence[index]} onChange={event => { const evidence = progress.evidence.map((value, item) => item === index ? event.target.checked : value); saveProgress({ ...progress, evidence }) }}/><span>{label}</span></label>)}</div>
+        <p className="canonical-progress-note">Storyboard: {progress.walkthroughCompleted ? 'completed' : 'not yet completed'} · Quiz: {quizPassed ? 'passed' : 'not passed'} · Practical evidence: {progress.evidence.filter(Boolean).length}/3</p>
+        <div className={masteryComplete ? 'canonical-mastery-status complete' : 'canonical-mastery-status'} role="status"><strong>{masteryComplete ? 'Topic mastery checkpoint complete' : 'Mastery checkpoint in progress'}</strong><span>{masteryComplete ? 'Quiz threshold, walkthrough and all practical evidence checkpoints are complete.' : 'Complete the walkthrough, pass the quiz threshold and record all three practical evidence checkpoints.'}</span></div>
       </section>
 
       <section className="canonical-section">
