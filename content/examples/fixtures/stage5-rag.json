@@ -1,0 +1,91 @@
+{
+  "stage": 5,
+  "title": "RAG and knowledge systems deterministic fixtures",
+  "note": "Small fixtures demonstrate provenance, retrieval, ranking, citation and media alignment contracts. Hashed vectors and lexical scoring are teaching algorithms, not production embedding or search benchmarks.",
+  "topics": {
+    "ingestion": {
+      "title": "Document ingestion and parsing",
+      "input": "A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs.",
+      "expected": "Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "chunking": {
+      "title": "Chunking strategies",
+      "input": "Text='Refunds apply within 30 days. Exceptions require manager approval.'; max_chars=40; overlap=8.",
+      "expected": "Chunks retain source offsets and parent IDs; the exception remains linked to the refund rule rather than becoming an untraceable fragment.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "rag-embeddings": {
+      "title": "Embedding models and vector spaces",
+      "input": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1].",
+      "expected": "Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "vector-db": {
+      "title": "Vector indexes and databases",
+      "input": "Vectors d₁=[1,0], d₂=[0,1], d₃=[0.8,0.2], d₄=[−1,0]; query=[1,0], top_k=2.",
+      "expected": "Exact cosine ranking is d₁ then d₃. ANN quality is measured by Recall@2 against this exact baseline, with filter correctness checked separately.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "retrieval": {
+      "title": "Retrieval strategies",
+      "input": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
+      "expected": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "generation": {
+      "title": "Grounded answer generation",
+      "input": "Evidence E1='Refunds are available within 30 days.' E2='Final-sale items are excluded.' Query asks about a final-sale refund.",
+      "expected": "A valid answer cites both E1 and E2 and explains the exception; an unsupported question produces an explicit abstention rather than an invented source.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "reranking": {
+      "title": "Reranking and relevance optimization",
+      "input": "One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score.",
+      "expected": "The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "agentic-rag": {
+      "title": "Adaptive and agentic RAG",
+      "input": "Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2.",
+      "expected": "A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "graphrag": {
+      "title": "GraphRAG and knowledge graphs",
+      "input": "Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2.",
+      "expected": "The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "visual-rag": {
+      "title": "Visual RAG for PDFs and images",
+      "input": "A page rendered at 150 DPI from 8.5×11 inch paper has 1275×1650 pixels; a region box is [100,200,600,900].",
+      "expected": "The bounding box is within page dimensions and the region retains page identity and OCR confidence. Doubling DPI quadruples pixel count.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "multimodal-rag": {
+      "title": "Audio and video RAG",
+      "input": "Transcript segment 10,000–12,000 ms; nearest frame timestamp=12,400 ms; max_gap=500 ms.",
+      "expected": "The frame is linked because its nearest segment boundary is 400 ms away; with max_gap=250 ms it remains unlinked.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    },
+    "rag-eval": {
+      "title": "RAG evaluation and optimization",
+      "input": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+      "expected": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.",
+      "reference": "examples/stage-05/rag_algorithms.py",
+      "tests": "examples/stage-05/test_rag_algorithms.py"
+    }
+  }
+}
