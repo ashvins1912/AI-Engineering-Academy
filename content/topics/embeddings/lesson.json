@@ -166,7 +166,8 @@
           "narration": "E∈ℝᴠˣᵈ; lookup for IDs of shape (B,S) returns (B,S,d). Absolute positions add vectors. RoPE rotates each coordinate pair by a position-dependent angle and preserves pairwise Euclidean norm.",
           "transformation": "E∈ℝᴠˣᵈ; lookup for IDs of shape (B,S) returns (B,S,d). Absolute positions add vectors. RoPE rotates each coordinate pair by a position-dependent angle and preserves pairwise Euclidean norm.",
           "output": "Position-aware vector=[0.24,0.18,0.38]. The same token ID retrieves the same base embedding before position information is applied.",
-          "visualState": "Position-aware vector=[0.24,0.18,0.38]. The same token ID retrieves the same base embedding before position information is applied."
+          "visualState": "Position-aware vector=[0.24,0.18,0.38]. The same token ID retrieves the same base embedding before position information is applied.",
+          "input": "token ID 5 has embedding=[0.2,0.1,0.4]; position vector=[0.04,0.08,-0.02]"
         },
         {
           "step": 3,
@@ -174,7 +175,8 @@
           "narration": "Run embedding_lookup and apply_rope from examples/stage-04/transformers.py and the Stage 4 regression suite.",
           "transformation": "Run embedding_lookup and apply_rope from examples/stage-04/transformers.py and the Stage 4 regression suite.",
           "output": "The numerical fixture matches and the tests pass.",
-          "visualState": "The numerical fixture matches and the tests pass."
+          "visualState": "The numerical fixture matches and the tests pass.",
+          "input": "Position-aware vector=[0.24,0.18,0.38]. The same token ID retrieves the same base embedding before position information is applied."
         },
         {
           "step": 4,
@@ -182,7 +184,8 @@
           "narration": "Out-of-vocabulary IDs, embedding width mismatch, padding treated as a real token, odd RoPE width and tokenizer/embedding vocabulary mismatch.",
           "transformation": "Out-of-vocabulary IDs, embedding width mismatch, padding treated as a real token, odd RoPE width and tokenizer/embedding vocabulary mismatch.",
           "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
-          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "input": "The numerical fixture matches and the tests pass."
         }
       ],
       "controls": [
