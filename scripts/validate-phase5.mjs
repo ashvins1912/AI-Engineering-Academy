@@ -27,7 +27,7 @@ const stage4Tests = readFileSync(new URL('../examples/stage-04/test_transformers
 const miniLM = readFileSync(new URL('../examples/stage-04/mini_causal_lm.py', import.meta.url), 'utf8')
 const miniTests = readFileSync(new URL('../examples/stage-04/test_mini_causal_lm.py', import.meta.url), 'utf8')
 const stage4ModelCard = readFileSync(new URL('../examples/stage-04/MODEL_CARD.md', import.meta.url), 'utf8')
-for (const id of ['tokenization','embeddings','attention','masking','multihead','block','decoding','engineering']) assert.ok(stage4Mastery.includes(`id:'${id}'`), `Missing Stage 4 mastery topic: ${id}`)
+for (const id of ['tokenization','embeddings','attention','masking','multihead','block','decoding','engineering']) assert.ok(new RegExp(`id\\s*:\\s*'${id}'`).test(stage4Mastery), `Missing Stage 4 mastery topic: ${id}`)
 for (const id of ['tokenization','embeddings','attention','multihead','decoder','sampling','finetuning','inference']) assert.ok(stage4Pack.includes(`## ${id} —`), `Missing Stage 4 individual lesson lab: ${id}`)
 for (const section of ['Worked example','Animation storyboard','Failure lab','Mastery gate']) assert.ok(stage4Guide.includes(section), `Missing Stage 4 guide section: ${section}`)
 for (const fn of ['tokenize_greedy','embedding_lookup','softmax','causal_mask','scaled_dot_product_attention','split_heads','merge_heads','layer_norm','transformer_block_residual','shifted_lm_examples','decode_logits','lora_parameter_count','kv_cache_bytes','perplexity']) assert.ok(stage4Python.includes(`def ${fn}(`), `Missing Stage 4 reference operation: ${fn}`)
