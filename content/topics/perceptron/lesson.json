@@ -1,0 +1,410 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "perceptron",
+    "title": "Perceptrons and multilayer networks",
+    "stage": 3,
+    "estimatedMinutes": 90
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Explain the mathematical mechanism behind Perceptrons and multilayer networks without relying on framework names.",
+      "Reproduce the numerical fixture and show intermediate values or tensor shapes.",
+      "Run the Python reference implementation and interpret its regression tests.",
+      "Diagnose a deliberately introduced failure and explain the production trade-off."
+    ],
+    "prerequisites": [
+      "Python functions, lists and dictionaries",
+      "Stage 1 algebra, functions and probability",
+      "Basic matrix multiplication and derivatives; new notation is introduced in this lesson"
+    ],
+    "glossary": [
+      {
+        "term": "Tensor",
+        "definition": "A multidimensional array whose axes have explicit meanings such as batch, feature, channel or time."
+      },
+      {
+        "term": "Computational graph",
+        "definition": "A directed representation of operations and dependencies used to compute outputs and gradients."
+      },
+      {
+        "term": "Generalization",
+        "definition": "The ability of a trained model to perform on new examples from its intended deployment population."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Understand how affine neurons, biases and nonlinear activations compose into a network that can represent decision boundaries a single linear classifier cannot.",
+    "plainLanguage": "Understand how affine neurons, biases and nonlinear activations compose into a network that can represent decision boundaries a single linear classifier cannot. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.",
+    "mentalModel": "Think of Perceptrons and multilayer networks as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
+    "limitations": [
+      "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
+      "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
+    ],
+    "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
+    "mathMadeSimple": "z=wᵀx+b; a=φ(z). Sigmoid derivative is σ(z)(1−σ(z)); ReLU derivative is 1 for z>0 and 0 for z<0 (subgradient convention at zero). A stack of affine maps without nonlinearities collapses to one affine map.",
+    "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
+  },
+  "useCase": {
+    "scenario": "An engineering team needs to understand, implement and verify Perceptrons and multilayer networks before using a larger training framework or packaging the operation into a repeatable ML workflow.",
+    "actors": [
+      "ML engineer",
+      "Research or data scientist",
+      "Platform engineer",
+      "Model reviewer"
+    ],
+    "inputs": [
+      "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5",
+      "A declared tensor shape and dtype contract",
+      "Deterministic fixture and expected numerical result"
+    ],
+    "constraints": [
+      "Every tensor axis must have a documented meaning.",
+      "Training, validation and test data must remain separate.",
+      "Reject invalid shapes and non-finite numerical inputs before expensive execution."
+    ],
+    "outputs": [
+      "sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it.",
+      "Runnable reference output and regression evidence",
+      "Failure analysis with limitations and next steps"
+    ],
+    "successMetric": "The fixture is reproduced, shape/value contracts are tested, and at least one negative case is correctly rejected or diagnosed."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage3-perceptron.mmd",
+    "components": [
+      "Input fixture and schema",
+      "Forward computation graph",
+      "Intermediate tensor/state trace",
+      "Gradient or state update",
+      "Evaluation and regression tests"
+    ],
+    "dataFlow": [
+      {
+        "from": "Fixture loader",
+        "to": "Input validator",
+        "payload": "Deterministic scalar, matrix or sequence inputs",
+        "purpose": "Establish shape, dtype and value assumptions"
+      },
+      {
+        "from": "Input validator",
+        "to": "Computation graph",
+        "payload": "Validated tensors and parameters",
+        "purpose": "Prevent invalid operations"
+      },
+      {
+        "from": "Computation graph",
+        "to": "Trace collector",
+        "payload": "Intermediate activations, states, losses or gradients",
+        "purpose": "Make the mechanism inspectable"
+      },
+      {
+        "from": "Trace collector",
+        "to": "Test and evaluation suite",
+        "payload": "Expected values and failure cases",
+        "purpose": "Verify correctness and document limitations"
+      }
+    ],
+    "trustBoundaries": [
+      "User-provided tensors, checkpoints and dataset files are untrusted inputs and must be validated.",
+      "Training, validation and test partitions are separate data trust zones.",
+      "Model checkpoints may contain sensitive learned information and require controlled access."
+    ],
+    "failurePaths": [
+      "Shape or axis mismatch: stop at the first invalid operation and report expected versus actual dimensions.",
+      "Non-finite values or unstable gradients: inspect scale, initialization, learning rate and precision before continuing.",
+      "Evaluation contamination or checkpoint corruption: restore a clean split/artifact and rerun reproducibly."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage3-deep-learning.json",
+    "steps": [
+      {
+        "label": "Inspect inputs and assumptions",
+        "explanation": "Identify tensor or scalar inputs, axis meanings and assumptions for Perceptrons and multilayer networks.",
+        "expectedState": "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5"
+      },
+      {
+        "label": "Trace the numerical operation",
+        "explanation": "z=wᵀx+b; a=φ(z). Sigmoid derivative is σ(z)(1−σ(z)); ReLU derivative is 1 for z>0 and 0 for z<0 (subgradient convention at zero). A stack of affine maps without nonlinearities collapses to one affine map.",
+        "expectedState": "sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it."
+      },
+      {
+        "label": "Verify against executable reference",
+        "explanation": "Run sigmoid, relu, neuron_forward and forward_2_2_1 from examples/stage-03/deep_learning.py and the Stage 3 regression suite.",
+        "expectedState": "The deterministic result matches and the relevant tests pass."
+      },
+      {
+        "label": "Break one assumption safely",
+        "explanation": "A hidden stack without activation is still affine; sigmoid saturation gives very small derivatives; dead ReLU units may stop receiving gradient.",
+        "expectedState": "A negative test exposes the failure and documents the recovery."
+      }
+    ],
+    "accessibility": [
+      "Each animation stage exposes the exact inputs, intermediate values and outputs as text.",
+      "Keyboard navigation and reduced-motion settings preserve the full numerical explanation.",
+      "Do not rely on color alone to distinguish tensor axes, activations, gradients or sequence states."
+    ],
+    "animation": {
+      "objective": "Make the internal computation of Perceptrons and multilayer networks visible and connect every visual step to a deterministic Python reference.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Inspect inputs and assumptions",
+          "narration": "Identify tensor or scalar inputs, axis meanings and assumptions for Perceptrons and multilayer networks.",
+          "input": "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5",
+          "transformation": "Identify tensor or scalar inputs, axis meanings and assumptions for Perceptrons and multilayer networks.",
+          "output": "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5",
+          "visualState": "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5"
+        },
+        {
+          "step": 2,
+          "title": "Trace the numerical operation",
+          "narration": "z=wᵀx+b; a=φ(z). Sigmoid derivative is σ(z)(1−σ(z)); ReLU derivative is 1 for z>0 and 0 for z<0 (subgradient convention at zero). A stack of affine maps without nonlinearities collapses to one affine map.",
+          "input": "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5",
+          "transformation": "z=wᵀx+b; a=φ(z). Sigmoid derivative is σ(z)(1−σ(z)); ReLU derivative is 1 for z>0 and 0 for z<0 (subgradient convention at zero). A stack of affine maps without nonlinearities collapses to one affine map.",
+          "output": "sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it.",
+          "visualState": "sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it."
+        },
+        {
+          "step": 3,
+          "title": "Verify against executable reference",
+          "narration": "Run sigmoid, relu, neuron_forward and forward_2_2_1 from examples/stage-03/deep_learning.py and the Stage 3 regression suite.",
+          "input": "sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it.",
+          "transformation": "Run sigmoid, relu, neuron_forward and forward_2_2_1 from examples/stage-03/deep_learning.py and the Stage 3 regression suite.",
+          "output": "The deterministic result matches and the relevant tests pass.",
+          "visualState": "The deterministic result matches and the relevant tests pass."
+        },
+        {
+          "step": 4,
+          "title": "Break one assumption safely",
+          "narration": "A hidden stack without activation is still affine; sigmoid saturation gives very small derivatives; dead ReLU units may stop receiving gradient.",
+          "input": "The deterministic result matches and the relevant tests pass.",
+          "transformation": "A hidden stack without activation is still affine; sigmoid saturation gives very small derivatives; dead ReLU units may stop receiving gradient.",
+          "output": "A negative test exposes the failure and documents the recovery.",
+          "visualState": "A negative test exposes the failure and documents the recovery."
+        }
+      ],
+      "controls": [
+        {
+          "name": "inputScale",
+          "min": 0,
+          "max": 2,
+          "defaultValue": 1,
+          "effect": "Scale the lesson input and recompute the displayed intermediate values while preserving the documented shape contract."
+        },
+        {
+          "name": "parameterScale",
+          "min": 0,
+          "max": 2,
+          "defaultValue": 1,
+          "effect": "Scale the illustrative weights or update parameter and show how the output or state changes."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "All numerical states are available as text; keyboard-only and reduced-motion use preserve the same complete sequence."
+    }
+  },
+  "workedExample": {
+    "problem": "Work through the deterministic numerical fixture for Perceptrons and multilayer networks.",
+    "input": "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5",
+    "steps": [
+      {
+        "operation": "Write the input contract",
+        "reasoning": "Record every scalar, tensor shape, axis meaning, initial state and assumption before calculating.",
+        "result": "x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5"
+      },
+      {
+        "operation": "Apply the mathematical operation",
+        "reasoning": "z=wᵀx+b; a=φ(z). Sigmoid derivative is σ(z)(1−σ(z)); ReLU derivative is 1 for z>0 and 0 for z<0 (subgradient convention at zero). A stack of affine maps without nonlinearities collapses to one affine map.",
+        "result": "sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it."
+      },
+      {
+        "operation": "Interpret and verify",
+        "reasoning": "Compare with the reference implementation and explain what the fixture verifies and what it cannot establish.",
+        "result": "The numerical fixture is reproducible; external model quality still requires representative evaluation."
+      }
+    ],
+    "expectedOutput": "sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-03/deep_learning.py",
+      "runCommand": "python -m unittest discover -s examples/stage-03 -p 'test_*.py' -v",
+      "testsPath": "examples/stage-03/test_deep_learning.py",
+      "expectedResult": "The Perceptrons and multilayer networks reference behavior and Stage 3 regression tests pass.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-03/training_project.py",
+      "runCommand": "python examples/stage-03/training_project.py --checkpoint build/stage-03/mlp-checkpoint.json --epochs 250",
+      "testsPath": "examples/stage-03/test_training_project.py",
+      "expectedResult": "The deterministic training workflow saves and verifies a checkpoint and reports held-out metrics; this is an educational integrated project, not a deployed inference service.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Invalid shape or contract",
+      "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
+      "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
+      "recovery": "Write the expected shape beside each operation and assert it before computation.",
+      "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
+    },
+    {
+      "name": "Numerical instability",
+      "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
+      "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
+      "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
+      "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
+    },
+    {
+      "name": "Invalid evaluation or recovery",
+      "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
+      "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
+      "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",
+      "regressionTest": "Assert disjoint partitions and round-trip every required checkpoint field."
+    }
+  ],
+  "practice": {
+    "guided": "Reproduce the fixture: x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5. Explain why the expected result is sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it..",
+    "independent": "Implement a minimal perceptrons and multilayer networks reference from first principles, expose intermediate values and add normal, boundary and invalid-input tests.",
+    "realWorld": "Integrate the operation into a small reproducible training experiment with a declared data contract, deterministic split, metrics and model card.",
+    "expertExtension": "Compare mathematical variants and framework implementations; quantify sensitivity to scale, initialization, precision, compute and memory, and state when the method is unsuitable.",
+    "guidedExercise": {
+      "title": "Build a Perceptrons and multilayer networks trace",
+      "instructions": "Write a small reference implementation or inspect the provided one, print each intermediate value, compare against the fixture and add a deliberately failing test before correcting it.",
+      "starterCode": "# Perceptrons and multilayer networks\n# 1. Validate the input contract.\n# 2. Implement the mathematical operation.\n# 3. Expose intermediate values for inspection.\n",
+      "solutionCode": "# Reference implementation: examples/stage-03/deep_learning.py\n# Regression tests: examples/stage-03/test_deep_learning.py\n",
+      "unitTests": "# Verify: sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it.\n# Also test malformed shapes, non-finite values or an invalid state."
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add an inspectable perceptrons and multilayer networks lesson lab that connects the visual fixture to executable Python evidence.",
+      "steps": [
+        "Load the deterministic fixture and display its input contract.",
+        "Reveal each mathematical transformation and intermediate state.",
+        "Run or inspect the Python reference and compare the expected output.",
+        "Allow one parameter change and explain the resulting output change.",
+        "Record a failure case, regression test and mastery evidence."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What should be made explicit first when working with Perceptrons and multilayer networks?",
+        "options": [
+          "Inputs, assumptions and tensor/state contract",
+          "Only the final accuracy",
+          "GPU model name"
+        ],
+        "correctIndex": 0,
+        "explanation": "The input contract determines whether each operation and its output are meaningful."
+      },
+      {
+        "question": "Why compare an analytic gradient with a finite difference?",
+        "options": [
+          "It provides an independent numerical check of the derivative",
+          "It guarantees generalization",
+          "It replaces the training dataset"
+        ],
+        "correctIndex": 0,
+        "explanation": "Gradient checks catch implementation mistakes; they do not prove the model generalizes."
+      },
+      {
+        "question": "What does a passing synthetic fixture prove?",
+        "options": [
+          "Correct behavior for the specified example",
+          "Production accuracy and fairness",
+          "That a GPU is required"
+        ],
+        "correctIndex": 0,
+        "explanation": "A fixture verifies a narrow deterministic contract, not real-world quality."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain the mechanism and assumptions",
+        "weight": 20,
+        "evidence": "Clear derivation and limitations"
+      },
+      {
+        "criterion": "Reproduce the numerical trace",
+        "weight": 20,
+        "evidence": "Correct intermediate values and shapes"
+      },
+      {
+        "criterion": "Implement and test",
+        "weight": 35,
+        "evidence": "Runnable reference with positive and negative tests"
+      },
+      {
+        "criterion": "Diagnose and evaluate",
+        "weight": 25,
+        "evidence": "Root cause, regression test and production trade-off"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable command and output.",
+      "Hand calculation or tensor-shape trace.",
+      "Passing regression suite including negative cases.",
+      "Failure analysis and limitation statement."
+    ]
+  },
+  "references": [
+    {
+      "title": "PyTorch Tutorials",
+      "url": "https://pytorch.org/tutorials/",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "PyTorch Autograd: Automatic Differentiation",
+      "url": "https://pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "PyTorch Reproducibility Notes",
+      "url": "https://pytorch.org/docs/stable/notes/randomness.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Deep Learning",
+      "url": "https://www.deeplearningbook.org/",
+      "sourceType": "book",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "Input validation and declared shapes",
+      "explanation": "Check dimensions, axis meanings, numeric ranges and finite values before the core operation."
+    },
+    {
+      "lines": "sigmoid, relu, neuron_forward and forward_2_2_1",
+      "explanation": "z=wᵀx+b; a=φ(z). Sigmoid derivative is σ(z)(1−σ(z)); ReLU derivative is 1 for z>0 and 0 for z<0 (subgradient convention at zero). A stack of affine maps without nonlinearities collapses to one affine map."
+    },
+    {
+      "lines": "Intermediate trace and tests",
+      "explanation": "Compare each stage with the deterministic fixture and use an independent check where possible."
+    },
+    {
+      "lines": "Checkpoint and evaluation boundaries",
+      "explanation": "Keep train/validation/test roles explicit and preserve the state needed for reproducible recovery."
+    }
+  ]
+}
