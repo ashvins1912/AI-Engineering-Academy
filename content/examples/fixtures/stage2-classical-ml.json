@@ -1,37 +1,87 @@
 {
   "stage": 2,
   "title": "Classical ML deterministic teaching fixtures",
-  "note": "Synthetic fixtures support correctness checks, not production-quality claims.",
+  "note": "The numerical input and expected output for each topic are authored in its canonical lesson.json. This shared fixture indexes the twenty lesson visualizations. Synthetic fixtures support correctness checks, not production-quality claims.",
   "topics": {
+    "linear-regression": {
+      "title": "Linear regression",
+      "lesson": "content/topics/linear-regression/lesson.json"
+    },
+    "logistic-regression": {
+      "title": "Logistic regression",
+      "lesson": "content/topics/logistic-regression/lesson.json"
+    },
+    "trees": {
+      "title": "Decision trees and ensembles",
+      "lesson": "content/topics/trees/lesson.json"
+    },
+    "svm-knn": {
+      "title": "KNN and support vector machines",
+      "lesson": "content/topics/svm-knn/lesson.json"
+    },
+    "clustering": {
+      "title": "Clustering",
+      "lesson": "content/topics/clustering/lesson.json"
+    },
+    "pca": {
+      "title": "Dimensionality reduction",
+      "lesson": "content/topics/pca/lesson.json"
+    },
+    "metrics": {
+      "title": "Model evaluation",
+      "lesson": "content/topics/metrics/lesson.json"
+    },
+    "data-preparation": {
+      "title": "Leakage-safe data preparation",
+      "lesson": "content/topics/data-preparation/lesson.json"
+    },
+    "feature-engineering": {
+      "title": "Feature engineering",
+      "lesson": "content/topics/feature-engineering/lesson.json"
+    },
+    "regularized-regression": {
+      "title": "Regularized regression",
+      "lesson": "content/topics/regularized-regression/lesson.json"
+    },
     "naive-bayes": {
-      "title": "Naive Bayes"
+      "title": "Naive Bayes",
+      "lesson": "content/topics/naive-bayes/lesson.json"
     },
     "ensemble-learning": {
-      "title": "Bagging, random forests and stacking"
+      "title": "Bagging, random forests and stacking",
+      "lesson": "content/topics/ensemble-learning/lesson.json"
     },
     "boosting": {
-      "title": "Boosting algorithms"
+      "title": "Boosting algorithms",
+      "lesson": "content/topics/boosting/lesson.json"
     },
     "gmm": {
-      "title": "Gaussian mixture models and EM"
+      "title": "Gaussian mixture models and EM",
+      "lesson": "content/topics/gmm/lesson.json"
     },
     "anomaly-detection": {
-      "title": "Anomaly detection"
+      "title": "Anomaly detection",
+      "lesson": "content/topics/anomaly-detection/lesson.json"
     },
     "feature-selection": {
-      "title": "Feature selection"
+      "title": "Feature selection",
+      "lesson": "content/topics/feature-selection/lesson.json"
     },
     "validation": {
-      "title": "Validation and leakage"
+      "title": "Validation and leakage",
+      "lesson": "content/topics/validation/lesson.json"
     },
     "hyperparameter-tuning": {
-      "title": "Hyperparameter optimization and calibration"
+      "title": "Hyperparameter optimization and calibration",
+      "lesson": "content/topics/hyperparameter-tuning/lesson.json"
     },
     "ml-engineering": {
-      "title": "ML engineering and deployment"
+      "title": "ML engineering and deployment",
+      "lesson": "content/topics/ml-engineering/lesson.json"
     },
     "model-interpretability": {
-      "title": "Model interpretation and error analysis"
+      "title": "Model interpretation and error analysis",
+      "lesson": "content/topics/model-interpretability/lesson.json"
     }
   }
 }
