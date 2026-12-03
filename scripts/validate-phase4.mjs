@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 const component = readFileSync(new URL('../src/components/MLLabs.tsx', import.meta.url), 'utf8')
 const advanced = readFileSync(new URL('../src/components/AdvancedDeepLearningLabs.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const studio = readFileSync(new URL('../src/components/TopicLearningStudio.tsx', import.meta.url), 'utf8')
 const curriculum = readFileSync(new URL('../src/data/curriculum.ts', import.meta.url), 'utf8')
 const required = [
   ['linear regression', 'Mean squared error'],
@@ -40,11 +41,11 @@ for (const [label, token] of [
   console.log(`PASS ${label}`)
 }
 assert.ok(component.includes('<AdvancedDeepLearningLabs/>'), 'Advanced labs must be integrated into the workbench')
-assert.ok(app.includes('<MLLabs/>'), 'ML workbench must be reachable from Stage 2')
-assert.ok(app.includes("active.id==='stage-2'"), 'ML workbench must be attached to Stage 2')
-assert.ok(app.includes("active.id==='stage-3'"), 'Neural network lab must be reachable from Stage 3')
+assert.ok(app.includes('<TopicLearningStudio lesson={selectedLesson}/>'), 'Lesson learning studio must be reachable from the Academy')
+assert.ok(studio.includes('<ClassicalMLPlayground topicId={topicId}/>') && studio.includes('<Stage2MasteryLabs initialTopic={topicId}/>'), 'Classical ML workbench must be attached to Stage 2 lessons')
+assert.ok(studio.includes('<Stage3MasteryLabs initialTopic={topicId}/>'), 'Neural network lab must be reachable from Stage 3 lessons')
 for (const topic of ['logistic-regression','trees','svm-knn','clustering','perceptron','forward','backprop','optimizers','cnn','sequence','metrics','training']) assert.ok(curriculum.includes(`'${topic}'`) || curriculum.includes(`  ${topic}:`), `Missing detailed lesson override: ${topic}`)
-console.log('PASS Stage 2/3 integration and 12 detailed lesson overrides')
+console.log('PASS Stage 2/3 lesson-studio integration and 12 detailed lesson overrides')
 
 // Neural network gradient sanity check.
 const sigmoid = z => 1/(1+Math.exp(-z))
