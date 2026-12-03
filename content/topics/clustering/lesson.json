@@ -202,7 +202,7 @@
     {
       "language": "python",
       "path": "examples/stage-02/advanced_algorithms.py",
-      "runCommand": "python -m unittest test_advanced_algorithms -v",
+      "runCommand": "python -m unittest discover -s examples/stage-02 -p 'test_*.py' -v",
       "testsPath": "examples/stage-02/test_advanced_algorithms.py",
       "expectedResult": "The Clustering fixture and regression tests pass.",
       "role": "from-scratch"
