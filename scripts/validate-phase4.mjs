@@ -106,7 +106,7 @@ for (const token of ['stratified_folds','fit_scaler','fit_logistic','fit_bagged_
 const modelCard = readFileSync(new URL('../examples/stage-02/MODEL_CARD.md', import.meta.url), 'utf8')
 for (const token of ['Intended use','Prohibited use','Limitations','rollback']) assert.ok(modelCard.includes(token), `Missing model-card section: ${token}`)
 for (const token of ['Information gain','Bagging vote experiment','Nearest neighbors','Variance decomposition','Required evidence','Mastery gate passed']) assert.ok(stage2Mastery.includes(token), `Missing Stage 2 workbench feature: ${token}`)
-assert.ok(app.includes('<Stage2MasteryLabs/>'), 'Stage 2 mastery labs must be integrated into the learning path')
+assert.ok(studio.includes('<Stage2MasteryLabs initialTopic={topicId}/>'), 'Stage 2 mastery labs must be integrated into the lesson studio')
 console.log('PASS seven Stage 2 mastery topics, ten reference algorithms and cross-validated model-comparison project')
 
 
@@ -129,5 +129,5 @@ assert.ok((stage3Tests.match(/    def test_/g)||[]).length>=15, 'Stage 3 referen
 assert.ok((trainingTests.match(/    def test_/g)||[]).length>=7, 'Stage 3 project suite needs at least seven tests')
 for (const token of ['train_epoch','best_validation_loss','patience_count','save_checkpoint','load_checkpoint']) assert.ok(trainingProject.includes(token), `Missing checkpointed training behavior: ${token}`)
 for (const token of ['Intended use','Prohibited use','Limitations']) assert.ok(stage3ModelCard.includes(token), `Missing Stage 3 model card section: ${token}`)
-assert.ok(app.includes('<Stage3MasteryLabs/>'), 'Stage 3 mastery labs must be integrated into the learning path')
+assert.ok(studio.includes('<Stage3MasteryLabs initialTopic={topicId}/>'), 'Stage 3 mastery labs must be integrated into the lesson studio')
 console.log('PASS seven Stage 3 mastery topics, deep-learning reference operations and checkpointed classifier project')
