@@ -166,7 +166,8 @@
           "narration": "At each BPE iteration, choose the adjacent pair with the smallest learned merge rank and replace it with its concatenation. Tokenization is a deterministic mapping from normalized text to IDs under a versioned vocabulary and merge table.",
           "transformation": "At each BPE iteration, choose the adjacent pair with the smallest learned merge rank and replace it with its concatenation. Tokenization is a deterministic mapping from normalized text to IDs under a versioned vocabulary and merge table.",
           "output": "The ordered merges produce ['low']; token count is one. A whitespace count alone cannot reproduce subword boundaries.",
-          "visualState": "The ordered merges produce ['low']; token count is one. A whitespace count alone cannot reproduce subword boundaries."
+          "visualState": "The ordered merges produce ['low']; token count is one. A whitespace count alone cannot reproduce subword boundaries.",
+          "input": "text='low'; initial symbols=['l','o','w']; ordered merges=[('l','o'),('lo','w')]"
         },
         {
           "step": 3,
@@ -174,7 +175,8 @@
           "narration": "Run tokenize_bpe and tokenize_greedy from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
           "transformation": "Run tokenize_bpe and tokenize_greedy from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
           "output": "The numerical fixture matches and the tests pass.",
-          "visualState": "The numerical fixture matches and the tests pass."
+          "visualState": "The numerical fixture matches and the tests pass.",
+          "input": "The ordered merges produce ['low']; token count is one. A whitespace count alone cannot reproduce subword boundaries."
         },
         {
           "step": 4,
@@ -182,7 +184,8 @@
           "narration": "Wrong merge order, Unicode normalization mismatch, unknown pieces, special-token collision, invalid token budget and tokenizer/model vocabulary drift.",
           "transformation": "Wrong merge order, Unicode normalization mismatch, unknown pieces, special-token collision, invalid token budget and tokenizer/model vocabulary drift.",
           "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
-          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "input": "The numerical fixture matches and the tests pass."
         }
       ],
       "controls": [
