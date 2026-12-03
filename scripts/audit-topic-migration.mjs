@@ -1,21 +1,27 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
+const root = new URL('../', import.meta.url)
 const curriculum = readFileSync(new URL('../src/data/curriculum.ts', import.meta.url), 'utf8')
+const registry = JSON.parse(readFileSync(new URL('../curriculum/curriculum.json', import.meta.url), 'utf8'))
 const stageMatches = [...curriculum.matchAll(/id:\s*'stage-(\d+)'/g)]
 const lessonMatches = [...curriculum.matchAll(/lesson\('([^']+)'\s*,\s*'([^']+)'/g)]
 const topics = lessonMatches.map(match => {
   const stage = stageMatches.filter(item => item.index < match.index).at(-1)
-  return { id: match[1], title: match[2], stage: Number(stage?.[1] ?? 0) }
+  return { id: match[1], stage: Number(stage?.[1] ?? 0) }
 })
 const duplicateIds = topics.map(topic => topic.id).filter((id, index, all) => all.indexOf(id) !== index)
-if (duplicateIds.length) {
-  console.error(`FAIL duplicate curriculum topic IDs: ${[...new Set(duplicateIds)].join(', ')}`)
-  process.exit(1)
+const errors = []
+if (duplicateIds.length) errors.push(`Duplicate curriculum topic IDs: ${[...new Set(duplicateIds)].join(', ')}`)
+if (topics.length !== registry.lessonBlueprintCount) {
+  errors.push(`Registry declares ${registry.lessonBlueprintCount} topics; curriculum source contains ${topics.length}`)
 }
-if (topics.length < 84) {
-  console.error(`FAIL expected at least the original 84 curriculum topics, found ${topics.length}`)
-  process.exit(1)
-}
+const curriculumIds = new Set(topics.map(topic => topic.id))
+const topicRoot = new URL('../content/topics/', import.meta.url)
+const topicDirectories = existsSync(topicRoot)
+  ? readdirSync(topicRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name)
+  : []
+const orphanArtifacts = topicDirectories.filter(id => !curriculumIds.has(id))
+if (orphanArtifacts.length) errors.push('Orphan topic artifact directories: ' + orphanArtifacts.join(', '))
 
 const stageCounts = new Map()
 let migrated = 0
@@ -25,10 +31,22 @@ for (const topic of topics) {
   if (present) migrated += 1
   stageCounts.set(topic.stage, (stageCounts.get(topic.stage) ?? 0) + 1)
 }
-console.log(`PASS curriculum migration inventory: ${topics.length} unique topics across ${stageCounts.size} stages`)
+console.log('AI ENGINEERING ACADEMY — CANONICAL TOPIC MIGRATION')
+console.log(`Inventory: ${topics.length} unique topic IDs / registry target ${registry.lessonBlueprintCount}`)
 for (const [stage, count] of [...stageCounts.entries()].sort((a, b) => a[0] - b[0])) {
   const stageTopics = topics.filter(topic => topic.stage === stage)
   const stageMigrated = stageTopics.filter(topic => existsSync(new URL(`../content/topics/${topic.id}/lesson.json`, import.meta.url))).length
   console.log(`Stage ${String(stage).padStart(2, '0')}: ${stageMigrated}/${count} canonical topic artifacts`)
 }
-console.log(`Migration coverage: ${migrated}/${topics.length} (${Math.round(migrated / topics.length * 100)}%). Legacy lessons remain supported during staged migration.`)
+console.log(`Migration coverage: ${migrated}/${topics.length} (${Math.round(migrated / topics.length * 100)}%)`)
+console.log(`Not yet migrated: ${topics.length - migrated}`)
+if (errors.length) {
+  errors.forEach(error => console.error('FAIL ' + error))
+  process.exitCode = 1
+} else {
+  console.log('PASS inventory integrity; incomplete topic migration remains visible and staged.')
+}
+if (process.argv.includes('--strict') && migrated !== topics.length) {
+  console.error(`FAIL strict migration gate: ${topics.length - migrated} topics remain unmigrated.`)
+  process.exitCode = 1
+}
