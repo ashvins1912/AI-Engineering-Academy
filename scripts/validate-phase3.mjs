@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 const component = readFileSync(new URL('../src/components/MathLabs.tsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const studio = readFileSync(new URL('../src/components/TopicLearningStudio.tsx', import.meta.url), 'utf8')
 const required = [
   ['vector and matrix calculator', 'Matrix × vector example'],
   ['Monte Carlo simulation', 'estimate π'],
@@ -14,7 +15,7 @@ for (const [label, token] of required) {
   assert.ok(component.includes(token), `Missing ${label}`)
   console.log(`PASS ${label}`)
 }
-assert.ok(app.includes('<MathLabs/>'), 'Labs must be reachable from the Stage 1 UI')
+assert.ok(app.includes('<TopicLearningStudio lesson={selectedLesson}/>') && studio.includes('{stage === 1 && <MathLabs/>}'), 'Numerical simulation suite must be reachable from Stage 1 lessons')
 console.log('PASS Stage 1 integration')
 
 // Numerical invariants: dot product, matrix-vector product and gradient descent.
