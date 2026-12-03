@@ -13,7 +13,8 @@ function readCanonicalProgress(id: string): CanonicalProgress {
     const value: unknown = JSON.parse(raw)
     if (!value || typeof value !== 'object' || Array.isArray(value)) return emptyProgress()
     const record = value as Record<string, unknown>
-    const evidence = Array.isArray(record.evidence) ? [0, 1, 2].map(index => record.evidence[index] === true) : [false, false, false]
+    const rawEvidence = record.evidence
+    const evidence = Array.isArray(rawEvidence) ? [0, 1, 2].map(index => rawEvidence[index] === true) : [false, false, false]
     const lastScore = typeof record.lastScore === 'number' && Number.isInteger(record.lastScore) && record.lastScore >= 0 ? record.lastScore : null
     const quizTotal = typeof record.quizTotal === 'number' && Number.isInteger(record.quizTotal) && record.quizTotal >= 0 ? record.quizTotal : 0
     return { lastScore: lastScore !== null && lastScore <= quizTotal ? lastScore : null, quizTotal, quizCompleted: record.quizCompleted === true && quizTotal > 0, evidence, walkthroughCompleted: record.walkthroughCompleted === true, updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt.slice(0, 40) : '' }
