@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const root = new URL('../', import.meta.url)
 const read = path => readFileSync(new URL(path, root), 'utf8')
@@ -59,7 +60,7 @@ for (let stage = 1; stage <= 12; stage += 1) {
 const practiceHas = id => new RegExp(`^\\s{2,4}(?:'${id}'|${id}):\\s*\\{`, 'm').test(practiceSource)
 const exampleStats = new Map()
 for (let stage = 1; stage <= 12; stage += 1) {
-  const directory = new URL(`examples/stage-${String(stage).padStart(2, '0')}/`, root)
+  const directory = fileURLToPath(new URL(`examples/stage-${String(stage).padStart(2, '0')}/`, root))
   let files = []
   if (existsSync(directory)) {
     const walk = dir => {
