@@ -166,7 +166,8 @@
           "narration": "dₖ=d_model/h. Each head computes softmax(QᵢKᵢᵀ/√dₖ)Vᵢ; concatenate head outputs and project. A transformer block combines attention and an FFN with residual additions and normalization.",
           "transformation": "dₖ=d_model/h. Each head computes softmax(QᵢKᵢᵀ/√dₖ)Vᵢ; concatenate head outputs and project. A transformer block combines attention and an FFN with residual additions and normalization.",
           "output": "Head 1=[1,2,3,4]; head 2=[5,6,7,8]; concatenation restores hidden width 8.",
-          "visualState": "Head 1=[1,2,3,4]; head 2=[5,6,7,8]; concatenation restores hidden width 8."
+          "visualState": "Head 1=[1,2,3,4]; head 2=[5,6,7,8]; concatenation restores hidden width 8.",
+          "input": "hidden vector=[1,2,3,4,5,6,7,8], heads=2"
         },
         {
           "step": 3,
@@ -174,7 +175,8 @@
           "narration": "Run split_heads, merge_heads, multi_head_attention and transformer_block from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
           "transformation": "Run split_heads, merge_heads, multi_head_attention and transformer_block from examples/stage-04/advanced_transformers.py and the Stage 4 regression suite.",
           "output": "The numerical fixture matches and the tests pass.",
-          "visualState": "The numerical fixture matches and the tests pass."
+          "visualState": "The numerical fixture matches and the tests pass.",
+          "input": "Head 1=[1,2,3,4]; head 2=[5,6,7,8]; concatenation restores hidden width 8."
         },
         {
           "step": 4,
@@ -182,7 +184,8 @@
           "narration": "Hidden width not divisible by head count, wrong head ordering, mixed batch/head axes, residual width mismatch and incorrect FFN transpose.",
           "transformation": "Hidden width not divisible by head count, wrong head ordering, mixed batch/head axes, residual width mismatch and incorrect FFN transpose.",
           "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
-          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "input": "The numerical fixture matches and the tests pass."
         }
       ],
       "controls": [
