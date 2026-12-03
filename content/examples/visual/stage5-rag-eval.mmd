@@ -1,0 +1,7 @@
+flowchart TD
+ A[RAG evaluation and optimization source or query] --> B[Validate identity, policy and provenance]
+ B --> C[Core evidence / evaluation operation]
+ C --> D[Expose timestamps, rankings and source trace]
+ D --> E[Validate grounding, ACL and resource budget]
+ E --> F[Evaluation, audit and regression tests]
+ F -. improve .-> B
