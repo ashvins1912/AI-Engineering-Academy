@@ -33,6 +33,12 @@ The platform is no longer just a static curriculum page. It has a React/TypeScri
 
 The 106 IDs are unique in the current curriculum source. The earlier 84-topic and 93-topic reviews and 11-stage roadmap are historical snapshots and should be updated wherever they are still presented as current facts.
 
+## Current implementation delta — 3 December 2026
+
+The current main branch has expanded Stage 02 from 7 to 20 lessons and the full curriculum from 93 to 106 unique lesson blueprints. All 106 lesson IDs now have explicit topic-specific content overrides sourced from their lesson lab specifications; all 106 curriculum lessons have matching lab-pack sections with implementation task, worked fixture, expected result, verification tests, debugging checklist, interview checks and submission evidence. The machine-readable curriculum registry is synchronized to 12 stages / 106 lessons. Stage 02 has 20 mastery checks and a set of deterministic browser-computed learning panels for its core algorithm families.
+
+This is a meaningful content and coverage improvement, not a claim of full simulator or execution parity: not every one of the 106 lessons has a bespoke algorithm visualizer, complete runnable reference implementation, or isolated Python execution. The build, typecheck and repository validators still need to be confirmed by a GitHub Actions run after these commits.
+
 ## 2. What is already strong
 
 ### Curriculum and learning foundations

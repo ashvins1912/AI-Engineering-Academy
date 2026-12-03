@@ -1,6 +1,6 @@
 # Senior Architect Review — AI Engineering Academy
 
-> **Historical baseline notice (22 Nov 2026):** This document was written against the earlier 11-stage / 84-topic curriculum. The current main-branch inventory is 12 stages / 106 unique topics (Stage 02 now has 20 lessons). Use [the current complete architect review](COMPLETE_ACADEMY_ARCHITECT_REVIEW_2026-11-22.md) and [Topic Learning Studio contract](TOPIC_LEARNING_STUDIO_CONTRACT.md) for current scope and priorities. This document remains useful for its original per-topic findings and quality model.
+> **Historical baseline notice (22 Nov 2026):** This document was written against the earlier 11-stage / 84-topic curriculum. The current main-branch inventory is 12 stages / 106 unique topics (Stage 02 now has 20 lessons). As of 3 Dec 2026, the main branch contains 12 stages / 106 unique topics; all 106 now have explicit lesson-content overrides and individual lab-pack sections. This document's original counts and 31-override finding remain historical. Use [the current complete architect review](COMPLETE_ACADEMY_ARCHITECT_REVIEW_2026-11-22.md) and [Topic Learning Studio contract](TOPIC_LEARNING_STUDIO_CONTRACT.md) for current scope and priorities. This document remains useful for its original per-topic findings and quality model.
 
 
 **Review baseline:** `main` at `9db2718345d4bb44ed38125994bfaf732471cf6e` (20 Nov 2026)  

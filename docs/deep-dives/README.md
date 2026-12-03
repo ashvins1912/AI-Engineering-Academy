@@ -1,6 +1,6 @@
 # Deep-dive curriculum
 
-These guides expand the academy's lesson blueprints into a practical learning path. Stage guides contain concept explanations, architecture and projects; lab packs add worked fixtures, expected results, tests, debugging, interview checks and submission evidence.
+These guides expand the academy's 106 lesson blueprints into a practical learning path. Stage 02 now contains 20 Classical ML topics; every current curriculum lesson has a topic-specific content override and an individual lab-pack section. Stage guides contain concept explanations, architecture and projects; lab packs add worked fixtures, expected results, tests, debugging, interview checks and submission evidence.
 
 | Stage | Theory guide | Labs |
 |---|---|---|
