@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const component=readFileSync(new URL('../src/components/RAGLabs.tsx',import.meta.url),'utf8')
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8')
+const studio=readFileSync(new URL('../src/components/TopicLearningStudio.tsx',import.meta.url),'utf8')
 const curriculum=readFileSync(new URL('../src/data/curriculum.ts',import.meta.url),'utf8')
 for(const [name,token] of [
  ['document ingestion and provenance','Document ingestion and indexing pipeline'],
@@ -13,8 +14,7 @@ for(const [name,token] of [
  ['RAG evaluation metrics','RAG evaluation and retrieval benchmark'],
  ['explicit toy embedding limitation','not a trained embedding model']
 ]) { assert.ok(component.includes(token),`Missing ${name}`); console.log(`PASS ${name}`) }
-assert.ok(app.includes("active.id==='stage-5'"),'RAG labs must be integrated into Stage 5')
-assert.ok(app.includes('<RAGLabs/>'),'RAG component must render')
+assert.ok(app.includes('<TopicLearningStudio lesson={selectedLesson}/>') && studio.includes('{stage === 5 && <RAGLabs/>}'),'RAG labs must be integrated into Stage 5 lessons')
 for(const id of ['ingestion','chunking','vector-db','retrieval','generation','reranking','graphrag','visual-rag','rag-eval']) assert.ok(curriculum.includes(`  '${id}':`) || curriculum.includes(`  ${id}:`),`Missing detailed lesson ${id}`)
 console.log('PASS Stage 5 integration and detailed RAG lesson blueprints')
 const cosine=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
