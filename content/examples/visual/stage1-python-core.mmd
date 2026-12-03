@@ -1,0 +1,5 @@
+flowchart LR
+  F["CSV bytes"] --> P["Parse records"]
+  P --> V["Validate schema and types"]
+  V --> D["Deduplicate"]
+  D --> O["Accepted records and row errors"]
