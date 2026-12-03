@@ -10,6 +10,7 @@ const project = readFileSync('examples/stage-03/training_project.py', 'utf8')
 const projectTests = readFileSync('examples/stage-03/test_training_project.py', 'utf8')
 const component = readFileSync('src/components/Stage3MasteryLabs.tsx', 'utf8')
 const app = readFileSync('src/App.tsx', 'utf8')
+const studio = readFileSync('src/components/TopicLearningStudio.tsx', 'utf8')
 
 const topics = ['perceptron','forward','backprop','optimizers','cnn','sequence','training']
 for (const id of topics) {
@@ -43,5 +44,5 @@ for (const state of ['optimizer_state','scheduler_state','rng_state','data_posit
 for (const control of ['gatePassed','Check mastery gate','finiteDiff','setConvStep','setSequenceStep','setLearningRate','setRegularization']) {
   if (!component.includes(control)) throw new Error(`Missing Stage 3 interactive control: ${control}`)
 }
-if (!app.includes('<Stage3MasteryLabs/>')) throw new Error('Stage 3 mastery labs are not integrated into the Academy UI')
+if (!app.includes('<TopicLearningStudio lesson={selectedLesson}/>') || !studio.includes('<Stage3MasteryLabs initialTopic={topicId}/>')) throw new Error('Stage 3 mastery labs are not integrated into the lesson studio')
 console.log(`PASS Stage 3: seven topic labs, interactive mastery controls, 14 numerical references, ${testCount} tests and checkpoint/resume project`)
