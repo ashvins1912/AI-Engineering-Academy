@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Activity, AlertCircle, ArrowRight, Award, BookOpen, Clock3, RefreshCw, Target } from 'lucide-react'
+import { Activity, AlertCircle, ArrowRight, Award, BookOpen, CalendarClock, Check, Clock3, RefreshCw, Target } from 'lucide-react'
 import { curriculum, type Lesson, type Stage } from '../data/curriculum'
 import './LearningProgressDashboard.css'
 
 type SavedProgress = { lastScore: number | null; quizTotal: number; quizCompleted: boolean; evidence: boolean[]; walkthroughCompleted: boolean; updatedAt: string }
 type TopicRecord = { topic: { id: string; title: string }; assessment: { passThreshold: number } }
 type LessonProgress = { lesson: Lesson; topicId: string; saved: SavedProgress; threshold: number; mastered: boolean; attempted: boolean; scorePercent: number | null; stage: Stage }
+type ReviewPlan = { nextReviewAt: string; lastReviewedAt: string; reviewCount: number }
+type ReviewPlans = Record<string, ReviewPlan>
+const reviewPlanKey = 'ai-academy.revision-plan.v1'
+const dailyTargetKey = 'ai-academy.daily-review-target.v1'
+const todayKey = () => { const date = new Date(); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') }
+const addDays = (dateKey: string, days: number) => { const date = new Date(dateKey + 'T12:00:00'); date.setDate(date.getDate() + days); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') }
+const intervalFor = (score: number | null, threshold: number) => score === null || score < threshold ? 1 : score >= 90 ? 14 : score >= 80 ? 7 : 3
 const topicLoaders = import.meta.glob('../../content/topics/*/lesson.json') as Record<string, () => Promise<{ default: TopicRecord }>>
 const progressKey = (id: string) => 'ai-academy.canonical-progress.v1.' + id
 const emptyProgress = (): SavedProgress => ({ lastScore: null, quizTotal: 0, quizCompleted: false, evidence: [false, false, false], walkthroughCompleted: false, updatedAt: '' })
@@ -30,6 +37,8 @@ export default function LearningProgressDashboard({ onOpenLesson }: { onOpenLess
   const [records, setRecords] = useState<LessonProgress[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const [reviewPlans, setReviewPlans] = useState<ReviewPlans>(() => { try { const value: unknown = JSON.parse(localStorage.getItem(reviewPlanKey) ?? '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value as ReviewPlans : {} } catch { return {} } })
+  const [dailyTarget, setDailyTarget] = useState(() => { try { const value = Number(localStorage.getItem(dailyTargetKey)); return Number.isInteger(value) && value >= 1 && value <= 5 ? value : 2 } catch { return 2 } })
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -55,6 +64,9 @@ export default function LearningProgressDashboard({ onOpenLesson }: { onOpenLess
     } finally { setLoading(false) }
   }, [])
 
+  useEffect(() => { try { localStorage.setItem(reviewPlanKey, JSON.stringify(reviewPlans)) } catch { /* Storage may be unavailable. */ } }, [reviewPlans])
+  useEffect(() => { try { localStorage.setItem(dailyTargetKey, String(dailyTarget)) } catch { /* Storage may be unavailable. */ } }, [dailyTarget])
+
   useEffect(() => {
     void refresh()
     const onFocus = () => void refresh()
@@ -76,6 +88,17 @@ export default function LearningProgressDashboard({ onOpenLesson }: { onOpenLess
     })
     return { mastered, attempted, weak, next, stages, evidenceOutstanding: records.filter(record => record.attempted && !record.mastered).length }
   }, [records])
+  const today = todayKey()
+  const scheduledReviews = records.filter(record => record.attempted).map(record => {
+    const plan = reviewPlans[record.topicId]
+    const interval = intervalFor(record.scorePercent, record.threshold)
+    const initialDue = record.saved.updatedAt ? addDays(record.saved.updatedAt.slice(0, 10), interval) : today
+    return { ...record, dueDate: plan?.nextReviewAt ?? initialDue, reviewCount: plan?.reviewCount ?? 0, interval }
+  }).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+  const dueReviews = scheduledReviews.filter(item => item.dueDate <= today)
+  const todayQueue = dueReviews.slice(0, dailyTarget)
+  const upcomingReviews = scheduledReviews.filter(item => item.dueDate > today).slice(0, 4)
+  const markReviewed = (topicId: string, interval: number) => setReviewPlans(current => ({ ...current, [topicId]: { nextReviewAt: addDays(today, interval), lastReviewedAt: today, reviewCount: (current[topicId]?.reviewCount ?? 0) + 1 } }))
   const recommendation = summary.weak[0] ?? summary.next
   const recommendationLabel = summary.weak.length ? 'Review a low-scoring topic' : 'Continue your learning path'
 
@@ -100,6 +123,13 @@ export default function LearningProgressDashboard({ onOpenLesson }: { onOpenLess
       <section className="lpd-section">
         <div className="lpd-section-heading"><div><h2>Stage-by-stage mastery</h2><p>Mastery requires a passing quiz, a completed storyboard and all three practical evidence checkpoints.</p></div><strong>{summary.mastered}/{records.length}</strong></div>
         <div className="lpd-stage-grid">{summary.stages.map(({ stage, total, done, percent }, index) => <article className="lpd-stage-card" key={stage.id}><div className="lpd-stage-top"><span>STAGE {String(index + 1).padStart(2, '0')}</span><strong>{percent}%</strong></div><h3>{stage.title}</h3><div className="lpd-track"><span style={{ width: percent + '%' }}/></div><small>{done} / {total} topics mastered</small></article>)}</div>
+      </section>
+      <section className="lpd-section lpd-planner-section">
+        <div className="lpd-section-heading"><div><h2><CalendarClock size={18}/> Spaced revision planner</h2><p>Reviews are scheduled from your latest quiz result and can be adjusted as you practise.</p></div><label className="lpd-target-control">Daily target <select aria-label="Daily review target" value={dailyTarget} onChange={event => setDailyTarget(Number(event.target.value))}><option value={1}>1 topic</option><option value={2}>2 topics</option><option value={3}>3 topics</option><option value={4}>4 topics</option><option value={5}>5 topics</option></select></label></div>
+        <div className="lpd-planner-summary"><div><strong>{dueReviews.length}</strong><span>Due today</span></div><div><strong>{todayQueue.length}/{dailyTarget}</strong><span>Today's target</span></div><div><strong>{upcomingReviews.length}</strong><span>Upcoming shown</span></div></div>
+        {todayQueue.length ? <div className="lpd-review-list">{todayQueue.map(item => <article key={item.topicId}><div><strong>{item.lesson.title}</strong><small>{item.stage.title} · {item.reviewCount} reviews completed · next interval {item.interval}d</small></div><button type="button" onClick={() => onOpenLesson(item.lesson)}>Study <ArrowRight size={14}/></button><button type="button" className="lpd-reviewed-btn" onClick={() => markReviewed(item.topicId, item.interval)}><Check size={14}/> Reviewed</button></article>)}</div> : <p className="lpd-empty">{scheduledReviews.length ? 'Nothing due today. You are on track—check the upcoming schedule below.' : 'Complete a canonical lesson quiz or walkthrough to start your revision schedule.'}</p>}
+        {upcomingReviews.length > 0 && <div className="lpd-upcoming"><h3>Coming up</h3>{upcomingReviews.map(item => <div key={item.topicId}><span>{item.lesson.title}</span><time dateTime={item.dueDate}>{item.dueDate}</time></div>)}</div>}
+        <p className="lpd-planner-note">Intervals: below threshold or no quiz score = 1 day; passing = 3 days; 80–89% = 7 days; 90%+ = 14 days. Marking a review is self-reported and schedules the next interval; it does not certify mastery.</p>
       </section>
       <section className="lpd-section">
         <div className="lpd-section-heading"><div><h2>Topics to revisit</h2><p>Lowest quiz scores appear first. A topic leaves this queue when you pass its configured threshold.</p></div><span className="lpd-count">{summary.weak.length} to review</span></div>
