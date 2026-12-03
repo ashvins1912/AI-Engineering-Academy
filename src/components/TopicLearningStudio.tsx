@@ -23,6 +23,8 @@ import ClassicalMLPlayground from './ClassicalMLPlayground'
 import Stage3MasteryLabs from './Stage3MasteryLabs'
 import Stage4MasteryLabs from './Stage4MasteryLabs'
 import Stage5MasteryLabs from './Stage5MasteryLabs'
+import TransformerLabs from './TransformerLabs'
+import RAGLabs from './RAGLabs'
 import TopicSpecialistLab from './TopicSpecialistLab'
 import TokenStreamTypewriter from './TokenStreamTypewriter'
 
@@ -166,7 +168,9 @@ export default function TopicLearningStudio({ lesson }: Props) {
       {stage === 2 && <><Stage2MasteryLabs initialTopic={topicId}/><ClassicalMLPlayground topicId={topicId}/></>}
       {stage === 3 && <Stage3MasteryLabs initialTopic={topicId}/>}
       {stage === 4 && <Stage4MasteryLabs initialTopic={stage4Topic}/>}
+      {stage === 4 && <TransformerLabs/>}
       {stage === 5 && <Stage5MasteryLabs initialTopic={topicId}/>}
+      {stage === 5 && <RAGLabs/>}
       <TopicSpecialistLab stage={stage} topicId={topicId}/>
 
       <div className="topic-studio-tabs" aria-label="Learning studio sections">
