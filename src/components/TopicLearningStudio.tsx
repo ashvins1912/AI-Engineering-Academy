@@ -18,6 +18,7 @@ import { buildWorkflowMermaid, getLessonOutcomeProfile } from '../data/withWitho
 import FoundationTopicLab from './FoundationTopicLab'
 import MermaidDiagram from './MermaidDiagram'
 import Stage2MasteryLabs from './Stage2MasteryLabs'
+import ClassicalMLPlayground from './ClassicalMLPlayground'
 import Stage3MasteryLabs from './Stage3MasteryLabs'
 import Stage4MasteryLabs from './Stage4MasteryLabs'
 import Stage5MasteryLabs from './Stage5MasteryLabs'
@@ -149,7 +150,7 @@ export default function TopicLearningStudio({ lesson }: Props) {
       </header>
 
       <FoundationTopicLab topicId={topicId}/>
-      {stage === 2 && <Stage2MasteryLabs initialTopic={topicId}/>}
+      {stage === 2 && <><Stage2MasteryLabs initialTopic={topicId}/><ClassicalMLPlayground topicId={topicId}/></>}
       {stage === 3 && <Stage3MasteryLabs initialTopic={topicId}/>}
       {stage === 4 && <Stage4MasteryLabs initialTopic={stage4Topic}/>}
       {stage === 5 && <Stage5MasteryLabs initialTopic={topicId}/>}
@@ -294,8 +295,8 @@ export default function TopicLearningStudio({ lesson }: Props) {
       <div className="tls-impact-panel">
         <div className="tls-impact-head">
           <div>
-            <strong>Virtual Simulator: What Is Achieved With It vs. Without It</strong>
-            <p>{outcomeProfile.scenarioContext}</p>
+            <strong>Illustrative Impact Model: With vs. Without Best Practices</strong>
+            <p>{outcomeProfile.scenarioContext} · Scenario-based estimates, not measured algorithm output or a live benchmark.</p>
           </div>
           <button
             type="button"
@@ -440,7 +441,7 @@ export default function TopicLearningStudio({ lesson }: Props) {
         )}
       </div>
       <footer className="topic-studio-disclaimer">
-        Full-curriculum verified · Live Mermaid DFD, animated walkthrough, With/Without simulator and best practices enabled for topic key: {topicId}.
+        Learning workflow visualization · deterministic topic-specific playground where available · best practices for topic key: {topicId}.
       </footer>
     </section>
   )
