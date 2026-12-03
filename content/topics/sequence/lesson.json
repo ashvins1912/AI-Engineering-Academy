@@ -43,7 +43,7 @@
       "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
     ],
     "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
-    "mathMadeSimple": "Vanilla RNN: hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁+b). LSTM: cₜ=fₜ⊙cₜ₋₁+iₜ⊙gₜ; hₜ=oₜ⊙tanh(cₜ). BPTT applies the chain rule through all unrolled time steps.",
+    "mathMadeSimple": "Vanilla RNN: hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁+b). For x=[1,0,−1], Wₓ=1, Wₕ=0.5, b=0, h₀=0: h₁≈0.762, h₂≈0.364, h₃≈−0.674. LSTM: cₜ=fₜ⊙cₜ₋₁+iₜ⊙gₜ; hₜ=oₜ⊙tanh(cₜ). BPTT applies the chain rule through all unrolled time steps.",
     "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
   },
   "useCase": {
@@ -129,7 +129,7 @@
       {
         "label": "Trace the numerical operation",
         "explanation": "Vanilla RNN: hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁+b). LSTM: cₜ=fₜ⊙cₜ₋₁+iₜ⊙gₜ; hₜ=oₜ⊙tanh(cₜ). BPTT applies the chain rule through all unrolled time steps.",
-        "expectedState": "h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace."
+        "expectedState": "h₁≈0.762, h₂≈0.364, h₃≈−0.674 for the stated recurrence; reversed input produces a different sequence."
       },
       {
         "label": "Verify against executable reference",
@@ -165,8 +165,8 @@
           "narration": "Vanilla RNN: hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁+b). LSTM: cₜ=fₜ⊙cₜ₋₁+iₜ⊙gₜ; hₜ=oₜ⊙tanh(cₜ). BPTT applies the chain rule through all unrolled time steps.",
           "input": "x=[1,0,-1], h₀=0; hₜ=tanh(xₜ+0.5hₜ₋₁)",
           "transformation": "Vanilla RNN: hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁+b). LSTM: cₜ=fₜ⊙cₜ₋₁+iₜ⊙gₜ; hₜ=oₜ⊙tanh(cₜ). BPTT applies the chain rule through all unrolled time steps.",
-          "output": "h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace.",
-          "visualState": "h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace."
+          "output": "h₁≈0.762, h₂≈0.364, h₃≈−0.674 for the stated recurrence; reversed input produces a different sequence.",
+          "visualState": "h₁≈0.762, h₂≈0.364, h₃≈−0.674 for the stated recurrence; reversed input produces a different sequence."
         },
         {
           "step": 3,
@@ -226,7 +226,7 @@
       {
         "operation": "Apply the mathematical operation",
         "reasoning": "Vanilla RNN: hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁+b). LSTM: cₜ=fₜ⊙cₜ₋₁+iₜ⊙gₜ; hₜ=oₜ⊙tanh(cₜ). BPTT applies the chain rule through all unrolled time steps.",
-        "result": "h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace."
+        "result": "h₁≈0.762, h₂≈0.364, h₃≈−0.674. Reversing the sequence changes the state trace."
       },
       {
         "operation": "Interpret and verify",
@@ -234,7 +234,7 @@
         "result": "The numerical fixture is reproducible; external model quality still requires representative evaluation."
       }
     ],
-    "expectedOutput": "h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace."
+    "expectedOutput": "h₁≈0.762, h₂≈0.364, h₃≈−0.674 for the stated recurrence; reversed input produces a different sequence."
   },
   "implementations": [
     {
