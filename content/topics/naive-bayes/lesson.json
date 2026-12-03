@@ -202,7 +202,7 @@
     {
       "language": "python",
       "path": "examples/stage-02/topic_extensions.py",
-      "runCommand": "python -m unittest test_topic_extensions -v",
+      "runCommand": "python -m unittest discover -s examples/stage-02 -p 'test_*.py' -v",
       "testsPath": "examples/stage-02/test_topic_extensions.py",
       "expectedResult": "The Naive Bayes fixture and regression tests pass.",
       "role": "from-scratch"
