@@ -1,0 +1,360 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "numpy-pandas",
+    "title": "NumPy and Pandas",
+    "stage": 1,
+    "estimatedMinutes": 65
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Use NumPy arrays, dtypes, shapes and broadcasting for vectorized computation.",
+      "Use Pandas masks, joins and groupby while preserving index and row-count semantics.",
+      "Detect null propagation, duplicate-key multiplication and unintended index alignment."
+    ],
+    "prerequisites": [
+      "Python functions and collections",
+      "Vectors, matrices and tensor shapes"
+    ],
+    "glossary": [
+      {
+        "term": "Vectorization",
+        "definition": "Expressing operations over whole arrays so optimized numerical kernels process many values efficiently."
+      },
+      {
+        "term": "Broadcasting",
+        "definition": "A set of shape rules that allows compatible array dimensions to participate in element-wise operations."
+      },
+      {
+        "term": "Index alignment",
+        "definition": "Pandas behavior that matches labelled axes during operations, which can reorder or introduce missing values."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "AI data preparation must process large tables efficiently without changing row meaning through accidental joins, missing values or dtype coercion.",
+    "plainLanguage": "NumPy gives Python fast arrays and mathematical operations. Pandas adds column names, row labels, joins, missing-value handling and grouping. These conveniences are powerful, but labelled indexes can align in ways that are not obvious and joins can multiply rows.",
+    "mentalModel": "Use arrays for numeric computation and labelled tables for data operations. After every filter or join, inspect shapes, indexes, dtypes and row counts.",
+    "limitations": [
+      "Vectorized code can still be logically wrong; speed does not validate join cardinality, index alignment or missing-value policy."
+    ],
+    "everydayAnalogy": "A boolean mask is a row-by-row admission list, and groupby is a set of labelled baskets that collect records by key. A join is matching two ledgers and must specify whether each key is unique.",
+    "mathMadeSimple": "Rows team=[A,A,B], score=[10,20,5], active=[true,false,true]. Filtering active rows and summing by team yields A=10 and B=5.",
+    "productionImpact": "Data pipelines should assert schema, join cardinality, row counts, null rates and memory use. Fit transformations on training data only and version the preprocessing code."
+  },
+  "useCase": {
+    "scenario": "An analytics engineer filters active records, joins customer attributes and calculates grouped metrics for a model feature pipeline.",
+    "actors": [
+      "Tabular data source",
+      "NumPy transformation",
+      "Pandas aggregation"
+    ],
+    "inputs": [
+      "Three labelled rows",
+      "Boolean active mask",
+      "Team and score columns"
+    ],
+    "constraints": [
+      "Null policy must be explicit.",
+      "Join cardinality must be checked before aggregation."
+    ],
+    "outputs": [
+      "Active rows only",
+      "Group sums A=10 and B=5",
+      "Auditable row counts"
+    ],
+    "successMetric": "Vectorized results match a plain Python reference and join row counts match declared cardinality."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage1-numpy-pandas.mmd",
+    "components": [
+      "DataFrame input",
+      "Boolean mask",
+      "Validated join",
+      "Groupby aggregate"
+    ],
+    "dataFlow": [
+      {
+        "from": "DataFrame input",
+        "to": "Boolean mask",
+        "payload": "active=[true,false,true]",
+        "purpose": "Select eligible rows"
+      },
+      {
+        "from": "Boolean mask",
+        "to": "Validated join",
+        "payload": "filtered rows",
+        "purpose": "Combine attributes with explicit key cardinality"
+      },
+      {
+        "from": "Validated join",
+        "to": "Groupby aggregate",
+        "payload": "team and score",
+        "purpose": "Aggregate values by group"
+      }
+    ],
+    "trustBoundaries": [
+      "Raw learner or source data is untrusted until parsed and validated.",
+      "The local learning example does not receive production credentials or external data."
+    ],
+    "failurePaths": [
+      "Index alignment bug: Values appear under the wrong row or become NaN.",
+      "Many-to-many join explosion: Output row count is larger than expected.",
+      "Null/dtype coercion: Aggregates or comparisons behave unexpectedly."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage1-foundations.json",
+    "steps": [
+      {
+        "label": "Build the row mask",
+        "explanation": "Evaluate the active condition for each row.",
+        "expectedState": "mask=[true,false,true]"
+      },
+      {
+        "label": "Filter records",
+        "explanation": "Keep only rows where the mask is true.",
+        "expectedState": "Rows A:10 and B:5 remain"
+      },
+      {
+        "label": "Aggregate by label",
+        "explanation": "Group active scores by team and sum.",
+        "expectedState": "A=10, B=5"
+      }
+    ],
+    "accessibility": [
+      "Every step has an equivalent text explanation and inspectable input/output values.",
+      "Keyboard navigation and reduced-motion presentation must preserve the same sequence."
+    ],
+    "animation": {
+      "objective": "Explore numpy and pandas using the same deterministic fixture as the code exercise.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Build the row mask",
+          "narration": "Evaluate the active condition for each row.",
+          "input": "mask=[true,false,true]",
+          "transformation": "Evaluate the active condition for each row.",
+          "output": "mask=[true,false,true]",
+          "visualState": "mask=[true,false,true]"
+        },
+        {
+          "step": 2,
+          "title": "Filter records",
+          "narration": "Keep only rows where the mask is true.",
+          "input": "mask=[true,false,true]",
+          "transformation": "Keep only rows where the mask is true.",
+          "output": "Rows A:10 and B:5 remain",
+          "visualState": "Rows A:10 and B:5 remain"
+        },
+        {
+          "step": 3,
+          "title": "Aggregate by label",
+          "narration": "Group active scores by team and sum.",
+          "input": "Rows A:10 and B:5 remain",
+          "transformation": "Group active scores by team and sum.",
+          "output": "A=10, B=5",
+          "visualState": "A=10, B=5"
+        }
+      ],
+      "controls": [
+        {
+          "name": "activeThreshold",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 1,
+          "effect": "Changing the threshold changes which rows are retained."
+        },
+        {
+          "name": "includeInactive",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 0,
+          "effect": "Including inactive rows changes grouped totals and should be explicit."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Each animation step exposes its input, transformation and output as text. Keyboard controls and reduced-motion mode preserve the complete numerical sequence without relying on movement or color."
+    }
+  },
+  "workedExample": {
+    "problem": "Filter active records and calculate group totals.",
+    "input": "team=[A,A,B], score=[10,20,5], active=[true,false,true]",
+    "steps": [
+      {
+        "operation": "Create a boolean mask",
+        "reasoning": "Keep rows with active=true.",
+        "result": "[true,false,true]"
+      },
+      {
+        "operation": "Filter and group",
+        "reasoning": "Retain the first and third rows, then group by team.",
+        "result": "A:[10], B:[5]"
+      }
+    ],
+    "expectedOutput": "Grouped sums are A=10 and B=5."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-01/foundations.py",
+      "runCommand": "python examples/stage-01/foundations.py numpy-pandas",
+      "testsPath": "examples/stage-01/test_foundations.py",
+      "expectedResult": "Vectorized results match a plain Python reference and join row counts match declared cardinality.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-01/project_pipeline.py",
+      "runCommand": "python examples/stage-01/project_pipeline.py --input examples/stage-01/fixtures/tabular_project.csv --output build/stage-01/numpy-pandas-pipeline.json --cutoff 2025-01-01",
+      "testsPath": "examples/stage-01/test_project_pipeline.py",
+      "expectedResult": "The integrated Stage 1 pipeline runs locally with deterministic input, validated transformations and regression tests. This is a production-shaped teaching project, not a deployed production service.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Index alignment bug",
+      "symptom": "Values appear under the wrong row or become NaN.",
+      "rootCause": "Series labels differ even though array positions appear aligned.",
+      "recovery": "Reset or explicitly align indexes based on intended semantics.",
+      "regressionTest": "Test mismatched and duplicate indexes."
+    },
+    {
+      "name": "Many-to-many join explosion",
+      "symptom": "Output row count is larger than expected.",
+      "rootCause": "Join keys are duplicated on both sides.",
+      "recovery": "Declare and validate join cardinality; inspect key uniqueness.",
+      "regressionTest": "Test duplicate keys on both input tables."
+    },
+    {
+      "name": "Null/dtype coercion",
+      "symptom": "Aggregates or comparisons behave unexpectedly.",
+      "rootCause": "Missing values or mixed types were not handled intentionally.",
+      "recovery": "Inspect dtypes and define missing-value and conversion policy.",
+      "regressionTest": "Test null scores, numeric strings and timezone-aware timestamps."
+    }
+  ],
+  "practice": {
+    "guided": "Reproduce a vectorized filter with a Python list comprehension.",
+    "independent": "Use NumPy broadcasting and inspect every intermediate shape.",
+    "realWorld": "Join two DataFrames with a declared one-to-many relationship.",
+    "expertExtension": "Benchmark a vectorized operation and explain memory and correctness trade-offs.",
+    "guidedExercise": {
+      "title": "Implement numpy and pandas",
+      "instructions": "Complete the starter task for numpy and pandas. Preserve the input contract, calculate intermediate values, and make the assertions pass. Explain why the expected result is correct.",
+      "starterCode": "# TODO: implement numpy-pandas\n# Use the deterministic fixture and validate inputs before computing.\n",
+      "solutionCode": "# Reference solution is implemented in examples/stage-01/foundations.py\n# Run: python examples/stage-01/foundations.py numpy-pandas\n",
+      "unitTests": "assert grouped_sum([('A',10,True),('A',20,False),('B',5,True)]) == {'A':10,'B':5}"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add a vectorized feature transformation to the Stage 1 pipeline.",
+      "steps": [
+        "Add a vectorized feature transformation to the Stage 1 pipeline.",
+        "Compare Pandas/NumPy output with a standard-library reference.",
+        "Add row-count, null-rate and join-cardinality assertions."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "Why can a Pandas operation produce unexpected NaN values when combining Series?",
+        "options": [
+          "Pandas always randomizes row order",
+          "Series align by index labels, not only by position",
+          "NumPy arrays cannot contain numbers",
+          "Groupby removes all duplicate rows"
+        ],
+        "correctIndex": 1,
+        "explanation": "Pandas aligns labelled indexes during arithmetic; mismatched labels can create missing values."
+      },
+      {
+        "question": "Which failure mode is most important to test when implementing numpy and pandas?",
+        "options": [
+          "Ignore the error and continue",
+          "Create a named negative test for the failure and verify recovery",
+          "Increase the number of comments",
+          "Only test a happy-path example"
+        ],
+        "correctIndex": 0,
+        "explanation": "Series labels differ even though array positions appear aligned. The implementation should reproduce the symptom, apply a documented recovery and keep a regression test."
+      },
+      {
+        "question": "How should an engineer prove a numpy and pandas implementation is reliable?",
+        "options": [
+          "Compare against a deterministic fixture and test edge cases",
+          "Trust the visual output without checking values",
+          "Use a single manual run",
+          "Skip versioning the input data"
+        ],
+        "correctIndex": 0,
+        "explanation": "Independent correctness evidence combines deterministic fixtures, automated tests, edge cases and documented assumptions."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain the concept and its assumptions",
+        "weight": 20,
+        "evidence": "Closed-book explanation with correct vocabulary and limitations"
+      },
+      {
+        "criterion": "Reproduce the worked calculation",
+        "weight": 20,
+        "evidence": "Correct intermediate values and expected output"
+      },
+      {
+        "criterion": "Implement and test the operation",
+        "weight": 35,
+        "evidence": "Runnable code and passing positive/negative tests"
+      },
+      {
+        "criterion": "Diagnose a realistic failure",
+        "weight": 25,
+        "evidence": "Root cause, recovery and regression test"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable implementation with passing positive and negative tests.",
+      "Worked-example derivation, failure diagnosis and a short architecture explanation."
+    ]
+  },
+  "references": [
+    {
+      "title": "NumPy quickstart",
+      "url": "https://numpy.org/doc/stable/user/quickstart.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Pandas user guide",
+      "url": "https://pandas.pydata.org/docs/user_guide/",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "mask = frame['active'].to_numpy()",
+      "explanation": "Create an explicit boolean selection vector and inspect its length."
+    },
+    {
+      "lines": "selected = frame.loc[mask]",
+      "explanation": "Filter rows by the mask while preserving the intended labels."
+    },
+    {
+      "lines": "selected.groupby('team')['score'].sum()",
+      "explanation": "Aggregate only after checking the selected row count and group keys."
+    }
+  ]
+}
