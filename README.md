@@ -46,7 +46,7 @@ The current UI is a curriculum explorer and lesson-detail engine backed by typed
 - Phase 6 retrieval lab scores are intentionally transparent teaching simulations: hashed-term vectors are not trained embeddings, lexical overlap is not production BM25, reranking is a heuristic cross-encoder-style score, the page viewer is schematic (no OCR is run), and benchmark values are illustrative—not measured model performance.
 - These labs are deterministic, client-side teaching visualizations. The recurrent cell, regularization controls and generalization curves are intentionally simplified demonstrations, not trained production models. The 2→2→1 network remains a fixed-weight backpropagation trace. The Phase 5 tokenizer uses a tiny illustrative vocabulary and merge rule; embeddings/projections are fixed teaching values, and decoding is deterministic filtered argmax rather than a full LLM sampler. These labs explain computation and are not model-provider integrations.
 - Run `npm run validate:curriculum`, `npm run validate:phase3`, `npm run validate:phase4`, `npm run validate:phase5`, `npm run validate:phase6` and `npm run validate:documents` to run curriculum and numerical sanity checks.
-- Full build/typecheck remains unverified: React, React DOM, Lucide, PDF.js, Mammoth and their type packages could not be installed in this environment, and npm registry access/cache was unavailable. A temporary declaration-based syntax smoke check is not equivalent to a build against the real dependencies.
+- CI runs the real dependency installation, TypeScript typecheck, production frontend build, curriculum validators and Python test suites. The reviewed baseline commit `64cb4eaceba23d3a7b5fbd712808e80f6aa841ee` passed GitHub Actions; always check the latest [GitHub Actions run](https://github.com/ashvins1912/AI-Engineering-Academy/actions) for the current branch state.
 
 ## Documentation
 - `docs/PRODUCT_SCOPE.md` — product definition and acceptance criteria
@@ -88,6 +88,11 @@ The next layer turns the curriculum into tool-based implementation practice: [Pr
 ## Agentic AI interview preparation
 
 The [Agentic AI Interview Studio](docs/interview-prep/README.md) connects Stages 6–11 to a structured five-round interview path: agent fundamentals, system design, multi-agent coordination, evaluation/debugging and production architecture. It includes scenario prompts, expected answer structure, interviewer follow-ups, scoring rubrics, failure drills and a capstone mock interview. The in-app studio is a self-practice aid; rubric selections and draft answers are saved in browser storage, not account-level mastery.
+
+
+## Current content audit and mastery roadmap
+
+See [AI Engineering Academy — Content Audit & Mastery Improvement Plan](docs/ACADEMY_CONTENT_REVIEW_AND_MASTERY_ROADMAP_2026-12-03.md) for the source-level review of all 12 stages, 106 lesson IDs, technology-stack gaps, topic-contract migration status, beginner-to-expert pathways, project ladder and prioritized improvement plan. The review distinguishes topic coverage from implementation and learner mastery evidence.
 
 
 ## Senior architect curriculum review
