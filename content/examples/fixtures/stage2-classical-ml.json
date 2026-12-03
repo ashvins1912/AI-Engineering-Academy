@@ -1,0 +1,37 @@
+{
+  "stage": 2,
+  "title": "Classical ML deterministic teaching fixtures",
+  "note": "Synthetic fixtures support correctness checks, not production-quality claims.",
+  "topics": {
+    "naive-bayes": {
+      "title": "Naive Bayes"
+    },
+    "ensemble-learning": {
+      "title": "Bagging, random forests and stacking"
+    },
+    "boosting": {
+      "title": "Boosting algorithms"
+    },
+    "gmm": {
+      "title": "Gaussian mixture models and EM"
+    },
+    "anomaly-detection": {
+      "title": "Anomaly detection"
+    },
+    "feature-selection": {
+      "title": "Feature selection"
+    },
+    "validation": {
+      "title": "Validation and leakage"
+    },
+    "hyperparameter-tuning": {
+      "title": "Hyperparameter optimization and calibration"
+    },
+    "ml-engineering": {
+      "title": "ML engineering and deployment"
+    },
+    "model-interpretability": {
+      "title": "Model interpretation and error analysis"
+    }
+  }
+}
