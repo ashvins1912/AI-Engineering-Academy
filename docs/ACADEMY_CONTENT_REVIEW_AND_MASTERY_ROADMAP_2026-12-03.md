@@ -61,7 +61,7 @@ The existing migration/coverage scripts report these gaps, but the current CI po
 **Recommendation:** preserve a staged migration, but establish explicit per-stage targets and fail CI when a topic is marked as migrated without all required artifacts. Do not require all 106 JSON files in one risky change.
 
 
-### Where the 52 missing foundational artifacts are concentrated
+### Where the remaining 27 foundational artifacts are concentrated
 
 The inventory check confirms this is not evenly distributed: Stages 1–2 now have **27/27** canonical topic records, Stages 3–5 remain at **0/27**, and Stages 6–12 retain **52/52**. Current matching coverage is **79/106**; the remaining migration target is 27 topics in Stages 3–5. Continue in sequence so the foundational path is complete before advanced tracks are treated as the model for new learners.
 
