@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const component=readFileSync(new URL('../src/components/TransformerLabs.tsx',import.meta.url),'utf8')
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8')
+const studio=readFileSync(new URL('../src/components/TopicLearningStudio.tsx',import.meta.url),'utf8')
 const curriculum=readFileSync(new URL('../src/data/curriculum.ts',import.meta.url),'utf8')
 for(const [name,token] of [
  ['tokenization and toy BPE merge','Toy merged tokens'],['embedding lookup and positional vectors','Position vector'],['Q/K/V scaled dot-product attention','Q · K / √d'],['causal masking','Causal mask'],['multi-head parallel attention','Head output'],['transformer residual and normalization','Residual add'],['autoregressive generation','Generated steps'],['temperature, top-k and nucleus top-p','Top-k + top-p']]){
  assert.ok(component.includes(token),`Missing ${name}`);console.log(`PASS ${name}`)
 }
-assert.ok(app.includes('<TransformerLabs/>'),'Transformer labs must be integrated')
-assert.ok(app.includes("active.id==='stage-4'"),'Transformer labs must be reachable from Stage 4')
+assert.ok(app.includes('<TopicLearningStudio lesson={selectedLesson}/>') && studio.includes('{stage === 4 && <TransformerLabs/>}'),'Transformer labs must be reachable from Stage 4 lessons')
 for(const id of ['tokenization','embeddings','attention','multihead','decoder','sampling'])assert.ok(curriculum.includes(`  ${id}:`),`Missing detailed lesson ${id}`)
 console.log('PASS Stage 4 integration and six detailed lesson blueprints')
 const softmax=xs=>{const m=Math.max(...xs),e=xs.map(x=>Math.exp(x-m)),s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s)}
@@ -35,5 +35,5 @@ assert.ok((stage4Tests.match(/    def test_/g)||[]).length>=18, 'Stage 4 referen
 assert.ok((miniTests.match(/    def test_/g)||[]).length>=6, 'Stage 4 project suite needs at least six tests')
 for (const token of ['tokenize_greedy','embedding_lookup','causal_mask','scaled_dot_product_attention','decode_logits']) assert.ok(miniLM.includes(token), `Missing causal LM project step: ${token}`)
 for (const token of ['Intended use','Prohibited use','Limitations']) assert.ok(stage4ModelCard.includes(token), `Missing Stage 4 model card section: ${token}`)
-assert.ok(app.includes('<Stage4MasteryLabs/>'), 'Stage 4 mastery labs must be integrated')
+assert.ok(studio.includes('<Stage4MasteryLabs initialTopic={stage4Topic}/>'), 'Stage 4 mastery labs must be integrated')
 console.log('PASS eight Stage 4 transformer/LLM topics, numerical references and causal LM project')
