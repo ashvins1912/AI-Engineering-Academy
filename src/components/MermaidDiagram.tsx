@@ -86,7 +86,9 @@ export default function MermaidDiagram({
 }: MermaidDiagramProps) {
   const reactId = useId().replace(/:/g, '')
   const [svgMarkup, setSvgMarkup] = useState<string>('')
+  const [isLoading, setIsLoading] = useState<boolean>(true)
   const [renderFailed, setRenderFailed] = useState(false)
+  const [retryCount, setRetryCount] = useState(0)
 
   const decoratedSyntax = useMemo(
     () => buildHighlightedSyntax(syntax, diagramType, highlightNode),
@@ -96,6 +98,7 @@ export default function MermaidDiagram({
   useEffect(() => {
     let cancelled = false
     ensureMermaidInit()
+    setIsLoading(true)
 
     async function renderDiagram() {
       try {
@@ -119,10 +122,12 @@ export default function MermaidDiagram({
           }
           setSvgMarkup(finalSvg)
           setRenderFailed(false)
+          setIsLoading(false)
         }
       } catch {
         if (!cancelled) {
           setRenderFailed(true)
+          setIsLoading(false)
         }
       }
     }
@@ -131,24 +136,39 @@ export default function MermaidDiagram({
     return () => {
       cancelled = true
     }
-  }, [decoratedSyntax, diagramType, highlightNode, nodeLabels, reactId])
+  }, [decoratedSyntax, diagramType, highlightNode, nodeLabels, reactId, retryCount])
 
   const nodeKeys = Object.keys(nodeLabels)
 
   if (renderFailed) {
     return (
-      <div className="bc-fallback-flow" role="list" aria-label="Architecture data flow">
-        {nodeKeys.map((key, idx) => (
-          <div
-            key={key}
-            role="listitem"
-            className={`bc-fallback-node ${highlightNode === key ? 'active' : ''}`}
+      <div className="bc-mermaid-fallback-wrap">
+        <div className="bc-mermaid-error-bar" role="alert">
+          <span>Interactive SVG diagram unavailable — showing structured step view instead.</span>
+          <button
+            type="button"
+            className="bc-btn-secondary"
+            onClick={() => {
+              setRenderFailed(false)
+              setRetryCount(c => c + 1)
+            }}
           >
-            <span className="bc-fallback-idx">{String(idx + 1).padStart(2, '0')}</span>
-            <strong>{nodeLabels[key]}</strong>
-            <code>{key}</code>
-          </div>
-        ))}
+            Retry Diagram
+          </button>
+        </div>
+        <div className="bc-fallback-flow" role="list" aria-label="Architecture data flow">
+          {nodeKeys.map((key, idx) => (
+            <div
+              key={key}
+              role="listitem"
+              className={`bc-fallback-node ${highlightNode === key ? 'active' : ''}`}
+            >
+              <span className="bc-fallback-idx">{String(idx + 1).padStart(2, '0')}</span>
+              <strong>{nodeLabels[key]}</strong>
+              <code>{key}</code>
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
@@ -163,11 +183,18 @@ export default function MermaidDiagram({
           <code>{highlightNode}</code>
         </div>
       )}
-      <div
-        className={`bc-mermaid-svg ${allowPan ? 'atlas-mermaid-pan' : ''}`}
-        aria-label="Interactive architecture flow diagram"
-        dangerouslySetInnerHTML={{ __html: svgMarkup }}
-      />
+      {isLoading && !svgMarkup ? (
+        <div className="bc-mermaid-loading" role="status" aria-live="polite">
+          <span className="bc-loading-spinner" aria-hidden="true" />
+          <span>Rendering architecture data-flow diagram...</span>
+        </div>
+      ) : (
+        <div
+          className={`bc-mermaid-svg ${allowPan ? 'atlas-mermaid-pan' : ''}`}
+          aria-label="Interactive architecture flow diagram"
+          dangerouslySetInnerHTML={{ __html: svgMarkup }}
+        />
+      )}
     </div>
   )
 }

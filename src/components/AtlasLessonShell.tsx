@@ -35,6 +35,7 @@ import TopicLearningStudio from './TopicLearningStudio'
 import StageLabsDrawer from './StageLabsDrawer'
 import AssessmentEngine from './AssessmentEngine'
 import StudentReflection from './StudentReflection'
+import TwoSectionLessonGuide, { type LessonViewMode } from './TwoSectionLessonGuide'
 
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 
@@ -85,7 +86,8 @@ export default function AtlasLessonShell({
 }: AtlasLessonShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [expandedStages, setExpandedStages] = useState<string[]>([activeStage.id])
-  const [activeSectionId, setActiveSectionId] = useState<string>('atlas-anchor')
+  const [activeSectionId, setActiveSectionId] = useState<string>('tsg-section-1')
+  const [viewMode, setViewMode] = useState<LessonViewMode>('both')
 
   const blueprint = useMemo(
     () => getAtlasBlueprint(activeLesson, activeStage.title, stageIndex),
@@ -117,19 +119,27 @@ export default function AtlasLessonShell({
       depth: 2
     }))
 
-    return [
-      { id: 'atlas-anchor', label: 'Hook & Scale Anchor', depth: 1 },
-      { id: 'atlas-scope', label: 'Scope Boundary', depth: 2 },
-      { id: 'atlas-evolution', label: '5-Stage Evolution', depth: 1 },
+    const theoryEntries: TocEntry[] = [
+      { id: 'tsg-section-1', label: 'Section 1: Theory & Examples', depth: 1 },
+      { id: 'atlas-anchor', label: 'Hook & Scale Anchor', depth: 2 },
+      { id: 'atlas-evolution', label: '5-Stage Evolution', depth: 2 },
       ...stageItems,
-      { id: 'atlas-slip', label: 'Where Candidates Slip', depth: 1 },
-      { id: 'atlas-compare', label: 'Trade-Off Table', depth: 1 },
-      { id: 'atlas-interview', label: 'Interview Cheat-Sheet', depth: 1 },
-      { id: 'atlas-interactive', label: 'Interactive Simulator', depth: 1 },
-      { id: 'atlas-lab', label: 'Live Code & Playground', depth: 1 },
-      { id: 'atlas-assess', label: 'Mastery Assessment', depth: 1 }
+      { id: 'atlas-slip', label: 'Where Candidates Slip', depth: 2 },
+      { id: 'atlas-compare', label: 'Trade-Off Table', depth: 2 },
+      { id: 'atlas-interview', label: 'Interview Cheat-Sheet', depth: 2 }
     ]
-  }, [blueprint.stages])
+
+    const codeEntries: TocEntry[] = [
+      { id: 'tsg-section-2', label: 'Section 2: Builder Code & Colab', depth: 1 },
+      { id: 'atlas-interactive', label: 'Interactive Simulator', depth: 2 },
+      { id: 'atlas-lab', label: 'Live Code & Playground', depth: 2 },
+      { id: 'atlas-assess', label: 'Mastery Assessment', depth: 2 }
+    ]
+
+    if (viewMode === 'theory') return theoryEntries
+    if (viewMode === 'code') return codeEntries
+    return [...theoryEntries, ...codeEntries]
+  }, [blueprint.stages, viewMode])
 
   useEffect(() => {
     setExpandedStages(prev => (prev.includes(activeStage.id) ? prev : [...prev, activeStage.id]))
@@ -145,7 +155,7 @@ export default function AtlasLessonShell({
   }, [drawerOpen])
 
   useEffect(() => {
-    setActiveSectionId('atlas-anchor')
+    setActiveSectionId(tocEntries[0]?.id ?? 'tsg-section-1')
     const ids = tocEntries.map(t => t.id)
     const elements = ids
       .map(id => document.getElementById(id))
@@ -450,15 +460,29 @@ export default function AtlasLessonShell({
               <button
                 type="button"
                 className="atlas-action-secondary"
-                onClick={() => jumpToSection('atlas-lab')}
+                onClick={() => {
+                  setViewMode('code')
+                  window.setTimeout(() => jumpToSection('tsg-section-2'), 40)
+                }}
               >
                 <Code2 size={14} />
-                <span>Live Code Playground</span>
+                <span>Jump to Builder Code &amp; Lab</span>
               </button>
             </div>
           </header>
 
-          {/* SECTION 1: HOOK & SCALE ANCHOR + SCOPE BOUNDARY */}
+          {/* UNIFIED TWO-SECTION PLAIN-ENGLISH THEORY + BUILDER CODE STUDIO */}
+          <TwoSectionLessonGuide
+            lesson={activeLesson}
+            stageId={activeStage.id}
+            stageTitle={activeStage.title}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+          />
+
+          {/* SECTION 1 DEEP DIVE: HOOK & SCALE ANCHOR + 5-STAGE ARCHITECTURE + INTERVIEWS */}
+          {(viewMode === 'both' || viewMode === 'theory') && (
+            <>
           <section id="atlas-anchor" className="atlas-section">
             <div className="atlas-section-kicker sky">
               <Compass size={14} />
@@ -652,8 +676,12 @@ export default function AtlasLessonShell({
               ))}
             </div>
           </section>
+            </>
+          )}
 
-          {/* SECTION 6: INTERACTIVE SIMULATOR & LIVE PLAYGROUND */}
+          {/* SECTION 2 DEEP DIVE: INTERACTIVE SIMULATOR, LIVE PLAYGROUND & MASTERY */}
+          {(viewMode === 'both' || viewMode === 'code') && (
+            <>
           <section id="atlas-interactive" className="atlas-section">
             <div className="atlas-section-kicker indigo">
               <BookOpen size={14} />
@@ -712,6 +740,8 @@ export default function AtlasLessonShell({
 
             <StudentReflection key={`reflect-${activeLesson.id}`} lesson={activeLesson} />
           </section>
+            </>
+          )}
 
           {/* NEXT / PREVIOUS LESSON FOOTER */}
           <nav className="atlas-pager" aria-label="Lesson sequence navigation">

@@ -11,10 +11,24 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles
+  Sparkles,
+  TrendingUp,
+  Type,
+  Workflow
 } from 'lucide-react'
+import {
+  BiasVarianceLab,
+  HandwritingOcrLab,
+  SequenceEvolutionLab
+} from './VisualDeepLearningExtensions'
 
-type StudioModule = 'nn-8' | 'transformer-family' | 'kv-paged'
+type StudioModule =
+  | 'nn-8'
+  | 'transformer-family'
+  | 'kv-paged'
+  | 'seq-evolution'
+  | 'handwriting-ocr'
+  | 'bias-variance'
 type ArchId = 'mlp' | 'cnn' | 'rnn' | 'lstm' | 'gru' | 'autoencoder' | 'gan' | 'transformer'
 type FamilyId = 'transformer' | 'gpt' | 'bert'
 type KvLevel = 1 | 2 | 3 | 4
@@ -502,11 +516,11 @@ export default function VisualDeepLearningAtlas() {
             <Brain size={14} />
             <span>ANIMATED DEEP LEARNING &amp; LLM INFRASTRUCTURE VISUALIZER</span>
           </div>
-          <h2>8 Neural Architectures, Transformer/GPT/BERT &amp; vLLM KV Cache Compression</h2>
+          <h2>6 Animated Visual Labs: Neural Nets, Sequence Evolution, OCR, Bias-Variance &amp; vLLM KV</h2>
           <p>
-            Learn every layer visually step by step: trace forward passes across all 8 foundational
-            neural networks, see how Transformer, GPT, and BERT share one building block, and solve
-            the real-world vLLM PagedAttention KV cache OOM interview puzzle.
+            Learn every layer visually step by step in plain English: trace all 8 neural architectures,
+            watch RNN → LSTM → GRU → Transformer evolve, see how CRNN + BiLSTM + CTC reads handwriting,
+            diagnose under-fitting vs. over-fitting on the same data, and master vLLM PagedAttention.
           </p>
         </div>
 
@@ -519,7 +533,37 @@ export default function VisualDeepLearningAtlas() {
             onClick={() => setModuleTab('nn-8')}
           >
             <Grid3X3 size={14} />
-            <span>01. 8 Neural Architectures + CNN</span>
+            <span>01. 8 Neural Nets + CNN</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={moduleTab === 'seq-evolution'}
+            className={moduleTab === 'seq-evolution' ? 'active' : ''}
+            onClick={() => setModuleTab('seq-evolution')}
+          >
+            <Workflow size={14} />
+            <span>02. RNN → LSTM → GRU → Transformer</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={moduleTab === 'handwriting-ocr'}
+            className={moduleTab === 'handwriting-ocr' ? 'active' : ''}
+            onClick={() => setModuleTab('handwriting-ocr')}
+          >
+            <Type size={14} />
+            <span>03. Handwriting OCR (BiLSTM + CTC)</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={moduleTab === 'bias-variance'}
+            className={moduleTab === 'bias-variance' ? 'active' : ''}
+            onClick={() => setModuleTab('bias-variance')}
+          >
+            <TrendingUp size={14} />
+            <span>04. Under-fit vs. Over-fit (3×3)</span>
           </button>
           <button
             type="button"
@@ -529,7 +573,7 @@ export default function VisualDeepLearningAtlas() {
             onClick={() => setModuleTab('transformer-family')}
           >
             <Layers size={14} />
-            <span>02. Transformer vs. GPT vs. BERT</span>
+            <span>05. Transformer vs. GPT vs. BERT</span>
           </button>
           <button
             type="button"
@@ -539,7 +583,7 @@ export default function VisualDeepLearningAtlas() {
             onClick={() => setModuleTab('kv-paged')}
           >
             <Cpu size={14} />
-            <span>03. vLLM KV Cache &amp; TriAttention</span>
+            <span>06. vLLM KV Cache &amp; TriAttention</span>
           </button>
         </div>
       </header>
@@ -1735,6 +1779,15 @@ export default function VisualDeepLearningAtlas() {
           </article>
         </section>
       )}
+
+      {/* MODULE 4: EVOLUTION OF SEQUENTIAL MODELS (RNN -> LSTM -> GRU -> TRANSFORMER) */}
+      {moduleTab === 'seq-evolution' && <SequenceEvolutionLab />}
+
+      {/* MODULE 5: HANDWRITING RECOGNITION (CRNN + ASYMMETRIC CONV + BiLSTM + CTC) */}
+      {moduleTab === 'handwriting-ocr' && <HandwritingOcrLab />}
+
+      {/* MODULE 6: UNDER-FITTING vs OPTIMAL vs OVER-FITTING (3x3 SAME DATA) */}
+      {moduleTab === 'bias-variance' && <BiasVarianceLab />}
     </div>
   )
 }

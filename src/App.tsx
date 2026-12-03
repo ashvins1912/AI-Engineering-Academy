@@ -208,6 +208,9 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="ux-skip-link">
+        Skip to main content
+      </a>
       {/* Strict 3-Zone Top Navigation Bar + Responsive Mobile Toggle */}
       <header className="topbar">
         <button
@@ -284,7 +287,11 @@ export default function App() {
         </nav>
       )}
 
-      <main className={`ux-main ${workspace === 'curriculum' ? 'ux-main-atlas' : ''}`}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={`ux-main ${workspace === 'curriculum' ? 'ux-main-atlas' : ''}`}
+      >
         {/* ================================================================
             WORKSPACE 1: OVERVIEW & LEARNING PATH HUB
         ================================================================= */}
@@ -514,7 +521,7 @@ export default function App() {
                       navigateWorkspace('studio')
                     }}
                   >
-                    <span>8 Neural Nets, GPT/BERT &amp; vLLM KV Lab</span>
+                    <span>6 Visual Labs: Sequence, OCR, Bias-Variance &amp; vLLM</span>
                     <ArrowRight size={15} />
                   </button>
                 </div>
@@ -599,7 +606,7 @@ export default function App() {
                   className={studioTrack === 'visual-dl' ? 'active' : ''}
                   onClick={() => setStudioTrack('visual-dl')}
                 >
-                  8 Neural Nets, GPT/BERT &amp; vLLM KV (3)
+                  6 Visual DL Labs: NNs, Sequence, OCR &amp; Bias-Variance
                 </button>
                 <button
                   type="button"
