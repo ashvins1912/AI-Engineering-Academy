@@ -7,18 +7,18 @@
 
 ## 1. Executive verdict
 
-The Academy has evolved materially beyond the 20 November baseline documented in the earlier architect review. The current curriculum contains **12 stages and 93 unique lesson blueprints**, not 11 stages and 84 topics. Stage 12 now includes advanced orchestration, protocol interoperability, advanced retrieval, evaluation at scale, AI red teaming, inference performance, multimodal systems, enterprise governance and an advanced production practicum. A final certification gate has also been added.
+The Academy has evolved materially beyond the 20 November baseline documented in the earlier architect review. The current curriculum contains **12 stages and 106 unique lesson blueprints**, not 11 stages and 84 topics. Stage 12 now includes advanced orchestration, protocol interoperability, advanced retrieval, evaluation at scale, AI red teaming, inference performance, multimodal systems, enterprise governance and an advanced production practicum. A final certification gate has also been added.
 
 The platform is no longer just a static curriculum page. It has a React/TypeScript/Vite learning interface, reusable lesson practice, numerous stage/topic-specific visualizers, JSON topic contracts, Python examples, test suites, production playbooks and a FastAPI ingestion/retrieval foundation.
 
-**The main remaining architectural risk is coverage consistency.** The existence of a lesson blueprint, lab pack, JSON contract, simulator, runnable implementation and verified learner mastery are different maturity states. They must not be represented as interchangeable. The Academy should show an explicit readiness state for every one of the 93 topics and close the gaps through a data-driven learning-studio architecture rather than adding more one-off conditionals.
+**The main remaining architectural risk is coverage consistency.** The existence of a lesson blueprint, lab pack, JSON contract, simulator, runnable implementation and verified learner mastery are different maturity states. They must not be represented as interchangeable. The Academy should show an explicit readiness state for every one of the 106 topics and close the gaps through a data-driven learning-studio architecture rather than adding more one-off conditionals.
 
 ### Current scope inventory
 
 | Stage | Curriculum area | Topics |
 |---:|---|---:|
 | 1 | Mathematics, Python & data foundations | 7 |
-| 2 | Classical machine learning | 7 |
+| 2 | Classical machine learning | 20 |
 | 3 | Deep learning | 7 |
 | 4 | Transformers, LLMs & generative AI | 8 |
 | 5 | RAG, Visual RAG & knowledge systems | 12 |
@@ -29,9 +29,9 @@ The platform is no longer just a static curriculum page. It has a React/TypeScri
 | 10 | Security, observability & production | 8 |
 | 11 | Enterprise capstone | 3 |
 | 12 | Advanced AI engineering & production mastery | 9 |
-| **Total** | **12 stages** | **93** |
+| **Total** | **12 stages** | **106** |
 
-The 93 IDs are unique in the current curriculum source. The earlier 84-topic review and 11-stage roadmap are historical snapshots and should be updated wherever they are still presented as current facts.
+The 106 IDs are unique in the current curriculum source. The earlier 84-topic and 93-topic reviews and 11-stage roadmap are historical snapshots and should be updated wherever they are still presented as current facts.
 
 ## 2. What is already strong
 
@@ -135,7 +135,7 @@ Browser-local completion, bookmarks and reflections are useful prototypes, not a
 Track concept explanation, reasoning, implementation, tests, debugging, design defense and transfer separately. Preserve learner confidence as a separate signal. Add delayed recall and a changed-scenario transfer task. Version the evidence against the lesson content version.
 
 ### P1 — Documentation and terminology
-- The 20 November architect review and 11-stage/84-topic roadmap are stale against the current 12-stage/93-topic source.
+- The 20 November architect review and 11-stage/84-topic roadmap are historical; the 22 November 93-topic snapshot is also superseded by the current 12-stage/106-topic source.
 - Every acronym must be expanded at first use and disambiguated (especially ACP).
 - Protocol lessons must pin specification revision and distinguish normative protocol behavior from vendor/framework implementation details.
 - Every external reference needs a version/date checked and an explanation of what it supports.
@@ -228,7 +228,7 @@ Recommended readiness labels: `outline`, `explained`, `worked`, `visualized`, `i
 ## 7. Recommended delivery sequence
 
 ### Milestone A — inventory and truthfulness
-- Reconcile 12 stages/93 topics across README, roadmap, architect review, CI and content inventory.
+- Reconcile 12 stages/106 topics across README, roadmap, architect review, CI and content inventory.
 - Generate topic coverage report from canonical curriculum IDs.
 - Detect missing lesson JSON, examples, tests, visuals, references, assessment and UI registration.
 - Mark each artifact maturity state without inventing completion.
@@ -274,10 +274,10 @@ Recommended readiness labels: `outline`, `explained`, `worked`, `visualized`, `i
 
 This review inspected the current README, curriculum source, application wiring, lesson practice workbench, selected stage/topic visualizers, topic schema, stage lab packs, production labs, reflection UI, backend documentation and recent Stage 12 additions. The repository's existing 84-topic architect review provides detailed per-topic findings for the original curriculum set.
 
-This pass did not execute all 93 topics, all Python examples, every visualizer, a clean dependency installation, production build, backend integration tests, accessibility audit or learner pilot. Therefore this document distinguishes verified source structure from required validation. Do not treat it as a certification report.
+This pass did not execute all 106 topics, all Python examples, every visualizer, a clean dependency installation, production build, backend integration tests, accessibility audit or learner pilot. Therefore this document distinguishes verified source structure from required validation. Do not treat it as a certification report.
 
 ## 10. Final recommendation
 
 The Academy has enough breadth. The next improvement should be **depth, coverage and consistency**.
 
-Make the Topic Learning Studio a first-class part of every one of the 93 lessons. Build it from canonical topic data, preserve bespoke simulations where they add value, and make CI prove that every topic has a real learning experience. The end state is not 93 decorative animations: it is 93 coherent learning units where the explanation, diagram, simulator, code, tests, failure drills and assessment all teach and verify the same concept.
+Make the Topic Learning Studio a first-class part of every one of the 106 lessons. Build it from canonical topic data, preserve bespoke simulations where they add value, and make CI prove that every topic has a real learning experience. The end state is not 93 decorative animations: it is 93 coherent learning units where the explanation, diagram, simulator, code, tests, failure drills and assessment all teach and verify the same concept.

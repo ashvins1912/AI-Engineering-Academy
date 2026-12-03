@@ -32,10 +32,10 @@ The current UI is a curriculum explorer and lesson-detail engine backed by typed
 
 ## Current implementation status
 - Phase 1 foundation: curriculum navigation, search, responsive layout, lesson detail view, browser-local bookmarks and completion state.
-- Phase 2 baseline: 12 stages, 93 unique lesson blueprints, reusable lesson contract and curriculum validation script.
-- Every lesson detail view now includes a guided implementation workbench: selectable workflow steps, isolated environment setup, a stage-appropriate starter implementation, run command and expected observation, debugging prompts, production checklist, official references and independent practice criteria. Key topics also have dedicated numerical/code examples. This is a consistent hands-on baseline; it does not claim that all 93 lessons already contain a fully bespoke, end-to-end project implementation.
+- Phase 2 baseline: 12 stages, 106 unique lesson blueprints, reusable lesson contract and curriculum validation script.
+- Every lesson detail view now includes a guided implementation workbench: selectable workflow steps, isolated environment setup, a stage-appropriate starter implementation, run command and expected observation, debugging prompts, production checklist, official references and independent practice criteria. Key topics also have dedicated numerical/code examples. This is a consistent hands-on baseline; it does not claim that all 106 lessons already contain a fully bespoke, end-to-end project implementation.
 - Phase 3 interactive labs: vector/matrix calculator, Monte Carlo π estimator, animated gradient descent visualizer, SGD/momentum/Adam comparison and Python data-processing mini-lab.
-- Phase 4 classical ML workbench: linear/logistic regression, decision-tree impurity, KNN, an educational linear SVM solver, K-means and neural-network forward/backprop/optimizer traces.
+- Phase 4 classical ML workbench: the Stage 02 track now has 20 lessons covering data preparation, feature engineering, OLS/regularized regression, logistic regression, Naive Bayes, trees, bagging/forests/stacking, boosting, KNN/SVM, K-means/DBSCAN, GMM, PCA, anomaly detection, feature selection, validation, tuning, metrics, interpretation and ML engineering. Deterministic browser-computed panels cover the core calculation families; additional simulators remain a staged build-out.
 - Phase 4 deep-learning architecture labs: step-through CNN convolution/feature maps/max pooling; scalar RNN/LSTM-style sequence-state tracing; dropout/L2/batch-normalization demonstrations; softmax and multiclass precision/recall/F1; and illustrative underfit/overfit training-validation curves with checkpoint selection.
 - Phase 4 lesson deep dives now include numerical examples and workflows for CNNs, recurrent models, classification metrics and generalization.
 - Phase 5 transformer workbench: toy tokenization/vocabulary IDs, embedding lookup with positional vectors, scaled dot-product Q/K/V attention, causal masking, two-head attention, transformer-block residual/normalization/MLP flow, and autoregressive decoding with temperature/top-k/top-p.
@@ -77,7 +77,7 @@ The current UI is a curriculum explorer and lesson-detail engine backed by typed
 
 ## Deep-dive curriculum
 
-The complete topic-first guides for all 12 stages and 93 lesson topics are indexed in [docs/deep-dives](docs/deep-dives/README.md). Every lesson also has an individual lab specification in the companion stage lab packs: implementation task, worked fixture, expected result, verification tests, debugging checklist, interview checks and submission evidence. The lesson workbench links to both its stage theory guide and lab pack. These are practical specifications and acceptance criteria; some topics still need expanded fully worked reference solutions and automated code runners are intentionally not part of the Academy.
+The complete topic-first guides for all 12 stages and 106 lesson topics are indexed in [docs/deep-dives](docs/deep-dives/README.md). Every lesson also has an individual lab specification in the companion stage lab packs: implementation task, worked fixture, expected result, verification tests, debugging checklist, interview checks and submission evidence. The lesson workbench links to both its stage theory guide and lab pack. These are practical specifications and acceptance criteria; some topics still need expanded fully worked reference solutions and automated code runners are intentionally not part of the Academy.
 
 
 ## Production engineering playbooks
@@ -103,12 +103,12 @@ See the [evidence-based improvement roadmap](docs/ROADMAP_TO_5_OF_5.md) for the 
 
 ## Topic content quality contract
 
-New topic content follows the [machine-readable topic contract](docs/TOPIC_CONTENT_CONTRACT.md), backed by a strict JSON Schema, a runnable scaled-attention example, a negative validation test and CI checks. Existing lessons remain compatible while the 93-topic curriculum is migrated in evidence-backed stages.
+New topic content follows the [machine-readable topic contract](docs/TOPIC_CONTENT_CONTRACT.md), backed by a strict JSON Schema, a runnable scaled-attention example, a negative validation test and CI checks. Existing lessons remain compatible while the 106-topic curriculum is migrated in evidence-backed stages.
 
 
 ## Topic authoring and quality contract
 
-The [Topic Content Authoring Guide](docs/CONTENT_AUTHORING.md) documents the strict topic schema, evidence-based content states, artifact layout and safe implementation rules. The reference topic contract is checked by `npm run validate:topic-contract` in CI. This is the first Phase 0 slice; it does not yet mean all 93 topics satisfy the new contract.
+The [Topic Content Authoring Guide](docs/CONTENT_AUTHORING.md) documents the strict topic schema, evidence-based content states, artifact layout and safe implementation rules. The reference topic contract is checked by `npm run validate:topic-contract` in CI. This is the first Phase 0 slice; it does not yet mean all 106 topics satisfy the new contract.
 
 
 ## Transformer and LLM internals mastery
@@ -126,7 +126,7 @@ No cloud resources, external model credentials or paid services were provisioned
 
 ## Current senior architect review — 22 November 2026
 
-The current main-branch curriculum has **12 stages and 93 unique lesson topics**. The earlier 11-stage/84-topic review is retained as a historical baseline. See the current [Complete Academy Architect Review](docs/COMPLETE_ACADEMY_ARCHITECT_REVIEW_2026-11-22.md) for the updated inventory, architecture risks, stage-by-stage playground priorities, quality gates and delivery sequence.
+The current main-branch curriculum has **12 stages and 106 unique lesson topics**. The earlier 11-stage/84-topic review is retained as a historical baseline. See the current [Complete Academy Architect Review](docs/COMPLETE_ACADEMY_ARCHITECT_REVIEW_2026-11-22.md) for the updated inventory, architecture risks, stage-by-stage playground priorities, quality gates and delivery sequence.
 
 The [Topic Learning Studio Contract](docs/TOPIC_LEARNING_STUDIO_CONTRACT.md) defines the target common playground experience for every topic: concept exploration, architecture/DFD, deterministic visualization, code walkthrough, failure injection, progressive practice, assessment and reflection. A topic is not considered playground-complete merely because a generic workbench is visible.
 

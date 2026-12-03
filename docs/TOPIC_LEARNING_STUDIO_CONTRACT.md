@@ -1,6 +1,6 @@
 # Topic Learning Studio — Coverage and Implementation Contract
 
-**Status:** target architecture for the 12-stage, 93-topic Academy  
+**Status:** target architecture for the 12-stage, 106-topic Academy  
 **Canonical IDs:** `src/data/curriculum.ts`  
 **Content contract:** `content/topic.schema.json`
 
@@ -25,7 +25,7 @@ The registry must be generated or validated against the curriculum source. Avoid
 ## Runtime architecture
 
 ```text
-Curriculum (93 stable topic IDs)
+Curriculum (106 stable topic IDs)
           |
           v
 Topic Registry + Coverage Manifest
@@ -114,7 +114,7 @@ Do not silently switch modes. Do not imply that a simulation is a real cloud/mod
 
 ## Coverage validator
 
-CI must enumerate all 93 curriculum topics and verify:
+CI must enumerate all 106 curriculum topics and verify:
 - exactly one registry entry per topic;
 - no duplicate or orphan IDs;
 - valid JSON against the topic schema;

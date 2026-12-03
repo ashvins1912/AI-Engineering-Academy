@@ -43,7 +43,7 @@ python -m unittest discover -s content/examples/tests -v
 python content/examples/attention.py
 ```
 
-The validator checks the example against required fields, minimum content, enumerations, artifact paths, assessment weight totals and a deliberately incomplete negative fixture. It does not yet migrate or certify all existing 84 lessons; that migration is deliberately staged so legacy content remains usable while it is upgraded.
+The validator checks the example against required fields, minimum content, enumerations, artifact paths, assessment weight totals and a deliberately incomplete negative fixture. It does not yet migrate or certify all existing 106 lessons; that migration is deliberately staged so legacy content remains usable while it is upgraded.
 
 ## Compatibility and migration
 
