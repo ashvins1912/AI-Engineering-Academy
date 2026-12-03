@@ -49,7 +49,7 @@ It is best described today as a **broad AI engineering curriculum with a growing
 
 ### Measurable content-migration gap
 
-The repository contains **54 canonical topic JSON lesson artifacts for 106 curriculum topics**. This means 52 topics (about 49%) have not yet been migrated to the strict topic contract.
+The repository contains **52 matching canonical topic JSON lesson artifacts for 106 curriculum topics**. This means 54 curriculum topics (about 51%) were not yet migrated at the time of the initial inventory. Two additional JSON directories are unreferenced legacy artifacts and are not counted as curriculum coverage.
 
 This is important because the topic schema requires a structured learning contract: outcomes, prerequisites, glossary, plain-language explanation, mental model, limitations, real use case, architecture/data flow, visualization fixture, worked example, from-scratch and production implementations, failure cases, progressive practice, assessment and references.
 
@@ -63,16 +63,16 @@ The existing migration/coverage scripts report these gaps, but the current CI po
 
 ### Where the 52 missing foundational artifacts are concentrated
 
-The inventory check confirms this is not evenly distributed: Stages 1–5 have **0/54** canonical JSON topic records, while Stages 6–12 have **54/54**. This changes the first migration priority: do not spread the remaining work across all stages. Complete the foundational path in order before treating the advanced tracks as the model for new learners.
+The inventory check confirms this is not evenly distributed: At the initial inventory, Stages 1–5 had **0/54** canonical JSON topic records, while Stages 6–12 had **52/52**. The first implementation batch has since migrated all seven Stage 1 topics, bringing the current matching coverage to **59/106**. Stages 2–5 remain the next 47-topic migration target. This changes the first migration priority: do not spread the remaining work across all stages. Complete the foundational path in order before treating the advanced tracks as the model for new learners.
 
 | Stage | Canonical topic JSON | Migration target |
 |---|---:|---|
-| 1 — Mathematics, Python and data | 0/7 | First |
+| 1 — Mathematics, Python and data | 7/7 | Complete first batch |
 | 2 — Classical ML | 0/20 | Second |
 | 3 — Deep learning | 0/7 | Third |
 | 4 — Transformers and LLMs | 0/8 | Fourth |
 | 5 — RAG and knowledge systems | 0/12 | Fifth |
-| 6–12 — Agents through advanced mastery | 54/54 | Maintain and review |
+| 6–12 — Agents through advanced mastery | 52/52 | Maintain and review |
 
 The first content batch should therefore be Stage 1's seven topics, followed by Stage 2. Each migration must add real topic-specific artifacts and verify every referenced path; copying a JSON template and changing only the title is not an acceptable completion.
 
