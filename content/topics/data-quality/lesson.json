@@ -1,0 +1,364 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "data-quality",
+    "title": "Data quality and leakage",
+    "stage": 1,
+    "estimatedMinutes": 70
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Define schema, completeness, range, uniqueness, consistency and freshness checks.",
+      "Design entity-aware and time-aware train/validation/test splits.",
+      "Prevent target, temporal and preprocessing leakage and prove the controls with negative tests."
+    ],
+    "prerequisites": [
+      "Python data processing",
+      "Basic statistics and model evaluation"
+    ],
+    "glossary": [
+      {
+        "term": "Data leakage",
+        "definition": "Information unavailable at prediction time that accidentally influences training or evaluation."
+      },
+      {
+        "term": "Point-in-time correctness",
+        "definition": "The property that each feature value reflects only information available at the prediction timestamp."
+      },
+      {
+        "term": "Data contract",
+        "definition": "An explicit agreement about schema, types, constraints, ownership and expected data behavior."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "A model can achieve impressive validation metrics by using future information, duplicated entities or preprocessing statistics that should have remained unseen.",
+    "plainLanguage": "Data quality asks whether the dataset is complete, consistent, valid and fresh enough for its intended use. Leakage happens when training or evaluation receives information that would not exist at prediction time. Split data carefully and fit learned transformations only on training rows.",
+    "mentalModel": "Validate the raw data, split according to how the model will be used, fit transformations on training only, and apply the frozen transformation to validation and test.",
+    "limitations": [
+      "No finite checklist catches every form of leakage; domain knowledge and point-in-time lineage are essential."
+    ],
+    "everydayAnalogy": "A student cannot fairly take an exam after seeing the answer key. Validation and test data are held-out exams; fitting preprocessing on them is a subtler version of looking at the answers.",
+    "mathMadeSimple": "Train values [0,2,4] have mean 2. If validation value 1000 is included before fitting, the combined mean becomes (0+2+4+1000)/4=251.5, leaking validation information.",
+    "productionImpact": "Data contracts, lineage, freshness checks and split audits should run before model training. Monitor schema drift, missingness, delayed data and entity overlap after deployment."
+  },
+  "useCase": {
+    "scenario": "A lending model is trained on customer histories. A future repayment status and duplicated customer records could leak target information across the evaluation split.",
+    "actors": [
+      "Data producer",
+      "Feature pipeline",
+      "Split generator",
+      "Model evaluator"
+    ],
+    "inputs": [
+      "Versioned raw records",
+      "Entity identifiers",
+      "Event timestamps",
+      "Target and feature definitions"
+    ],
+    "constraints": [
+      "Features must be available at prediction time.",
+      "An entity must not leak across prohibited splits.",
+      "Preprocessing is fitted on training rows only."
+    ],
+    "outputs": [
+      "Quality report",
+      "Auditable split manifest",
+      "Leakage regression results"
+    ],
+    "successMetric": "All injected leakage cases are caught and no entity or future feature crosses the declared split boundary."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage1-data-quality.mmd",
+    "components": [
+      "Raw dataset",
+      "Quality checks",
+      "Time/entity split",
+      "Train-only transformer",
+      "Evaluation report"
+    ],
+    "dataFlow": [
+      {
+        "from": "Raw dataset",
+        "to": "Quality checks",
+        "payload": "schema and records",
+        "purpose": "Validate basic data contracts"
+      },
+      {
+        "from": "Quality checks",
+        "to": "Time/entity split",
+        "payload": "valid rows and timestamps",
+        "purpose": "Separate independent evaluation data"
+      },
+      {
+        "from": "Time/entity split",
+        "to": "Train-only transformer",
+        "payload": "training partition",
+        "purpose": "Fit preprocessing without held-out information"
+      }
+    ],
+    "trustBoundaries": [
+      "Raw learner or source data is untrusted until parsed and validated.",
+      "The local learning example does not receive production credentials or external data."
+    ],
+    "failurePaths": [
+      "Temporal leakage: Validation performance is unrealistically high.",
+      "Entity leakage: The same customer or device appears in train and validation.",
+      "Preprocessing leakage: Validation statistics influence scaling or imputation."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage1-foundations.json",
+    "steps": [
+      {
+        "label": "Validate source data",
+        "explanation": "Check schema, ranges, uniqueness and timestamps.",
+        "expectedState": "Invalid rows are reported before modelling"
+      },
+      {
+        "label": "Create a realistic split",
+        "explanation": "Separate entities or time periods based on deployment assumptions.",
+        "expectedState": "Train and validation partitions are disjoint"
+      },
+      {
+        "label": "Fit only on training",
+        "explanation": "Learn scaler or imputer parameters from training rows.",
+        "expectedState": "Train mean=2; validation value 1000 remains unseen during fit"
+      }
+    ],
+    "accessibility": [
+      "Every step has an equivalent text explanation and inspectable input/output values.",
+      "Keyboard navigation and reduced-motion presentation must preserve the same sequence."
+    ],
+    "animation": {
+      "objective": "Explore data quality and leakage using the same deterministic fixture as the code exercise.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Validate source data",
+          "narration": "Check schema, ranges, uniqueness and timestamps.",
+          "input": "Invalid rows are reported before modelling",
+          "transformation": "Check schema, ranges, uniqueness and timestamps.",
+          "output": "Invalid rows are reported before modelling",
+          "visualState": "Invalid rows are reported before modelling"
+        },
+        {
+          "step": 2,
+          "title": "Create a realistic split",
+          "narration": "Separate entities or time periods based on deployment assumptions.",
+          "input": "Invalid rows are reported before modelling",
+          "transformation": "Separate entities or time periods based on deployment assumptions.",
+          "output": "Train and validation partitions are disjoint",
+          "visualState": "Train and validation partitions are disjoint"
+        },
+        {
+          "step": 3,
+          "title": "Fit only on training",
+          "narration": "Learn scaler or imputer parameters from training rows.",
+          "input": "Train and validation partitions are disjoint",
+          "transformation": "Learn scaler or imputer parameters from training rows.",
+          "output": "Train mean=2; validation value 1000 remains unseen during fit",
+          "visualState": "Train mean=2; validation value 1000 remains unseen during fit"
+        }
+      ],
+      "controls": [
+        {
+          "name": "validationValue",
+          "min": 0,
+          "max": 1200,
+          "defaultValue": 1000,
+          "effect": "Changing the held-out value demonstrates how a leaky global mean changes."
+        },
+        {
+          "name": "splitByEntity",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 1,
+          "effect": "Enabling entity-aware splitting prevents records from one entity crossing partitions."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Each animation step exposes its input, transformation and output as text. Keyboard controls and reduced-motion mode preserve the complete numerical sequence without relying on movement or color."
+    }
+  },
+  "workedExample": {
+    "problem": "Show why fitting a scaler before the train/validation split leaks information.",
+    "input": "Train=[0,2,4], validation=[1000]",
+    "steps": [
+      {
+        "operation": "Fit on training only",
+        "reasoning": "Calculate the mean from training values.",
+        "result": "mean_train=2"
+      },
+      {
+        "operation": "Fit on all data (incorrect)",
+        "reasoning": "Include the held-out value in the mean.",
+        "result": "mean_global=251.5"
+      }
+    ],
+    "expectedOutput": "The validation value must not influence learned preprocessing parameters."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-01/foundations.py",
+      "runCommand": "python examples/stage-01/foundations.py data-quality",
+      "testsPath": "examples/stage-01/test_foundations.py",
+      "expectedResult": "All injected leakage cases are caught and no entity or future feature crosses the declared split boundary.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "examples/stage-01/project_pipeline.py",
+      "runCommand": "python examples/stage-01/project_pipeline.py --input examples/stage-01/fixtures/tabular_project.csv --output build/stage-01/data-quality-pipeline.json --cutoff 2025-01-01",
+      "testsPath": "examples/stage-01/test_project_pipeline.py",
+      "expectedResult": "The integrated Stage 1 pipeline runs locally with deterministic input, validated transformations and regression tests. This is a production-shaped teaching project, not a deployed production service.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Temporal leakage",
+      "symptom": "Validation performance is unrealistically high.",
+      "rootCause": "Features include information timestamped after prediction time.",
+      "recovery": "Enforce point-in-time feature joins and time-based splits.",
+      "regressionTest": "Inject a future timestamp and assert the split audit rejects it."
+    },
+    {
+      "name": "Entity leakage",
+      "symptom": "The same customer or device appears in train and validation.",
+      "rootCause": "Random row splitting ignores correlated entity groups.",
+      "recovery": "Use group-aware splitting and audit entity intersections.",
+      "regressionTest": "Assert train and validation entity sets are disjoint."
+    },
+    {
+      "name": "Preprocessing leakage",
+      "symptom": "Validation statistics influence scaling or imputation.",
+      "rootCause": "The transformer is fitted before the split or on concatenated data.",
+      "recovery": "Fit preprocessing on training only and reuse the frozen transform.",
+      "regressionTest": "Instrument fit calls and assert their input rows belong only to train."
+    }
+  ],
+  "practice": {
+    "guided": "Write schema and range checks for a tabular dataset.",
+    "independent": "Build a group-aware and time-aware split audit.",
+    "realWorld": "Inject future features and duplicated entities to test leakage defenses.",
+    "expertExtension": "Add dataset lineage, point-in-time joins and drift monitoring.",
+    "guidedExercise": {
+      "title": "Implement data quality and leakage",
+      "instructions": "Complete the starter task for data quality and leakage. Preserve the input contract, calculate intermediate values, and make the assertions pass. Explain why the expected result is correct.",
+      "starterCode": "# TODO: implement data-quality\n# Use the deterministic fixture and validate inputs before computing.\n",
+      "solutionCode": "# Reference solution is implemented in examples/stage-01/foundations.py\n# Run: python examples/stage-01/foundations.py data-quality\n",
+      "unitTests": "assert train_mean([0,2,4]) == 2 and no_validation_rows_used_for_fit"
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add a leakage-safe split and preprocessing stage to the tabular ML pipeline.",
+      "steps": [
+        "Add a leakage-safe split and preprocessing stage to the tabular ML pipeline.",
+        "Create a data card and record dataset version, time window and split strategy.",
+        "Add negative tests for future timestamps, entity overlap and target-derived columns."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "When should a scaler be fitted in a leakage-safe pipeline?",
+        "options": [
+          "On the complete dataset before splitting",
+          "On training data only, then applied to held-out data",
+          "Separately on each validation batch",
+          "On the target column"
+        ],
+        "correctIndex": 1,
+        "explanation": "Learned preprocessing parameters must come only from training data so validation and test remain independent."
+      },
+      {
+        "question": "Which failure mode is most important to test when implementing data quality and leakage?",
+        "options": [
+          "Ignore the error and continue",
+          "Create a named negative test for the failure and verify recovery",
+          "Increase the number of comments",
+          "Only test a happy-path example"
+        ],
+        "correctIndex": 0,
+        "explanation": "Features include information timestamped after prediction time. The implementation should reproduce the symptom, apply a documented recovery and keep a regression test."
+      },
+      {
+        "question": "How should an engineer prove a data quality and leakage implementation is reliable?",
+        "options": [
+          "Compare against a deterministic fixture and test edge cases",
+          "Trust the visual output without checking values",
+          "Use a single manual run",
+          "Skip versioning the input data"
+        ],
+        "correctIndex": 0,
+        "explanation": "Independent correctness evidence combines deterministic fixtures, automated tests, edge cases and documented assumptions."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain the concept and its assumptions",
+        "weight": 20,
+        "evidence": "Closed-book explanation with correct vocabulary and limitations"
+      },
+      {
+        "criterion": "Reproduce the worked calculation",
+        "weight": 20,
+        "evidence": "Correct intermediate values and expected output"
+      },
+      {
+        "criterion": "Implement and test the operation",
+        "weight": 35,
+        "evidence": "Runnable code and passing positive/negative tests"
+      },
+      {
+        "criterion": "Diagnose a realistic failure",
+        "weight": 25,
+        "evidence": "Root cause, recovery and regression test"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable implementation with passing positive and negative tests.",
+      "Worked-example derivation, failure diagnosis and a short architecture explanation."
+    ]
+  },
+  "references": [
+    {
+      "title": "Scikit-learn common pitfalls",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Great Expectations documentation",
+      "url": "https://docs.greatexpectations.io/",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "validate_schema(raw_data)",
+      "explanation": "Check the incoming data contract before transformations."
+    },
+    {
+      "lines": "train, validation = split_by_entity_and_time(data)",
+      "explanation": "Create partitions that reflect independence and deployment time."
+    },
+    {
+      "lines": "transformer.fit(train); transformer.transform(validation)",
+      "explanation": "Learn preprocessing parameters only from training and reuse them unchanged."
+    }
+  ]
+}
