@@ -21,5 +21,5 @@ const requiredFields = ['progressKey','readCanonicalProgress','saveProgress','ev
 for (const field of requiredFields) if (!component.includes(field)) throw new Error('Canonical renderer does not expose ' + field)
 if (!studio.includes('<CanonicalTopicContent topicId={topicId}/>')) throw new Error('Canonical topic renderer is not mounted in the shared lesson studio')
 if (!component.includes("import.meta.glob('../../content/topics/*/lesson.json')")) throw new Error('Canonical lesson JSON glob loader is missing')
-if (!component.includes('self-reported checkpoints') || !component.includes('pass threshold')) throw new Error('Mastery progress must disclose evidence limitations and threshold semantics')
+if (!component.includes('self-reported checkpoints') || !component.includes('lesson.assessment.passThreshold')) throw new Error('Mastery progress must disclose evidence limitations and threshold semantics')
 console.log('PASS ' + records.length + ' canonical lesson records, architecture diagrams, storyboard steps, persisted mastery evidence and learner-facing renderer bindings.')
