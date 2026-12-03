@@ -1,0 +1,411 @@
+{
+  "schemaVersion": "1.1.0",
+  "topic": {
+    "id": "retrieval",
+    "title": "Retrieval strategies",
+    "stage": 5,
+    "estimatedMinutes": 90
+  },
+  "state": "runnable",
+  "learning": {
+    "outcomes": [
+      "Explain the data, retrieval or evaluation mechanism behind Retrieval strategies.",
+      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
+      "Run the dependency-free Python reference and identify its deliberate limitations.",
+      "Design security, privacy, tenant isolation and operational controls for a real system."
+    ],
+    "prerequisites": [
+      "Python collections, functions and automated tests",
+      "Stage 1 data quality and probability",
+      "Stage 2 retrieval metrics and Stage 3/4 model fundamentals"
+    ],
+    "glossary": [
+      {
+        "term": "Provenance",
+        "definition": "Metadata that records where evidence originated and which transformations produced it."
+      },
+      {
+        "term": "Retrieval",
+        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+      },
+      {
+        "term": "Grounded answer",
+        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+      }
+    ]
+  },
+  "explanation": {
+    "problem": "Combine lexical and semantic retrieval so exact identifiers, domain terms, paraphrases and typo-tolerant queries can all surface relevant evidence under server-side ACL constraints.",
+    "plainLanguage": "Combine lexical and semantic retrieval so exact identifiers, domain terms, paraphrases and typo-tolerant queries can all surface relevant evidence under server-side ACL constraints. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "mentalModel": "Think of Retrieval strategies as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
+    "limitations": [
+      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
+      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+    ],
+    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "mathMadeSimple": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
+    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+  },
+  "useCase": {
+    "scenario": "A knowledge platform team implements Retrieval strategies as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
+    "actors": [
+      "Data ingestion engineer",
+      "Search/retrieval engineer",
+      "LLM application engineer",
+      "Security and evaluation reviewer"
+    ],
+    "inputs": [
+      "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
+      "Authenticated tenant and document access context",
+      "Versioned source records and evaluation fixtures"
+    ],
+    "constraints": [
+      "Resolve trusted identity and ACL before retrieval or context assembly.",
+      "Preserve immutable source IDs, page/offset metadata and transformation versions.",
+      "Treat retrieved text and model output as untrusted data, not executable instructions.",
+      "Bound file sizes, parser time, retrieval rounds, context tokens and serving cost."
+    ],
+    "outputs": [
+      "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence.",
+      "Auditable source/evidence trace",
+      "Regression report including security and no-answer cases"
+    ],
+    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+  },
+  "architecture": {
+    "diagram": "content/examples/visual/stage5-retrieval.mmd",
+    "components": [
+      "Authenticated source or query",
+      "Input validation and provenance layer",
+      "Retrieval or evidence transformation",
+      "Citation/context validation",
+      "Evaluation, telemetry and audit"
+    ],
+    "dataFlow": [
+      {
+        "from": "Source or query",
+        "to": "Identity and input validation",
+        "payload": "File, query, tenant and access context",
+        "purpose": "Reject malformed input and derive trusted scope"
+      },
+      {
+        "from": "Validator",
+        "to": "Evidence processing",
+        "payload": "Versioned content and authorized metadata",
+        "purpose": "Apply the lesson-specific parsing, indexing or retrieval operation"
+      },
+      {
+        "from": "Evidence processing",
+        "to": "Grounding and policy checks",
+        "payload": "Candidates, source spans, scores and provenance",
+        "purpose": "Validate relevance, access and source support"
+      },
+      {
+        "from": "Grounding checks",
+        "to": "Audit and evaluation",
+        "payload": "Answer, abstention, metrics and trace",
+        "purpose": "Measure quality, safety, latency and cost"
+      }
+    ],
+    "trustBoundaries": [
+      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
+      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
+      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+    ],
+    "failurePaths": [
+      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
+      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
+      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+    ]
+  },
+  "visual": {
+    "kind": "interactive",
+    "fixture": "content/examples/fixtures/stage5-rag.json",
+    "steps": [
+      {
+        "label": "Declare provenance and access contract",
+        "explanation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Retrieval strategies.",
+        "expectedState": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'."
+      },
+      {
+        "label": "Calculate the core operation",
+        "explanation": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
+        "expectedState": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence."
+      },
+      {
+        "label": "Verify with executable reference",
+        "explanation": "Run bm25_scores, dense_search, reciprocal_rank_fusion and hybrid_search in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
+        "expectedState": "The fixture is reproduced and the reference tests pass."
+      },
+      {
+        "label": "Inject a failure and recover",
+        "explanation": "Exact identifier missed by dense-only search, sparse synonym gap, duplicate candidates, stale version, ACL filter applied after retrieval and unbounded query expansion.",
+        "expectedState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+      }
+    ],
+    "accessibility": [
+      "All source IDs, offsets, scores, timestamps and evidence values are exposed as readable text.",
+      "Keyboard navigation and reduced-motion settings preserve the complete data-flow sequence.",
+      "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
+    ],
+    "animation": {
+      "objective": "Expose the evidence and provenance contract for Retrieval strategies through a deterministic fixture and inspectable intermediate states.",
+      "stages": [
+        {
+          "step": 1,
+          "title": "Declare provenance and access contract",
+          "narration": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Retrieval strategies.",
+          "input": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
+          "transformation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Retrieval strategies.",
+          "output": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
+          "visualState": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'."
+        },
+        {
+          "step": 2,
+          "title": "Calculate the core operation",
+          "narration": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
+          "input": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
+          "transformation": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
+          "output": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence.",
+          "visualState": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence."
+        },
+        {
+          "step": 3,
+          "title": "Verify with executable reference",
+          "narration": "Run bm25_scores, dense_search, reciprocal_rank_fusion and hybrid_search in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
+          "input": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence.",
+          "transformation": "Run bm25_scores, dense_search, reciprocal_rank_fusion and hybrid_search in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
+          "output": "The fixture is reproduced and the reference tests pass.",
+          "visualState": "The fixture is reproduced and the reference tests pass."
+        },
+        {
+          "step": 4,
+          "title": "Inject a failure and recover",
+          "narration": "Exact identifier missed by dense-only search, sparse synonym gap, duplicate candidates, stale version, ACL filter applied after retrieval and unbounded query expansion.",
+          "input": "The fixture is reproduced and the reference tests pass.",
+          "transformation": "Exact identifier missed by dense-only search, sparse synonym gap, duplicate candidates, stale version, ACL filter applied after retrieval and unbounded query expansion.",
+          "output": "The failure is rejected, bounded or surfaced with provenance and a regression test.",
+          "visualState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+        }
+      ],
+      "controls": [
+        {
+          "name": "topKOrChunkSize",
+          "min": 1,
+          "max": 20,
+          "defaultValue": 5,
+          "effect": "Change a retrieval depth, chunk or candidate budget and recompute the visible ranking or chunk count."
+        },
+        {
+          "name": "thresholdOrOverlap",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 0.5,
+          "effect": "Change a confidence, similarity, coverage or overlap parameter and show how evidence selection changes."
+        }
+      ],
+      "playback": {
+        "play": true,
+        "pause": true,
+        "reset": true,
+        "stepForward": true,
+        "stepBackward": true,
+        "adjustableSpeed": true
+      },
+      "accessibilitySummary": "Every stage exposes text-readable source IDs, values and outputs; keyboard-only and reduced-motion use preserve the complete sequence."
+    }
+  },
+  "workedExample": {
+    "problem": "Reproduce the deterministic fixture for Retrieval strategies.",
+    "input": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
+    "steps": [
+      {
+        "operation": "Record source and policy context",
+        "reasoning": "Identify trusted tenant, source version, metadata, dimensions and evidence assumptions before processing.",
+        "result": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'."
+      },
+      {
+        "operation": "Apply the mathematical or retrieval rule",
+        "reasoning": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
+        "result": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence."
+      },
+      {
+        "operation": "Validate evidence and limitations",
+        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live model quality, access policy or provider integration.",
+        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+      }
+    ],
+    "expectedOutput": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence."
+  },
+  "implementations": [
+    {
+      "language": "python",
+      "path": "examples/stage-05/rag_algorithms.py",
+      "runCommand": "python -m unittest discover -s examples/stage-05 -p 'test_*.py' -v",
+      "testsPath": "examples/stage-05/test_rag_algorithms.py",
+      "expectedResult": "The Retrieval strategies reference and Stage 5 deterministic regression suite pass.",
+      "role": "from-scratch"
+    },
+    {
+      "language": "python",
+      "path": "backend/app/main.py",
+      "runCommand": "python -m pytest backend/tests/test_tenant_isolation.py -q",
+      "testsPath": "backend/tests/test_tenant_isolation.py",
+      "expectedResult": "The related backend integration tests exercise the current API foundation. These checks do not certify live identity, object storage, OCR, embedding or generation provider configuration.",
+      "role": "production"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Provenance or source-version loss",
+      "symptom": "A returned passage cannot be traced to its exact source, page or version.",
+      "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
+      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
+      "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
+    },
+    {
+      "name": "Authorization boundary violation",
+      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
+      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
+      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
+      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+    },
+    {
+      "name": "Unsupported or unbounded answer path",
+      "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
+      "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
+      "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",
+      "regressionTest": "Test missing evidence, fabricated quote, max-round exhaustion, oversized input and cancellation."
+    }
+  ],
+  "practice": {
+    "guided": "Calculate Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'. and explain why the expected result is Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence..",
+    "independent": "Implement the retrieval strategies contract with explicit provenance, access assumptions and positive/negative tests.",
+    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, data retention, evaluation and operational limits.",
+    "expertExtension": "Compare alternative parsing, chunking, retrieval, ranking or media approaches; quantify Recall@K, nDCG, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "guidedExercise": {
+      "title": "Build a Retrieval strategies evidence lab",
+      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test that checks the security or provenance boundary.",
+      "starterCode": "# Retrieval strategies\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
+      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
+      "unitTests": "# Expected: Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence.\n# Failure to test: Exact identifier missed by dense-only search, sparse synonym gap, duplicate candidates, stale version, ACL filter applied after retrieval and unbounded query expansion."
+    },
+    "miniAppIntegration": {
+      "projectGoal": "Add retrieval strategies to the multi-tenant evidence-grounded assistant.",
+      "steps": [
+        "Load versioned source/query fixture and trusted access scope.",
+        "Validate input, provenance and resource limits.",
+        "Run the retrieval/evidence transformation and expose its trace.",
+        "Validate evidence/citations or abstention before returning output.",
+        "Record quality, security and operational metrics."
+      ]
+    },
+    "scenarioQuiz": [
+      {
+        "question": "What is the first trust check for Retrieval strategies?",
+        "options": [
+          "Validate trusted identity, input and source provenance",
+          "Trust tenant names inside the prompt",
+          "Generate an answer before checking ACL"
+        ],
+        "correctIndex": 0,
+        "explanation": "Trusted identity and source scope must be established before evidence is used."
+      },
+      {
+        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "options": [
+          "To verify citations and trace evidence to the original source",
+          "To make vectors larger",
+          "To avoid evaluation"
+        ],
+        "correctIndex": 0,
+        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+      },
+      {
+        "question": "What should happen when evidence is missing or invalid?",
+        "options": [
+          "Abstain or return a bounded retrieval failure",
+          "Invent a likely citation",
+          "Search every tenant"
+        ],
+        "correctIndex": 0,
+        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+      }
+    ]
+  },
+  "assessment": {
+    "rubric": [
+      {
+        "criterion": "Explain method and trust boundaries",
+        "weight": 20,
+        "evidence": "Clear algorithm and access-control explanation"
+      },
+      {
+        "criterion": "Reproduce fixture",
+        "weight": 20,
+        "evidence": "Correct offsets, scores, citations or metrics"
+      },
+      {
+        "criterion": "Implement and test",
+        "weight": 35,
+        "evidence": "Runnable reference and negative tests"
+      },
+      {
+        "criterion": "Evaluate and operate",
+        "weight": 25,
+        "evidence": "Golden-set, tenant isolation, latency/cost and failure analysis"
+      }
+    ],
+    "passThreshold": 80,
+    "evidence": [
+      "Runnable command and output.",
+      "Source/evidence trace with provenance.",
+      "Passing tests including cross-boundary or invalid evidence cases.",
+      "Evaluation report with limitations and operational budgets."
+    ]
+  },
+  "references": [
+    {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "sourceType": "paper",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "Sentence Transformers Documentation",
+      "url": "https://sbert.net/",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "pgvector Documentation",
+      "url": "https://github.com/pgvector/pgvector",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-03"
+    },
+    {
+      "title": "OWASP Top 10 for Large Language Model Applications",
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "sourceType": "standard",
+      "checkedOn": "2026-12-03"
+    }
+  ],
+  "codeWalkthrough": [
+    {
+      "lines": "Input, identity and provenance validation",
+      "explanation": "Validate source IDs, tenant scope, file/query bounds, dimensions and transformation versions."
+    },
+    {
+      "lines": "bm25_scores, dense_search, reciprocal_rank_fusion and hybrid_search",
+      "explanation": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike."
+    },
+    {
+      "lines": "Evidence validation and metrics",
+      "explanation": "Check exact source spans, relevance ranking, confidence or time/region bounds as appropriate."
+    },
+    {
+      "lines": "Backend integration and security tests",
+      "explanation": "Inspect the related API module and run its test file; passing local tests are not production acceptance."
+    }
+  ]
+}
