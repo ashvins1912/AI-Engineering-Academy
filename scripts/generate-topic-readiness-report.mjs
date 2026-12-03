@@ -7,6 +7,8 @@ const exists = path => existsSync(new URL(path, root))
 const curriculumSource = read('src/data/curriculum.ts')
 const registry = JSON.parse(read('curriculum/curriculum.json'))
 const practiceSource = read('src/components/LessonPractice.tsx')
+const studioSource = read('src/components/TopicLearningStudio.tsx')
+const foundationSource = read('src/components/FoundationTopicLab.tsx')
 const specialistSource = read('src/components/TopicSpecialistLab.tsx')
 const productionSource = read('src/components/ProductionTopicLab.tsx')
 const capstoneSource = read('src/components/CapstoneTopicLab.tsx')
@@ -91,7 +93,13 @@ const rows = lessons.map(topic => {
       errors.push(`Invalid topic JSON ${topic.id}: ${error.message}`)
     }
   }
-  const specialistRoute = specialistSource.includes(`'${topic.id}'`)
+  const stageStudioRoute = topic.stage === 1
+    ? studioSource.includes('{stage === 1 && <MathLabs/>}') && studioSource.includes('<FoundationTopicLab topicId={topicId}/>') && foundationSource.includes(`topicId==='${topic.id}'`)
+    : topic.stage >= 2 && topic.stage <= 5
+      ? studioSource.includes(`{stage === ${topic.stage} &&`)
+      : false
+  const specialistRoute = stageStudioRoute
+    || specialistSource.includes(`'${topic.id}'`)
     || productionSource.includes(`topicId==='${topic.id}'`)
     || capstoneSource.includes(`topicId==='${topic.id}'`)
   return {
