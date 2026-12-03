@@ -166,7 +166,8 @@
           "narration": "pᵢ=softmax(logitsᵢ/T). Top-k keeps k highest probabilities; top-p keeps the shortest descending prefix whose cumulative probability reaches p, then renormalizes before sampling.",
           "transformation": "pᵢ=softmax(logitsᵢ/T). Top-k keeps k highest probabilities; top-p keeps the shortest descending prefix whose cumulative probability reaches p, then renormalizes before sampling.",
           "output": "Greedy selection is token 0. Sampling filters the candidate set and is reproducible for a fixed seed and configuration.",
-          "visualState": "Greedy selection is token 0. Sampling filters the candidate set and is reproducible for a fixed seed and configuration."
+          "visualState": "Greedy selection is token 0. Sampling filters the candidate set and is reproducible for a fixed seed and configuration.",
+          "input": "logits=[2,1,0], temperature=1, top_k=2, top_p=0.9, fixed seed=7"
         },
         {
           "step": 3,
@@ -174,7 +175,8 @@
           "narration": "Run softmax, decode_logits and generate_autoregressive from examples/stage-04/transformers.py and the Stage 4 regression suite.",
           "transformation": "Run softmax, decode_logits and generate_autoregressive from examples/stage-04/transformers.py and the Stage 4 regression suite.",
           "output": "The numerical fixture matches and the tests pass.",
-          "visualState": "The numerical fixture matches and the tests pass."
+          "visualState": "The numerical fixture matches and the tests pass.",
+          "input": "Greedy selection is token 0. Sampling filters the candidate set and is reproducible for a fixed seed and configuration."
         },
         {
           "step": 4,
@@ -182,7 +184,8 @@
           "narration": "Zero or negative temperature, invalid top-k/top-p, non-finite logits, no EOS/max-token condition and treating sampling as a way to add factual knowledge.",
           "transformation": "Zero or negative temperature, invalid top-k/top-p, non-finite logits, no EOS/max-token condition and treating sampling as a way to add factual knowledge.",
           "output": "The invalid configuration is rejected or the failure is diagnosed and documented.",
-          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented."
+          "visualState": "The invalid configuration is rejected or the failure is diagnosed and documented.",
+          "input": "The numerical fixture matches and the tests pass."
         }
       ],
       "controls": [
