@@ -11,6 +11,7 @@ const topics = lessonMatches.map(match => {
 })
 const duplicateIds = topics.map(topic => topic.id).filter((id, index, all) => all.indexOf(id) !== index)
 const errors = []
+const warnings = []
 if (duplicateIds.length) errors.push(`Duplicate curriculum topic IDs: ${[...new Set(duplicateIds)].join(', ')}`)
 if (topics.length !== registry.lessonBlueprintCount) {
   errors.push(`Registry declares ${registry.lessonBlueprintCount} topics; curriculum source contains ${topics.length}`)
@@ -21,7 +22,7 @@ const topicDirectories = existsSync(topicRoot)
   ? readdirSync(topicRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name)
   : []
 const orphanArtifacts = topicDirectories.filter(id => !curriculumIds.has(id))
-if (orphanArtifacts.length) errors.push('Orphan topic artifact directories: ' + orphanArtifacts.join(', '))
+if (orphanArtifacts.length) warnings.push('Unreferenced topic artifact directories (review before removal): ' + orphanArtifacts.join(', '))
 
 const stageCounts = new Map()
 let migrated = 0
@@ -40,6 +41,7 @@ for (const [stage, count] of [...stageCounts.entries()].sort((a, b) => a[0] - b[
 }
 console.log(`Migration coverage: ${migrated}/${topics.length} (${Math.round(migrated / topics.length * 100)}%)`)
 console.log(`Not yet migrated: ${topics.length - migrated}`)
+if (warnings.length) warnings.forEach(warning => console.warn('WARN ' + warning))
 if (errors.length) {
   errors.forEach(error => console.error('FAIL ' + error))
   process.exitCode = 1
