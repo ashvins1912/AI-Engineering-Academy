@@ -202,7 +202,7 @@
     {
       "language": "python",
       "path": "examples/stage-02/classical_ml.py",
-      "runCommand": "python -m unittest test_classical_ml -v",
+      "runCommand": "python -m unittest discover -s examples/stage-02 -p 'test_*.py' -v",
       "testsPath": "examples/stage-02/test_classical_ml.py",
       "expectedResult": "The Logistic regression fixture and regression tests pass.",
       "role": "from-scratch"
