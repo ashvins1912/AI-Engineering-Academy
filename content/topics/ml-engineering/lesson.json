@@ -213,7 +213,7 @@
       "runCommand": "python examples/stage-02/model_comparison.py --input examples/stage-02/fixtures/student-outcomes.csv --output build/stage-02/model-comparison.json --folds 3",
       "testsPath": "examples/stage-02/test_model_comparison.py",
       "expectedResult": "Three model families are compared with fold-local preprocessing.",
-      "role": "integrated-pipeline"
+      "role": "production"
     }
   ],
   "failures": [
