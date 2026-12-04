@@ -37,10 +37,12 @@ import VisualDeepLearningAtlas from './components/VisualDeepLearningAtlas'
 import AtlasLessonShell from './components/AtlasLessonShell'
 import VisitorCounterWidget from './components/VisitorCounterWidget'
 import LearningProgressDashboard from './components/LearningProgressDashboard'
+import PlainEnglishPlaybooksStudio from './components/PlainEnglishPlaybooksStudio'
+import type { PlaybookId } from './data/plainEnglishPlaybooks'
 import { useSiteVisitors } from './hooks/useSiteVisitors'
 
 type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops' | 'progress'
-type StudioTrack = 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
+type StudioTrack = 'plain-english' | 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
 type FrontierOpsTab = 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 type ModalTab = 'learn' | 'practice' | 'assess'
@@ -84,7 +86,8 @@ const persistList = (key: string, value: string[]) => {
 
 export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceView>('overview')
-  const [studioTrack, setStudioTrack] = useState<StudioTrack>('visual-dl')
+  const [studioTrack, setStudioTrack] = useState<StudioTrack>('plain-english')
+  const [activePlaybookId, setActivePlaybookId] = useState<PlaybookId>('langchain-observability-rbac')
   const [frontierOpsTab, setFrontierOpsTab] = useState<FrontierOpsTab>('ai-tools')
   const [query, setQuery] = useState('')
   const [lessonFilter, setLessonFilter] = useState<LessonFilter>('all')
@@ -198,6 +201,17 @@ export default function App() {
   const openAtlasLesson = (lesson: Lesson) => {
     setAtlasLessonId(lesson.id)
     navigateWorkspace('curriculum')
+  }
+
+  const openLessonById = (lessonId: string) => {
+    const found = allLessons.find(l => l.id === lessonId)
+    if (found) openAtlasLesson(found)
+  }
+
+  const openPlaybook = (playbookId: PlaybookId) => {
+    setActivePlaybookId(playbookId)
+    setStudioTrack('plain-english')
+    navigateWorkspace('studio')
   }
 
   const openStage = (stageId: string) => {
@@ -328,12 +342,9 @@ export default function App() {
                 <button
                   type="button"
                   className="bc-btn-secondary ux-hero-secondary"
-                  onClick={() => {
-                    setStudioTrack('ml-2026')
-                    navigateWorkspace('studio')
-                  }}
+                  onClick={() => openPlaybook('langchain-observability-rbac')}
                 >
-                  <span>Open ML Roadmap 2026 (16 Tracks)</span>
+                  <span>Plain-English Guides: LangChain, Agents &amp; MCP (5)</span>
                 </button>
               </div>
 
@@ -606,6 +617,15 @@ export default function App() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={studioTrack === 'plain-english'}
+                  className={studioTrack === 'plain-english' ? 'active' : ''}
+                  onClick={() => setStudioTrack('plain-english')}
+                >
+                  Plain-English Guides: RBAC, LLMs, Agents &amp; MCP (5)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={studioTrack === 'visual-dl'}
                   className={studioTrack === 'visual-dl' ? 'active' : ''}
                   onClick={() => setStudioTrack('visual-dl')}
@@ -642,6 +662,13 @@ export default function App() {
               </div>
             </div>
 
+            {studioTrack === 'plain-english' && (
+              <PlainEnglishPlaybooksStudio
+                initialPlaybookId={activePlaybookId}
+                onLaunchVirtualLab={() => navigateWorkspace('vlab')}
+                onOpenCurriculumLesson={openLessonById}
+              />
+            )}
             {studioTrack === 'visual-dl' && <VisualDeepLearningAtlas />}
             {studioTrack === 'ml-2026' && (
               <MLRoadmap2026Studio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
@@ -677,6 +704,7 @@ export default function App() {
               }}
               onToggleComplete={toggle}
               onToggleBookmark={toggleBookmark}
+              onOpenPlaybook={openPlaybook}
               practiceNode={<LessonPractice lesson={activeAtlasMeta.lesson} />}
             />
           </div>

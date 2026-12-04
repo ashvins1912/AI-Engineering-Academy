@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import {
   AlertTriangle,
+  ArrowRight,
   BookOpen,
   Check,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   Copy,
   Database,
   ExternalLink,
+  Eye,
   Gauge,
   GraduationCap,
   Layers,
@@ -22,6 +24,7 @@ import {
   XCircle
 } from 'lucide-react'
 import type { Lesson } from '../data/curriculum'
+import type { PlaybookId } from '../data/plainEnglishPlaybooks'
 import {
   getTwoSectionGuide,
   type CodeStackTab
@@ -35,6 +38,7 @@ interface TwoSectionLessonGuideProps {
   stageTitle: string
   viewMode: LessonViewMode
   onViewModeChange: (mode: LessonViewMode) => void
+  onOpenPlaybook?: (playbookId: PlaybookId) => void
 }
 
 export default function TwoSectionLessonGuide({
@@ -42,7 +46,8 @@ export default function TwoSectionLessonGuide({
   stageId,
   stageTitle,
   viewMode,
-  onViewModeChange
+  onViewModeChange,
+  onOpenPlaybook
 }: TwoSectionLessonGuideProps) {
   const guide = useMemo(
     () => getTwoSectionGuide(lesson, stageId, stageTitle),
@@ -222,6 +227,85 @@ export default function TwoSectionLessonGuide({
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+
+          {/* Plain-English Big Picture + Beginner Decision Table + Silent Trace */}
+          <div className="pe-lesson-clarity">
+            <div className="pe-lesson-clarity-head">
+              <div>
+                <div className="tsg-card-kicker sky">Big Picture · How the Pieces Work Together</div>
+                <h3>{guide.theory.plainEnglishClarity.bigPictureIntro}</h3>
+              </div>
+              {onOpenPlaybook && guide.theory.plainEnglishClarity.matchingPlaybookId && (
+                <button
+                  type="button"
+                  className="pe-copy-btn"
+                  onClick={() =>
+                    onOpenPlaybook(guide.theory.plainEnglishClarity.matchingPlaybookId as PlaybookId)
+                  }
+                >
+                  <span>Open Playbook: {guide.theory.plainEnglishClarity.matchingPlaybookLabel}</span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
+            </div>
+
+            <div className="pe-flow-grid pe-flow-grid-3">
+              {guide.theory.plainEnglishClarity.bigPictureSteps.map(step => (
+                <div key={step.step} className="pe-flow-card">
+                  <div className="pe-flow-top">
+                    <span className="pe-step-num bc-tabular">{step.step}</span>
+                    <span className="pe-flow-actor">{step.actor}</span>
+                  </div>
+                  <h5>{step.title}</h5>
+                  <p>{step.detail}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="pe-clarity-split">
+              <div className="pe-clarity-table-card">
+                <div className="tsg-card-kicker emerald">
+                  {guide.theory.plainEnglishClarity.decisionTableTitle}
+                </div>
+                <div className="pe-table-wrap">
+                  <table className="pe-table pe-table-compact">
+                    <thead>
+                      <tr>
+                        <th>Your Goal</th>
+                        <th>Recommended Path</th>
+                        <th>Why?</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {guide.theory.plainEnglishClarity.decisionRows.map(row => (
+                        <tr key={row.goal}>
+                          <td className="pe-td-lead">{row.goal}</td>
+                          <td>{row.recommendedPath}</td>
+                          <td>{row.why}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="pe-trace-pane">
+                <div className="pe-pane-top">
+                  <span>
+                    <Eye size={13} /> Behind the Scenes: What Your Trace Camera Records
+                  </span>
+                </div>
+                <dl className="pe-trace-dl">
+                  {guide.theory.plainEnglishClarity.behindTheScenesTrace.map(item => (
+                    <div key={item.label}>
+                      <dt>{item.label}</dt>
+                      <dd className="bc-tabular">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
           </div>
 
