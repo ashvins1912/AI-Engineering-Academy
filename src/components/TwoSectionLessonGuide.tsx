@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import type { Lesson } from '../data/curriculum'
 import type { PlaybookId } from '../data/plainEnglishPlaybooks'
+import type { StackModuleId } from '../data/aiStackModules'
 import {
   getTwoSectionGuide,
   type CodeStackTab
@@ -39,6 +40,7 @@ interface TwoSectionLessonGuideProps {
   viewMode: LessonViewMode
   onViewModeChange: (mode: LessonViewMode) => void
   onOpenPlaybook?: (playbookId: PlaybookId) => void
+  onOpenStackModule?: (moduleId: StackModuleId) => void
 }
 
 export default function TwoSectionLessonGuide({
@@ -47,7 +49,8 @@ export default function TwoSectionLessonGuide({
   stageTitle,
   viewMode,
   onViewModeChange,
-  onOpenPlaybook
+  onOpenPlaybook,
+  onOpenStackModule
 }: TwoSectionLessonGuideProps) {
   const guide = useMemo(
     () => getTwoSectionGuide(lesson, stageId, stageTitle),
@@ -64,8 +67,9 @@ export default function TwoSectionLessonGuide({
   const [temperature, setTemperature] = useState(0.2) // 0.0..1.0
   const [enableAbstention, setEnableAbstention] = useState(true)
 
-  // Section 2 Code Stack Tab + Copy Feedback
+  // Section 2 Code Stack Tab + venv OS Tab + Copy Feedback
   const [activeCodeTab, setActiveCodeTab] = useState<CodeStackTab['id']>('numpy')
+  const [venvOsTab, setVenvOsTab] = useState<'mac' | 'win'>('mac')
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -307,6 +311,56 @@ export default function TwoSectionLessonGuide({
                 </dl>
               </div>
             </div>
+
+            {/* 5-Step Everyday Jargon Glossary & Ecosystem Bridge */}
+            <div className="a5-lesson-glossary">
+              <div className="tsg-card-kicker indigo">
+                Step 1 · Everyday Jargon Translation (Zero-Buzzword Glossary)
+              </div>
+              <div className="pe-table-wrap">
+                <table className="pe-table pe-table-compact">
+                  <thead>
+                    <tr>
+                      <th>Technical Term</th>
+                      <th>Plain-English Meaning</th>
+                      <th>Everyday Real-World Analogy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {guide.theory.plainEnglishClarity.jargonGlossary.map(item => (
+                      <tr key={item.term}>
+                        <td className="pe-td-lead">{item.term}</td>
+                        <td>{item.plainEnglish}</td>
+                        <td>{item.analogy}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="a5-lesson-eco-bridge">
+              <div>
+                <div className="tsg-card-kicker sky">
+                  Step 5 · Ecosystem Connection (Gradio · LangChain · LangGraph · MCP · Traces)
+                </div>
+                <p>{guide.theory.plainEnglishClarity.ecosystemBridge}</p>
+              </div>
+              {onOpenStackModule && (
+                <button
+                  type="button"
+                  className="a5-primary-btn"
+                  onClick={() =>
+                    onOpenStackModule(guide.theory.plainEnglishClarity.matchingStackModuleId)
+                  }
+                >
+                  <span>
+                    Launch 5-Step Simulator: {guide.theory.plainEnglishClarity.matchingStackModuleLabel}
+                  </span>
+                  <ArrowRight size={14} />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* When to Use vs When NOT to Use */}
@@ -543,6 +597,60 @@ export default function TwoSectionLessonGuide({
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Step 3: Copyable Isolated Virtual Environment Setup */}
+          <div className="a5-lesson-venv">
+            <div className="a5-step-head-row">
+              <div>
+                <div className="tsg-card-kicker sky">
+                  Step 3 · Isolated Virtual Environment Setup (Run Locally Without Conflicts)
+                </div>
+                <h3>Create Your Isolated Python Virtual Environment</h3>
+              </div>
+              <div className="pe-btn-row">
+                <button
+                  type="button"
+                  className={`pe-seg-btn ${venvOsTab === 'mac' ? 'active' : ''}`}
+                  onClick={() => setVenvOsTab('mac')}
+                >
+                  macOS / Linux
+                </button>
+                <button
+                  type="button"
+                  className={`pe-seg-btn ${venvOsTab === 'win' ? 'active' : ''}`}
+                  onClick={() => setVenvOsTab('win')}
+                >
+                  Windows (PowerShell)
+                </button>
+                <button
+                  type="button"
+                  className="pe-copy-btn"
+                  onClick={() =>
+                    handleCopyCode(
+                      'lesson-venv',
+                      venvOsTab === 'mac'
+                        ? guide.implementation.venvSetup.macLinux
+                        : guide.implementation.venvSetup.windows
+                    )
+                  }
+                >
+                  {copiedId === 'lesson-venv' ? <Check size={13} /> : <Copy size={13} />}
+                  <span>{copiedId === 'lesson-venv' ? 'Copied' : 'Copy Commands'}</span>
+                </button>
+              </div>
+            </div>
+            <pre className="pe-pre a5-venv-pre">
+              <code>
+                {venvOsTab === 'mac'
+                  ? guide.implementation.venvSetup.macLinux
+                  : guide.implementation.venvSetup.windows}
+              </code>
+            </pre>
+            <p className="a5-venv-note">
+              <Terminal size={14} aria-hidden="true" />
+              <span>{guide.implementation.venvSetup.note}</span>
+            </p>
           </div>
 
           {/* 5-Stack Runnable Code Workbench */}

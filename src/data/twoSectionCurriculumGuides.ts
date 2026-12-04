@@ -1,4 +1,5 @@
 import type { Lesson } from './curriculum'
+import type { StackModuleId } from './aiStackModules'
 
 export interface DfdInteractiveStep {
   id: string
@@ -80,11 +81,20 @@ export interface TwoSectionLessonGuideData {
       behindTheScenesTrace: { label: string; value: string }[]
       matchingPlaybookId: string | null
       matchingPlaybookLabel: string | null
+      jargonGlossary: { term: string; plainEnglish: string; analogy: string }[]
+      ecosystemBridge: string
+      matchingStackModuleId: StackModuleId
+      matchingStackModuleLabel: string
     }
   }
   // SECTION 2: BUILDER'S CODE-LEVEL IMPLEMENTATION & VIRTUAL PLAYGROUND
   implementation: {
     builderOverview: string
+    venvSetup: {
+      macLinux: string
+      windows: string
+      note: string
+    }
     stepByStepNotes: BuilderStepNote[]
     codeTabs: CodeStackTab[]
     dayToDayWorkNotes: string[]
@@ -1722,6 +1732,210 @@ const DOMAIN_DECISION_TABLES: Record<
   }
 }
 
+const DOMAIN_FIVE_STEP_COVERAGE: Record<
+  DomainKind,
+  {
+    jargonGlossary: { term: string; plainEnglish: string; analogy: string }[]
+    venvSetup: { macLinux: string; windows: string; note: string }
+    ecosystemBridge: string
+    matchingStackModuleId: StackModuleId
+    matchingStackModuleLabel: string
+  }
+> = {
+  foundations: {
+    jargonGlossary: [
+      { term: 'Vector / Embedding', plainEnglish: 'A list of numbers that represents data or meaning so computers can compare similarity fast.', analogy: 'GPS coordinates on a map — nearby meanings sit close together.' },
+      { term: 'Normalization (Z-Score)', plainEnglish: 'Rescaling features to a shared zero-centered ruler so large numbers do not drown out small ones.', analogy: 'Converting inches, meters, and miles all into meters before adding.' },
+      { term: 'Data Leakage', plainEnglish: 'Accidentally peeking at validation/test answers while computing training statistics.', analogy: 'Reading the answer key before taking a practice exam.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U numpy torch datasets duckdb`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U numpy torch datasets duckdb`,
+      note: 'Isolated virtual environment keeps NumPy, PyTorch, and DuckDB versions clean without affecting your system Python.'
+    },
+    ecosystemBridge:
+      'Clean vectors, dot products, and numerical hygiene directly power embeddings inside LangChain RAG retrievers and cosine-similarity search across pgvector and Chroma.',
+    matchingStackModuleId: 'module-10-llm-foundations',
+    matchingStackModuleLabel: '10 · LLM Foundations & Embeddings'
+  },
+  'classical-ml': {
+    jargonGlossary: [
+      { term: 'Bias vs. Variance', plainEnglish: 'Underfitting (too simple to learn patterns) vs. Overfitting (memorizing noise instead of rules).', analogy: 'Guessing every house costs $300k (high bias) vs. memorizing only 5 houses (high variance).' },
+      { term: 'Cross-Validation', plainEnglish: 'Testing your model across multiple clean train/validation splits to measure true generalization.', analogy: 'Taking 5 different practice exams instead of relying on one lucky score.' },
+      { term: 'Feature Engineering', plainEnglish: 'Turning raw messy columns into clean predictive signals before fitting a model.', analogy: 'Chopping and prepping ingredients cleanly before cooking.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U numpy scikit-learn lightgbm pandas datasets`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U numpy scikit-learn lightgbm pandas datasets`,
+      note: 'Lightweight tabular ML environment — runs fast on any CPU laptop.'
+    },
+    ecosystemBridge:
+      'Classical ML models serve as fast, low-cost routing, scoring, and anomaly-detection tools that LangGraph agents call via MCP before invoking expensive LLMs.',
+    matchingStackModuleId: 'module-5-langchain-lcel',
+    matchingStackModuleLabel: '05 · LangChain & Structured JSON'
+  },
+  'deep-learning': {
+    jargonGlossary: [
+      { term: 'Backpropagation', plainEnglish: 'Measuring prediction error and nudging each layer\'s weights slightly in the direction that lowers error.', analogy: 'Tasting a soup, seeing it needs salt, and adjusting the recipe step by step.' },
+      { term: 'Regularization / Dropout', plainEnglish: 'Techniques that prevent a neural network from memorizing training examples.', analogy: 'Rotating players during practice so the team does not rely on one star.' },
+      { term: 'AdamW Optimizer', plainEnglish: 'A smart weight-updater that adapts step sizes per parameter while keeping weights modest.', analogy: 'Cruise control that accelerates on straight roads and brakes smoothly on sharp curves.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U torch torchvision numpy datasets`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U torch torchvision numpy datasets`,
+      note: 'Runs automatically on CPU locally or CUDA GPU in Google Colab / cloud.'
+    },
+    ecosystemBridge:
+      'Deep learning layers, normalization, and gradient stability form the exact engine underneath Transformers, vision encoders, and local open-weight models you serve via Ollama or vLLM.',
+    matchingStackModuleId: 'module-10-llm-foundations',
+    matchingStackModuleLabel: '10 · Core LLM Foundations & 4 Levels'
+  },
+  transformers: {
+    jargonGlossary: [
+      { term: 'Tokens & Context Window', plainEnglish: 'Sub-word chunks (~3/4 word each) and the fixed working-memory limit an LLM can read in one call.', analogy: 'A fixed-size whiteboard: once full, earlier notes get erased unless summarized.' },
+      { term: 'Stateless API', plainEnglish: 'LLMs forget everything after each reply; your app must resend conversation history on every turn.', analogy: 'A consultant who needs a fresh brief on every phone call.' },
+      { term: 'Temperature (0.0–1.0)', plainEnglish: 'Controls randomness: 0.0–0.2 for factual code/RAG, 0.7+ for creative brainstorming.', analogy: 'Turning a dial from Strict Accountant (0.0) to Creative Poet (0.8).' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U langchain-google-genai langchain-ollama transformers torch datasets`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U langchain-google-genai langchain-ollama transformers torch datasets`,
+      note: 'Includes both Cloud Gemini and local Ollama adapters so you can swap cloud vs. local in 1 line.'
+    },
+    ecosystemBridge:
+      'Understanding tokens, context limits, and stateless calls explains why LangGraph checkpointers manage memory, why RAG retrieves focused pages, and why LangSmith/Langfuse track token spend.',
+    matchingStackModuleId: 'module-10-llm-foundations',
+    matchingStackModuleLabel: '10 · Core LLM Foundations & 4 Levels'
+  },
+  rag: {
+    jargonGlossary: [
+      { term: 'RAG (Retrieval-Augmented Generation)', plainEnglish: 'Looking up relevant private pages first and handing them to the LLM so it answers from facts.', analogy: 'An Open-Book Exam instead of answering from fuzzy memory.' },
+      { term: 'RBAC Metadata Filter', plainEnglish: 'Locking vector search to the logged-in user\'s role at the database query level.', analogy: 'A locked bank filing cabinet where interns can only open the Public drawer.' },
+      { term: 'Hybrid Search (BM25 + Dense + RRF)', plainEnglish: 'Combining exact keyword lookup with semantic meaning search so SKU IDs and concepts both match.', analogy: 'Using both a book\'s Index (exact words) and Table of Contents (meaning) together.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U langchain langchain-google-genai langchain-chroma sentence-transformers langfuse`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U langchain langchain-google-genai langchain-chroma sentence-transformers langfuse`,
+      note: 'Gives you a full local RBAC-filtered RAG stack with LangChain, ChromaDB, and Langfuse tracing.'
+    },
+    ecosystemBridge:
+      'Secure RAG pairs LangChain retrievers with database-level RBAC locks, streams answers through Gradio, and logs every filter and retrieved chunk to Langfuse or LangSmith.',
+    matchingStackModuleId: 'module-4-rag-observability',
+    matchingStackModuleLabel: '04 · Secure RAG & RBAC Cameras'
+  },
+  agents: {
+    jargonGlossary: [
+      { term: 'ReAct Loop (Reason + Act)', plainEnglish: 'Repeating Thought -> Tool Call JSON -> Backend Execution -> Observation until the task finishes.', analogy: 'A digital employee who checks stock, reads the result, and decides the next step.' },
+      { term: 'Tool Calling', plainEnglish: 'The LLM pauses text generation and asks YOUR backend code to run a real Python function.', analogy: 'A chef writing an order slip for a supplier — the backend actually places the call.' },
+      { term: 'Human-in-the-Loop (HITL)', plainEnglish: 'Pausing an agent at a saved checkpoint before any risky write, payment, or email.', analogy: 'Requiring a manager\'s key turn before issuing a large refund.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U langgraph langchain-core langchain-google-genai pydantic`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U langgraph langchain-core langchain-google-genai pydantic`,
+      note: 'Everything needed to run ReAct loops, Pydantic tool schemas, and LangGraph checkpoint interrupts.'
+    },
+    ecosystemBridge:
+      'AI Agents run inside LangGraph state graphs with MemorySaver checkpoints, connect to external apps via MCP tools, and surface live approval buttons inside Gradio.',
+    matchingStackModuleId: 'module-6-agents-react',
+    matchingStackModuleLabel: '06 · AI Agents & ReAct Tool Loop'
+  },
+  protocols: {
+    jargonGlossary: [
+      { term: 'MCP (Model Context Protocol)', plainEnglish: 'A universal open standard connecting any AI host to external tools, databases, and files.', analogy: 'A USB-C port for AI — build one server and plug it into any compatible AI app.' },
+      { term: 'stdio vs. Streamable HTTP', plainEnglish: 'stdio runs a local subprocess on your laptop; HTTP connects securely to remote team servers with OAuth.', analogy: 'A short USB cable on your desk vs. a badge-checked network line to a shared office.' },
+      { term: 'MultiServerMCPClient', plainEnglish: 'LangChain\'s official adapter that auto-discovers MCP tools and lets you filter them by user role.', analogy: 'A universal multi-port USB-C hub with child-safety locks on dangerous ports.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U langchain-mcp-adapters langgraph langchain-google-genai mcp`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U langchain-mcp-adapters langgraph langchain-google-genai mcp`,
+      note: 'Official MCP SDK + LangChain MCP adapter for both local stdio and remote Streamable HTTP servers.'
+    },
+    ecosystemBridge:
+      'MCP eliminates custom N x M glue code so LangChain and LangGraph agents discover tools dynamically while forwarding each user\'s scoped OAuth permissions.',
+    matchingStackModuleId: 'module-3-mcp-tools',
+    matchingStackModuleLabel: '03 · MCP ("USB-C") & Tool Calling'
+  },
+  automation: {
+    jargonGlossary: [
+      { term: 'StateGraph & Checkpointer', plainEnglish: 'A stateful workflow board that saves progress after every step so crashes or pauses resume cleanly.', analogy: 'A restaurant order ticket clipped to a kitchen rail with saved checkboxes.' },
+      { term: 'Idempotency Key', plainEnglish: 'A unique request ID guaranteeing a retried job never charges a card or sends an email twice.', analogy: 'A stamped ticket stub ensuring one receipt can only be redeemed once.' },
+      { term: 'Conditional Edge', plainEnglish: 'A routing rule that branches to Retry, Human Approval, or Finish based on live state.', analogy: 'A kitchen quality check that either re-fires a dish or sends it to the dining room.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U langgraph gradio langchain-core`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U langgraph gradio langchain-core`,
+      note: 'Run durable LangGraph state machines with retry loops and Gradio human-approval controls locally.'
+    },
+    ecosystemBridge:
+      'LangGraph turns fragile scripts into durable workflows with retries, checkpoints, and Gradio HITL controls—every state transition automatically captured in LangSmith or Langfuse.',
+    matchingStackModuleId: 'module-2-langgraph-state',
+    matchingStackModuleLabel: '02 · LangGraph State, Loops & HITL'
+  },
+  'eval-ops': {
+    jargonGlossary: [
+      { term: 'Trace & Span', plainEnglish: 'A complete recording (Trace) of one user request broken into timed child steps (Spans).', analogy: 'A security-camera video clip split into timestamped chapters (Auth, Search, LLM).' },
+      { term: 'Golden Dataset', plainEnglish: 'A saved library of 20–100 real questions and verified answers replayed before every deploy.', analogy: 'A mandatory taste-test checklist run on 20 signature dishes before updating a menu.' },
+      { term: 'LangSmith vs. Langfuse', plainEnglish: 'LangSmith is 30-second cloud tracing; Langfuse is open-source tracing you can self-host privately.', analogy: 'A plug-and-play cloud security camera vs. a private on-premise camera vault.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U langsmith langfuse langchain-google-genai pydantic`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U langsmith langfuse langchain-google-genai pydantic`,
+      note: 'Install both SDKs so you can test 30-second LangSmith cloud evals and private Langfuse self-hosted traces.'
+    },
+    ecosystemBridge:
+      'LangSmith and Langfuse act as the eyes of the entire Gradio + LangChain + LangGraph + MCP stack, catching latency regressions, hallucinations, and cost spikes before users notice.',
+    matchingStackModuleId: 'module-8-langsmith-evals',
+    matchingStackModuleLabel: '08 · LangSmith Tracing & Golden Evals'
+  },
+  devops: {
+    jargonGlossary: [
+      { term: 'Self-Hosting (Docker Compose)', plainEnglish: 'Running open-source tools like Langfuse or Ollama inside isolated containers on your own servers.', analogy: 'Keeping your own private kitchen and camera vault inside your building.' },
+      { term: 'Gradio Streaming UI (yield)', plainEnglish: 'Building a web chat interface in Python that streams tokens immediately as they generate.', analogy: 'A front counter with a live order-progress board instead of silent waiting.' },
+      { term: 'Canary Rollout', plainEnglish: 'Sending 5% of live traffic to a new prompt or model version first with instant rollback.', analogy: 'Testing a new dish at one neighborhood branch before changing every restaurant.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U gradio langfuse fastapi uvicorn pydantic`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U gradio langfuse fastapi uvicorn pydantic`,
+      note: 'Package Gradio frontends, FastAPI backends, and self-hosted Langfuse tracers reproducibly.'
+    },
+    ecosystemBridge:
+      'Containers and CI/CD wrap your Gradio UI, LangGraph orchestration, MCP tool servers, and self-hosted Langfuse dashboard into reproducible, one-click rollback deployments.',
+    matchingStackModuleId: 'module-7-gradio-ui',
+    matchingStackModuleLabel: '07 · Gradio Streaming & HITL UI'
+  },
+  security: {
+    jargonGlossary: [
+      { term: 'Prompt Injection', plainEnglish: 'When untrusted text tries to trick the LLM into ignoring system rules or leaking secrets.', analogy: 'Someone writing "open the vault" on a customer order slip and handing it to the teller.' },
+      { term: 'No God Mode (Least Privilege)', plainEnglish: 'Filtering out admin/delete tools in backend code BEFORE the LLM ever sees the tool menu.', analogy: 'Giving an intern a visitor keycard that physically cannot unlock the server room.' },
+      { term: 'Self-Hosted Private Tracing', plainEnglish: 'Storing all user prompts, retrieved chunks, and audit logs strictly inside your own private VPC.', analogy: 'Keeping bank CCTV recordings locked inside the bank instead of uploading them offsite.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U langfuse langchain langchain-chroma pydantic`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U langfuse langchain langchain-chroma pydantic`,
+      note: 'Combine Langfuse self-hosted audit trails with database-level RBAC filtering and schema validation.'
+    },
+    ecosystemBridge:
+      'Defense-in-depth unites App Auth + LangChain DB-level RBAC filters + MCP role-filtered tool menus + LangGraph HITL approvals + self-hosted Langfuse incident replay.',
+    matchingStackModuleId: 'module-9-langfuse-selfhosted',
+    matchingStackModuleLabel: '09 · Langfuse Self-Hosted Private Traces'
+  },
+  capstone: {
+    jargonGlossary: [
+      { term: 'Full AI Team Stack', plainEnglish: 'Gradio (UI) + LangChain (Connectors) + LangGraph (State) + MCP (Tools) + Langfuse/LangSmith (Traces).', analogy: 'Front Counter + Utensils + Head Chef + USB-C Suppliers + Security Cameras working as one.' },
+      { term: 'Structured Output (Pydantic)', plainEnglish: 'Forcing the LLM to emit strict, validated JSON fields so downstream SQL/APIs never crash.', analogy: 'A standardized fill-in-the-blank order form instead of handwritten sticky notes.' },
+      { term: 'Production Release Gate', plainEnglish: 'Blocking any prompt, retrieval, or model deploy if golden-dataset accuracy or safety drops.', analogy: 'Final quality inspection before shipping any vehicle off the factory floor.' }
+    ],
+    venvSetup: {
+      macLinux: `python3 -m venv venv\nsource venv/bin/activate\npip install -U gradio langchain langgraph langchain-mcp-adapters langchain-google-genai langfuse langsmith`,
+      windows: `python -m venv venv\n.\\venv\\Scripts\\Activate.ps1\npip install -U gradio langchain langgraph langchain-mcp-adapters langchain-google-genai langfuse langsmith`,
+      note: 'Complete all-in-one production capstone environment uniting UI, orchestration, MCP, and observability.'
+    },
+    ecosystemBridge:
+      'Your capstone connects all 6 core tools end to end: users interact in Gradio, LangGraph orchestrates LangChain + MCP tools safely, and Langfuse/LangSmith verifies every trace.',
+    matchingStackModuleId: 'module-1-big-picture',
+    matchingStackModuleLabel: '01 · Complete 6-Tool AI Stack Big Picture'
+  }
+}
+
 export function getTwoSectionGuide(
   lesson: Lesson,
   stageId: string,
@@ -1730,6 +1944,7 @@ export function getTwoSectionGuide(
   const domain = detectDomain(stageId, lesson)
   const tpl = DOMAIN_TEMPLATES[domain]
   const clarity = DOMAIN_DECISION_TABLES[domain]
+  const fiveStep = DOMAIN_FIVE_STEP_COVERAGE[domain]
 
   const matchingPlaybookMap: Record<DomainKind, { id: string; label: string } | null> = {
     foundations: null,
@@ -1860,11 +2075,16 @@ export function getTwoSectionGuide(
         decisionRows: clarity.decisionRows,
         behindTheScenesTrace: clarity.traceSample(lesson.title),
         matchingPlaybookId: matchedPlaybook?.id ?? null,
-        matchingPlaybookLabel: matchedPlaybook?.label ?? null
+        matchingPlaybookLabel: matchedPlaybook?.label ?? null,
+        jargonGlossary: fiveStep.jargonGlossary,
+        ecosystemBridge: fiveStep.ecosystemBridge,
+        matchingStackModuleId: fiveStep.matchingStackModuleId,
+        matchingStackModuleLabel: fiveStep.matchingStackModuleLabel
       }
     },
     implementation: {
-      builderOverview: `Build "${lesson.lab}" step by step like a working AI engineer: verify the math in NumPy, scale it in PyTorch, test on real Hugging Face Hub data, wire day-to-day SQL/monitoring queries, and run it free in Google Colab.`,
+      builderOverview: `Build "${lesson.lab}" step by step like a working AI engineer: set up an isolated Python venv, verify the math in NumPy, scale it in PyTorch, test on real Hugging Face Hub data, wire day-to-day SQL/monitoring queries, and run it free in Google Colab.`,
+      venvSetup: fiveStep.venvSetup,
       stepByStepNotes: [
         {
           stepNumber: 'Step 01',

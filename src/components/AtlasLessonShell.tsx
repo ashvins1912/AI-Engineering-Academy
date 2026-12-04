@@ -37,6 +37,7 @@ import AssessmentEngine from './AssessmentEngine'
 import StudentReflection from './StudentReflection'
 import TwoSectionLessonGuide, { type LessonViewMode } from './TwoSectionLessonGuide'
 import type { PlaybookId } from '../data/plainEnglishPlaybooks'
+import type { StackModuleId } from '../data/aiStackModules'
 
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 
@@ -58,6 +59,7 @@ interface AtlasLessonShellProps {
   onToggleComplete: (lessonId: string) => void
   onToggleBookmark: (lessonId: string) => void
   onOpenPlaybook?: (playbookId: PlaybookId) => void
+  onOpenStackModule?: (moduleId: StackModuleId) => void
   practiceNode: ReactNode
 }
 
@@ -85,6 +87,7 @@ export default function AtlasLessonShell({
   onToggleComplete,
   onToggleBookmark,
   onOpenPlaybook,
+  onOpenStackModule,
   practiceNode
 }: AtlasLessonShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -482,6 +485,7 @@ export default function AtlasLessonShell({
             viewMode={viewMode}
             onViewModeChange={setViewMode}
             onOpenPlaybook={onOpenPlaybook}
+            onOpenStackModule={onOpenStackModule}
           />
 
           {/* SECTION 1 DEEP DIVE: HOOK & SCALE ANCHOR + 5-STAGE ARCHITECTURE + INTERVIEWS */}

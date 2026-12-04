@@ -38,11 +38,13 @@ import AtlasLessonShell from './components/AtlasLessonShell'
 import VisitorCounterWidget from './components/VisitorCounterWidget'
 import LearningProgressDashboard from './components/LearningProgressDashboard'
 import PlainEnglishPlaybooksStudio from './components/PlainEnglishPlaybooksStudio'
+import AiStackInteractiveLab from './components/AiStackInteractiveLab'
 import type { PlaybookId } from './data/plainEnglishPlaybooks'
+import type { StackModuleId } from './data/aiStackModules'
 import { useSiteVisitors } from './hooks/useSiteVisitors'
 
 type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops' | 'progress'
-type StudioTrack = 'plain-english' | 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
+type StudioTrack = 'ai-stack-5step' | 'plain-english' | 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
 type FrontierOpsTab = 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 type ModalTab = 'learn' | 'practice' | 'assess'
@@ -86,7 +88,8 @@ const persistList = (key: string, value: string[]) => {
 
 export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceView>('overview')
-  const [studioTrack, setStudioTrack] = useState<StudioTrack>('plain-english')
+  const [studioTrack, setStudioTrack] = useState<StudioTrack>('ai-stack-5step')
+  const [activeStackModuleId, setActiveStackModuleId] = useState<StackModuleId>('module-1-big-picture')
   const [activePlaybookId, setActivePlaybookId] = useState<PlaybookId>('langchain-observability-rbac')
   const [frontierOpsTab, setFrontierOpsTab] = useState<FrontierOpsTab>('ai-tools')
   const [query, setQuery] = useState('')
@@ -211,6 +214,12 @@ export default function App() {
   const openPlaybook = (playbookId: PlaybookId) => {
     setActivePlaybookId(playbookId)
     setStudioTrack('plain-english')
+    navigateWorkspace('studio')
+  }
+
+  const openStackModule = (moduleId: StackModuleId) => {
+    setActiveStackModuleId(moduleId)
+    setStudioTrack('ai-stack-5step')
     navigateWorkspace('studio')
   }
 
@@ -342,9 +351,12 @@ export default function App() {
                 <button
                   type="button"
                   className="bc-btn-secondary ux-hero-secondary"
-                  onClick={() => openPlaybook('langchain-observability-rbac')}
+                  onClick={() => {
+                    setStudioTrack('ai-stack-5step')
+                    navigateWorkspace('studio')
+                  }}
                 >
-                  <span>Plain-English Guides: LangChain, Agents &amp; MCP (5)</span>
+                  <span>5-Step AI Stack Simulator (10 Modules · 100% Coverage)</span>
                 </button>
               </div>
 
@@ -617,6 +629,15 @@ export default function App() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={studioTrack === 'ai-stack-5step'}
+                  className={studioTrack === 'ai-stack-5step' ? 'active' : ''}
+                  onClick={() => setStudioTrack('ai-stack-5step')}
+                >
+                  5-Step AI Stack Simulator (10 Modules · 100% Coverage)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={studioTrack === 'plain-english'}
                   className={studioTrack === 'plain-english' ? 'active' : ''}
                   onClick={() => setStudioTrack('plain-english')}
@@ -662,6 +683,13 @@ export default function App() {
               </div>
             </div>
 
+            {studioTrack === 'ai-stack-5step' && (
+              <AiStackInteractiveLab
+                initialModuleId={activeStackModuleId}
+                onLaunchVirtualLab={() => navigateWorkspace('vlab')}
+                onOpenPlainEnglishGuides={() => setStudioTrack('plain-english')}
+              />
+            )}
             {studioTrack === 'plain-english' && (
               <PlainEnglishPlaybooksStudio
                 initialPlaybookId={activePlaybookId}
@@ -705,6 +733,7 @@ export default function App() {
               onToggleComplete={toggle}
               onToggleBookmark={toggleBookmark}
               onOpenPlaybook={openPlaybook}
+              onOpenStackModule={openStackModule}
               practiceNode={<LessonPractice lesson={activeAtlasMeta.lesson} />}
             />
           </div>
