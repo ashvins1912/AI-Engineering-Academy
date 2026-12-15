@@ -1075,3 +1075,20 @@ Goal -> contract -> plan -> independent review -> isolated patch -> tests -> evi
 ## Coverage and limitations
 
 Major upstream feature and methodology families are covered. Experimental modes, bundled skills, devcontainers, computer use, remote control, UI and voice, agent view, integrations and scheduled tasks are version-dependent exploration topics, not confirmed integrations. Collections are discovery resources, not approved dependencies. No exhaustive upstream file audit, actual Claude Code integration run, separate runnable solution for every lesson or learner pilot is claimed. The validator checks structure and navigation mount; CI also exercises the offline reference lab. Further expansion requires individually tested implementations, topic-specific visual fixtures and objective assessment evidence.
+
+## Animated visualization and virtual playground
+
+Every lesson has a three-node animated walkthrough using its own component names, actions and expected observations. Use Play/Pause, Previous/Next, Reset, selectable steps and slow/normal/fast playback. The static trace provides an accessible alternative. Animation is an explanatory view of the lesson, not observed client execution.
+
+The virtual playground offers six reusable deterministic scenario engines. The lesson automatically selects its associated scenario; change scenarios freely. Predict Pass or Blocked, adjust approval, inject a fault, set the scenario's capacity/budget, and run. Inspect the ordered decision trace and JSON state, reveal the final outcome, compare your prediction and retry with one changed input. No network, file mutation, external agent invocation or model credentials are involved.
+
+| Scenario | Normal path | Failure path | Recovery experiment |
+|---|---|---|---|
+| Command/agent/skill | Approved write, 26 C fixture, exact verification | Missing approval or invalid unit | Restore approval and valid unit |
+| Context | Contract + evidence fit 200 teaching tokens | Missing contract or insufficient capacity | Preserve contract and set capacity to at least 200 |
+| Team | Two distinct paths and at least two slots | Collision, insufficient slots, no approval | Resolve ownership, increase slots, approve integration |
+| Retry | RED then GREEN at attempt 2 | Persistent failure, budget 1, denied patch | Remove fault, allow at least 2 attempts, approve patch |
+| Release | Matching candidate evidence and approval | Stale SHA or missing approval | Use matching evidence and approve proposed release |
+| Events | One authorized fresh green notification | Stale SHA or no authorization | Restore fresh events and authorization; duplicate stays suppressed |
+
+Run `npx --no-install tsx scripts/test-agentic-coding-simulator.ts` after dependency installation. It checks 120 combinations across six scenarios, deterministic output, terminal states, bounded retries, output isolation, event deduplication and all 30 lesson mappings. These checks validate the teaching model, not production behavior or browser accessibility compliance. Browser UI testing and individual executable integrations remain separate gates.
