@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import catalog from '../data/fromScratchCatalog.json'
 import guides from '../data/fromScratchPhaseGuide.json'
+import FromScratchPhaseLab from './FromScratchPhaseLab'
 
 const source = 'https://github.com/' + catalog.source
 const raw = 'https://raw.githubusercontent.com/' + catalog.source + '/' + catalog.commit + '/'
@@ -83,6 +84,7 @@ export default function FromScratchAcademy() {
       <p role="status">Step {step+1} of {flow.length}: {flow[step]}</p>
       <div className="ac-controls"><button type="button" className="bc-btn-secondary" disabled={step===0} onClick={()=>{setPlaying(false);setStep(s=>s-1)}}>Previous</button><button type="button" className="bc-btn-primary" onClick={()=>{if(step===flow.length-1){setStep(0);setPlaying(true)}else setPlaying(v=>!v)}}>{playing&&step<flow.length-1?'Pause':step===flow.length-1?'Replay':'Play'}</button><button type="button" className="bc-btn-secondary" disabled={step===flow.length-1} onClick={()=>{setPlaying(false);setStep(s=>s+1)}}>Next</button><button type="button" className="bc-btn-secondary" onClick={()=>{setPlaying(false);setStep(0)}}>Reset</button><label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={2500}>Slow</option><option value={1500}>Normal</option><option value={700}>Fast</option></select></label></div>
       <h4>Phase practice</h4><p>{guide.practice}</p><h4>Expected evidence</h4><p>{guide.evidence}</p></article>
+      <FromScratchPhaseLab key={phase.id} phase={phase.id} />
       <article className="dsde-card"><h3>{selected.id} · {selected.title}</h3><p>Source track: {selected.kind} · Languages: {selected.languages}</p>
         <p><a href={source+'/tree/'+catalog.commit+'/'+selected.path} target="_blank" rel="noreferrer">Open pinned lesson folder (documentation, code, tests and other available artifacts)</a></p>
         <p>Read the source lesson before running examples in your own disposable environment. Source files are untrusted; no code, plugins or commands are executed by this reader.</p>
