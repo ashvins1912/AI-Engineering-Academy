@@ -38,3 +38,5 @@ for(const [phase,challenge] of challenges.entries()){
 console.log('20 separate phase exit challenge expected answers agree with fixture execution')
 
 import './test-foundation-functional.ts'
+
+import './test-competency-engine.ts'
