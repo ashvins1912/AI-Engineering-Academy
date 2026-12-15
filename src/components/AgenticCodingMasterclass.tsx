@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import lessons from '../data/agenticCodingLessons.json'
+import visuals from '../data/agenticCodingVisuals.json'
+import AgenticCodingPlayground, { LessonAnimation } from './AgenticCodingPlayground'
 
 export default function AgenticCodingMasterclass() {
   const [index, setIndex] = useState(0)
@@ -68,6 +70,10 @@ export default function AgenticCodingMasterclass() {
           </div>
           {revealed && <p role="status"><strong>Expected observation:</strong> {lesson.steps[step].result}</p>}
         </article>
+        <article className="dsde-card">
+          <LessonAnimation key={lesson.id} steps={lesson.steps} labels={visuals[index]} />
+        </article>
+        <AgenticCodingPlayground key={lesson.id} lessonId={lesson.id} />
         <article className="dsde-card">
           <h4>5. Failure injection and recovery</h4>
           <button type="button" className="bc-btn-secondary" aria-expanded={showFailure} onClick={() => setShowFailure(v => !v)}>{showFailure ? 'Hide failure guide' : 'Show failure and recovery guide'}</button>
