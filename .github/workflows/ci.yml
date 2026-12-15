@@ -59,6 +59,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m unittest discover -s examples/agentic-coding -v
+      - run: python -m unittest discover -s examples/knowledge-transfer -v
       - run: python -m compileall -q backend/app backend/tests examples/stage-01 examples/stage-02 examples/stage-03 examples/stage-04 examples/stage-05 examples/stage-06 examples/stage-07 examples/stage-08 examples/stage-09 examples/stage-10 examples/stage-11 examples/stage-12 content/examples
       - run: python -m unittest discover -s examples/stage-01 -p 'test_*.py' -v
       - run: python -m unittest discover -s examples/stage-02 -p 'test_*.py' -v
