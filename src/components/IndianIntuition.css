@@ -12,3 +12,7 @@
 .indian-intuition button{min-height:44px;max-width:100%;white-space:normal;border:1px solid #8093b4;background:#223863;color:#fff;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;justify-self:start}
 .indian-intuition button:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
 @media(max-width:600px){.ii-mapping>div{grid-template-columns:minmax(0,1fr)}.indian-intuition button{width:100%}}
+
+.ii-table{width:100%;table-layout:fixed;border-collapse:collapse;color:#e2e8f0;font-size:clamp(13px,1.2vw,16px);line-height:1.6}
+.ii-table th,.ii-table td{padding:8px;text-align:left;border:1px solid #425775;overflow-wrap:anywhere;vertical-align:top}
+.ii-table th:first-child{width:39%}.ii-table thead th{background:#223863}.ii-pending{font-size:13px;color:#b8c6df;line-height:1.5}
