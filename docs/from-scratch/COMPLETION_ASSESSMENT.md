@@ -47,3 +47,24 @@ The generated coverage-assessment.json contains one row per source lesson, sourc
 | Release | Production | Exact-candidate checks pass, browser deployment smoke test, reviewed approval and merge |
 
 No percentage combines these unequal requirements. The 542/542 index is not equivalent to 100% learning implementation.
+
+## Responsive learning workspace and acceptance
+
+The responsive From Scratch studio now offers dedicated Study & quiz, Visualize, Playground and Evidence modes. A desktop two-column layout falls back to stacked navigation when the actual component container is narrow. It uses wrapping controls, fluid typography, 44px minimum button targets, focus outlines, reduced-motion styling, and an expanded reading surface instead of nested vertical reading scroll. The overview has a direct entry to the source path. The evidence notebook preserves learner-reported observations and test evidence by lesson ID and pinned source commit, and exports JSON. It does not certify mastery or fill absent answer-key assessments.
+
+CI #834 and #838 passed their respective prior candidates. Run #834 recorded 542 exported, hash-verified English documents, 392 quizzes, 540 lessons with code paths, 134 with detected test paths, 672 phase-lab combinations, 120 agentic combinations and 124 backend tests. The 150 missing quiz exports and 408 lessons without detected test paths still require targeted investigation. These are inventory counts, not proof that every source explanation is accurate or code runs.
+
+### Local verification of the new candidate
+
+```sh
+npm install
+npm run build
+npx --no-install tsx scripts/test-from-scratch-learning.ts
+npm install --no-save --package-lock=false playwright@1.56.1
+npx playwright install chromium
+node scripts/test-from-scratch-browser.mjs
+```
+
+The browser regression exercises 320×568, 360×800, 390×844, 430×932, 768×1024, 1024×768, 1440×900, 1920×1080 and 844×390 layouts with reduced motion, synthetic read/quiz fixtures, mode navigation, lab output, progress isolation, viewport bounds and screenshots. It checks Chromium only; actual mobile Safari/Firefox, screen-reader evaluation, 200% zoom, production connectivity and a human visual review remain required. Do not claim these tests passed until executed.
+
+For offline static distribution, run the pinned importer and assessor before npm run build, then run python scripts/verify-from-scratch-dist.py. That script verifies distributed source document and quiz hashes and license against the inventory. The new browser and offline checks are local commands, not confirmed CI gates in this candidate.
