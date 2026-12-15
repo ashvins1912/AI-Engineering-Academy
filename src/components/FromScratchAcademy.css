@@ -1,0 +1,49 @@
+.fs-academy{min-width:0;max-width:100%;overflow:visible;container-type:inline-size}
+.fs-academy .dsde-header{padding:clamp(16px,3vw,28px);align-items:start}
+.fs-academy .dsde-header h2{font-size:clamp(21px,3vw,30px);line-height:1.2}
+.fs-academy .dsde-header p,.fs-academy .dsde-card p{font-size:clamp(14px,1.5vw,16px);line-height:1.65}
+.fs-academy a{color:#a5caff;overflow-wrap:anywhere}
+.fs-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,24px);padding:clamp(10px,2vw,24px);align-items:start}
+.fs-workspace>*{min-width:0}
+.fs-sidebar,.fs-main{display:grid;gap:14px;min-width:0;align-content:start}
+.fs-academy .dsde-card{padding:clamp(12px,2vw,24px);min-width:0;max-width:100%;overflow-wrap:anywhere;gap:14px}
+.fs-academy h3,.fs-academy h4,.fs-academy h5{line-height:1.35;overflow-wrap:anywhere;margin:0}
+.fs-academy h3{font-size:clamp(18px,2vw,23px)}
+.fs-academy label{min-width:0;font-size:15px;line-height:1.5}
+.fs-academy .fs-field{display:grid;gap:6px}
+.fs-academy select,.fs-academy input:not([type=checkbox]):not([type=radio]),.fs-academy textarea{min-width:0;width:100%;max-width:100%;font:inherit;color:#f1f5f9;background:#101c30;border:1px solid #64748b;border-radius:8px;padding:10px;min-height:44px}
+.fs-academy input[type=checkbox],.fs-academy input[type=radio]{accent-color:#818cf8;flex:none;width:18px;height:18px;margin:0 8px 0 0;vertical-align:middle}
+.fs-academy input[type=range]{padding:0;accent-color:#818cf8}
+.fs-academy button{min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.4;cursor:pointer}
+.fs-academy button:disabled{cursor:default;opacity:.55}
+.fs-academy :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
+.fs-academy .ac-controls{gap:8px;align-items:stretch}
+.fs-academy .ac-controls>button{flex:1 1 auto}
+.fs-academy .ac-flow{grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr))}
+.fs-academy .ac-node{min-height:64px}
+.fs-academy progress{width:100%;max-width:100%;height:10px;accent-color:#818cf8}
+.fs-academy pre{margin:0;max-width:100%;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(13px,1.2vw,15px);line-height:1.65;tab-size:4;padding:12px;border-radius:8px;background:#091222}
+.fs-academy .fs-reading{font-family:inherit;color:#e2e8f0;font-size:clamp(15px,1.6vw,18px);line-height:1.8;max-width:78ch;max-height:none!important;overflow:visible!important}
+.fs-academy fieldset{max-width:100%;min-width:0;border:1px solid #64748b;border-radius:10px;padding:12px}
+.fs-academy legend{max-width:100%;overflow-wrap:anywhere;font-weight:600;line-height:1.5}
+.fs-academy fieldset label,.fs-check{display:flex!important;align-items:flex-start;gap:7px;min-height:44px;padding:8px;border-radius:6px}
+.fs-academy fieldset label:focus-within,.fs-check:focus-within{background:#1b2a44}
+.fs-academy dl{display:grid;gap:6px;margin:0}
+.fs-academy dt{font-weight:600;color:#a8bce0}
+.fs-academy dd{margin:0 0 8px}
+.fs-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px}
+.fs-modes button{border:1px solid #64748b;color:#dbeafe;background:#101c30;border-radius:9px;padding:8px}
+.fs-modes button[aria-pressed=true]{background:#223863;border-color:#a5b4fc;color:white;font-weight:700}
+.fs-navigation{display:flex;gap:8px;flex-wrap:wrap}
+.fs-navigation button{flex:1 1 130px}
+.fs-lesson-title{display:grid;gap:7px}
+.fs-academy .fs-caption{font-size:13px;color:#b8c6df}
+.fs-academy .fs-reading-actions{display:flex;gap:8px;flex-wrap:wrap}
+.fs-academy .fs-reading-actions button{flex:1 1 130px}
+.fs-academy .fs-status{padding:10px 12px;border:1px solid #425775;border-radius:8px}
+@container (min-width: 900px){.fs-workspace{grid-template-columns:minmax(235px,300px) minmax(0,1fr)}.fs-sidebar{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;padding:3px}}
+@container (max-width: 480px){.fs-academy .ac-controls>button{flex:1 1 42%}.fs-academy .dsde-card{border-radius:9px}.fs-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.fs-academy *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.bc-segmented[aria-label="Frontier and operations mode"]{display:flex;flex-wrap:wrap;max-width:100%;gap:6px}
+.bc-segmented[aria-label="Frontier and operations mode"] button{white-space:normal;min-height:44px;flex:1 1 120px}
+.bc-segmented[aria-label="Frontier and operations mode"] button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
