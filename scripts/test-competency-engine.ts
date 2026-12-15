@@ -24,3 +24,12 @@ assert.equal(units.length,2)
 assert.equal(summarizeUnits(units).counts.checkpointPassed,1)
 assert.equal(summarizeUnits(units).counts.selfIndependent,0)
 console.log('106 canonical prerequisite nodes, cycle and unknown-ID negative controls, recovery routing, evidence and review intervals verified')
+
+import {parseReaderBlocks} from '../src/data/readerBlocks'
+const sample='# Heading\n\nA paragraph.\n- One\n- Two\n```python\n# not a heading\nprint(1)\n```\n$$\nx^2\n$$\n<script>alert(1)</script>'
+const blocks=parseReaderBlocks(sample)
+assert.deepEqual(blocks.map(b=>b.kind),['heading','text','list','code','math','text'])
+assert.equal(blocks[3].text,'# not a heading\nprint(1)')
+assert.equal(blocks[5].text,'<script>alert(1)</script>')
+assert.equal(parseReaderBlocks('```py\nunfinished')[0].kind,'text')
+console.log('Safe reader headings, lists, fenced code, formula and inert HTML fixtures verified')
