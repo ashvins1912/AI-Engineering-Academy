@@ -11016,5 +11016,1026 @@
       ]
     ],
     "limits": "Game environments vary in observability and reward structure; benchmark independently."
+  },
+  {
+    "id": "source-10-02",
+    "targets": [
+      "fs:10-02",
+      "fs:19-30"
+    ],
+    "scenario": "A kirana clerk learns reusable item-name fragments rather than giving every spelling a separate code.",
+    "mapping": [
+      [
+        "Corpus",
+        "Sample text"
+      ],
+      [
+        "Merge rule",
+        "Frequent adjacent pieces"
+      ],
+      [
+        "Vocabulary",
+        "Piece-to-ID mapping"
+      ]
+    ],
+    "steps": [
+      "Initialize symbols.",
+      "Count and merge adjacent pairs according to BPE.",
+      "Encode and decode with saved rules."
+    ],
+    "need": "Whole-word vocabulary may fail on new spellings.",
+    "useCase": "Build a tiny BPE tokenizer.",
+    "practice": "Count pairs in a toy corpus and perform one merge.",
+    "failures": [
+      [
+        "Pair tie",
+        "Use deterministic tie policy"
+      ],
+      [
+        "Rules differ at serving",
+        "Reuse exact tokenizer artifacts"
+      ]
+    ],
+    "questions": [
+      [
+        "Does BPE always split into words?",
+        "No."
+      ],
+      [
+        "Can Unicode be silently discarded?",
+        "No."
+      ]
+    ],
+    "limits": "BPE, WordPiece and unigram tokenizers differ."
+  },
+  {
+    "id": "source-10-03",
+    "targets": [
+      "fs:10-03",
+      "fs:19-31",
+      "fs:19-42",
+      "fs:19-43"
+    ],
+    "scenario": "A college library prepares approved training books and keeps evaluation books separate.",
+    "mapping": [
+      [
+        "Corpus",
+        "Versioned text"
+      ],
+      [
+        "Deduplication",
+        "Remove redundant examples"
+      ],
+      [
+        "Split",
+        "Separate evaluation data"
+      ]
+    ],
+    "steps": [
+      "Collect authorized data.",
+      "Clean, deduplicate and split.",
+      "Tokenize and form batches."
+    ],
+    "need": "Leaked test text makes evaluation misleading.",
+    "useCase": "Build synthetic pretraining data.",
+    "practice": "Split notices before constructing overlapping windows.",
+    "failures": [
+      [
+        "Duplicates cross splits",
+        "Group or deduplicate first"
+      ],
+      [
+        "Missing provenance",
+        "Quarantine unsupported records"
+      ]
+    ],
+    "questions": [
+      [
+        "May overlapping windows cross split boundaries?",
+        "Avoid it."
+      ],
+      [
+        "Does bigger corpus guarantee quality?",
+        "No."
+      ]
+    ],
+    "limits": "Data rights and exact packing rules require separate review."
+  },
+  {
+    "id": "source-10-04",
+    "targets": [
+      "fs:10-04",
+      "fs:19-36"
+    ],
+    "scenario": "A campus lab trains a small notice-completion model before attempting a larger corpus.",
+    "mapping": [
+      [
+        "Batch",
+        "Inputs and shifted targets"
+      ],
+      [
+        "Transformer",
+        "Next-token model"
+      ],
+      [
+        "Optimizer",
+        "Update parameters"
+      ],
+      [
+        "Checkpoint",
+        "Saved state"
+      ]
+    ],
+    "steps": [
+      "Configure dimensions.",
+      "Train causal next-token loss.",
+      "Measure held-out loss and record state."
+    ],
+    "need": "Downloading a model does not teach how it trains.",
+    "useCase": "Train a tiny GPT-style fixture.",
+    "practice": "Compare train and validation loss.",
+    "failures": [
+      [
+        "Memory exhausted",
+        "Profile and reduce workload"
+      ],
+      [
+        "Future leakage",
+        "Verify causal masking"
+      ]
+    ],
+    "questions": [
+      [
+        "Does low train loss prove generalization?",
+        "No."
+      ],
+      [
+        "Is a tiny fixture training 124M parameters?",
+        "No."
+      ]
+    ],
+    "limits": "The original recipe remains authoritative; fixture is deliberately smaller."
+  },
+  {
+    "id": "source-10-05",
+    "targets": [
+      "fs:10-05",
+      "fs:19-48",
+      "fs:19-77"
+    ],
+    "scenario": "A campus lab distributes model calculations among workers and partitions large storage responsibilities.",
+    "mapping": [
+      [
+        "Data parallelism",
+        "Replicas on distinct batches"
+      ],
+      [
+        "Synchronization",
+        "Combine gradients"
+      ],
+      [
+        "Sharding",
+        "Partition training state"
+      ]
+    ],
+    "steps": [
+      "Choose a strategy.",
+      "Distribute forward and backward work.",
+      "Synchronize and compare against single-worker reference."
+    ],
+    "need": "One device may lack sufficient capacity.",
+    "useCase": "Design a disposable distributed-training fixture.",
+    "practice": "Compare one-step gradients of two workers with a combined batch.",
+    "failures": [
+      [
+        "Wrong gradient scale",
+        "Normalize consistently"
+      ],
+      [
+        "Collectives stall",
+        "Check ordering and timeouts"
+      ]
+    ],
+    "questions": [
+      [
+        "Does DDP alone shard parameters?",
+        "No."
+      ],
+      [
+        "Does sharding eliminate communication?",
+        "No."
+      ]
+    ],
+    "limits": "FSDP and DeepSpeed strategies differ."
+  },
+  {
+    "id": "source-10-06",
+    "targets": [
+      "fs:10-06",
+      "fs:19-39"
+    ],
+    "scenario": "A tutor shows a model reviewed examples of questions and helpful answers.",
+    "mapping": [
+      [
+        "Instruction",
+        "Task input"
+      ],
+      [
+        "Response",
+        "Reviewed target"
+      ],
+      [
+        "SFT loss",
+        "Supervised token objective"
+      ]
+    ],
+    "steps": [
+      "Curate examples.",
+      "Format and tokenize.",
+      "Optimize supervised loss and test held-out tasks."
+    ],
+    "need": "Pretraining alone may not yield consistent instruction following.",
+    "useCase": "Adapt a toy notice assistant.",
+    "practice": "Compare before and after on unseen examples.",
+    "failures": [
+      [
+        "Wrong label mask",
+        "Verify formatting and masking"
+      ],
+      [
+        "Memorization",
+        "Use holdout"
+      ]
+    ],
+    "questions": [
+      [
+        "Does SFT require reward model?",
+        "No."
+      ],
+      [
+        "Does SFT guarantee safety?",
+        "No."
+      ]
+    ],
+    "limits": "Loss masking and templates vary."
+  },
+  {
+    "id": "source-10-08",
+    "targets": [
+      "fs:10-08",
+      "fs:18-03",
+      "fs:19-40"
+    ],
+    "scenario": "A teacher compares two candidate answers and marks one preferred without assigning a numeric reward.",
+    "mapping": [
+      [
+        "Chosen",
+        "Preferred response"
+      ],
+      [
+        "Rejected",
+        "Less preferred response"
+      ],
+      [
+        "Reference",
+        "Baseline policy"
+      ]
+    ],
+    "steps": [
+      "Prepare reviewed pairs.",
+      "Compute policy and reference log probabilities.",
+      "Optimize preference objective and evaluate."
+    ],
+    "need": "One demonstration may not express relative preferences.",
+    "useCase": "Study a toy preference dataset.",
+    "practice": "Compare supported and invented deadlines.",
+    "failures": [
+      [
+        "Ambiguous pair",
+        "Review labels"
+      ],
+      [
+        "Facts degrade",
+        "Use independent factual tests"
+      ]
+    ],
+    "questions": [
+      [
+        "Does standard DPO need PPO rollouts?",
+        "No."
+      ],
+      [
+        "Does preferred mean true?",
+        "No."
+      ]
+    ],
+    "limits": "DPO variants differ; retain source loss conventions."
+  },
+  {
+    "id": "source-10-09",
+    "targets": [
+      "fs:10-09"
+    ],
+    "scenario": "A college committee gives a notice assistant written principles and reviews revisions.",
+    "mapping": [
+      [
+        "Constitution",
+        "Principles"
+      ],
+      [
+        "Critique",
+        "Identify conflicts"
+      ],
+      [
+        "Revision",
+        "Proposed correction"
+      ]
+    ],
+    "steps": [
+      "Define principles.",
+      "Critique and revise answers.",
+      "Evaluate independently and enforce external policy."
+    ],
+    "need": "Surface preferences can miss explicit constraints.",
+    "useCase": "Build a synthetic critique loop.",
+    "practice": "Revise an unsupported deadline to acknowledge uncertainty.",
+    "failures": [
+      [
+        "Conflicting principles",
+        "Define precedence"
+      ],
+      [
+        "Self-critique misses error",
+        "Use independent checks"
+      ]
+    ],
+    "questions": [
+      [
+        "Does critique prove correctness?",
+        "No."
+      ],
+      [
+        "Can principles replace access control?",
+        "No."
+      ]
+    ],
+    "limits": "Constitutional training and self-improvement variants differ."
+  },
+  {
+    "id": "source-10-10",
+    "targets": [
+      "fs:10-10"
+    ],
+    "scenario": "A college tests a new language model on a frozen reviewed question sheet.",
+    "mapping": [
+      [
+        "Benchmark",
+        "Versioned tasks"
+      ],
+      [
+        "Metric",
+        "Measured outcome"
+      ],
+      [
+        "Holdout",
+        "Unseen examples"
+      ]
+    ],
+    "steps": [
+      "Select representative tasks.",
+      "Run exact candidate and settings.",
+      "Inspect metrics and failure slices."
+    ],
+    "need": "A few impressive outputs cannot establish capability.",
+    "useCase": "Evaluate a tiny model.",
+    "practice": "Compare held-out token loss and task success.",
+    "failures": [
+      [
+        "Contamination",
+        "Investigate overlap"
+      ],
+      [
+        "Metric misses failures",
+        "Add appropriate tests"
+      ]
+    ],
+    "questions": [
+      [
+        "Does low perplexity imply helpfulness?",
+        "No."
+      ],
+      [
+        "Should candidate settings differ silently?",
+        "No."
+      ]
+    ],
+    "limits": "Benchmark protocols matter."
+  },
+  {
+    "id": "source-10-11",
+    "targets": [
+      "fs:10-11",
+      "fs:17-09"
+    ],
+    "scenario": "A kirana spreadsheet stores approximate values with fewer digits to reduce storage.",
+    "mapping": [
+      [
+        "Quantized weight",
+        "Lower-bit representation"
+      ],
+      [
+        "Scale",
+        "Map codes to values"
+      ],
+      [
+        "Calibration",
+        "Choose ranges"
+      ]
+    ],
+    "steps": [
+      "Select method and dtype.",
+      "Quantize using supported recipe.",
+      "Measure memory, latency and accuracy."
+    ],
+    "need": "Full precision may exceed memory.",
+    "useCase": "Design a toy weight quantizer.",
+    "practice": "Quantize and reconstruct a list of synthetic weights.",
+    "failures": [
+      [
+        "Outliers dominate",
+        "Use suitable calibration or grouping"
+      ],
+      [
+        "Unsupported kernel",
+        "Benchmark actual hardware"
+      ]
+    ],
+    "questions": [
+      [
+        "Does 4-bit storage mean all operations are 4-bit?",
+        "No."
+      ],
+      [
+        "Can quantization affect quality?",
+        "Yes."
+      ]
+    ],
+    "limits": "GPTQ, AWQ and GGUF have distinct roles; use compatible implementations."
+  },
+  {
+    "id": "source-10-12",
+    "targets": [
+      "fs:10-12"
+    ],
+    "scenario": "A chai counter reuses prepared ingredients and schedules orders within capacity.",
+    "mapping": [
+      [
+        "KV cache",
+        "Retained attention state"
+      ],
+      [
+        "Batching",
+        "Scheduled work"
+      ],
+      [
+        "Quantization",
+        "Reduced precision"
+      ]
+    ],
+    "steps": [
+      "Separate prefill and decode.",
+      "Reuse compatible state.",
+      "Measure memory and latency under load."
+    ],
+    "need": "Repeated computation wastes resources.",
+    "useCase": "Compare toy serving workloads.",
+    "practice": "Vary prompt length and concurrency.",
+    "failures": [
+      [
+        "Cache exhaustion",
+        "Limit admission or context"
+      ],
+      [
+        "Queue delay",
+        "Tune scheduling"
+      ]
+    ],
+    "questions": [
+      [
+        "Does cache eliminate all attention work?",
+        "No."
+      ],
+      [
+        "Does larger batch always improve latency?",
+        "No."
+      ]
+    ],
+    "limits": "Measure actual architecture, kernel and hardware."
+  },
+  {
+    "id": "source-10-13",
+    "targets": [
+      "fs:10-13",
+      "fs:19-07"
+    ],
+    "scenario": "A college lab combines text preparation, training, adaptation, testing and serving.",
+    "mapping": [
+      [
+        "Data pipeline",
+        "Prepare text"
+      ],
+      [
+        "Training",
+        "Fit parameters"
+      ],
+      [
+        "Serving",
+        "Versioned inference"
+      ],
+      [
+        "Evaluation",
+        "Independent checks"
+      ]
+    ],
+    "steps": [
+      "Version corpus and tokenizer.",
+      "Train or adapt compatible model.",
+      "Evaluate and package exact artifact."
+    ],
+    "need": "Working individual scripts may not form a reproducible pipeline.",
+    "useCase": "Build a miniature language-model pipeline.",
+    "practice": "Trace one input from corpus to held-out prediction.",
+    "failures": [
+      [
+        "Tokenizer mismatch",
+        "Bind compatibility"
+      ],
+      [
+        "Checkpoint incomplete",
+        "Save required state"
+      ]
+    ],
+    "questions": [
+      [
+        "Does weights file reproduce training alone?",
+        "No."
+      ],
+      [
+        "Is one successful query enough?",
+        "No."
+      ]
+    ],
+    "limits": "A local fixture does not certify large-scale serving."
+  },
+  {
+    "id": "source-10-14",
+    "targets": [
+      "fs:10-14"
+    ],
+    "scenario": "A student compares building floor plans rather than only names or exteriors.",
+    "mapping": [
+      [
+        "Config",
+        "Architecture specification"
+      ],
+      [
+        "Block",
+        "Repeated operation"
+      ],
+      [
+        "Tensor shape",
+        "Parameter layout"
+      ]
+    ],
+    "steps": [
+      "Read exact published configuration.",
+      "Trace tensor dimensions and operations.",
+      "Compare resources using stated assumptions."
+    ],
+    "need": "Model names hide architectural differences.",
+    "useCase": "Compare two toy open-model configs.",
+    "practice": "Calculate shape changes when hidden width changes.",
+    "failures": [
+      [
+        "Assume identical attention",
+        "Inspect config"
+      ],
+      [
+        "Incompatible weights",
+        "Check revision and tokenizer"
+      ]
+    ],
+    "questions": [
+      [
+        "Do equal parameter counts imply equal latency?",
+        "No."
+      ],
+      [
+        "Are all open-weight licenses identical?",
+        "No."
+      ]
+    ],
+    "limits": "Use exact published revisions for model-specific claims."
+  },
+  {
+    "id": "source-10-16",
+    "targets": [
+      "fs:10-16"
+    ],
+    "scenario": "A librarian compares two relevance maps to contrast useful and distracting context.",
+    "mapping": [
+      [
+        "Attention map",
+        "Normalized interactions"
+      ],
+      [
+        "Differential combination",
+        "Specified contrast operation"
+      ],
+      [
+        "Output",
+        "Weighted value representation"
+      ]
+    ],
+    "steps": [
+      "Construct required attention components.",
+      "Combine with specified coefficients.",
+      "Compare outputs and stability."
+    ],
+    "need": "Attention may assign weight to irrelevant positions.",
+    "useCase": "Study two toy normalized maps.",
+    "practice": "Compare their contrast with the source equation.",
+    "failures": [
+      [
+        "Arbitrary subtraction",
+        "Use documented formulation"
+      ],
+      [
+        "Assume output nonnegative",
+        "Check math"
+      ]
+    ],
+    "questions": [
+      [
+        "Is differential attention just top-k sparsity?",
+        "No."
+      ],
+      [
+        "Can arbitrary subtraction be called the published architecture?",
+        "No."
+      ]
+    ],
+    "limits": "Use the pinned Differential Attention V2 derivation."
+  },
+  {
+    "id": "source-10-17",
+    "targets": [
+      "fs:10-17"
+    ],
+    "scenario": "A reader consults selected sections rather than comparing every line with every other line.",
+    "mapping": [
+      [
+        "Sparse selection",
+        "Eligible interactions"
+      ],
+      [
+        "Local context",
+        "Nearby positions"
+      ],
+      [
+        "Compressed context",
+        "Condensed representation"
+      ]
+    ],
+    "steps": [
+      "Apply defined sparse components.",
+      "Use supported computation kernels.",
+      "Measure quality and memory."
+    ],
+    "need": "Dense attention scores scale quadratically with length.",
+    "useCase": "Study selected-block attention.",
+    "practice": "Compare interactions and missing distant evidence.",
+    "failures": [
+      [
+        "Missing important token",
+        "Evaluate long-context cases"
+      ],
+      [
+        "Dense fallback",
+        "Inspect actual allocations"
+      ]
+    ],
+    "questions": [
+      [
+        "Does sparse attention guarantee speed?",
+        "No."
+      ],
+      [
+        "Is all sparse attention NSA?",
+        "No."
+      ]
+    ],
+    "limits": "Native Sparse Attention has specific compression, selection and local mechanisms."
+  },
+  {
+    "id": "source-10-18",
+    "targets": [
+      "fs:10-18"
+    ],
+    "scenario": "A notice assistant learns to anticipate more than one upcoming token position.",
+    "mapping": [
+      [
+        "Prediction module",
+        "Future-offset output"
+      ],
+      [
+        "Target",
+        "Shifted label"
+      ],
+      [
+        "Auxiliary loss",
+        "Additional objective"
+      ]
+    ],
+    "steps": [
+      "Construct valid shifted targets.",
+      "Train specified multi-token objective.",
+      "Evaluate generation and supported acceleration."
+    ],
+    "need": "Extra prediction signals may help learning or drafting.",
+    "useCase": "Study a toy token sequence.",
+    "practice": "Make labels at offsets one and two.",
+    "failures": [
+      [
+        "End positions invalid",
+        "Mask unavailable labels"
+      ],
+      [
+        "Draft assumed exact",
+        "Verify with target procedure"
+      ]
+    ],
+    "questions": [
+      [
+        "Does MTP guarantee exact multi-token decoding?",
+        "No."
+      ],
+      [
+        "Is auxiliary loss ordinary next-token loss?",
+        "Not necessarily."
+      ]
+    ],
+    "limits": "Architectures and inference use differ."
+  },
+  {
+    "id": "source-10-19",
+    "targets": [
+      "fs:10-19",
+      "fs:19-79"
+    ],
+    "scenario": "Two catering teams overlap preparation and serving to reduce idle gaps.",
+    "mapping": [
+      [
+        "Stage",
+        "Model partition"
+      ],
+      [
+        "Microbatch",
+        "Unit of scheduled work"
+      ],
+      [
+        "Bubble",
+        "Idle interval"
+      ]
+    ],
+    "steps": [
+      "Partition computation.",
+      "Schedule microbatches with dependencies.",
+      "Measure idle time, communication and memory."
+    ],
+    "need": "Pipeline stages may wait on each other.",
+    "useCase": "Simulate a two-stage schedule.",
+    "practice": "Compare serial and overlapping work.",
+    "failures": [
+      [
+        "Dependency violated",
+        "Check schedule"
+      ],
+      [
+        "Extra retained activations",
+        "Measure peak memory"
+      ]
+    ],
+    "questions": [
+      [
+        "Does overlap eliminate every bubble?",
+        "No."
+      ],
+      [
+        "Does lower idle time guarantee lower memory?",
+        "No."
+      ]
+    ],
+    "limits": "DualPipe has a specific bidirectional schedule; toy fixture is only intuition."
+  },
+  {
+    "id": "source-10-20",
+    "targets": [
+      "fs:10-20"
+    ],
+    "scenario": "A campus service centre coordinates shared facilities and specialist counters.",
+    "mapping": [
+      [
+        "Experts",
+        "Selected subnetworks"
+      ],
+      [
+        "Router",
+        "Expert selection"
+      ],
+      [
+        "Attention state",
+        "Context computation"
+      ]
+    ],
+    "steps": [
+      "Read model configuration.",
+      "Trace routing and attention.",
+      "Compare active computation and storage."
+    ],
+    "need": "Total parameters alone do not determine per-token work.",
+    "useCase": "Study sparse-expert architecture.",
+    "practice": "Route four synthetic tokens to experts.",
+    "failures": [
+      [
+        "Load imbalance",
+        "Inspect routing and capacity"
+      ],
+      [
+        "Active and total counts confused",
+        "Report separately"
+      ]
+    ],
+    "questions": [
+      [
+        "Does sparse activation permanently store only active experts?",
+        "No."
+      ],
+      [
+        "Does toy speed establish V3 throughput?",
+        "No."
+      ]
+    ],
+    "limits": "Use pinned DeepSeek-V3 architecture documentation for details."
+  },
+  {
+    "id": "source-10-21",
+    "targets": [
+      "fs:10-21"
+    ],
+    "scenario": "A helpdesk maintains a running summary and occasionally consults detailed records.",
+    "mapping": [
+      [
+        "State-space layer",
+        "Recurrent state update"
+      ],
+      [
+        "Attention layer",
+        "Token interaction"
+      ],
+      [
+        "Hybrid stack",
+        "Combined blocks"
+      ]
+    ],
+    "steps": [
+      "Trace state update.",
+      "Apply attention in designated layers.",
+      "Measure sequence-length trade-offs."
+    ],
+    "need": "Sequence mechanisms have different context and memory costs.",
+    "useCase": "Compare toy recurrent and attention models.",
+    "practice": "Test a distant fact in a sequence.",
+    "failures": [
+      [
+        "State loses detail",
+        "Evaluate long dependencies"
+      ],
+      [
+        "Blocks assumed identical",
+        "Inspect config"
+      ]
+    ],
+    "questions": [
+      [
+        "Must a state-space layer store full KV cache?",
+        "No."
+      ],
+      [
+        "Is hybrid stack only attention?",
+        "No."
+      ]
+    ],
+    "limits": "Jamba configurations differ; consult original model."
+  },
+  {
+    "id": "source-10-22",
+    "targets": [
+      "fs:10-22"
+    ],
+    "scenario": "Independent helpdesk requests progress concurrently rather than waiting on each other.",
+    "mapping": [
+      [
+        "Concurrent request",
+        "Independent work"
+      ],
+      [
+        "Shared state",
+        "Contended resource"
+      ],
+      [
+        "Synchronization",
+        "Consistency rules"
+      ]
+    ],
+    "steps": [
+      "Identify independent work and mutable state.",
+      "Schedule within capacity.",
+      "Test races and latency."
+    ],
+    "need": "Sequential waiting may waste capacity; races corrupt state.",
+    "useCase": "Simulate concurrent requests.",
+    "practice": "Compare serialized and bounded concurrent completion.",
+    "failures": [
+      [
+        "Shared state race",
+        "Isolate or synchronize"
+      ],
+      [
+        "Unbounded work",
+        "Apply backpressure"
+      ]
+    ],
+    "questions": [
+      [
+        "Does async always imply parallel computation?",
+        "No."
+      ],
+      [
+        "Is lock-free access always correct?",
+        "No."
+      ]
+    ],
+    "limits": "Hogwild-style methods rely on specific assumptions; not a generic safe concurrency rule."
+  },
+  {
+    "id": "source-10-34",
+    "targets": [
+      "fs:10-34"
+    ],
+    "scenario": "A calculation team discards some intermediate worksheets and recomputes them when checking derivatives.",
+    "mapping": [
+      [
+        "Activation",
+        "Intermediate value"
+      ],
+      [
+        "Checkpoint",
+        "Retained activation"
+      ],
+      [
+        "Recomputation",
+        "Repeat forward operations"
+      ]
+    ],
+    "steps": [
+      "Select boundaries.",
+      "Retain only chosen activations.",
+      "Recompute during backward and verify gradients."
+    ],
+    "need": "Storing every activation can exhaust memory.",
+    "useCase": "Compare small-network memory with and without checkpointing.",
+    "practice": "Record peak memory and recomputation count.",
+    "failures": [
+      [
+        "Randomness changes",
+        "Preserve required RNG state"
+      ],
+      [
+        "Stateful recomputation differs",
+        "Use compatible functions"
+      ]
+    ],
+    "questions": [
+      [
+        "Does activation checkpointing directly reduce parameter memory?",
+        "Not necessarily."
+      ],
+      [
+        "Does it add compute?",
+        "Typically yes."
+      ]
+    ],
+    "limits": "Activation checkpointing differs from saving a model to disk."
   }
 ]
