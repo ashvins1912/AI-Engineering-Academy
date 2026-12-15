@@ -4,6 +4,7 @@ import guides from '../data/fromScratchPhaseGuide.json'
 import FromScratchPhaseLab from './FromScratchPhaseLab'
 import FromScratchStudyReader from './FromScratchStudyReader'
 import FromScratchCoverage from './FromScratchCoverage'
+import FromScratchEvidenceNotebook from './FromScratchEvidenceNotebook'
 import './FromScratchAcademy.css'
 
 const source = 'https://github.com/' + catalog.source
@@ -99,7 +100,7 @@ export default function FromScratchAcademy() {
       <h4>Phase practice</h4><p>{guide.practice}</p><h4>Expected evidence</h4><p>{guide.evidence}</p></article>
       </div>
       <div className="fs-mode-panel" hidden={mode!=='practice'}><FromScratchPhaseLab key={phase.id} phase={phase.id} /></div>
-      <div className="fs-mode-panel" hidden={mode!=='evidence'}><FromScratchCoverage lessonId={selected.id} /></div>
+      <div className="fs-mode-panel" hidden={mode!=='evidence'}><FromScratchCoverage lessonId={selected.id} /><FromScratchEvidenceNotebook key={selected.id} lessonId={selected.id} title={selected.title}/></div>
       <div className="fs-mode-panel" hidden={mode!=='study'}>
       <article className="dsde-card"><h3>{selected.id} · {selected.title}</h3><p>Source track: {selected.kind} · Languages: {selected.languages}</p>
         <p><a href={source+'/tree/'+catalog.commit+'/'+selected.path} target="_blank" rel="noreferrer">Open pinned lesson folder (documentation, code, tests and other available artifacts)</a></p>
