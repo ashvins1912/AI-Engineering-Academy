@@ -1,3 +1,4 @@
+import KnowledgeTransfer from './KnowledgeTransfer'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -513,6 +514,7 @@ export default function MLRoadmap2026Studio({ onLaunchVirtualLab }: Props) {
                   </div>
                 </div>
 
+                <KnowledgeTransfer key={'ml-roadmap:'+activeTopic.id} lessonId={'ml-roadmap:'+activeTopic.id} title={activeTopic.title} studio={{overview:activeTopic.analogy+' '+activeTopic.explanation,trace:activeTopic.technicalDetail,practice:'Reimplement the selected Python snippet shown in this topic and compare outputs.',risk:activeTopic.productionPitfall,goal:'Apply this topic in the '+track.title+' track and measure its contribution to the end-to-end task.'}}/>
                 <LiveCodeVisualizerPlayground
                   spec={getLivePlaygroundForTopic({
                     id: activeTopic.id,

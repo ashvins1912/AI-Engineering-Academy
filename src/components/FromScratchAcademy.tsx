@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import catalog from '../data/fromScratchCatalog.json'
 import guides from '../data/fromScratchPhaseGuide.json'
 import FromScratchPhaseLab from './FromScratchPhaseLab'
+import FromScratchExitChallenge from './FromScratchExitChallenge'
 import FromScratchStudyReader from './FromScratchStudyReader'
 import FromScratchCoverage from './FromScratchCoverage'
 import FromScratchEvidenceNotebook from './FromScratchEvidenceNotebook'
@@ -100,7 +101,7 @@ export default function FromScratchAcademy() {
       <div className="ac-controls"><button type="button" className="bc-btn-secondary" disabled={step===0} onClick={()=>{setPlaying(false);setStep(s=>s-1)}}>Previous</button><button type="button" className="bc-btn-primary" onClick={()=>{if(step===flow.length-1){setStep(0);setPlaying(true)}else setPlaying(v=>!v)}}>{playing&&step<flow.length-1?'Pause':step===flow.length-1?'Replay':'Play'}</button><button type="button" className="bc-btn-secondary" disabled={step===flow.length-1} onClick={()=>{setPlaying(false);setStep(s=>s+1)}}>Next</button><button type="button" className="bc-btn-secondary" onClick={()=>{setPlaying(false);setStep(0)}}>Reset</button><label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={2500}>Slow</option><option value={1500}>Normal</option><option value={700}>Fast</option></select></label></div>
       <h4>Phase practice</h4><p>{guide.practice}</p><h4>Expected evidence</h4><p>{guide.evidence}</p></article>
       </div>
-      <div className="fs-mode-panel" hidden={mode!=='practice'}><FromScratchPhaseLab key={phase.id} phase={phase.id} /></div>
+      <div className="fs-mode-panel" hidden={mode!=='practice'}><FromScratchExitChallenge key={'exit-'+phase.id} phase={phase.id}/><FromScratchPhaseLab key={phase.id} phase={phase.id} /></div>
       <div className="fs-mode-panel" hidden={mode!=='evidence'}><FromScratchCoverage lessonId={selected.id} /><FromScratchEvidenceNotebook key={selected.id} lessonId={selected.id} title={selected.title}/></div>
       <div className="fs-mode-panel" hidden={mode!=='study'}>
       <IndianIntuition key={selected.id} lessonId={'fs:'+selected.id}/>

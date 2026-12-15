@@ -1,3 +1,4 @@
+import KnowledgeTransfer from './KnowledgeTransfer'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -263,6 +264,7 @@ export default function VirtualLabWorkspace({
               </div>
             </div>
 
+            <details className="kt-studio-disclosure"><summary>Practice and independent readiness — {lab.title}</summary><KnowledgeTransfer key={'virtual-lab:'+lab.id} lessonId={'virtual-lab:'+lab.id} title={lab.title} studio={{overview:lab.summary,trace:lab.architectGoal,practice:lab.whatToExperiment.join(' • '),risk:'Change one documented environment control or fault setting; compare predicted and observed assertions.',goal:lab.architectGoal,prerequisite:lab.runtimeProfile}}/></details>
             {showDfd && (
               <div className="vlab-dfd-drawer">
                 <MermaidDiagram syntax={lab.mermaidDfd} diagramType="flowchart" nodeLabels={{}} />

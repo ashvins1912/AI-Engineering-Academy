@@ -6,7 +6,8 @@ on:
     branches: [main]
 jobs:
   web:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 supports Ubuntu 24.04; ubuntu-latest moved to 26.04.
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -55,10 +56,17 @@ jobs:
       - run: npm run validate:production-rag
       - run: npm run typecheck
       - run: npm run build
+      - name: Install Chromium test runtime
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify responsive learning flows
+        run: node scripts/test-from-scratch-browser.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: python -m unittest discover -s examples/agentic-coding -v
+      - run: python -m unittest discover -s examples/knowledge-transfer -v
       - run: python -m compileall -q backend/app backend/tests examples/stage-01 examples/stage-02 examples/stage-03 examples/stage-04 examples/stage-05 examples/stage-06 examples/stage-07 examples/stage-08 examples/stage-09 examples/stage-10 examples/stage-11 examples/stage-12 content/examples
       - run: python -m unittest discover -s examples/stage-01 -p 'test_*.py' -v
       - run: python -m unittest discover -s examples/stage-02 -p 'test_*.py' -v
@@ -141,6 +149,14 @@ jobs:
       - name: Assess actual source and verify content hashes
         if: ${{ !cancelled() && (steps.source_import.outcome == 'success' || steps.source_import.outcome == 'failure') }}
         run: python scripts/assess-from-scratch.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build offline learning distribution
+        run: |
+          npm install
+          npm run build
+          python scripts/verify-from-scratch-dist.py
       - name: Preserve source coverage evidence
         if: always()
         uses: actions/upload-artifact@v4

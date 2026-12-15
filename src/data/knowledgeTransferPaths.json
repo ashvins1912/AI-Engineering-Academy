@@ -1,0 +1,66 @@
+[
+  {
+    "track": "foundation",
+    "title": "Foundation — start from zero",
+    "prerequisites": "Basic arithmetic, ability to use a computer; learn Python and Git before attempting ML labs.",
+    "topics": "Environment, Python, vectors, probability, derivatives, data validation",
+    "build": "Validate a college CSV file and calculate a vector similarity score.",
+    "gate": "Explain shapes and errors, write a small function without copying, test malformed inputs."
+  },
+  {
+    "track": "ml",
+    "title": "Applied ML — from data to prediction",
+    "prerequisites": "Python functions, arrays, algebra, train/test separation.",
+    "topics": "Regression, classification, clustering, feature engineering, evaluation",
+    "build": "Train and evaluate a synthetic college ticket classifier.",
+    "gate": "Prevent leakage, compare a baseline, explain precision/recall and reproduce a held-out result."
+  },
+  {
+    "track": "deep",
+    "title": "Deep learning — train and debug",
+    "prerequisites": "Matrix operations, gradients, probability and ML evaluation.",
+    "topics": "Forward pass, backpropagation, optimizers, CNNs, sequence models",
+    "build": "Implement a tiny neural network and train on a fixed dataset.",
+    "gate": "Trace tensor shapes, compare gradients, detect divergence and demonstrate held-out evaluation."
+  },
+  {
+    "track": "models",
+    "title": "Transformers and LLMs — first principles",
+    "prerequisites": "Tensor shapes, softmax, backpropagation and training basics.",
+    "topics": "Tokenization, embeddings, attention, decoder, fine-tuning, inference",
+    "build": "Implement masked attention and a tiny next-token model.",
+    "gate": "Derive a numeric attention result, test future masking and explain KV-cache trade-offs."
+  },
+  {
+    "track": "retrieval",
+    "title": "Knowledge systems — grounded AI",
+    "prerequisites": "Python APIs, vector similarity, evaluation and access-control basics.",
+    "topics": "Ingestion, chunking, hybrid retrieval, reranking, citations, RAG evaluation",
+    "build": "Build an authorized campus policy assistant with citations.",
+    "gate": "Measure recall and abstention, prove tenant isolation, and test missing or conflicting evidence."
+  },
+  {
+    "track": "agents",
+    "title": "Agents and protocols — controlled execution",
+    "prerequisites": "API contracts, error handling, retrieval and basic security.",
+    "topics": "Tool calling, MCP/A2A/ACP, state, planning, delegation, durable execution",
+    "build": "Build a bounded synthetic ticket-assistant workflow with approval gates.",
+    "gate": "Validate tool arguments, replay without duplicate effects, recover from failure and explain protocol boundaries."
+  },
+  {
+    "track": "production",
+    "title": "Production — operate reliably",
+    "prerequisites": "Working service, networking, concurrency, testing, containers.",
+    "topics": "Serving, Kubernetes, observability, CI/CD, security, evaluation, cost",
+    "build": "Package and monitor a model service with staged rollout.",
+    "gate": "Measure latency and quality, test authorization and rollback, and defend a capacity decision."
+  },
+  {
+    "track": "advanced",
+    "title": "Advanced — integrate and defend",
+    "prerequisites": "Independent implementation and failure recovery in prior tracks.",
+    "topics": "Distributed training, enterprise architecture, governance, research, capstones",
+    "build": "Deliver a synthetic enterprise AI vertical slice with evidence dossier.",
+    "gate": "Defend trade-offs, verify exact candidate, explain unresolved risks and independently reproduce the build."
+  }
+]
