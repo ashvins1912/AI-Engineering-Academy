@@ -13104,5 +13104,1163 @@
       ]
     ],
     "limits": "Track IDs are task-local; avoid invasive surveillance and use synthetic examples."
+  },
+  {
+    "id": "source-05-01",
+    "targets": [
+      "fs:05-01"
+    ],
+    "scenario": "A library clerk standardizes differently written catalogue entries before comparing them.",
+    "mapping": [
+      [
+        "Tokenization",
+        "Split text into units"
+      ],
+      [
+        "Stemming",
+        "Heuristic word reduction"
+      ],
+      [
+        "Lemmatization",
+        "Linguistic base form"
+      ]
+    ],
+    "steps": [
+      "Choose normalization for task.",
+      "Split text into units.",
+      "Apply and evaluate the appropriate reduction."
+    ],
+    "need": "Inconsistent text forms can fragment search matches.",
+    "useCase": "Build a toy campus notice search.",
+    "practice": "Compare inflected words before and after normalization.",
+    "failures": [
+      [
+        "Negation lost",
+        "Preserve meaning-critical tokens"
+      ],
+      [
+        "Mixed scripts damaged",
+        "Test Unicode and language-specific rules"
+      ]
+    ],
+    "questions": [
+      [
+        "Are stems always valid words?",
+        "No."
+      ],
+      [
+        "Should normalization always remove punctuation?",
+        "No, task-dependent."
+      ]
+    ],
+    "limits": "Tokenization, stemming and lemmatization are different operations."
+  },
+  {
+    "id": "source-05-02",
+    "targets": [
+      "fs:05-02"
+    ],
+    "scenario": "A college librarian counts words in notices and gives rare informative terms more emphasis.",
+    "mapping": [
+      [
+        "Bag of words",
+        "Term count vector"
+      ],
+      [
+        "TF",
+        "Term frequency"
+      ],
+      [
+        "IDF",
+        "Corpus rarity weight"
+      ]
+    ],
+    "steps": [
+      "Build vocabulary on training corpus.",
+      "Count terms per document.",
+      "Apply chosen TF-IDF formula and compare vectors."
+    ],
+    "need": "Common words can dominate simple counts.",
+    "useCase": "Build a lexical search baseline.",
+    "practice": "Compare 'hostel fee' with a notice containing only common words.",
+    "failures": [
+      [
+        "Unknown term",
+        "Define vocabulary behavior"
+      ],
+      [
+        "Test corpus used for IDF",
+        "Fit on training only"
+      ]
+    ],
+    "questions": [
+      [
+        "Does bag of words preserve word order?",
+        "No."
+      ],
+      [
+        "Is high IDF always high relevance?",
+        "No."
+      ]
+    ],
+    "limits": "TF-IDF formulas and smoothing conventions differ."
+  },
+  {
+    "id": "source-05-03",
+    "targets": [
+      "fs:05-03"
+    ],
+    "scenario": "A librarian infers that 'hostel' and 'accommodation' are related because they occur in similar contexts.",
+    "mapping": [
+      [
+        "Word vector",
+        "Learned numeric representation"
+      ],
+      [
+        "Context window",
+        "Nearby training words"
+      ],
+      [
+        "Prediction objective",
+        "Learn from co-occurrence"
+      ]
+    ],
+    "steps": [
+      "Collect tokenized corpus.",
+      "Create context-target pairs.",
+      "Train chosen Word2Vec objective and inspect neighbors."
+    ],
+    "need": "Exact word matching misses related terms.",
+    "useCase": "Train tiny word embeddings on toy notices.",
+    "practice": "Compare contexts of hostel and accommodation.",
+    "failures": [
+      [
+        "Rare words poorly represented",
+        "Collect more relevant data or use subwords"
+      ],
+      [
+        "Context bias",
+        "Evaluate neighborhoods and task errors"
+      ]
+    ],
+    "questions": [
+      [
+        "Does Word2Vec use hand-defined meanings?",
+        "No."
+      ],
+      [
+        "Does proximity imply synonymy?",
+        "No."
+      ]
+    ],
+    "limits": "CBOW and skip-gram differ; negative sampling is a training technique."
+  },
+  {
+    "id": "source-05-04",
+    "targets": [
+      "fs:05-04"
+    ],
+    "scenario": "A college clerk recognizes unfamiliar compound words from familiar fragments and broader usage patterns.",
+    "mapping": [
+      [
+        "Co-occurrence matrix",
+        "Corpus association counts"
+      ],
+      [
+        "Subword",
+        "Word fragment"
+      ],
+      [
+        "Embedding",
+        "Learned vector"
+      ]
+    ],
+    "steps": [
+      "Collect corpus statistics or subword features as appropriate.",
+      "Train the chosen representation.",
+      "Evaluate rare and unseen words."
+    ],
+    "need": "Whole-word models struggle with rare spellings.",
+    "useCase": "Compare synthetic word and subword representations.",
+    "practice": "Test a new compound word made of known fragments.",
+    "failures": [
+      [
+        "Unseen word",
+        "Use supported subword composition"
+      ],
+      [
+        "Biased corpus",
+        "Inspect downstream errors"
+      ]
+    ],
+    "questions": [
+      [
+        "Does FastText use subword information?",
+        "Yes."
+      ],
+      [
+        "Is GloVe simply Word2Vec with another name?",
+        "No."
+      ]
+    ],
+    "limits": "GloVe, FastText and Word2Vec optimize different formulations."
+  },
+  {
+    "id": "source-05-05",
+    "targets": [
+      "fs:05-05"
+    ],
+    "scenario": "A college feedback desk separates positive, negative and mixed comments.",
+    "mapping": [
+      [
+        "Text input",
+        "Feedback"
+      ],
+      [
+        "Sentiment label",
+        "Reviewed attitude category"
+      ],
+      [
+        "Classifier",
+        "Predict label"
+      ]
+    ],
+    "steps": [
+      "Define labels and annotation policy.",
+      "Train with representative comments.",
+      "Evaluate per class and language."
+    ],
+    "need": "Counting positive words alone can miss negation or sarcasm.",
+    "useCase": "Build a synthetic canteen-feedback classifier.",
+    "practice": "Compare 'good' and 'not good'.",
+    "failures": [
+      [
+        "Sarcasm misread",
+        "Collect relevant labeled cases and flag uncertainty"
+      ],
+      [
+        "Mixed sentiment",
+        "Use appropriate labels or aspect analysis"
+      ]
+    ],
+    "questions": [
+      [
+        "Does positive word guarantee positive sentiment?",
+        "No."
+      ],
+      [
+        "Does overall accuracy show minority sentiment performance?",
+        "No."
+      ]
+    ],
+    "limits": "Sentiment is context-dependent; avoid inferring private mental state from text."
+  },
+  {
+    "id": "source-05-06",
+    "targets": [
+      "fs:05-06"
+    ],
+    "scenario": "A clerk highlights dates, locations and course codes in college notices.",
+    "mapping": [
+      [
+        "Entity span",
+        "Text boundaries"
+      ],
+      [
+        "Entity type",
+        "Category"
+      ],
+      [
+        "Sequence tag",
+        "Label per token under scheme"
+      ]
+    ],
+    "steps": [
+      "Tokenize with alignment.",
+      "Predict or annotate entity spans.",
+      "Evaluate exact span and type matches."
+    ],
+    "need": "Search needs structured facts rather than every word equally.",
+    "useCase": "Build a synthetic notice entity extractor.",
+    "practice": "Find date and venue in an event notice.",
+    "failures": [
+      [
+        "Boundary split incorrectly",
+        "Preserve offsets and test span matching"
+      ],
+      [
+        "Unknown type",
+        "Use explicit label schema"
+      ]
+    ],
+    "questions": [
+      [
+        "Is NER identical to entity linking?",
+        "No."
+      ],
+      [
+        "Does identifying a name prove who it refers to?",
+        "No."
+      ]
+    ],
+    "limits": "Tagging schemes and tokenization alignment vary."
+  },
+  {
+    "id": "source-05-07",
+    "targets": [
+      "fs:05-07"
+    ],
+    "scenario": "A student identifies the subject, verb and relationships in a college announcement.",
+    "mapping": [
+      [
+        "POS tag",
+        "Word's grammatical category"
+      ],
+      [
+        "Dependency edge",
+        "Syntactic relation"
+      ],
+      [
+        "Parse",
+        "Structured analysis"
+      ]
+    ],
+    "steps": [
+      "Tokenize sentence.",
+      "Assign tags and syntactic relations.",
+      "Validate against reviewed annotations."
+    ],
+    "need": "Word order and grammar affect meaning beyond individual terms.",
+    "useCase": "Parse synthetic campus notices.",
+    "practice": "Compare 'Priya called Aarav' and reversed subject/object.",
+    "failures": [
+      [
+        "Ambiguous sentence",
+        "Retain uncertainty or alternative parses"
+      ],
+      [
+        "Mixed-language grammar",
+        "Evaluate appropriate language data"
+      ]
+    ],
+    "questions": [
+      [
+        "Does POS alone capture full sentence meaning?",
+        "No."
+      ],
+      [
+        "Is a dependency tree a knowledge graph of world facts?",
+        "No."
+      ]
+    ],
+    "limits": "Tag sets and parsing conventions vary by language and dataset."
+  },
+  {
+    "id": "source-05-08",
+    "targets": [
+      "fs:05-08"
+    ],
+    "scenario": "A notice desk classifies messages into fees, exams and hostel questions.",
+    "mapping": [
+      [
+        "Text sequence",
+        "Ordered tokens"
+      ],
+      [
+        "CNN",
+        "Local phrase features"
+      ],
+      [
+        "RNN",
+        "Sequential state"
+      ],
+      [
+        "Classifier",
+        "Output category"
+      ]
+    ],
+    "steps": [
+      "Tokenize and encode inputs.",
+      "Apply selected sequence architecture.",
+      "Train and evaluate held-out categories."
+    ],
+    "need": "Keyword rules may miss paraphrases and context.",
+    "useCase": "Build a synthetic message classifier.",
+    "practice": "Compare CNN and recurrent baseline on identical splits.",
+    "failures": [
+      [
+        "Padding affects representation",
+        "Mask or handle padding"
+      ],
+      [
+        "Rare topic missed",
+        "Report per-class recall"
+      ]
+    ],
+    "questions": [
+      [
+        "Can CNN capture local phrases?",
+        "Yes."
+      ],
+      [
+        "Does RNN automatically solve every long dependency?",
+        "No."
+      ]
+    ],
+    "limits": "Architecture choice and preprocessing affect results."
+  },
+  {
+    "id": "source-05-09",
+    "targets": [
+      "fs:05-09"
+    ],
+    "scenario": "A translation clerk reads a source notice and writes a target notice of a different length.",
+    "mapping": [
+      [
+        "Encoder",
+        "Represent source"
+      ],
+      [
+        "Decoder",
+        "Generate target"
+      ],
+      [
+        "Attention",
+        "Consult source representations"
+      ]
+    ],
+    "steps": [
+      "Encode source sequence.",
+      "Decode target tokens with appropriate conditioning.",
+      "Evaluate correctness and stop behavior."
+    ],
+    "need": "Input and output need not align one-to-one.",
+    "useCase": "Build a toy sequence transformation.",
+    "practice": "Map three source symbols to a shorter target sequence.",
+    "failures": [
+      [
+        "Decoder repeats",
+        "Use bounded stopping and evaluate decoding"
+      ],
+      [
+        "Source information lost",
+        "Inspect attention and representation"
+      ]
+    ],
+    "questions": [
+      [
+        "Must target length equal source?",
+        "No."
+      ],
+      [
+        "Does attention guarantee correct translation?",
+        "No."
+      ]
+    ],
+    "limits": "Seq2seq can use recurrent or transformer architectures."
+  },
+  {
+    "id": "source-05-10",
+    "targets": [
+      "fs:05-10"
+    ],
+    "scenario": "A translation clerk focuses on the most relevant words in the source notice when producing each target word.",
+    "mapping": [
+      [
+        "Query",
+        "Current decoder or token state"
+      ],
+      [
+        "Key",
+        "Matching descriptor"
+      ],
+      [
+        "Value",
+        "Information combined"
+      ]
+    ],
+    "steps": [
+      "Compute compatibility scores.",
+      "Normalize over valid positions.",
+      "Combine values using weights."
+    ],
+    "need": "A fixed summary may lose details from a long input.",
+    "useCase": "Build a toy two-key attention example.",
+    "practice": "Scores [1,2], values [10,20]; compute weighted output.",
+    "failures": [
+      [
+        "Mask wrong positions",
+        "Apply task-appropriate mask"
+      ],
+      [
+        "Exponent overflow",
+        "Use stable softmax"
+      ]
+    ],
+    "questions": [
+      [
+        "Which key has more weight?",
+        "Second, about .7311."
+      ],
+      [
+        "Weighted output?",
+        "About 17.31."
+      ]
+    ],
+    "limits": "Attention formulations differ; retain the source architecture's scoring function."
+  },
+  {
+    "id": "source-05-11",
+    "targets": [
+      "fs:05-11"
+    ],
+    "scenario": "A college office translates an English announcement into Kannada or Hindi while preserving dates and amounts.",
+    "mapping": [
+      [
+        "Source tokens",
+        "Original text"
+      ],
+      [
+        "Target tokens",
+        "Translation"
+      ],
+      [
+        "Parallel corpus",
+        "Aligned examples"
+      ]
+    ],
+    "steps": [
+      "Prepare aligned authorized examples.",
+      "Train or use compatible translation model.",
+      "Evaluate meaning and named facts."
+    ],
+    "need": "Literal word-by-word mapping can produce wrong grammar or meaning.",
+    "useCase": "Translate synthetic campus notices.",
+    "practice": "Verify dates, names and amounts separately.",
+    "failures": [
+      [
+        "Numbers changed",
+        "Check protected fields"
+      ],
+      [
+        "Low-resource language errors",
+        "Evaluate language-specific slices"
+      ]
+    ],
+    "questions": [
+      [
+        "Does fluent output guarantee faithful translation?",
+        "No."
+      ],
+      [
+        "Must translations use equal token counts?",
+        "No."
+      ]
+    ],
+    "limits": "Automatic translation metrics do not replace reviewed adequacy and factual checks."
+  },
+  {
+    "id": "source-05-12",
+    "targets": [
+      "fs:05-12"
+    ],
+    "scenario": "A college clerk reduces a long circular to the essential deadline, eligibility and action.",
+    "mapping": [
+      [
+        "Source document",
+        "Original notice"
+      ],
+      [
+        "Extractive summary",
+        "Selected source text"
+      ],
+      [
+        "Abstractive summary",
+        "Generated condensed text"
+      ]
+    ],
+    "steps": [
+      "Identify required facts.",
+      "Generate or select concise content.",
+      "Check all claims against source."
+    ],
+    "need": "Students may miss critical details in lengthy notices.",
+    "useCase": "Summarize synthetic hostel policy.",
+    "practice": "Retain exception and effective date.",
+    "failures": [
+      [
+        "Exception omitted",
+        "Use coverage checklist"
+      ],
+      [
+        "Invented amount",
+        "Verify grounding"
+      ]
+    ],
+    "questions": [
+      [
+        "Can an abstractive summary contain new wording?",
+        "Yes."
+      ],
+      [
+        "May it invent facts?",
+        "No."
+      ]
+    ],
+    "limits": "Compression can lose nuance; evaluate coverage and faithfulness separately."
+  },
+  {
+    "id": "source-05-13",
+    "targets": [
+      "fs:05-13"
+    ],
+    "scenario": "A scholarship desk answers a question by finding an exact passage or generating a supported response.",
+    "mapping": [
+      [
+        "Question",
+        "Requested fact"
+      ],
+      [
+        "Context",
+        "Relevant source"
+      ],
+      [
+        "Answer",
+        "Extracted span or generated text"
+      ]
+    ],
+    "steps": [
+      "Find relevant evidence when required.",
+      "Extract or generate answer using supported method.",
+      "Verify and abstain when unsupported."
+    ],
+    "need": "A fluent answer may not be based on any evidence.",
+    "useCase": "Build synthetic notice QA.",
+    "practice": "Ask about a missing deadline and expect abstention.",
+    "failures": [
+      [
+        "Wrong passage",
+        "Evaluate retrieval"
+      ],
+      [
+        "Unsupported answer",
+        "Check evidence and reject"
+      ]
+    ],
+    "questions": [
+      [
+        "Is extractive QA the same as generative QA?",
+        "No."
+      ],
+      [
+        "Should missing evidence lead to a guessed answer?",
+        "No."
+      ]
+    ],
+    "limits": "Closed-book, extractive and retrieval-augmented QA have different assumptions."
+  },
+  {
+    "id": "source-05-15",
+    "targets": [
+      "fs:05-15"
+    ],
+    "scenario": "A college office groups thousands of feedback comments into recurring themes without predefined labels.",
+    "mapping": [
+      [
+        "Document",
+        "Feedback record"
+      ],
+      [
+        "Topic",
+        "Learned word or embedding pattern"
+      ],
+      [
+        "Topic assignment",
+        "Mixture or cluster membership"
+      ]
+    ],
+    "steps": [
+      "Represent documents appropriately.",
+      "Fit topic model or clustering-based pipeline.",
+      "Inspect themes and evaluate coherence."
+    ],
+    "need": "Manual grouping is expensive.",
+    "useCase": "Explore synthetic canteen and transport feedback.",
+    "practice": "Compare discovered groups with reviewed themes.",
+    "failures": [
+      [
+        "Tiny incoherent topics",
+        "Tune representation and model"
+      ],
+      [
+        "Topic label guessed",
+        "Inspect actual examples"
+      ]
+    ],
+    "questions": [
+      [
+        "Are LDA and BERTopic identical?",
+        "No."
+      ],
+      [
+        "Does a topic ID prove a real category?",
+        "No."
+      ]
+    ],
+    "limits": "LDA uses probabilistic mixtures; BERTopic commonly combines embeddings, clustering and topic representation."
+  },
+  {
+    "id": "source-05-17",
+    "targets": [
+      "fs:05-17"
+    ],
+    "scenario": "A college helpdesk starts with a menu of fixed questions, then adds learned responses where appropriate.",
+    "mapping": [
+      [
+        "Rule",
+        "Explicit response condition"
+      ],
+      [
+        "Intent model",
+        "Learned request category"
+      ],
+      [
+        "Dialogue policy",
+        "Choose next action"
+      ]
+    ],
+    "steps": [
+      "Define supported tasks.",
+      "Route inputs using rules or learned model.",
+      "Respond or escalate based on confidence and policy."
+    ],
+    "need": "Fixed rules are brittle for unexpected wording; unconstrained models can invent answers.",
+    "useCase": "Build a synthetic campus chatbot.",
+    "practice": "Compare exact menu input with paraphrased question.",
+    "failures": [
+      [
+        "Unknown intent",
+        "Ask clarification or fallback"
+      ],
+      [
+        "Unsupported claim",
+        "Use approved knowledge and verification"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a rule-based bot necessarily an LLM?",
+        "No."
+      ],
+      [
+        "Does neural generation guarantee correctness?",
+        "No."
+      ]
+    ],
+    "limits": "Hybrid systems can combine deterministic workflows and learned components."
+  },
+  {
+    "id": "source-05-18",
+    "targets": [
+      "fs:05-18"
+    ],
+    "scenario": "A campus assistant receives questions in English, Hindi and mixed-language phrasing.",
+    "mapping": [
+      [
+        "Language representation",
+        "Model input across languages"
+      ],
+      [
+        "Tokenization",
+        "Break text into pieces"
+      ],
+      [
+        "Cross-lingual transfer",
+        "Share learned representations"
+      ]
+    ],
+    "steps": [
+      "Preserve Unicode and language cues.",
+      "Choose compatible multilingual model and preprocessing.",
+      "Evaluate each language and code-mixed slice."
+    ],
+    "need": "Performance in one language may not transfer to another.",
+    "useCase": "Build a toy multilingual FAQ benchmark.",
+    "practice": "Compare equivalent synthetic questions across languages.",
+    "failures": [
+      [
+        "Script normalization destroys meaning",
+        "Use language-aware tests"
+      ],
+      [
+        "Minority language poor quality",
+        "Report per-language metrics and improve data"
+      ]
+    ],
+    "questions": [
+      [
+        "Does multilingual support mean equal quality?",
+        "No."
+      ],
+      [
+        "Is each token one word?",
+        "No."
+      ]
+    ],
+    "limits": "Use native-reviewed evaluation where possible; avoid treating all Indian languages as interchangeable."
+  },
+  {
+    "id": "source-05-19",
+    "targets": [
+      "fs:05-19"
+    ],
+    "scenario": "A kirana clerk assigns codes to reusable text pieces so unfamiliar names can still be represented.",
+    "mapping": [
+      [
+        "Vocabulary",
+        "Known pieces"
+      ],
+      [
+        "Tokenization rule",
+        "Segment text"
+      ],
+      [
+        "IDs",
+        "Numeric sequence"
+      ]
+    ],
+    "steps": [
+      "Train or load the chosen algorithm.",
+      "Encode text with its exact rules.",
+      "Verify round-trip and compatibility."
+    ],
+    "need": "Whole-word vocabulary may not cover new spellings.",
+    "useCase": "Compare toy BPE, WordPiece and unigram tokenization.",
+    "practice": "Inspect token counts for multilingual sample text.",
+    "failures": [
+      [
+        "Incompatible vocabulary",
+        "Version with model"
+      ],
+      [
+        "Unrecognized character",
+        "Use documented fallback"
+      ]
+    ],
+    "questions": [
+      [
+        "Are BPE and WordPiece training criteria identical?",
+        "No."
+      ],
+      [
+        "Can token counts differ by language?",
+        "Yes."
+      ]
+    ],
+    "limits": "SentencePiece is a tokenizer framework supporting different models; consult exact rules."
+  },
+  {
+    "id": "source-05-21",
+    "targets": [
+      "fs:05-21"
+    ],
+    "scenario": "A college clerk decides whether one notice logically supports a student's claim.",
+    "mapping": [
+      [
+        "Premise",
+        "Source statement"
+      ],
+      [
+        "Hypothesis",
+        "Claim"
+      ],
+      [
+        "Label",
+        "Entailment, contradiction or neutral"
+      ]
+    ],
+    "steps": [
+      "Read premise and hypothesis.",
+      "Predict relation under task definition.",
+      "Evaluate with reviewed pairs and inspect evidence."
+    ],
+    "need": "Word overlap can occur even when meanings conflict.",
+    "useCase": "Build synthetic notice entailment examples.",
+    "practice": "Premise says deadline Monday; hypothesis says Tuesday.",
+    "failures": [
+      [
+        "Negation missed",
+        "Include contrastive examples"
+      ],
+      [
+        "Unstated fact inferred",
+        "Label neutral when unsupported"
+      ]
+    ],
+    "questions": [
+      [
+        "Does shared vocabulary imply entailment?",
+        "No."
+      ],
+      [
+        "Is unsupported necessarily contradiction?",
+        "No."
+      ]
+    ],
+    "limits": "NLI labels depend on context and annotation policy; it is not complete factual verification."
+  },
+  {
+    "id": "source-05-22",
+    "targets": [
+      "fs:05-22"
+    ],
+    "scenario": "A campus library represents related questions as nearby numeric vectors.",
+    "mapping": [
+      [
+        "Encoder",
+        "Text-to-vector model"
+      ],
+      [
+        "Similarity",
+        "Chosen comparison metric"
+      ],
+      [
+        "Training pairs",
+        "Examples defining relevant relationships"
+      ]
+    ],
+    "steps": [
+      "Encode text using compatible model and pooling.",
+      "Compare normalized or raw vectors as required.",
+      "Evaluate retrieval using labeled questions."
+    ],
+    "need": "Keyword mismatch may hide related questions.",
+    "useCase": "Build a synthetic semantic search benchmark.",
+    "practice": "Compare hostel fees and accommodation charges against unrelated notice.",
+    "failures": [
+      [
+        "Different encoder version",
+        "Reindex consistently"
+      ],
+      [
+        "Zero vector",
+        "Handle undefined cosine"
+      ]
+    ],
+    "questions": [
+      [
+        "Does similarity guarantee relevance?",
+        "No."
+      ],
+      [
+        "Should incompatible vector spaces be mixed?",
+        "No."
+      ]
+    ],
+    "limits": "Embedding architectures, pooling and contrastive objectives vary."
+  },
+  {
+    "id": "source-05-24",
+    "targets": [
+      "fs:05-24"
+    ],
+    "scenario": "A college notice says 'Priya met Rohan. She collected the form'; a reader identifies who 'she' refers to.",
+    "mapping": [
+      [
+        "Mention",
+        "Referring text span"
+      ],
+      [
+        "Coreference cluster",
+        "Mentions of same entity"
+      ],
+      [
+        "Antecedent",
+        "Earlier reference"
+      ]
+    ],
+    "steps": [
+      "Identify mentions.",
+      "Resolve likely links using context.",
+      "Evaluate against annotated clusters and flag ambiguity."
+    ],
+    "need": "A system may attribute an action to the wrong person.",
+    "useCase": "Build synthetic pronoun-resolution cases.",
+    "practice": "Test two possible antecedents and one clear reference.",
+    "failures": [
+      [
+        "Ambiguous pronoun",
+        "Preserve uncertainty"
+      ],
+      [
+        "Long document context lost",
+        "Evaluate relevant context windows"
+      ]
+    ],
+    "questions": [
+      [
+        "Does closest name always resolve a pronoun?",
+        "No."
+      ],
+      [
+        "Is coreference linking to an external ID?",
+        "Not necessarily."
+      ]
+    ],
+    "limits": "Coreference and entity linking are distinct tasks."
+  },
+  {
+    "id": "source-05-25",
+    "targets": [
+      "fs:05-25"
+    ],
+    "scenario": "Two students named Aarav appear in different department records; the system must choose the correct ID or abstain.",
+    "mapping": [
+      [
+        "Mention",
+        "Text name"
+      ],
+      [
+        "Candidate entity",
+        "Possible record"
+      ],
+      [
+        "Disambiguation",
+        "Match using context"
+      ],
+      [
+        "Entity ID",
+        "Stable reference"
+      ]
+    ],
+    "steps": [
+      "Detect mention.",
+      "Generate eligible candidates.",
+      "Score context and select or abstain."
+    ],
+    "need": "Identical names do not imply identical entities.",
+    "useCase": "Build synthetic campus catalogue linking.",
+    "practice": "Disambiguate two courses with the same title using department.",
+    "failures": [
+      [
+        "Correct entity missing",
+        "Improve candidate generation"
+      ],
+      [
+        "Ambiguous evidence",
+        "Abstain or clarify"
+      ]
+    ],
+    "questions": [
+      [
+        "Does matching name prove identity?",
+        "No."
+      ],
+      [
+        "Should highest score always be accepted?",
+        "No."
+      ]
+    ],
+    "limits": "Use synthetic records; real entity linking requires privacy and access controls."
+  },
+  {
+    "id": "source-05-28",
+    "targets": [
+      "fs:05-28"
+    ],
+    "scenario": "A student searches a long handbook for one hidden rule and then answers questions needing several sections.",
+    "mapping": [
+      [
+        "Context length",
+        "Amount of input"
+      ],
+      [
+        "Needle test",
+        "Retrieve inserted fact"
+      ],
+      [
+        "Multi-evidence task",
+        "Combine separated facts"
+      ]
+    ],
+    "steps": [
+      "Construct controlled long inputs.",
+      "Place required evidence at varied positions.",
+      "Score retrieval and reasoning under consistent budgets."
+    ],
+    "need": "A large context limit does not prove usable recall throughout the input.",
+    "useCase": "Test a toy long-notice assistant.",
+    "practice": "Move the same fact from beginning to middle to end.",
+    "failures": [
+      [
+        "Answer leaked through prompt",
+        "Control fixtures"
+      ],
+      [
+        "Only one position tested",
+        "Vary positions and complexity"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one needle test certify long-context reasoning?",
+        "No."
+      ],
+      [
+        "Does advertised context size imply perfect recall?",
+        "No."
+      ]
+    ],
+    "limits": "NIAH, RULER, LongBench and MRCR use different evaluation tasks; preserve benchmark protocols."
+  },
+  {
+    "id": "source-05-29",
+    "targets": [
+      "fs:05-29"
+    ],
+    "scenario": "A canteen ordering bot remembers that Priya already selected two snacks but has not chosen pickup time.",
+    "mapping": [
+      [
+        "Slot",
+        "Required field"
+      ],
+      [
+        "Dialogue state",
+        "Current collected values"
+      ],
+      [
+        "Policy",
+        "Choose next question or action"
+      ]
+    ],
+    "steps": [
+      "Extract state updates from messages.",
+      "Validate and merge values according to rules.",
+      "Ask for missing fields or proceed with approval."
+    ],
+    "need": "Repeated questions frustrate users and wrong state can produce wrong orders.",
+    "useCase": "Build a synthetic campus ordering dialogue.",
+    "practice": "Change quantity from two to three and verify state.",
+    "failures": [
+      [
+        "Old value overrides correction",
+        "Apply explicit update semantics"
+      ],
+      [
+        "Missing required slot",
+        "Ask before committing"
+      ]
+    ],
+    "questions": [
+      [
+        "Is entire conversation identical to structured state?",
+        "No."
+      ],
+      [
+        "Should conflicting quantity be silently guessed?",
+        "No."
+      ]
+    ],
+    "limits": "Dialogue-state tracking needs defined slots, correction semantics and evaluation."
   }
 ]
