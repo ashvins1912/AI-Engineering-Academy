@@ -47,3 +47,7 @@
 .bc-segmented[aria-label="Frontier and operations mode"]{display:flex;flex-wrap:wrap;max-width:100%;gap:6px}
 .bc-segmented[aria-label="Frontier and operations mode"] button{white-space:normal;min-height:44px;flex:1 1 120px}
 .bc-segmented[aria-label="Frontier and operations mode"] button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+
+.fs-mode-panel[hidden]{display:none!important}
+.fs-mode-panel{min-width:0;max-width:100%}
+.fs-academy summary{cursor:pointer;min-height:44px;padding:8px 0}
