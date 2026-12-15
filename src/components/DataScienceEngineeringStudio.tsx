@@ -1,3 +1,4 @@
+import KnowledgeTransfer from './KnowledgeTransfer'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -284,6 +285,7 @@ export default function DataScienceEngineeringStudio({ onLaunchVirtualLab }: Pro
           </button>
         </div>
 
+        <details className="kt-studio-disclosure"><summary>Practice and independent readiness — {mod.title}</summary><KnowledgeTransfer key={'dsde:'+mod.id} lessonId={'dsde:'+mod.id} title={mod.title} studio={{overview:mod.realWorldAnalogy+' '+mod.plainEnglish,trace:mod.dfdSteps.map(s=>s.title).join(' → '),practice:mod.sandboxChallenge,risk:mod.withoutBestPractice,goal:mod.withBestPractice,prerequisite:mod.prerequisites}}/></details>
         <div className="dsde-step-tabs" role="tablist" aria-label="Chapter study steps">
           {(
             [
