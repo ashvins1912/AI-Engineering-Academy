@@ -20,3 +20,6 @@ assert.equal(simulate(15,1,false).blocked,true)
 assert.equal(simulate(19,3,false).blocked,true)
 assert.equal(simulate(3,12,false).result,'Loss 31.3600')
 console.log(count+' deterministic phase input/fault combinations, 20 expected results and invalid bounds verified')
+
+import './test-knowledge-transfer.ts'
+import './test-from-scratch-learning.ts'
