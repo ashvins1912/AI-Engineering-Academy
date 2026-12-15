@@ -1,7 +1,8 @@
 import {useEffect,useState} from 'react'
 import cards from '../data/indianIntuitionLessons.json'
-import {assessReadiness,dimensions,levelLabels,normalizeReadiness,type Dimension,type Readiness} from '../data/knowledgeTransfer'
+import {assessReadiness,dimensions,levelLabels,normalizeReadiness,recommendedTrack,type Dimension,type Readiness} from '../data/knowledgeTransfer'
 import './KnowledgeTransfer.css'
+import pathways from '../data/knowledgeTransferPaths.json'
 const labels:Record<Dimension,string>={explain:'Explain in plain English',trace:'Trace inputs and outputs',write:'Write independently',debug:'Diagnose and fix',build:'Integrate into a system',interview:'Defend in an interview'}
 const cardIndex=new Map(cards.flatMap(c=>c.targets.map(id=>[id,c] as const)))
 export default function KnowledgeTransfer({lessonId,title}:{lessonId:string;title?:string}){
@@ -13,6 +14,7 @@ export default function KnowledgeTransfer({lessonId,title}:{lessonId:string;titl
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(notes));setSaved('Saved locally')}catch{setSaved('Storage unavailable')}} ,[key,notes])
  if(!card)return null
  const results=assessReadiness(notes)
+ const pathway=pathways.find(p=>p.track===recommendedTrack(lessonId))
  const tasks=[
  {name:'Beginner · Understand',description:card.scenario,task:'Close the explanation and describe the problem and why this mechanism is needed. '+card.need,evidence:'A brief explanation in your own words, without framework terminology.'},
  {name:'Foundation · Trace',description:card.practice,task:'Predict the result before opening the original example. Label inputs, transformations, intermediate state and outputs. '+card.steps.join(' '),evidence:'A hand-worked trace checked against the original lesson or a verified fixture.'},
@@ -25,6 +27,7 @@ export default function KnowledgeTransfer({lessonId,title}:{lessonId:string;titl
  const update=(patch:Partial<typeof entry>)=>setNotes(old=>({...old,[d]:{...entry,...patch}}))
  return <section className="kt-shell" aria-label="Beginner to advanced knowledge transfer">
  <header><h3>Knowledge transfer kit</h3><p>{title||'This lesson'} · Learn → trace → write → debug → build → interview</p><p>These are guided tasks using the selected lesson, not six independently authored labs. Read the original technical content and verify your work.</p></header>
+ {pathway&&<details className="kt-pathways"><summary>Recommended pathway and prerequisite check</summary><p><strong>{pathway.title}</strong></p><p>{pathway.prerequisites}</p><p>Track exit gate: {pathway.gate}</p><p>Check the original lesson for additional prerequisites; this is a phase-level suggestion.</p></details>}
  <nav aria-label="Learning progression" className="kt-steps">{tasks.map((t,i)=><button type="button" key={t.name} aria-pressed={i===step} onClick={()=>setStep(i)}>{i+1}. {t.name}{results.observed[dimensions[i]]>=3?' ✓':''}</button>)}</nav>
  <article className="kt-panel"><h4>{tasks[step].name}</h4><p>{tasks[step].description}</p><p><strong>Do this:</strong> {tasks[step].task}</p><p><strong>Evidence to keep:</strong> {tasks[step].evidence}</p>
  <label>Practice level — {labels[d]}<select value={entry.level} onChange={e=>update({level:Number(e.target.value)})}>{levelLabels.map((l,i)=><option key={l} value={i}>{i} — {l}</option>)}</select></label>
