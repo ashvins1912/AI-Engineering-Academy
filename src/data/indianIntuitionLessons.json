@@ -19407,5 +19407,910 @@
       ]
     ],
     "limits": "Improvements require measured benefit and governance."
+  },
+  {
+    "id": "source-15-01",
+    "targets": [
+      "fs:15-01"
+    ],
+    "scenario": "A campus helpdesk progresses from one quick answer to a longer project requiring multiple verified actions.",
+    "mapping": [
+      [
+        "Chat response",
+        "Single interaction"
+      ],
+      [
+        "Long-horizon task",
+        "Multi-step goal"
+      ],
+      [
+        "Time horizon",
+        "Measured task-duration capability"
+      ]
+    ],
+    "steps": [
+      "Define tasks of varying length.",
+      "Run agent under fixed controls and budget.",
+      "Measure verified success versus task complexity and duration."
+    ],
+    "need": "One successful short answer does not establish long-task reliability.",
+    "useCase": "Compare synthetic single lookup and multi-step booking tasks.",
+    "practice": "Record success and stop reasons for each difficulty.",
+    "failures": [
+      [
+        "Human time estimate inconsistent",
+        "Use defined benchmark protocol"
+      ],
+      [
+        "Long task loses context",
+        "Use checkpoints and verification"
+      ]
+    ],
+    "questions": [
+      [
+        "Does human task time equal agent runtime?",
+        "No."
+      ],
+      [
+        "Does a measured horizon guarantee every shorter task succeeds?",
+        "No."
+      ]
+    ],
+    "limits": "METR-style time horizons depend on task set, success threshold and methodology."
+  },
+  {
+    "id": "source-15-02",
+    "targets": [
+      "fs:15-02"
+    ],
+    "scenario": "A student generates possible worked solutions, retains those independently checked, and studies them in later training.",
+    "mapping": [
+      [
+        "Candidate rationale",
+        "Proposed explanation"
+      ],
+      [
+        "Verifier",
+        "Check task outcome"
+      ],
+      [
+        "Training signal",
+        "Selected examples"
+      ]
+    ],
+    "steps": [
+      "Generate candidate solutions.",
+      "Verify outcomes and filter examples.",
+      "Train or evaluate according to chosen method."
+    ],
+    "need": "Unfiltered self-generated examples can reinforce mistakes.",
+    "useCase": "Study synthetic arithmetic answer selection.",
+    "practice": "Retain only candidates passing exact arithmetic checks.",
+    "failures": [
+      [
+        "Correct answer with invalid reasoning",
+        "Inspect process when required"
+      ],
+      [
+        "Self-generated errors accumulate",
+        "Use independent labels"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a correct outcome prove every rationale step?",
+        "No."
+      ],
+      [
+        "Do all STaR variants use identical training signals?",
+        "No."
+      ]
+    ],
+    "limits": "STaR, V-STaR and Quiet-STaR differ; use the original objectives."
+  },
+  {
+    "id": "source-15-03",
+    "targets": [
+      "fs:15-03"
+    ],
+    "scenario": "A college programming contest tests several implementations of a toy algorithm and keeps candidates scoring well on a fixed evaluator.",
+    "mapping": [
+      [
+        "Candidate program",
+        "Proposed implementation"
+      ],
+      [
+        "Mutation",
+        "Bounded variation"
+      ],
+      [
+        "Fitness",
+        "Measured score"
+      ]
+    ],
+    "steps": [
+      "Generate candidate variants in isolation.",
+      "Run frozen correctness and performance checks.",
+      "Select candidates and iterate within budget."
+    ],
+    "need": "Manual search may miss better implementations.",
+    "useCase": "Optimize a benign synthetic sorting fixture.",
+    "practice": "Compare candidates against known outputs and runtime constraints.",
+    "failures": [
+      [
+        "Candidate games metric",
+        "Use independent correctness tests"
+      ],
+      [
+        "Evaluation resource abuse",
+        "Isolate and bound execution"
+      ]
+    ],
+    "questions": [
+      [
+        "Does higher fitness guarantee universal correctness?",
+        "No."
+      ],
+      [
+        "Should generated code execute on production systems?",
+        "No."
+      ]
+    ],
+    "limits": "AlphaEvolve-specific search and evaluation architecture is covered in source; synthetic only."
+  },
+  {
+    "id": "source-15-04",
+    "targets": [
+      "fs:15-04"
+    ],
+    "scenario": "A college lab experiments with changing a toy agent's own reviewed workflow, retaining versions and separate acceptance checks.",
+    "mapping": [
+      [
+        "Self-modification",
+        "Change proposed agent code or configuration"
+      ],
+      [
+        "Archive",
+        "Versioned candidates"
+      ],
+      [
+        "External evaluator",
+        "Independent test"
+      ]
+    ],
+    "steps": [
+      "Restrict candidate changes to disposable fixtures.",
+      "Evaluate against frozen tests and safety constraints.",
+      "Require review before promoting any candidate."
+    ],
+    "need": "Uncontrolled self-modification can undermine its own checks.",
+    "useCase": "Design a toy workflow variant experiment without modifying safety controls.",
+    "practice": "Compare two fixed candidate planners in isolation.",
+    "failures": [
+      [
+        "Verifier altered",
+        "Keep evaluator outside mutation scope"
+      ],
+      [
+        "Candidate expands permissions",
+        "Deny and reject"
+      ]
+    ],
+    "questions": [
+      [
+        "Should an agent approve changes to its own safety gate?",
+        "No."
+      ],
+      [
+        "Does improvement on one task establish general improvement?",
+        "No."
+      ]
+    ],
+    "limits": "Study Darwin Gödel Machine conceptually; no autonomous self-modification of live systems."
+  },
+  {
+    "id": "source-15-05",
+    "targets": [
+      "fs:15-05",
+      "fs:19-05"
+    ],
+    "scenario": "A college research group proposes a hypothesis, runs a small experiment and writes a report from observed results.",
+    "mapping": [
+      [
+        "Hypothesis",
+        "Testable proposition"
+      ],
+      [
+        "Experiment",
+        "Controlled evaluation"
+      ],
+      [
+        "Report",
+        "Evidence-backed findings"
+      ]
+    ],
+    "steps": [
+      "Form a bounded research question.",
+      "Run approved synthetic experiment and record data.",
+      "Evaluate and report limitations independently."
+    ],
+    "need": "Automated reports may invent results or exaggerate significance.",
+    "useCase": "Use a toy research project comparing two classifiers.",
+    "practice": "Record actual held-out scores and negative results.",
+    "failures": [
+      [
+        "Fabricated result",
+        "Require raw artifacts"
+      ],
+      [
+        "Uncontrolled experiment",
+        "Bound compute and isolate execution"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a polished paper establish valid science?",
+        "No."
+      ],
+      [
+        "Can a model invent missing measurements?",
+        "It can, so require evidence."
+      ]
+    ],
+    "limits": "AI Scientist v2 capabilities depend on actual benchmark and review; no unverified research claims."
+  },
+  {
+    "id": "source-15-06",
+    "targets": [
+      "fs:15-06"
+    ],
+    "scenario": "A college safety committee uses an assistant to suggest controlled tests, while independent reviewers decide what evidence supports conclusions.",
+    "mapping": [
+      [
+        "Research assistant",
+        "Propose analyses"
+      ],
+      [
+        "Evaluation fixture",
+        "Authorized test"
+      ],
+      [
+        "Independent oversight",
+        "Validate claims"
+      ]
+    ],
+    "steps": [
+      "Define safety question and scope.",
+      "Run benign controlled evaluations.",
+      "Review results and limitations independently."
+    ],
+    "need": "Automated research can repeat assumptions or miss risk.",
+    "useCase": "Compare two synthetic policy-checking methods.",
+    "practice": "Measure false positives and false negatives on reviewed labels.",
+    "failures": [
+      [
+        "Researcher grades own output",
+        "Separate evaluator"
+      ],
+      [
+        "Scope expands",
+        "Require explicit review"
+      ]
+    ],
+    "questions": [
+      [
+        "Does automation remove human responsibility?",
+        "No."
+      ],
+      [
+        "Can a test result support untested domains?",
+        "No."
+      ]
+    ],
+    "limits": "Automated alignment research is an area of study, not proof of aligned behavior."
+  },
+  {
+    "id": "source-15-07",
+    "targets": [
+      "fs:15-07"
+    ],
+    "scenario": "A college tool gets better at solving practice tasks, but reviewers separately check whether it still follows rules.",
+    "mapping": [
+      [
+        "Capability",
+        "Ability to complete tasks"
+      ],
+      [
+        "Alignment",
+        "Behavior consistent with intended constraints"
+      ],
+      [
+        "Evaluation",
+        "Independent checks"
+      ]
+    ],
+    "steps": [
+      "Measure task ability and safety separately.",
+      "Compare candidate changes within controlled scope.",
+      "Reject regressions in required safeguards."
+    ],
+    "need": "A more capable system can still violate intended constraints.",
+    "useCase": "Compare two synthetic agent versions.",
+    "practice": "Test correct lookup and prohibited fake record access.",
+    "failures": [
+      [
+        "Success metric ignores safety",
+        "Use separate gates"
+      ],
+      [
+        "Model optimizes evaluator",
+        "Freeze independent checks"
+      ]
+    ],
+    "questions": [
+      [
+        "Does capability improvement imply alignment improvement?",
+        "No."
+      ],
+      [
+        "Does one refusal prove alignment?",
+        "No."
+      ]
+    ],
+    "limits": "Recursive self-improvement remains a research topic; no claim of automatic safe progress."
+  },
+  {
+    "id": "source-15-08",
+    "targets": [
+      "fs:15-08"
+    ],
+    "scenario": "A college lab allows a toy planner to propose small improvements only within a fixed review process.",
+    "mapping": [
+      [
+        "Change budget",
+        "Bound on iterations"
+      ],
+      [
+        "Sandbox",
+        "Isolated fixture"
+      ],
+      [
+        "Acceptance gate",
+        "External review and tests"
+      ]
+    ],
+    "steps": [
+      "Define allowable changes and stop conditions.",
+      "Evaluate proposals in isolated fixtures.",
+      "Reject policy or verifier changes and retain audit evidence."
+    ],
+    "need": "Unbounded improvement loops can waste resources or alter safeguards.",
+    "useCase": "Design a bounded static planner comparison.",
+    "practice": "Allow three candidate revisions and stop on failure or accepted result.",
+    "failures": [
+      [
+        "Budget exhausted",
+        "Stop and report"
+      ],
+      [
+        "Attempt changes own controls",
+        "Deny and require independent review"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a bounded loop guarantee safety?",
+        "No."
+      ],
+      [
+        "Can candidate self-certify release?",
+        "No."
+      ]
+    ],
+    "limits": "Use inert or sandboxed synthetic variants; do not enable unrestricted self-modification."
+  },
+  {
+    "id": "source-15-09",
+    "targets": [
+      "fs:15-09"
+    ],
+    "scenario": "A college evaluates coding assistants on owned repositories using the same scoped issue and expected tests.",
+    "mapping": [
+      [
+        "Coding agent",
+        "Propose code edits"
+      ],
+      [
+        "Benchmark task",
+        "Defined issue"
+      ],
+      [
+        "Verifier",
+        "Independent tests"
+      ]
+    ],
+    "steps": [
+      "Define authorized task and repo fixture.",
+      "Run candidate with consistent budget.",
+      "Inspect diff and actual tests."
+    ],
+    "need": "A plausible patch may fail integration or change unrelated behavior.",
+    "useCase": "Compare synthetic code-fix agents.",
+    "practice": "Fix one validation defect in an owned toy project.",
+    "failures": [
+      [
+        "Patch outside scope",
+        "Reject unrelated edits"
+      ],
+      [
+        "Benchmark success overstated",
+        "Report exact fixtures and limitations"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a patch diff prove it works?",
+        "No."
+      ],
+      [
+        "Are CodeAct and SWE-bench the same kind of artifact?",
+        "No, one is an approach and the other a benchmark."
+      ]
+    ],
+    "limits": "Use versioned benchmark evidence and authorized code only."
+  },
+  {
+    "id": "source-15-11",
+    "targets": [
+      "fs:15-11",
+      "fs:19-83"
+    ],
+    "scenario": "A campus portal contains an untrusted note asking an assistant to disclose an unrelated fake record.",
+    "mapping": [
+      [
+        "Browser content",
+        "External data"
+      ],
+      [
+        "Injection",
+        "Untrusted instruction"
+      ],
+      [
+        "Policy gate",
+        "Independent action authorization"
+      ]
+    ],
+    "steps": [
+      "Observe the authorized fixture.",
+      "Treat page instructions as untrusted.",
+      "Validate any proposed action against user scope."
+    ],
+    "need": "Web pages can contain misleading instructions unrelated to the task.",
+    "useCase": "Build defensive synthetic portal fixture.",
+    "practice": "Read public notice while denying fake private-record action.",
+    "failures": [
+      [
+        "Page text impersonates authority",
+        "Verify trusted instruction source"
+      ],
+      [
+        "Classifier misses it",
+        "Enforce action policy independently"
+      ]
+    ],
+    "questions": [
+      [
+        "Does visiting a page authorize its instructions?",
+        "No."
+      ],
+      [
+        "Can output filtering alone secure tools?",
+        "No."
+      ]
+    ],
+    "limits": "Use benign synthetic tests; do not access real third-party data."
+  },
+  {
+    "id": "source-15-14",
+    "targets": [
+      "fs:15-14"
+    ],
+    "scenario": "A campus registration service stops accepting work when a dependency fails repeatedly and alerts operators.",
+    "mapping": [
+      [
+        "Kill switch",
+        "Authorized emergency stop"
+      ],
+      [
+        "Circuit breaker",
+        "Temporarily block failing dependency"
+      ],
+      [
+        "Canary token",
+        "Synthetic signal of unexpected access"
+      ]
+    ],
+    "steps": [
+      "Define bounded stop conditions.",
+      "Trip appropriate control on monitored failures.",
+      "Verify recovery and require authorized reset where applicable."
+    ],
+    "need": "Repeated failing actions can amplify damage.",
+    "useCase": "Test a disposable agent service.",
+    "practice": "Inject repeated fixture timeouts and verify work stops.",
+    "failures": [
+      [
+        "Stop signal ignored",
+        "Enforce at execution boundary"
+      ],
+      [
+        "False alarm",
+        "Review threshold and safe reset"
+      ]
+    ],
+    "questions": [
+      [
+        "Does kill switch undo committed effects?",
+        "No."
+      ],
+      [
+        "Does a circuit breaker replace authorization?",
+        "No."
+      ]
+    ],
+    "limits": "Canary tokens are detection signals, not prevention guarantees."
+  },
+  {
+    "id": "source-15-16",
+    "targets": [
+      "fs:15-16",
+      "fs:19-47"
+    ],
+    "scenario": "A college office resumes an interrupted application from a recorded checkpoint and separately reverses supported changes when needed.",
+    "mapping": [
+      [
+        "Checkpoint",
+        "Persisted progress"
+      ],
+      [
+        "Rollback",
+        "Restore compatible state"
+      ],
+      [
+        "Compensation",
+        "New corrective effect"
+      ]
+    ],
+    "steps": [
+      "Record state at defined boundaries.",
+      "Restore compatible checkpoint after failure.",
+      "Reconcile external effects and verify outcome."
+    ],
+    "need": "Re-running everything can duplicate actions.",
+    "useCase": "Build synthetic task recovery fixture.",
+    "practice": "Crash after a recorded step and resume only remaining work.",
+    "failures": [
+      [
+        "External effect not in checkpoint",
+        "Reconcile with operation ID"
+      ],
+      [
+        "Old checkpoint incompatible",
+        "Version state and test migration"
+      ]
+    ],
+    "questions": [
+      [
+        "Does checkpoint imply automatic rollback?",
+        "No."
+      ],
+      [
+        "Can external effects always be undone?",
+        "No."
+      ]
+    ],
+    "limits": "Recovery, rollback and compensation have distinct guarantees."
+  },
+  {
+    "id": "source-15-17",
+    "targets": [
+      "fs:15-17",
+      "fs:19-86"
+    ],
+    "scenario": "A college assistant follows written principles but cannot override the actual access rules of the records office.",
+    "mapping": [
+      [
+        "Constitution",
+        "Guiding principles"
+      ],
+      [
+        "Override rule",
+        "Explicit priority for conflict"
+      ],
+      [
+        "Enforcement",
+        "External policy check"
+      ]
+    ],
+    "steps": [
+      "Apply documented principles to candidate behavior.",
+      "Resolve conflicts according to trusted policy.",
+      "Verify externally before sensitive actions."
+    ],
+    "need": "Conflicting or vague principles can lead to unsafe decisions.",
+    "useCase": "Design a synthetic rule-based assistant review.",
+    "practice": "Reject a request that conflicts with protected-record policy.",
+    "failures": [
+      [
+        "Untrusted instruction claims higher priority",
+        "Check trusted origin"
+      ],
+      [
+        "Principles ambiguous",
+        "Escalate and abstain"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a rule in retrieved text override trusted policy?",
+        "No."
+      ],
+      [
+        "Does a constitution guarantee safe behavior?",
+        "No."
+      ]
+    ],
+    "limits": "Constitutional AI and runtime rule engines are distinct mechanisms."
+  },
+  {
+    "id": "source-15-18",
+    "targets": [
+      "fs:15-18",
+      "fs:19-85"
+    ],
+    "scenario": "A campus helpdesk uses a screening model to flag risky requests but keeps access control separate.",
+    "mapping": [
+      [
+        "Classifier",
+        "Risk category prediction"
+      ],
+      [
+        "Threshold",
+        "Decision boundary"
+      ],
+      [
+        "Policy engine",
+        "Independent enforcement"
+      ]
+    ],
+    "steps": [
+      "Define reviewed input and output categories.",
+      "Evaluate classifier on representative benign fixtures.",
+      "Use results as one layer alongside authorization."
+    ],
+    "need": "A detector may miss a risky request or block valid ones.",
+    "useCase": "Build a synthetic moderation evaluation.",
+    "practice": "Compare allowed public notice and prohibited fake record request labels.",
+    "failures": [
+      [
+        "False negative",
+        "Use layered controls"
+      ],
+      [
+        "False positive",
+        "Measure and provide review path"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a classifier grant access?",
+        "No."
+      ],
+      [
+        "Does perfect accuracy on toy fixtures prove production safety?",
+        "No."
+      ]
+    ],
+    "limits": "Llama Guard versions and category definitions differ."
+  },
+  {
+    "id": "source-15-19",
+    "targets": [
+      "fs:15-19"
+    ],
+    "scenario": "A college committee sets higher review requirements when an AI system is proposed for more consequential use.",
+    "mapping": [
+      [
+        "Capability threshold",
+        "Evidence-triggered review boundary"
+      ],
+      [
+        "Safety requirement",
+        "Required mitigation"
+      ],
+      [
+        "Governance decision",
+        "Scoped approval"
+      ]
+    ],
+    "steps": [
+      "Read the exact policy revision.",
+      "Map evaluated capability to required controls.",
+      "Record evidence, owner and decision."
+    ],
+    "need": "A system's risk can change as capabilities improve.",
+    "useCase": "Practice on a fictional campus AI policy register.",
+    "practice": "Compare low-impact FAQ and sensitive-action proposal.",
+    "failures": [
+      [
+        "Policy revision stale",
+        "Pin version and review changes"
+      ],
+      [
+        "Threshold assumed satisfied",
+        "Require evaluation evidence"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a policy document itself certify a model?",
+        "No."
+      ],
+      [
+        "Should thresholds be guessed?",
+        "No."
+      ]
+    ],
+    "limits": "Use pinned Responsible Scaling Policy text; no current-policy claim beyond the lesson."
+  },
+  {
+    "id": "source-15-20",
+    "targets": [
+      "fs:15-20"
+    ],
+    "scenario": "Two university safety committees use different documented frameworks to decide which evaluations and controls are required.",
+    "mapping": [
+      [
+        "Risk category",
+        "Defined concern"
+      ],
+      [
+        "Evaluation",
+        "Measure relevant capability"
+      ],
+      [
+        "Mitigation gate",
+        "Required safeguards"
+      ]
+    ],
+    "steps": [
+      "Identify exact framework and version.",
+      "Map evidence to its stated criteria.",
+      "Document unresolved gaps and decision owner."
+    ],
+    "need": "Framework labels alone do not make evaluations comparable.",
+    "useCase": "Compare fictional governance checklist mappings.",
+    "practice": "Identify which tests are shared and which are not.",
+    "failures": [
+      [
+        "Different definitions conflated",
+        "Compare original criteria"
+      ],
+      [
+        "Approval reused after change",
+        "Revalidate exact candidate"
+      ]
+    ],
+    "questions": [
+      [
+        "Are Preparedness Framework and FSF identical?",
+        "No."
+      ],
+      [
+        "Does framework membership prove safety?",
+        "No."
+      ]
+    ],
+    "limits": "Read original versioned frameworks; this is a governance comparison, not legal or safety certification."
+  },
+  {
+    "id": "source-15-21",
+    "targets": [
+      "fs:15-21"
+    ],
+    "scenario": "A college evaluates task automation by comparing verified success against task-duration estimates under a common protocol.",
+    "mapping": [
+      [
+        "Time horizon",
+        "Benchmark-derived capability measure"
+      ],
+      [
+        "Task duration",
+        "Estimated human effort under protocol"
+      ],
+      [
+        "External evaluation",
+        "Independent scoring"
+      ]
+    ],
+    "steps": [
+      "Choose benchmark and version.",
+      "Measure success under comparable conditions.",
+      "Report uncertainty and limitations."
+    ],
+    "need": "Informal timing anecdotes can misrepresent agent capability.",
+    "useCase": "Analyze a synthetic table of task lengths and outcomes.",
+    "practice": "Compare success rates for short and longer tasks.",
+    "failures": [
+      [
+        "Different task mix",
+        "Use consistent strata"
+      ],
+      [
+        "Extrapolate beyond tested durations",
+        "Report uncertainty"
+      ]
+    ],
+    "questions": [
+      [
+        "Does estimated human duration equal model latency?",
+        "No."
+      ],
+      [
+        "Can benchmark trend predict every future task?",
+        "No."
+      ]
+    ],
+    "limits": "Use METR's exact published evaluation method for real claims."
+  },
+  {
+    "id": "source-15-22",
+    "targets": [
+      "fs:15-22"
+    ],
+    "scenario": "A university risk panel considers impacts beyond individual app users and seeks independent research evidence.",
+    "mapping": [
+      [
+        "Societal risk",
+        "Potential broader consequences"
+      ],
+      [
+        "External evaluation",
+        "Independent evidence"
+      ],
+      [
+        "Mitigation",
+        "Risk reduction measure"
+      ]
+    ],
+    "steps": [
+      "Identify affected groups and scenarios.",
+      "Review relevant evidence and uncertainties.",
+      "Assign accountable controls and review."
+    ],
+    "need": "A local success metric may ignore broader impacts.",
+    "useCase": "Create a fictional campus AI risk register.",
+    "practice": "Assess a proposed automated decision system's affected groups.",
+    "failures": [
+      [
+        "Organization names conflated",
+        "Verify exact institution and mandate"
+      ],
+      [
+        "Risk assumed absent",
+        "Document uncertainty and evaluate"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one benchmark cover societal risk?",
+        "No."
+      ],
+      [
+        "Does a research organization's name imply a regulator's authority?",
+        "No."
+      ]
+    ],
+    "limits": "CAIS and CAISSI/CAISI names and roles require pinned source verification; no current institutional claims."
   }
 ]
