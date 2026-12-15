@@ -147,3 +147,5 @@ The authenticated remote Python playground integration contract, host-auth bridg
 ## Agentic Coding & Claude Code Masterclass
 
 Open **Frontier & Ops → Agentic Coding (30)** for a guided beginner-to-enterprise track based on Claude Code Best Practice. Each lesson includes a setup, example, action/expected-observation walkthrough, failure guide, independent assignment and evidence-based rubric. The [learning guide](docs/agentic-coding/README.md) describes safe local practice, the 30-lesson sequence and the offline reference harness. This is a supplemental studio, not a change to the existing 106-topic canonical curriculum. Client-specific labs require the learner's own reviewed installation; browser traces are instructional, not live execution or certification.
+
+The masterclass also includes animated component walkthroughs for all 30 lessons and six deterministic virtual playground scenarios with approval controls, fault injection, capacity/retry limits, prediction comparison, JSON traces and accessible static explanations. CI runs a 120-combination simulator regression matrix; no real tools or model calls are executed.
