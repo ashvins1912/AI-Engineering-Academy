@@ -12,3 +12,6 @@ backend/__pycache__/
 backend/**/__pycache__/
 backend/data/
 backend/.env
+
+# Generated pinned source packs; see docs/from-scratch/README.md
+/public/from-scratch-source/
