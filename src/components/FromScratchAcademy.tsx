@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import catalog from '../data/fromScratchCatalog.json'
 import guides from '../data/fromScratchPhaseGuide.json'
 import FromScratchPhaseLab from './FromScratchPhaseLab'
+import FromScratchStudyReader from './FromScratchStudyReader'
+import FromScratchCoverage from './FromScratchCoverage'
 
 const source = 'https://github.com/' + catalog.source
 const raw = 'https://raw.githubusercontent.com/' + catalog.source + '/' + catalog.commit + '/'
 const checklist = ['Explain the problem and prerequisites','Trace input, computation and output','Reproduce the worked example','Implement and run the source exercise','Inject a failure and verify recovery','Submit tests, limitations and evidence']
 type Lesson = typeof catalog.phases[number]['lessons'][number]
-type Reading = { id: string; text: string; origin: string } 
+type Reading = { id: string; text: string; origin: string; kind: 'docs'|'quiz' } 
 const storageKey = 'academy.from-scratch.study.v1.' + catalog.commit
 function readProgress(): Record<string,string[]> {
   try {
@@ -53,7 +55,7 @@ export default function FromScratchAcademy() {
           if(!res.ok || res.headers.get('content-type')?.includes('text/html')) continue
           const text=await res.text()
           if(text.length>2_000_000 || !text.trim() || /^\s*(<!doctype html|<html)/i.test(text))continue
-          if(active){setReading({id:request.id,text,origin});setStatus('Loaded '+origin)}
+          if(active){setReading({id:request.id,text,origin,kind:request.kind});setStatus('Loaded '+origin)}
           return
         } catch { if(controller.signal.aborted)return }
       }
@@ -85,11 +87,12 @@ export default function FromScratchAcademy() {
       <div className="ac-controls"><button type="button" className="bc-btn-secondary" disabled={step===0} onClick={()=>{setPlaying(false);setStep(s=>s-1)}}>Previous</button><button type="button" className="bc-btn-primary" onClick={()=>{if(step===flow.length-1){setStep(0);setPlaying(true)}else setPlaying(v=>!v)}}>{playing&&step<flow.length-1?'Pause':step===flow.length-1?'Replay':'Play'}</button><button type="button" className="bc-btn-secondary" disabled={step===flow.length-1} onClick={()=>{setPlaying(false);setStep(s=>s+1)}}>Next</button><button type="button" className="bc-btn-secondary" onClick={()=>{setPlaying(false);setStep(0)}}>Reset</button><label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={2500}>Slow</option><option value={1500}>Normal</option><option value={700}>Fast</option></select></label></div>
       <h4>Phase practice</h4><p>{guide.practice}</p><h4>Expected evidence</h4><p>{guide.evidence}</p></article>
       <FromScratchPhaseLab key={phase.id} phase={phase.id} />
+      <FromScratchCoverage lessonId={selected.id} />
       <article className="dsde-card"><h3>{selected.id} · {selected.title}</h3><p>Source track: {selected.kind} · Languages: {selected.languages}</p>
         <p><a href={source+'/tree/'+catalog.commit+'/'+selected.path} target="_blank" rel="noreferrer">Open pinned lesson folder (documentation, code, tests and other available artifacts)</a></p>
         <p>Read the source lesson before running examples in your own disposable environment. Source files are untrusted; no code, plugins or commands are executed by this reader.</p>
         <div className="ac-controls"><button type="button" className="bc-btn-primary" onClick={()=>load('docs')}>Read original lesson</button><button type="button" className="bc-btn-secondary" onClick={()=>load('quiz')}>Read source quiz (if available)</button></div>
-        <p role="status">{status}</p>{reading?.id===selected.id&&<><p>{reading.origin} · displayed as inert plain text</p><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'70vh',overflow:'auto'}}>{reading.text}</pre></>}
+        <p role="status">{status}</p>{reading?.id===selected.id&&<><p>{reading.origin} · displayed as inert plain text</p><FromScratchStudyReader key={reading.id+':'+reading.kind+':'+request?.seq} text={reading.text} kind={reading.kind}/></>}
         <h4>Study and implementation checklist</h4>{checklist.map(c=><label key={c} style={{display:'block',margin:'.5rem 0'}}><input type="checkbox" checked={checked.includes(c)} onChange={e=>{const value=e.target.checked;setProgress(old=>({...old,[selected.id]:value?[...new Set([...(old[selected.id]||[]),c])]:(old[selected.id]||[]).filter(x=>x!==c)}))}}/> {c}</label>)}
         <p>Checklist completion is not objective mastery or tested implementation. Save actual outputs and code separately.</p>
       </article>
