@@ -1,3 +1,4 @@
+import KnowledgeTransfer from './KnowledgeTransfer'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -202,6 +203,7 @@ export default function HarnessEngineeringStudio({ onLaunchVirtualLab }: Props) 
         )}
       </header>
 
+      <details className="kt-studio-disclosure"><summary>Practice and independent readiness — harness {tab}</summary><KnowledgeTransfer key={'harness:'+tab+(tab==='cases'?':'+activeCase.id:'')} lessonId={'harness:'+tab+(tab==='cases'?':'+activeCase.id:'')} title={tab==='cases'?activeCase.title:'Harness engineering — '+tab} studio={{overview:tab==='cases'?activeCase.problem:harnessPillars.map(p=>p.title+' — '+p.plainEnglish).join(' • '),trace:harnessDfdSteps.map(s=>s.title).join(' → '),practice:tab==='cases'?activeCase.keyTakeaway:'Trace the local harness and verify bounded attempts, tool policy and failure recovery.',risk:tab==='cases'?'Compare the case study assumptions with local tests; do not treat displayed case metrics as reproduced evidence.':harnessPillars.map(p=>p.withoutIt).join(' • '),goal:'Verify a bounded local harness with independent positive and negative controls.'}}/></details>
       <div className="dsde-chapter-stage">
         {/* 6 Clean Navigation Tabs */}
         <div className="dsde-step-tabs" role="tablist" aria-label="Harness Engineering modules">
