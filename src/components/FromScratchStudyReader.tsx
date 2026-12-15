@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
+import {recordCheckpoint} from '../data/competencyEvidence'
 import { parseQuiz, scoreQuiz, splitLesson } from '../data/fromScratchLearning'
 
-export default function FromScratchStudyReader({ text, kind }: {text:string;kind:'docs'|'quiz'}) {
+export default function FromScratchStudyReader({ text, kind, lessonId }: {text:string;kind:'docs'|'quiz';lessonId:string}) {
  const sections=useMemo(()=>kind==='docs'?splitLesson(text):[],[text,kind])
  const quiz=useMemo(()=>{if(kind!=='quiz')return null;try{return parseQuiz(text)}catch{return null}},[text,kind])
  const [index,setIndex]=useState(0)
@@ -17,7 +18,7 @@ export default function FromScratchStudyReader({ text, kind }: {text:string;kind
     {q.options.map((option,j)=><label key={j} style={{display:'block',margin:'.4rem 0'}}><input type="radio" name={'source-question-'+i} checked={answers[i]===j} disabled={submitted} onChange={()=>setAnswers(old=>({...old,[i]:j}))}/> {option}</label>)}
     {submitted&&<p><strong>{answers[i]===q.correct?'Correct':'Review required'}.</strong> Source answer: {q.options[q.correct]}. {q.explanation}</p>}
    </fieldset>)}
-   <div className="fs-reading-actions"><button type="button" className="bc-btn-primary" disabled={!score.complete||submitted} onClick={()=>setSubmitted(true)}>Check answers</button>
+   <div className="fs-reading-actions"><button type="button" className="bc-btn-primary" disabled={!score.complete||submitted} onClick={()=>{setSubmitted(true);recordCheckpoint(lessonId,'source-key',score.correct,score.total)}}>Check answers</button>
    <button type="button" className="bc-btn-secondary" onClick={()=>{setAnswers({});setSubmitted(false)}}>Reset quiz</button></div>
    {submitted&&<p role="status">Source-key score: {score.correct}/{score.total} ({Math.round(score.correct/score.total*100)}%). Review explanations and reproduce the relevant implementation.</p>}
   </section>
