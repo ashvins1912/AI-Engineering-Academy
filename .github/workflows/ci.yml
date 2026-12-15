@@ -112,3 +112,41 @@ jobs:
           PY
       - name: Run backend tests including real PostgreSQL RLS integration
         run: cd backend && python -m pytest tests -q
+
+  source-coverage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test source assessment integrity
+        run: python -m unittest discover -s scripts -p 'test_from_scratch_assessment.py' -v
+      - name: Retrieve pinned public learning source (do not execute)
+        uses: actions/checkout@v4
+        with:
+          repository: rohitg00/ai-engineering-from-scratch
+          ref: ac53ac7987889b1889f08c5a34f339c024f314cd
+          path: _upstream-source
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Inventory and import English text
+        id: source_import
+        run: python scripts/import-from-scratch.py _upstream-source
+      - name: Assess actual source and verify content hashes
+        if: ${{ !cancelled() && (steps.source_import.outcome == 'success' || steps.source_import.outcome == 'failure') }}
+        run: python scripts/assess-from-scratch.py
+      - name: Preserve source coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: from-scratch-coverage
+          path: |
+            public/from-scratch-source/*/inventory.json
+            public/from-scratch-source/*/coverage-assessment.json
+          if-no-files-found: warn
