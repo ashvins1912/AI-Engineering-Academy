@@ -24,3 +24,15 @@ export function assessReadiness(value:unknown){
  const group=(keys:Dimension[])=>({points:keys.reduce((n,k)=>n+observed[k],0),max:keys.length*4,ready:keys.every(k=>observed[k]>=3)})
  return {observed,interview:group(['explain','trace','interview']),coding:group(['trace','write','debug']),building:group(['write','debug','build']),allIndependent:dimensions.every(d=>observed[d]>=3)}
 }
+
+export const stageTracks = ['foundation','ml','deep','models','retrieval','agents','agents','agents','production','production','advanced','advanced'] as const
+// Phase-level guidance only: an individual topic may have additional prerequisites.
+export const sourceTracks = ['foundation','foundation','ml','deep','deep','deep','deep','models','models','ml','models','retrieval','models','agents','agents','agents','agents','production','advanced','advanced'] as const
+export function recommendedTrack(id:string):string|undefined {
+ const stage=id.match(/^stage-(\d+):/)
+ if(stage)return stageTracks[Number(stage[1])-1]
+ const phase=id.match(/^fs:(\d{2})-/)
+ if(phase)return sourceTracks[Number(phase[1])]
+ if(/^agentic:\d{2}$/.test(id))return 'agents'
+ return undefined
+}
