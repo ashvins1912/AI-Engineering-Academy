@@ -1,3 +1,4 @@
+import CompetencyOverview from './CompetencyOverview'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Activity, AlertCircle, ArrowRight, Award, BookOpen, CalendarClock, CalendarDays, Check, ClipboardCheck, Clock3, RefreshCw, Target, Timer } from 'lucide-react'
 import { curriculum, type Lesson, type Stage } from '../data/curriculum'
@@ -134,13 +135,14 @@ export default function LearningProgressDashboard({ onOpenLesson }: { onOpenLess
 
   return (
     <section className="lpd-shell" aria-labelledby="lpd-title">
+      <CompetencyOverview/>
       <header className="lpd-header">
-        <div><span className="lpd-eyebrow"><Activity size={14}/> LEARNER ANALYTICS · PERSONAL MASTERY</span><h1 id="lpd-title">My Learning Progress</h1><p>See what you have mastered, where to focus next, and how each stage is progressing.</p></div>
+        <div><span className="lpd-eyebrow"><Activity size={14}/> LEARNER ANALYTICS · PERSONAL MASTERY</span><h1 id="lpd-title">My Learning Progress</h1><p>See local learning checkpoints, where to focus next, and how each stage is progressing.</p></div>
         <button className="lpd-refresh" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15} className={loading ? 'lpd-spinning' : ''}/> Refresh progress</button>
       </header>
       {loadError && <p className="lpd-error" role="alert">{loadError}</p>}
       <div className="lpd-metrics">
-        <article><span><Award size={15}/> Mastered topics</span><strong>{loading ? '—' : records.length ? Math.round(summary.mastered / records.length * 100) + '%' : '0%'}</strong><small>{summary.mastered} of {records.length} topics meet every checkpoint</small></article>
+        <article><span><Award size={15}/> Completed checkpoints</span><strong>{loading ? '—' : records.length ? Math.round(summary.mastered / records.length * 100) + '%' : '0%'}</strong><small>{summary.mastered} of {records.length} topics meet every checkpoint</small></article>
         <article><span><BookOpen size={15}/> Topics explored</span><strong>{loading ? '—' : summary.attempted}</strong><small>At least one saved quiz, walkthrough or evidence item</small></article>
         <article><span><AlertCircle size={15}/> Review queue</span><strong>{loading ? '—' : summary.weak.length}</strong><small>Quiz scores below their lesson pass threshold</small></article>
         <article><span><Target size={15}/> Evidence to finish</span><strong>{loading ? '—' : summary.evidenceOutstanding}</strong><small>Attempted topics not yet at full mastery</small></article>

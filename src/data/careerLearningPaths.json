@@ -1,0 +1,112 @@
+[
+  {
+    "role": "AI Engineering beginner",
+    "stages": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "goal": "Train a small classifier, explain its error and serve a prediction."
+  },
+  {
+    "role": "Machine Learning Engineer",
+    "stages": [
+      1,
+      2,
+      3,
+      9,
+      10
+    ],
+    "goal": "Reproduce a held-out model evaluation and monitored deployment."
+  },
+  {
+    "role": "Generative AI Engineer",
+    "stages": [
+      1,
+      3,
+      4,
+      5,
+      9
+    ],
+    "goal": "Implement masked attention, adapt a tiny model and measure inference."
+  },
+  {
+    "role": "RAG Engineer",
+    "stages": [
+      1,
+      4,
+      5,
+      10,
+      12
+    ],
+    "goal": "Build grounded retrieval with labeled relevance and tenant-isolation tests."
+  },
+  {
+    "role": "Agentic AI Engineer",
+    "stages": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10
+    ],
+    "goal": "Build a bounded, recoverable and authorized tool workflow."
+  },
+  {
+    "role": "AI Backend Engineer (Java/Spring Boot)",
+    "stages": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "goal": "Connect a Spring Boot API, queue and database to a Python model service; test retries, contracts and auth."
+  },
+  {
+    "role": "AI Platform Engineer",
+    "stages": [
+      1,
+      4,
+      9,
+      10,
+      12
+    ],
+    "goal": "Benchmark serving, design admission control and demonstrate rollback."
+  },
+  {
+    "role": "AI Solutions Architect",
+    "stages": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "goal": "Defend an integrated architecture with measured quality, cost, failure and security evidence."
+  },
+  {
+    "role": "AI Research Engineer",
+    "stages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      12
+    ],
+    "goal": "Run a controlled reproducible model experiment and report uncertainty."
+  }
+]

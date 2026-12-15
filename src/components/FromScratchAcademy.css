@@ -55,3 +55,5 @@
 .fs-mode-panel:not([hidden]){display:grid;gap:14px}
 .fs-academy .fs-field small{color:#b8c6df;font-size:13px;line-height:1.5}
 .fs-academy textarea{resize:vertical}
+
+.fs-rich-reader{display:grid;gap:12px;min-width:0;max-width:78ch;font-size:clamp(15px,1.4vw,18px);line-height:1.7;overflow-wrap:anywhere}.fs-rich-reader p{white-space:pre-wrap;margin:0}.fs-rich-reader h6{font-size:1.08em;margin:8px 0 0}.fs-rich-reader pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-width:0;padding:12px;border:1px solid #425775;border-radius:8px}.fs-rich-reader ul,.fs-rich-reader ol{padding-inline-start:1.4rem;margin:0}.fs-rich-reader code{overflow-wrap:anywhere;white-space:pre-wrap}

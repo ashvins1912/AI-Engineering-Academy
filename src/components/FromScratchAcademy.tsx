@@ -109,7 +109,7 @@ export default function FromScratchAcademy() {
         <p><a href={source+'/tree/'+catalog.commit+'/'+selected.path} target="_blank" rel="noreferrer">Open pinned lesson folder (documentation, code, tests and other available artifacts)</a></p>
         <p>Read the source lesson before running examples in your own disposable environment. Source files are untrusted; no code, plugins or commands are executed by this reader.</p>
         <div className="ac-controls"><button type="button" className="bc-btn-primary" onClick={()=>load('docs')}>Read original lesson</button><button type="button" className="bc-btn-secondary" onClick={()=>load('quiz')}>Read source quiz (if available)</button></div>
-        {status&&<p className="fs-status" role="status">{status}</p>}{reading?.id===selected.id&&<><p>{reading.origin} · displayed as inert plain text</p><FromScratchStudyReader key={reading.id+':'+reading.kind+':'+request?.seq} text={reading.text} kind={reading.kind}/></>}
+        {status&&<p className="fs-status" role="status">{status}</p>}{reading?.id===selected.id&&<><p>{reading.origin} · displayed as inert plain text</p><FromScratchStudyReader key={reading.id+':'+reading.kind+':'+request?.seq} text={reading.text} kind={reading.kind} lessonId={'fs:'+selected.id}/></>}
         <h4>Study and implementation checklist</h4>{checklist.map(c=><label key={c} className="fs-check"><input type="checkbox" checked={checked.includes(c)} onChange={e=>{const value=e.target.checked;setProgress(old=>({...old,[selected.id]:value?[...new Set([...(old[selected.id]||[]),c])]:(old[selected.id]||[]).filter(x=>x!==c)}))}}/> {c}</label>)}
         <p>Checklist completion is not objective mastery or tested implementation. Save actual outputs and code separately.</p>
       </article>

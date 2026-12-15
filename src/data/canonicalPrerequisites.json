@@ -1,0 +1,395 @@
+{
+  "stage-1:vectors": [],
+  "stage-1:probability": [],
+  "stage-1:calculus": [],
+  "stage-1:optimization": [
+    "stage-1:calculus"
+  ],
+  "stage-1:python-core": [],
+  "stage-1:numpy-pandas": [
+    "stage-1:python-core",
+    "stage-1:vectors"
+  ],
+  "stage-1:data-quality": [
+    "stage-1:numpy-pandas",
+    "stage-1:probability"
+  ],
+  "stage-2:linear-regression": [
+    "stage-1:vectors",
+    "stage-1:optimization",
+    "stage-1:data-quality"
+  ],
+  "stage-2:logistic-regression": [
+    "stage-2:linear-regression",
+    "stage-1:probability"
+  ],
+  "stage-2:trees": [
+    "stage-1:probability",
+    "stage-1:data-quality"
+  ],
+  "stage-2:svm-knn": [
+    "stage-1:vectors",
+    "stage-1:data-quality"
+  ],
+  "stage-2:clustering": [
+    "stage-1:vectors",
+    "stage-1:data-quality"
+  ],
+  "stage-2:pca": [
+    "stage-1:vectors",
+    "stage-1:probability"
+  ],
+  "stage-2:metrics": [
+    "stage-1:probability",
+    "stage-1:data-quality"
+  ],
+  "stage-2:data-preparation": [
+    "stage-1:data-quality"
+  ],
+  "stage-2:feature-engineering": [
+    "stage-2:data-preparation"
+  ],
+  "stage-2:regularized-regression": [
+    "stage-2:linear-regression",
+    "stage-2:metrics"
+  ],
+  "stage-2:naive-bayes": [
+    "stage-1:probability",
+    "stage-2:metrics"
+  ],
+  "stage-2:ensemble-learning": [
+    "stage-2:trees",
+    "stage-2:metrics"
+  ],
+  "stage-2:boosting": [
+    "stage-2:trees",
+    "stage-1:optimization"
+  ],
+  "stage-2:gmm": [
+    "stage-2:clustering",
+    "stage-1:probability"
+  ],
+  "stage-2:anomaly-detection": [
+    "stage-2:clustering",
+    "stage-2:metrics"
+  ],
+  "stage-2:feature-selection": [
+    "stage-2:feature-engineering",
+    "stage-2:metrics"
+  ],
+  "stage-2:validation": [
+    "stage-2:metrics",
+    "stage-2:data-preparation"
+  ],
+  "stage-2:hyperparameter-tuning": [
+    "stage-2:validation",
+    "stage-2:metrics"
+  ],
+  "stage-2:ml-engineering": [
+    "stage-2:validation",
+    "stage-1:python-core"
+  ],
+  "stage-2:model-interpretability": [
+    "stage-2:metrics",
+    "stage-2:feature-selection"
+  ],
+  "stage-3:perceptron": [
+    "stage-1:vectors",
+    "stage-2:linear-regression"
+  ],
+  "stage-3:forward": [
+    "stage-3:perceptron"
+  ],
+  "stage-3:backprop": [
+    "stage-3:forward",
+    "stage-1:calculus"
+  ],
+  "stage-3:optimizers": [
+    "stage-3:backprop",
+    "stage-1:optimization"
+  ],
+  "stage-3:cnn": [
+    "stage-3:forward"
+  ],
+  "stage-3:sequence": [
+    "stage-3:backprop"
+  ],
+  "stage-3:training": [
+    "stage-3:optimizers",
+    "stage-2:validation"
+  ],
+  "stage-4:tokenization": [
+    "stage-1:python-core"
+  ],
+  "stage-4:embeddings": [
+    "stage-4:tokenization",
+    "stage-1:vectors"
+  ],
+  "stage-4:attention": [
+    "stage-4:embeddings",
+    "stage-3:forward",
+    "stage-1:probability"
+  ],
+  "stage-4:multihead": [
+    "stage-4:attention"
+  ],
+  "stage-4:decoder": [
+    "stage-4:multihead",
+    "stage-4:tokenization"
+  ],
+  "stage-4:sampling": [
+    "stage-4:decoder",
+    "stage-1:probability"
+  ],
+  "stage-4:finetuning": [
+    "stage-4:decoder",
+    "stage-3:training"
+  ],
+  "stage-4:inference": [
+    "stage-4:decoder",
+    "stage-4:sampling"
+  ],
+  "stage-5:ingestion": [
+    "stage-1:data-quality",
+    "stage-1:python-core"
+  ],
+  "stage-5:chunking": [
+    "stage-5:ingestion",
+    "stage-4:tokenization"
+  ],
+  "stage-5:rag-embeddings": [
+    "stage-1:vectors",
+    "stage-4:embeddings"
+  ],
+  "stage-5:vector-db": [
+    "stage-5:rag-embeddings"
+  ],
+  "stage-5:retrieval": [
+    "stage-5:vector-db",
+    "stage-5:chunking"
+  ],
+  "stage-5:generation": [
+    "stage-5:retrieval",
+    "stage-4:decoder"
+  ],
+  "stage-5:reranking": [
+    "stage-5:retrieval",
+    "stage-2:metrics"
+  ],
+  "stage-5:agentic-rag": [
+    "stage-5:generation",
+    "stage-6:agent-loop"
+  ],
+  "stage-5:graphrag": [
+    "stage-5:retrieval"
+  ],
+  "stage-5:visual-rag": [
+    "stage-5:ingestion",
+    "stage-5:rag-embeddings",
+    "stage-3:cnn"
+  ],
+  "stage-5:multimodal-rag": [
+    "stage-5:retrieval",
+    "stage-5:visual-rag"
+  ],
+  "stage-5:rag-eval": [
+    "stage-5:generation",
+    "stage-5:reranking",
+    "stage-2:metrics"
+  ],
+  "stage-6:agent-loop": [
+    "stage-1:python-core",
+    "stage-4:decoder"
+  ],
+  "stage-6:planning": [
+    "stage-6:agent-loop"
+  ],
+  "stage-6:memory": [
+    "stage-6:agent-loop",
+    "stage-5:retrieval"
+  ],
+  "stage-6:state": [
+    "stage-6:agent-loop"
+  ],
+  "stage-6:human-loop": [
+    "stage-6:state"
+  ],
+  "stage-6:patterns": [
+    "stage-6:planning",
+    "stage-6:state"
+  ],
+  "stage-6:langgraph": [
+    "stage-6:state",
+    "stage-6:patterns"
+  ],
+  "stage-6:frameworks": [
+    "stage-6:agent-loop",
+    "stage-6:patterns"
+  ],
+  "stage-6:agent-eval": [
+    "stage-6:agent-loop",
+    "stage-2:metrics"
+  ],
+  "stage-7:mcp-architecture": [
+    "stage-6:agent-loop",
+    "stage-1:python-core"
+  ],
+  "stage-7:mcp-primitives": [
+    "stage-7:mcp-architecture"
+  ],
+  "stage-7:mcp-advanced": [
+    "stage-7:mcp-primitives"
+  ],
+  "stage-7:mcp-transport": [
+    "stage-7:mcp-primitives"
+  ],
+  "stage-7:mcp-security": [
+    "stage-7:mcp-transport",
+    "stage-6:human-loop"
+  ],
+  "stage-7:a2a": [
+    "stage-6:patterns"
+  ],
+  "stage-7:ibm-acp": [
+    "stage-7:a2a"
+  ],
+  "stage-7:client-acp": [
+    "stage-6:agent-loop"
+  ],
+  "stage-7:tooling": [
+    "stage-7:mcp-primitives",
+    "stage-6:state"
+  ],
+  "stage-8:workflow-patterns": [
+    "stage-6:planning"
+  ],
+  "stage-8:event-driven": [
+    "stage-8:workflow-patterns",
+    "stage-6:state"
+  ],
+  "stage-8:durable": [
+    "stage-8:event-driven",
+    "stage-6:state"
+  ],
+  "stage-8:automation-tools": [
+    "stage-8:workflow-patterns",
+    "stage-7:tooling"
+  ],
+  "stage-9:experiment": [
+    "stage-2:validation"
+  ],
+  "stage-9:registry": [
+    "stage-9:experiment"
+  ],
+  "stage-9:eval-ci": [
+    "stage-9:registry",
+    "stage-2:metrics"
+  ],
+  "stage-9:data-pipeline": [
+    "stage-1:data-quality",
+    "stage-8:workflow-patterns"
+  ],
+  "stage-9:containers": [
+    "stage-1:python-core"
+  ],
+  "stage-9:cicd": [
+    "stage-9:containers",
+    "stage-9:eval-ci"
+  ],
+  "stage-9:infra": [
+    "stage-9:containers"
+  ],
+  "stage-9:kubernetes": [
+    "stage-9:infra",
+    "stage-9:containers"
+  ],
+  "stage-9:serving": [
+    "stage-4:inference",
+    "stage-9:containers"
+  ],
+  "stage-9:rollouts": [
+    "stage-9:cicd",
+    "stage-9:serving"
+  ],
+  "stage-10:prompt-injection": [
+    "stage-5:generation",
+    "stage-6:agent-loop"
+  ],
+  "stage-10:tool-security": [
+    "stage-7:tooling",
+    "stage-6:human-loop"
+  ],
+  "stage-10:tenant-security": [
+    "stage-5:retrieval",
+    "stage-7:mcp-security"
+  ],
+  "stage-10:supply-chain": [
+    "stage-9:cicd"
+  ],
+  "stage-10:tracing": [
+    "stage-8:event-driven",
+    "stage-9:serving"
+  ],
+  "stage-10:slos": [
+    "stage-10:tracing"
+  ],
+  "stage-10:cost": [
+    "stage-9:serving",
+    "stage-10:slos"
+  ],
+  "stage-10:incidents": [
+    "stage-10:slos",
+    "stage-9:rollouts"
+  ],
+  "stage-11:capstone-design": [
+    "stage-5:rag-eval",
+    "stage-6:agent-eval",
+    "stage-10:tenant-security"
+  ],
+  "stage-11:capstone-build": [
+    "stage-11:capstone-design",
+    "stage-9:serving"
+  ],
+  "stage-11:capstone-delivery": [
+    "stage-11:capstone-build",
+    "stage-9:rollouts",
+    "stage-10:incidents"
+  ],
+  "stage-12:agent-orchestration": [
+    "stage-6:langgraph",
+    "stage-8:durable"
+  ],
+  "stage-12:protocol-interop": [
+    "stage-7:mcp-security",
+    "stage-7:a2a"
+  ],
+  "stage-12:advanced-retrieval": [
+    "stage-5:rag-eval",
+    "stage-5:graphrag"
+  ],
+  "stage-12:evaluation-scale": [
+    "stage-6:agent-eval",
+    "stage-9:eval-ci"
+  ],
+  "stage-12:ai-red-team": [
+    "stage-10:prompt-injection",
+    "stage-10:tool-security"
+  ],
+  "stage-12:inference-performance": [
+    "stage-4:inference",
+    "stage-9:serving"
+  ],
+  "stage-12:multimodal-systems": [
+    "stage-5:multimodal-rag",
+    "stage-9:serving"
+  ],
+  "stage-12:enterprise-governance": [
+    "stage-10:tenant-security",
+    "stage-10:supply-chain"
+  ],
+  "stage-12:advanced-practicum": [
+    "stage-11:capstone-delivery",
+    "stage-12:evaluation-scale",
+    "stage-12:enterprise-governance"
+  ]
+}

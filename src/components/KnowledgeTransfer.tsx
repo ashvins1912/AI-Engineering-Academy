@@ -4,6 +4,7 @@ import {assessReadiness,dimensions,levelLabels,normalizeReadiness,recommendedTra
 import './KnowledgeTransfer.css'
 import pathways from '../data/knowledgeTransferPaths.json'
 import ScenarioRecall from './ScenarioRecall'
+import {prerequisitesFor,recoveryOptions} from '../data/adaptiveLearning'
 const labels:Record<Dimension,string>={explain:'Explain in plain English',trace:'Trace inputs and outputs',write:'Write independently',debug:'Diagnose and fix',build:'Integrate into a system',interview:'Defend in an interview'}
 const cardIndex=new Map(cards.flatMap(c=>c.targets.map(id=>[id,c] as const)))
 export type StudioGuidance={overview:string;trace:string;practice:string;risk:string;goal:string;prerequisite?:string}
@@ -12,10 +13,13 @@ export default function KnowledgeTransfer({lessonId,title,studio}:{lessonId:stri
  const key='academy.knowledge-transfer.v1.'+lessonId
  const [notes,setNotes]=useState<Readiness>(()=>{try{return normalizeReadiness(JSON.parse(localStorage.getItem(key)||'null'))}catch{return {}}})
  const [step,setStep]=useState(0)
+ const [recovery,setRecovery]=useState('')
  const [saved,setSaved]=useState('')
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(notes));setSaved('Saved locally')}catch{setSaved('Storage unavailable')}} ,[key,notes])
  if(!card&&!studio)return null
  const results=assessReadiness(notes)
+ const dependencies=prerequisitesFor(lessonId)
+ const recoveryPath=recoveryOptions.find(r=>r.id===recovery)
  const pathway=pathways.find(p=>p.track===recommendedTrack(lessonId))
  const tasks=studio?[
  {name:'Beginner · Understand',description:studio.overview,task:'Explain the selected topic using its original explanation. Describe the problem, the mechanism and what would break without it.',evidence:'Your own plain-English explanation with an explicit technical boundary.'},
@@ -38,7 +42,9 @@ export default function KnowledgeTransfer({lessonId,title,studio}:{lessonId:stri
  <header><h3>Knowledge transfer kit</h3><p>{title||'This lesson'} · Learn → trace → write → debug → build → interview</p><p>These are guided tasks using the selected lesson or studio unit, not six independently authored labs. Read the original technical content and verify your work.</p></header>
  {studio?.prerequisite&&<p><strong>Prerequisites:</strong> {studio.prerequisite}</p>}
  {pathway&&<details className="kt-pathways"><summary>Recommended pathway and prerequisite check</summary><p><strong>{pathway.title}</strong></p><p>{pathway.prerequisites}</p><p>Track exit gate: {pathway.gate}</p><p>Check the original lesson for additional prerequisites; this is a phase-level suggestion.</p></details>}
- <nav aria-label="Learning progression" className="kt-steps">{tasks.map((t,i)=><button type="button" key={t.name} aria-pressed={i===step} onClick={()=>setStep(i)}>{i+1}. {t.name}{results.observed[dimensions[i]]>=3?' ✓':''}</button>)}</nav>
+ {dependencies!==null&&<details className="kt-pathways"><summary>Topic-level prerequisites</summary>{dependencies.length?<ul>{dependencies.map(id=><li key={id}>{id.split(':')[1].replaceAll('-',' ')} ({id.split(':')[0]}) — find in Curriculum</li>)}</ul>:<p>No canonical topic prerequisites recommended; check the original lesson's starting knowledge.</p>}<p>Recommended dependencies, not a verified placement test.</p></details>}
+ <details className="kt-pathways"><summary>I didn't understand this — get a simpler path</summary><label>Where are you stuck?<select value={recovery} onChange={e=>setRecovery(e.target.value)}><option value="">Choose a difficulty</option>{recoveryOptions.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>{recoveryPath&&<div className="kt-panel"><p>{recoveryPath.action}</p><button type="button" onClick={()=>setStep(recoveryPath.step)}>Go to recommended learning step</button></div>}</details>
+ <nav aria-label="Learning progression" className="kt-steps">{tasks.map((t,i)=><button type="button" key={t.name} aria-pressed={i===step} onClick={()=>setStep(i)} >L{i}. {t.name}{results.observed[dimensions[i]]>=3?' ✓':''}</button>)}</nav>
  <article className="kt-panel"><h4>{tasks[step].name}</h4><p>{tasks[step].description}</p><p><strong>Do this:</strong> {tasks[step].task}</p><p><strong>Evidence to keep:</strong> {tasks[step].evidence}</p>
  <label>Practice level — {labels[d]}<select value={entry.level} onChange={e=>update({level:Number(e.target.value)})}>{levelLabels.map((l,i)=><option key={l} value={i}>{i} — {l}</option>)}</select></label>
  <label>Evidence reference or result (no secrets or personal data)<textarea rows={3} maxLength={2000} value={entry.artifact} onChange={e=>update({artifact:e.target.value})} placeholder="Local test output, file reference, calculation or reviewed response"/></label>

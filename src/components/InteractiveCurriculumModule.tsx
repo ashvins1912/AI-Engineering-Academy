@@ -1,3 +1,4 @@
+import KnowledgeTransfer from './KnowledgeTransfer'
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -181,20 +182,12 @@ export default function InteractiveCurriculumModule() {
   }
 
   const handleCheckCode = () => {
-    const challenge = topic.handsOnPractice.codingChallenge
-    const normalized = codeDraft.replace(/\s+/g, ' ').trim()
-    const missing = challenge.requiredTokens.filter(token => !normalized.includes(token))
-    if (missing.length === 0) {
-      setCodeFeedback({
-        passed: true,
-        message: `All checks passed! Expected output ${challenge.expectedOutput} confirmed. ${challenge.verificationNote}`
-      })
-    } else {
-      setCodeFeedback({
-        passed: false,
-        message: `Almost there — make sure your implementation includes: ${missing.join(', ')}. Review the hint if you need a nudge.`
-      })
-    }
+    const missing = topic.handsOnPractice.codingChallenge.requiredTokens.filter(token => !codeDraft.includes(token))
+    setCodeFeedback({passed:false,message:missing.length?'Text hints missing: '+missing.join(', ')+'. This is not a correctness check.':'Text hints found. Implementation not executed or verified; run the local functional tests below.'})
+  }
+  const downloadDraft=()=>{
+    const url=URL.createObjectURL(new Blob([codeDraft],{type:'text/plain'}))
+    const link=document.createElement('a');link.href=url;link.download='solution.py';link.click();URL.revokeObjectURL(url)
   }
 
   const handleCheckQuiz = (qId: string) => {
@@ -230,7 +223,7 @@ export default function InteractiveCurriculumModule() {
             <span aria-hidden="true">·</span>
             <span>{beginnerTopics.length} Interactive Topics</span>
             <span aria-hidden="true">·</span>
-            <span className="bc-tabular">{masteredIds.length} / {beginnerTopics.length} mastered ({masteryPct}%)</span>
+            <span className="bc-tabular">{masteredIds.length} / {beginnerTopics.length} explored ({masteryPct}%)</span>
           </div>
           <h2>Interactive AI Engineering Studio: Foundations to Production</h2>
           <p>
@@ -321,7 +314,7 @@ export default function InteractiveCurriculumModule() {
                         >
                           <span className="bc-topic-num bc-tabular">{item.topicNumber}</span>
                           <span className="bc-topic-name">{item.title}</span>
-                          {done && <CheckCircle2 size={14} className="bc-topic-done-icon" aria-label="Mastered" />}
+                          {done && <CheckCircle2 size={14} className="bc-topic-done-icon" aria-label="Explored" />}
                         </button>
                       )
                     })}
@@ -374,6 +367,7 @@ export default function InteractiveCurriculumModule() {
             </div>
           </header>
 
+          <details className="kt-studio-disclosure"><summary>Independent Foundations practice and readiness</summary><KnowledgeTransfer key={'foundations:'+topic.id} lessonId={'foundations:'+topic.id} title={topic.title} studio={{overview:topic.simpleEnglish.analogyStory+' '+topic.simpleEnglish.plainExplanation,trace:topic.animationTimeline.map(frame=>frame.visual_state_description).join(' → '),practice:topic.handsOnPractice.codingChallenge.prompt,risk:'Run the local test cases and inspect output, exception and mutation failures.',goal:topic.tagline}}/></details>
           {/* Progressive Disclosure Step Switcher */}
           <div className="bc-section-jumps" role="tablist" aria-label="Topic learning steps">
             {[
@@ -964,7 +958,7 @@ export default function InteractiveCurriculumModule() {
                 onClick={toggleMastered}
               >
                 {isMastered ? <CheckCircle2 size={14} /> : <Check size={14} />}
-                <span>{isMastered ? 'Topic Mastered' : 'Mark Mastered'}</span>
+                <span>{isMastered ? 'Topic Explored' : 'Mark Explored'}</span>
               </button>
             </div>
 
@@ -1005,7 +999,7 @@ export default function InteractiveCurriculumModule() {
               <div className="bc-challenge-actions">
                 <button type="button" className="bc-btn-primary" onClick={handleCheckCode}>
                   <Play size={14} />
-                  <span>Verify Implementation</span>
+                  <span>Check text hints (not execution)</span>
                 </button>
                 <button
                   type="button"
@@ -1036,6 +1030,7 @@ export default function InteractiveCurriculumModule() {
                 </button>
               </div>
 
+              <section className="kt-panel"><h5>Local executable verification</h5><p>Download your own draft and both test files into a disposable local directory. Run only code you wrote or reviewed. The browser does not execute submitted Python; public cases are practice, not hidden certification.</p><button type="button" className="bc-btn-secondary" onClick={downloadDraft}>Download solution.py</button><a href={import.meta.env.BASE_URL+'competency/foundation_check.py'} download>Download Python checker</a><a href={import.meta.env.BASE_URL+'competency/foundation_cases.json'} download>Download fixture cases</a><pre className="bc-code-pre"><code>{'python foundation_check.py '+topic.id+' solution.py'}</code></pre><p>Keep the real output in your evidence notebook; an uploaded or copied report alone is not independently verified.</p></section>
               {showHint && (
                 <div className="bc-callout-note">
                   <strong>Hint:</strong> {topic.handsOnPractice.codingChallenge.hint}

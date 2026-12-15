@@ -1,0 +1,527 @@
+{
+  "py-data-pipelines": {
+    "fn": "fill_missing",
+    "cases": [
+      {
+        "args": [
+          [
+            10,
+            null,
+            20
+          ],
+          [
+            null,
+            40
+          ]
+        ],
+        "expected": [
+          [
+            10,
+            15,
+            20
+          ],
+          [
+            15,
+            40
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            2,
+            4,
+            null
+          ],
+          [
+            100,
+            null
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            4,
+            3
+          ],
+          [
+            100,
+            3
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ],
+          [
+            null
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "py-async-batching": {
+    "fn": "chunk_items",
+    "cases": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          2
+        ],
+        "expected": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        "raises": "ValueError"
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          -1
+        ],
+        "raises": "ValueError"
+      }
+    ]
+  },
+  "math-vectors-similarity": {
+    "fn": "dot_product",
+    "cases": [
+      {
+        "args": [
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "expected": 11
+      },
+      {
+        "args": [
+          [
+            -2,
+            5
+          ],
+          [
+            3,
+            -1
+          ]
+        ],
+        "expected": -11
+      },
+      {
+        "args": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "raises": "ValueError"
+      }
+    ]
+  },
+  "math-gradient-descent": {
+    "fn": "gd_step",
+    "cases": [
+      {
+        "args": [
+          0,
+          3,
+          0.1
+        ],
+        "expected": 0.6
+      },
+      {
+        "args": [
+          5,
+          3,
+          0.1
+        ],
+        "expected": 4.6
+      },
+      {
+        "args": [
+          3,
+          3,
+          0.5
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "ml-bias-variance": {
+    "fn": "is_overfitting",
+    "cases": [
+      {
+        "args": [
+          0.98,
+          0.82,
+          0.08
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          0.8,
+          0.9,
+          0.08
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          0.75,
+          0.5,
+          0.25
+        ],
+        "expected": false
+      }
+    ]
+  },
+  "dl-neural-backprop": {
+    "fn": "relu_forward_backward",
+    "cases": [
+      {
+        "args": [
+          [
+            -2.5,
+            0,
+            3.1,
+            -0.4
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            3.1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            5,
+            -1
+          ]
+        ],
+        "expected": [
+          [
+            5,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [
+          [],
+          []
+        ]
+      }
+    ]
+  },
+  "genai-attention-decoding": {
+    "fn": "greedy_token",
+    "cases": [
+      {
+        "args": [
+          {
+            "Paris": 9.4,
+            "Lyon": 5.1,
+            "Rome": 4.8
+          }
+        ],
+        "expected": "Paris"
+      },
+      {
+        "args": [
+          {
+            "a": -3,
+            "b": -1,
+            "c": -2
+          }
+        ],
+        "expected": "b"
+      },
+      {
+        "args": [
+          {
+            "x": 1
+          }
+        ],
+        "expected": "x"
+      }
+    ]
+  },
+  "genai-rag-hybrid": {
+    "fn": "make_chunks",
+    "cases": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          3,
+          1
+        ],
+        "expected": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "d",
+            "e"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2,
+          0
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          3,
+          1
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "agents-loop-budgets": {
+    "fn": "authorize_tool",
+    "cases": [
+      {
+        "args": [
+          "search",
+          [
+            "search",
+            "calc"
+          ],
+          1,
+          5
+        ],
+        "expected": "ALLOW"
+      },
+      {
+        "args": [
+          "search",
+          [
+            "search"
+          ],
+          5,
+          5
+        ],
+        "expected": "DENY"
+      },
+      {
+        "args": [
+          "delete_db",
+          [
+            "search"
+          ],
+          1,
+          5
+        ],
+        "expected": "DENY"
+      }
+    ]
+  },
+  "agents-durable-checkpoints": {
+    "fn": "charge_once",
+    "cases": [
+      {
+        "args": [
+          {},
+          "p",
+          50
+        ],
+        "expected": "CHARGED",
+        "arg0": {
+          "p": 50
+        }
+      },
+      {
+        "args": [
+          {
+            "p": 50
+          },
+          "p",
+          60
+        ],
+        "expected": "ALREADY_CHARGED",
+        "arg0": {
+          "p": 50
+        }
+      },
+      {
+        "args": [
+          {
+            "q": 30
+          },
+          "p",
+          20
+        ],
+        "expected": "CHARGED",
+        "arg0": {
+          "q": 30,
+          "p": 20
+        }
+      }
+    ]
+  },
+  "llmops-kv-batching": {
+    "fn": "kv_mb",
+    "cases": [
+      {
+        "args": [
+          32,
+          8,
+          128,
+          1024
+        ],
+        "expected": 128
+      },
+      {
+        "args": [
+          32,
+          2,
+          128,
+          1024
+        ],
+        "expected": 32
+      },
+      {
+        "args": [
+          32,
+          8,
+          128,
+          0
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "llmops-eval-canary": {
+    "fn": "should_promote",
+    "cases": [
+      {
+        "args": [
+          0.94,
+          0.03
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          0.9,
+          0.01
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          0.89,
+          0.001
+        ],
+        "expected": false
+      }
+    ]
+  }
+}
