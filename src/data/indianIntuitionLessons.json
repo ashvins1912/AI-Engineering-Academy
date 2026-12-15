@@ -12037,5 +12037,1072 @@
       ]
     ],
     "limits": "Activation checkpointing differs from saving a model to disk."
+  },
+  {
+    "id": "source-04-01",
+    "targets": [
+      "fs:04-01"
+    ],
+    "scenario": "A college photograph is a grid of tiny colored tiles.",
+    "mapping": [
+      [
+        "Pixel",
+        "One sampled image location"
+      ],
+      [
+        "Channel",
+        "Component such as red, green or blue"
+      ],
+      [
+        "Color space",
+        "Rule for representing color"
+      ]
+    ],
+    "steps": [
+      "Read height, width and channels.",
+      "Check dtype and range.",
+      "Convert color representation only with defined rules."
+    ],
+    "need": "Wrong channel order or normalization changes the input seen by a model.",
+    "useCase": "Build a campus image-preprocessing fixture.",
+    "practice": "Compare RGB [255,0,0] with a BGR representation.",
+    "failures": [
+      [
+        "RGB/BGR swapped",
+        "Use explicit conversion"
+      ],
+      [
+        "Scaling inconsistent",
+        "Match training preprocessing"
+      ]
+    ],
+    "questions": [
+      [
+        "What is the shape of a 10×20 RGB image in HWC layout?",
+        "[10,20,3]."
+      ],
+      [
+        "Is grayscale always a three-channel image?",
+        "No."
+      ]
+    ],
+    "limits": "Image layouts and color spaces vary; preserve the original representation contract."
+  },
+  {
+    "id": "source-04-03",
+    "targets": [
+      "fs:04-03"
+    ],
+    "scenario": "A college inspection system uses successive local pattern detectors, with skip paths that carry earlier signals.",
+    "mapping": [
+      [
+        "Convolution",
+        "Shared local filter"
+      ],
+      [
+        "Feature map",
+        "Spatial responses"
+      ],
+      [
+        "Residual connection",
+        "Add compatible earlier representation"
+      ]
+    ],
+    "steps": [
+      "Apply convolution blocks.",
+      "Use skip connections where architecture defines them.",
+      "Train and compare model variants."
+    ],
+    "need": "Deeper networks can be difficult to optimize without suitable architecture.",
+    "useCase": "Compare tiny LeNet-like and residual CNN fixtures.",
+    "practice": "Check tensor shapes across a residual addition.",
+    "failures": [
+      [
+        "Residual shape mismatch",
+        "Use a compatible projection where needed"
+      ],
+      [
+        "Training destabilizes",
+        "Inspect initialization and gradients"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a residual path concatenate by default?",
+        "No, common ResNet blocks add."
+      ],
+      [
+        "Are LeNet and ResNet identical?",
+        "No."
+      ]
+    ],
+    "limits": "Exact block definitions differ; do not infer architecture from depth alone."
+  },
+  {
+    "id": "source-04-04",
+    "targets": [
+      "fs:04-04"
+    ],
+    "scenario": "A campus waste sorting station labels a photo as paper, plastic or metal.",
+    "mapping": [
+      [
+        "Image",
+        "Input pixels"
+      ],
+      [
+        "Class logits",
+        "Scores per label"
+      ],
+      [
+        "Classifier",
+        "Predict label distribution"
+      ]
+    ],
+    "steps": [
+      "Prepare labeled data.",
+      "Train a model with appropriate loss.",
+      "Evaluate unseen images and confusion matrix."
+    ],
+    "need": "A model may confuse visually similar categories.",
+    "useCase": "Build a synthetic shape classifier.",
+    "practice": "Separate examples by source before splitting.",
+    "failures": [
+      [
+        "Same image in train/test",
+        "Deduplicate and group"
+      ],
+      [
+        "Class imbalance",
+        "Report per-class metrics"
+      ]
+    ],
+    "questions": [
+      [
+        "Does top-1 classification locate an object?",
+        "No."
+      ],
+      [
+        "Does high train accuracy prove robustness?",
+        "No."
+      ]
+    ],
+    "limits": "Image classification predicts labels, not boxes or masks."
+  },
+  {
+    "id": "source-04-05",
+    "targets": [
+      "fs:04-05"
+    ],
+    "scenario": "A tutor adapts a general study guide for a new college subject rather than writing every lesson from scratch.",
+    "mapping": [
+      [
+        "Pretrained model",
+        "Existing learned features"
+      ],
+      [
+        "New head",
+        "Task-specific output"
+      ],
+      [
+        "Fine-tuning",
+        "Update selected weights"
+      ]
+    ],
+    "steps": [
+      "Load compatible pretrained weights.",
+      "Replace or adapt the task head.",
+      "Train selected parameters and evaluate held-out data."
+    ],
+    "need": "Training from random initialization may need more data.",
+    "useCase": "Adapt a small image classifier to synthetic shapes.",
+    "practice": "Compare frozen-backbone and unfrozen training.",
+    "failures": [
+      [
+        "Input preprocessing differs",
+        "Reuse compatible transforms"
+      ],
+      [
+        "Overfitting",
+        "Limit updates and validate"
+      ]
+    ],
+    "questions": [
+      [
+        "Does freezing backbone freeze all model behavior?",
+        "Not necessarily, buffers and modes matter."
+      ],
+      [
+        "Should new head match class count?",
+        "Yes."
+      ]
+    ],
+    "limits": "Transfer learning may help or hurt depending on domain shift and training."
+  },
+  {
+    "id": "source-04-06",
+    "targets": [
+      "fs:04-06"
+    ],
+    "scenario": "A college inventory camera must identify and locate each chair in a room, not just say chairs exist.",
+    "mapping": [
+      [
+        "Bounding box",
+        "Object location"
+      ],
+      [
+        "Class score",
+        "Predicted category"
+      ],
+      [
+        "IoU",
+        "Overlap measure"
+      ],
+      [
+        "NMS",
+        "Suppress redundant overlapping candidates"
+      ]
+    ],
+    "steps": [
+      "Predict boxes and classes using the chosen detector.",
+      "Filter and resolve overlapping candidates per model contract.",
+      "Evaluate localization and classification."
+    ],
+    "need": "A single image label cannot count or locate objects.",
+    "useCase": "Build a toy campus-object detection fixture.",
+    "practice": "Compare two boxes with the known target box.",
+    "failures": [
+      [
+        "Duplicate boxes",
+        "Apply supported post-processing"
+      ],
+      [
+        "Small object missed",
+        "Evaluate resolution and training data"
+      ]
+    ],
+    "questions": [
+      [
+        "Does classification alone give coordinates?",
+        "No."
+      ],
+      [
+        "Does IoU=1 mean identical box regions?",
+        "Yes, for valid boxes."
+      ]
+    ],
+    "limits": "YOLO versions differ; some use different assignment and post-processing methods."
+  },
+  {
+    "id": "source-04-07",
+    "targets": [
+      "fs:04-07"
+    ],
+    "scenario": "A college map annotator colors every pixel by whether it belongs to a path, building or grass.",
+    "mapping": [
+      [
+        "Mask",
+        "Per-pixel class label"
+      ],
+      [
+        "Encoder",
+        "Extract context"
+      ],
+      [
+        "Decoder",
+        "Restore spatial detail"
+      ],
+      [
+        "Skip connection",
+        "Bring earlier features"
+      ]
+    ],
+    "steps": [
+      "Encode image features.",
+      "Decode spatial predictions with compatible skips.",
+      "Compare masks against labeled pixels."
+    ],
+    "need": "Boxes cannot represent irregular boundaries accurately.",
+    "useCase": "Build a toy semantic segmentation fixture.",
+    "practice": "Segment a synthetic campus map into three classes.",
+    "failures": [
+      [
+        "Mask resized with wrong interpolation",
+        "Use label-safe nearest-neighbor handling"
+      ],
+      [
+        "Rare class missed",
+        "Use suitable loss and per-class IoU"
+      ]
+    ],
+    "questions": [
+      [
+        "Does semantic segmentation distinguish two identical-class objects?",
+        "Not necessarily."
+      ],
+      [
+        "Does a mask have spatial alignment requirements?",
+        "Yes."
+      ]
+    ],
+    "limits": "U-Net variants use different skip and upsampling implementations."
+  },
+  {
+    "id": "source-04-08",
+    "targets": [
+      "fs:04-08"
+    ],
+    "scenario": "A campus photo labels each individual bicycle separately even when several bicycles overlap.",
+    "mapping": [
+      [
+        "Instance",
+        "Individual object"
+      ],
+      [
+        "Region proposal",
+        "Candidate object region"
+      ],
+      [
+        "Mask head",
+        "Per-instance pixel mask"
+      ]
+    ],
+    "steps": [
+      "Find candidate object regions.",
+      "Classify and refine their boxes.",
+      "Predict a separate mask for each instance."
+    ],
+    "need": "A single class mask cannot identify which pixels belong to each bicycle.",
+    "useCase": "Build a synthetic overlapping-object fixture.",
+    "practice": "Compare semantic mask with two instance masks.",
+    "failures": [
+      [
+        "Overlapping objects merged",
+        "Evaluate instance-level detection and mask quality"
+      ],
+      [
+        "Mask attached to wrong box",
+        "Check instance association"
+      ]
+    ],
+    "questions": [
+      [
+        "Can two objects have the same semantic class?",
+        "Yes."
+      ],
+      [
+        "Does instance segmentation assign separate object identities?",
+        "Yes."
+      ]
+    ],
+    "limits": "Mask R-CNN's architecture includes detection and mask branches; the example omits implementation detail."
+  },
+  {
+    "id": "source-04-12",
+    "targets": [
+      "fs:04-12",
+      "fs:12-17"
+    ],
+    "scenario": "A campus shuttle video shows a sequence of positions, not just unrelated photographs.",
+    "mapping": [
+      [
+        "Frame",
+        "Image at time t"
+      ],
+      [
+        "Temporal feature",
+        "Information across frames"
+      ],
+      [
+        "Clip",
+        "Bounded sequence"
+      ]
+    ],
+    "steps": [
+      "Sample frames with known timestamps.",
+      "Extract spatial and temporal features.",
+      "Predict actions or events and evaluate time alignment."
+    ],
+    "need": "Single frames may not distinguish entering from leaving.",
+    "useCase": "Build a toy moving-shape event classifier.",
+    "practice": "Compare forward and reversed sequences.",
+    "failures": [
+      [
+        "Frames out of order",
+        "Preserve timestamps"
+      ],
+      [
+        "Short event missed",
+        "Adjust sampling and evaluate recall"
+      ]
+    ],
+    "questions": [
+      [
+        "Can identical frames in different order change action meaning?",
+        "Yes."
+      ],
+      [
+        "Does more frames always improve quality?",
+        "No."
+      ]
+    ],
+    "limits": "Temporal architectures differ; validate actual sampling and latency."
+  },
+  {
+    "id": "source-04-13",
+    "targets": [
+      "fs:04-13"
+    ],
+    "scenario": "A campus survey uses many measured 3D points or learns a scene representation from multiple views.",
+    "mapping": [
+      [
+        "Point cloud",
+        "3D sample coordinates"
+      ],
+      [
+        "Camera pose",
+        "View geometry"
+      ],
+      [
+        "Neural radiance field",
+        "Learned scene radiance/density representation"
+      ]
+    ],
+    "steps": [
+      "Calibrate coordinate systems.",
+      "Collect or synthesize views and geometry.",
+      "Optimize or render using selected representation."
+    ],
+    "need": "A single photograph lacks complete depth information.",
+    "useCase": "Build a synthetic cube multi-view exercise.",
+    "practice": "Compare projected points from two camera poses.",
+    "failures": [
+      [
+        "Coordinate frames disagree",
+        "Transform and calibrate consistently"
+      ],
+      [
+        "One view ambiguous",
+        "Use multiple views and priors"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a point cloud a dense image?",
+        "No."
+      ],
+      [
+        "Does NeRF store an ordinary mesh by definition?",
+        "No."
+      ]
+    ],
+    "limits": "Point clouds and NeRFs use distinct geometry and rendering mechanisms."
+  },
+  {
+    "id": "source-04-15",
+    "targets": [
+      "fs:04-15"
+    ],
+    "scenario": "A small campus gate camera processes simple visual events locally instead of sending every frame to a server.",
+    "mapping": [
+      [
+        "Edge device",
+        "Local constrained hardware"
+      ],
+      [
+        "Inference latency",
+        "Time to result"
+      ],
+      [
+        "Model format",
+        "Runtime-compatible artifact"
+      ]
+    ],
+    "steps": [
+      "Choose supported hardware and model.",
+      "Profile preprocessing and inference together.",
+      "Apply appropriate optimization and validate quality."
+    ],
+    "need": "Cloud round trips and raw video bandwidth can be unsuitable.",
+    "useCase": "Run a synthetic local image classification benchmark.",
+    "practice": "Compare two input sizes under a fixed latency budget.",
+    "failures": [
+      [
+        "Thermal throttling",
+        "Measure sustained performance"
+      ],
+      [
+        "Unsupported quantized operator",
+        "Use compatible runtime or fallback"
+      ]
+    ],
+    "questions": [
+      [
+        "Does smaller model always run faster?",
+        "No."
+      ],
+      [
+        "Does edge deployment eliminate privacy concerns?",
+        "No."
+      ]
+    ],
+    "limits": "Actual device, kernel support and power conditions determine performance."
+  },
+  {
+    "id": "source-04-16",
+    "targets": [
+      "fs:04-16"
+    ],
+    "scenario": "A college document camera captures a scan, preprocesses it, predicts content and sends reviewed results downstream.",
+    "mapping": [
+      [
+        "Capture",
+        "Source input"
+      ],
+      [
+        "Preprocessing",
+        "Convert to model representation"
+      ],
+      [
+        "Inference",
+        "Prediction"
+      ],
+      [
+        "Post-processing",
+        "Validated result"
+      ]
+    ],
+    "steps": [
+      "Validate and transform source inputs.",
+      "Run model and post-process outputs.",
+      "Monitor errors and preserve provenance."
+    ],
+    "need": "A model working on one image does not prove a complete application works.",
+    "useCase": "Build a synthetic image-processing service.",
+    "practice": "Send valid, corrupt and wrong-size fixtures.",
+    "failures": [
+      [
+        "Corrupt image",
+        "Reject with clear error"
+      ],
+      [
+        "Train/serve transforms differ",
+        "Share versioned preprocessing"
+      ]
+    ],
+    "questions": [
+      [
+        "Is inference the whole pipeline?",
+        "No."
+      ],
+      [
+        "Should invalid images silently become empty predictions?",
+        "No."
+      ]
+    ],
+    "limits": "Production pipelines need resource bounds, security and operational checks."
+  },
+  {
+    "id": "source-04-17",
+    "targets": [
+      "fs:04-17"
+    ],
+    "scenario": "A student learns visual patterns from unlabeled campus photos by comparing augmented views or reconstructing missing content.",
+    "mapping": [
+      [
+        "Augmentation",
+        "Transform image while retaining selected meaning"
+      ],
+      [
+        "Representation",
+        "Learned features"
+      ],
+      [
+        "Self-supervised objective",
+        "Signal derived from data"
+      ]
+    ],
+    "steps": [
+      "Create the method's training views or masks.",
+      "Optimize its contrastive, teacher-student or reconstruction objective.",
+      "Evaluate representations on held-out downstream tasks."
+    ],
+    "need": "Manual labels can be expensive.",
+    "useCase": "Compare toy image representation objectives.",
+    "practice": "Apply two crops to a synthetic shape and inspect representation consistency.",
+    "failures": [
+      [
+        "Augmentation destroys label meaning",
+        "Review transformations"
+      ],
+      [
+        "Representation collapse",
+        "Use method-specific anti-collapse controls"
+      ]
+    ],
+    "questions": [
+      [
+        "Does self-supervised mean no training objective?",
+        "No."
+      ],
+      [
+        "Are SimCLR, DINO and MAE the same objective?",
+        "No."
+      ]
+    ],
+    "limits": "Keep their separate contrastive, distillation and masked-reconstruction formulations."
+  },
+  {
+    "id": "source-04-18",
+    "targets": [
+      "fs:04-18",
+      "fs:12-02",
+      "fs:19-62"
+    ],
+    "scenario": "A college photo catalogue matches a written description such as 'red bicycle' to candidate images.",
+    "mapping": [
+      [
+        "Image encoder",
+        "Visual vector"
+      ],
+      [
+        "Text encoder",
+        "Description vector"
+      ],
+      [
+        "Contrastive objective",
+        "Align matching pairs"
+      ]
+    ],
+    "steps": [
+      "Encode image and text pairs.",
+      "Train or use compatible aligned representations.",
+      "Compare candidate similarities and evaluate retrieval."
+    ],
+    "need": "Fixed classifier labels may not cover new descriptions.",
+    "useCase": "Build synthetic image-text retrieval.",
+    "practice": "Rank toy image vectors for a text query.",
+    "failures": [
+      [
+        "Nonmatching embedding versions",
+        "Use compatible encoders"
+      ],
+      [
+        "High similarity to wrong image",
+        "Evaluate labeled retrieval and abstain"
+      ]
+    ],
+    "questions": [
+      [
+        "Can CLIP-style scores support zero-shot classification?",
+        "Yes with appropriate prompts and evaluation."
+      ],
+      [
+        "Do high scores prove factual descriptions?",
+        "No."
+      ]
+    ],
+    "limits": "Open-vocabulary capabilities depend on learned alignment and prompt distribution."
+  },
+  {
+    "id": "source-04-19",
+    "targets": [
+      "fs:04-19",
+      "fs:12-22"
+    ],
+    "scenario": "A college clerk reads a scanned fee table and records values with their original row and page.",
+    "mapping": [
+      [
+        "OCR",
+        "Recognize text"
+      ],
+      [
+        "Layout",
+        "Spatial relationships"
+      ],
+      [
+        "Field extraction",
+        "Map values to named fields"
+      ]
+    ],
+    "steps": [
+      "Render and preprocess pages.",
+      "Recognize text and preserve bounding boxes.",
+      "Extract structured fields and verify against source."
+    ],
+    "need": "Text alone can lose table and form relationships.",
+    "useCase": "Build a synthetic scanned receipt extractor.",
+    "practice": "Extract ₹500 from the correct labeled row.",
+    "failures": [
+      [
+        "OCR reads wrong digits",
+        "Review image or confidence-aware fallback"
+      ],
+      [
+        "Rows swapped",
+        "Use layout-aware association"
+      ]
+    ],
+    "questions": [
+      [
+        "Is every PDF an image?",
+        "No."
+      ],
+      [
+        "Does OCR confidence certify a value?",
+        "No."
+      ]
+    ],
+    "limits": "Document understanding includes structure and provenance, not only text recognition."
+  },
+  {
+    "id": "source-04-20",
+    "targets": [
+      "fs:04-20"
+    ],
+    "scenario": "A library searches for visually similar book covers using numeric representations.",
+    "mapping": [
+      [
+        "Image embedding",
+        "Numeric feature vector"
+      ],
+      [
+        "Metric learning",
+        "Train distance relationships"
+      ],
+      [
+        "Nearest neighbor",
+        "Closest indexed candidate"
+      ]
+    ],
+    "steps": [
+      "Encode images consistently.",
+      "Train or select a suitable similarity objective.",
+      "Rank candidates and evaluate recall."
+    ],
+    "need": "Exact filename matching misses similar visual content.",
+    "useCase": "Build a synthetic image retrieval index.",
+    "practice": "Compare same-shape and different-shape images.",
+    "failures": [
+      [
+        "Near duplicates dominate",
+        "Deduplicate according to task"
+      ],
+      [
+        "Embedding drift",
+        "Reindex compatible vectors"
+      ]
+    ],
+    "questions": [
+      [
+        "Does closest vector guarantee relevant image?",
+        "No."
+      ],
+      [
+        "Is metric learning identical to classification?",
+        "No."
+      ]
+    ],
+    "limits": "Contrastive and triplet objectives differ; evaluate the actual retrieval metric."
+  },
+  {
+    "id": "source-04-21",
+    "targets": [
+      "fs:04-21"
+    ],
+    "scenario": "A sports coach marks shoulder, elbow and wrist positions in a synthetic exercise diagram.",
+    "mapping": [
+      [
+        "Keypoint",
+        "Landmark coordinate"
+      ],
+      [
+        "Heatmap",
+        "Spatial prediction confidence"
+      ],
+      [
+        "Pose",
+        "Set of related landmarks"
+      ]
+    ],
+    "steps": [
+      "Define landmark schema.",
+      "Predict locations or heatmaps.",
+      "Evaluate with matching and appropriate distance metrics."
+    ],
+    "need": "A bounding box alone does not describe body configuration.",
+    "useCase": "Use a synthetic stick-figure fixture.",
+    "practice": "Predict three known landmarks and measure coordinate error.",
+    "failures": [
+      [
+        "Landmark occluded",
+        "Record visibility and uncertainty"
+      ],
+      [
+        "Left/right swapped",
+        "Check annotation convention and augmentation"
+      ]
+    ],
+    "questions": [
+      [
+        "Does keypoint prediction necessarily identify a person?",
+        "No."
+      ],
+      [
+        "Can invisible landmarks be known exactly?",
+        "No."
+      ]
+    ],
+    "limits": "Pose metrics and representation differ by task; use consented or synthetic data."
+  },
+  {
+    "id": "source-04-22",
+    "targets": [
+      "fs:04-22"
+    ],
+    "scenario": "A campus scene is represented by many small colored translucent 3D blobs viewed from different angles.",
+    "mapping": [
+      [
+        "Gaussian primitive",
+        "Position, covariance and appearance"
+      ],
+      [
+        "Splatting",
+        "Project primitives onto image"
+      ],
+      [
+        "Optimization",
+        "Fit rendered views"
+      ]
+    ],
+    "steps": [
+      "Initialize supported scene primitives.",
+      "Render them with the specified projection and blending.",
+      "Optimize against known views and inspect geometry."
+    ],
+    "need": "Dense scene rendering can be costly without suitable representation.",
+    "useCase": "Render a tiny synthetic Gaussian scene.",
+    "practice": "Move a camera and inspect projected appearance.",
+    "failures": [
+      [
+        "Incorrect camera calibration",
+        "Verify coordinate transforms"
+      ],
+      [
+        "Unstable primitive scale",
+        "Apply method-specific constraints"
+      ]
+    ],
+    "questions": [
+      [
+        "Is Gaussian splatting identical to point cloud rendering?",
+        "No."
+      ],
+      [
+        "Does a good image guarantee correct geometry?",
+        "No."
+      ]
+    ],
+    "limits": "3D Gaussian Splatting uses specific visibility, covariance and differentiable rendering methods."
+  },
+  {
+    "id": "source-04-24",
+    "targets": [
+      "fs:04-24"
+    ],
+    "scenario": "A campus photo annotator selects an object using a prompt and asks for its mask.",
+    "mapping": [
+      [
+        "Prompt",
+        "Input cue for target"
+      ],
+      [
+        "Mask",
+        "Predicted pixel region"
+      ],
+      [
+        "Open vocabulary",
+        "Targets described beyond a fixed label list"
+      ]
+    ],
+    "steps": [
+      "Provide supported prompt and image.",
+      "Run the model's segmentation procedure.",
+      "Evaluate mask boundaries and ambiguity."
+    ],
+    "need": "Manual annotation or fixed categories may not meet flexible segmentation needs.",
+    "useCase": "Try a synthetic image with multiple shapes.",
+    "practice": "Select one shape using a supported cue and inspect mask.",
+    "failures": [
+      [
+        "Ambiguous prompt",
+        "Clarify or inspect candidates"
+      ],
+      [
+        "Wrong mask boundary",
+        "Use appropriate mask metrics and review"
+      ]
+    ],
+    "questions": [
+      [
+        "Does promptable segmentation guarantee every object found?",
+        "No."
+      ],
+      [
+        "Is a mask a verified semantic label?",
+        "Not necessarily."
+      ]
+    ],
+    "limits": "SAM 3 specifics must follow pinned model documentation; prompt types and capabilities differ by version."
+  },
+  {
+    "id": "source-04-25",
+    "targets": [
+      "fs:04-25",
+      "fs:19-60"
+    ],
+    "scenario": "A college document assistant reads a picture and answers a text question about it.",
+    "mapping": [
+      [
+        "Vision encoder",
+        "Visual features"
+      ],
+      [
+        "Projection",
+        "Align feature dimensions with language model"
+      ],
+      [
+        "LLM",
+        "Generate text conditioned on visual tokens"
+      ]
+    ],
+    "steps": [
+      "Extract visual features.",
+      "Map them into the model's supported representation.",
+      "Generate an answer and verify against image."
+    ],
+    "need": "Text-only assistants cannot inspect visual evidence directly.",
+    "useCase": "Build a toy image-to-language bridge.",
+    "practice": "Trace shapes from patch features to projected token representations.",
+    "failures": [
+      [
+        "Shape mismatch",
+        "Use compatible projection"
+      ],
+      [
+        "Visual hallucination",
+        "Check against annotated image evidence"
+      ]
+    ],
+    "questions": [
+      [
+        "Does projection guarantee semantic alignment?",
+        "No, training matters."
+      ],
+      [
+        "Can text answer cite unsupported image detail?",
+        "Yes, evaluate grounding."
+      ]
+    ],
+    "limits": "Vision-language architectures vary; not every model uses a simple MLP bridge."
+  },
+  {
+    "id": "source-04-26",
+    "targets": [
+      "fs:04-26"
+    ],
+    "scenario": "A campus photo gives clues about which objects are near or far, but actual distance may be uncertain.",
+    "mapping": [
+      [
+        "Depth map",
+        "Estimated distance or relative depth per pixel"
+      ],
+      [
+        "Camera geometry",
+        "Projection relationship"
+      ],
+      [
+        "Scale ambiguity",
+        "Unknown absolute scale"
+      ]
+    ],
+    "steps": [
+      "Read calibrated image or model inputs.",
+      "Predict depth according to model contract.",
+      "Compare with known geometry or relative ordering."
+    ],
+    "need": "Two-dimensional images lose depth information.",
+    "useCase": "Estimate depth in a synthetic scene with known distances.",
+    "practice": "Compare near and far regions and check scale.",
+    "failures": [
+      [
+        "Absolute scale unknown",
+        "Use calibration or report relative depth"
+      ],
+      [
+        "Reflective or textureless region",
+        "Report uncertainty and evaluate failures"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one image always determine metric depth?",
+        "No."
+      ],
+      [
+        "Can relative depth be correct while scale is wrong?",
+        "Yes."
+      ]
+    ],
+    "limits": "Monocular depth and geometry estimates depend on training and camera assumptions."
+  },
+  {
+    "id": "source-04-27",
+    "targets": [
+      "fs:04-27"
+    ],
+    "scenario": "A campus shuttle camera follows several moving vehicles across frames using temporary track IDs.",
+    "mapping": [
+      [
+        "Detection",
+        "Object location at current time"
+      ],
+      [
+        "Association",
+        "Match detections to tracks"
+      ],
+      [
+        "Track state",
+        "Estimated position and history"
+      ]
+    ],
+    "steps": [
+      "Detect objects in each frame.",
+      "Associate observations using appropriate motion or appearance features.",
+      "Update tracks and evaluate identity consistency."
+    ],
+    "need": "Independent detections do not preserve object identity across time.",
+    "useCase": "Track synthetic moving circles.",
+    "practice": "Make two tracks cross and inspect identity switches.",
+    "failures": [
+      [
+        "Occlusion",
+        "Use bounded track recovery and uncertainty"
+      ],
+      [
+        "Identity switch",
+        "Evaluate association metrics and improve matching"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a detection ID automatically persist across frames?",
+        "No."
+      ],
+      [
+        "Does tracking establish a real person's identity?",
+        "No."
+      ]
+    ],
+    "limits": "Track IDs are task-local; avoid invasive surveillance and use synthetic examples."
   }
 ]
