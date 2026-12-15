@@ -1,0 +1,152 @@
+[
+  [
+    "Task contract",
+    "RED regression",
+    "GREEN + diff"
+  ],
+  [
+    "CLI version",
+    "Read-only inspection",
+    "Git status"
+  ],
+  [
+    "Read policy",
+    "Write denial",
+    "Approved verification"
+  ],
+  [
+    "Weak prompt",
+    "Bounded contract",
+    "Acceptance check"
+  ],
+  [
+    "Source inventory",
+    "Evidence packet",
+    "Grounded plan"
+  ],
+  [
+    "Project rules",
+    "Loaded context",
+    "Scoped evidence"
+  ],
+  [
+    "Memory scopes",
+    "Fresh session",
+    "Correction"
+  ],
+  [
+    "Path rule",
+    "Matching context",
+    "Scope review"
+  ],
+  [
+    "Command file",
+    "Invocation",
+    "Read-only check"
+  ],
+  [
+    "Skill metadata",
+    "Skill invocation",
+    "Relevance check"
+  ],
+  [
+    "Agent role",
+    "Delegated review",
+    "Parent verification"
+  ],
+  [
+    "Command",
+    "Agent + fetch skill",
+    "Renderer"
+  ],
+  [
+    "Pre-tool event",
+    "Policy decision",
+    "Malformed event"
+  ],
+  [
+    "Tool contract",
+    "Tool invocation",
+    "Schema rejection"
+  ],
+  [
+    "Manifest inventory",
+    "Permission review",
+    "Reviewed package"
+  ],
+  [
+    "Permission matrix",
+    "Policy trace",
+    "Client settings"
+  ],
+  [
+    "Trust boundary",
+    "Denied action",
+    "Isolation design"
+  ],
+  [
+    "Context usage",
+    "Handoff",
+    "Compaction check"
+  ],
+  [
+    "Tracked edit",
+    "Checkpoint",
+    "Recovery check"
+  ],
+  [
+    "Task graph",
+    "Agent handoff",
+    "Integration"
+  ],
+  [
+    "New worktree",
+    "Isolated patch",
+    "Review + tests"
+  ],
+  [
+    "Requirements",
+    "Test mapping",
+    "Contract check"
+  ],
+  [
+    "Risk profile",
+    "Workflow comparison",
+    "Workflow choice"
+  ],
+  [
+    "Planner",
+    "Independent reviewer",
+    "Implement + verify"
+  ],
+  [
+    "RED fixture",
+    "Bounded attempt",
+    "Stop reason"
+  ],
+  [
+    "Trigger + key",
+    "Transition",
+    "Stale event"
+  ],
+  [
+    "Agent trace",
+    "Output validation",
+    "SDK comparison"
+  ],
+  [
+    "Reproduction",
+    "Regression fix",
+    "Finding review"
+  ],
+  [
+    "Candidate SHA",
+    "CI evidence",
+    "Approval + rollback"
+  ],
+  [
+    "Architecture",
+    "Failure injection",
+    "Release evidence"
+  ]
+]
