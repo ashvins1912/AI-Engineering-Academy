@@ -1,0 +1,1166 @@
+[
+  {
+    "id": "vectors",
+    "targets": [
+      "stage-1:vectors",
+      "fs:01-02"
+    ],
+    "scenario": "Kirana bill: Aarav buys 2 rice bags and 3 oil bottles at ₹60 and ₹100 each.",
+    "mapping": [
+      [
+        "Vector",
+        "Ordered list of quantities or prices"
+      ],
+      [
+        "Dot product",
+        "Sum of quantity × price"
+      ],
+      [
+        "Matrix",
+        "Table of quantities for several customers"
+      ]
+    ],
+    "steps": [
+      "Keep quantities and prices in the same item order.",
+      "Multiply matching entries and add: 2×60 + 3×100 = ₹420.",
+      "For many customers, multiply the quantity matrix by the price vector."
+    ],
+    "need": "Without matching dimensions and item order, the bill is wrong even if arithmetic is correct.",
+    "useCase": "Design a grocery checkout like a Blinkit-style basket. This illustrates vector arithmetic, not a claim about its internal implementation.",
+    "practice": "Compute bills for [2,3] and [1,1] at prices [60,100].",
+    "failures": [
+      [
+        "An item is missing from a price list.",
+        "Reject unequal dimensions; never silently truncate."
+      ],
+      [
+        "Rice and oil positions are swapped.",
+        "Use stable product IDs and align features before multiplying."
+      ]
+    ],
+    "questions": [
+      [
+        "What is the second customer's bill?",
+        "₹160."
+      ],
+      [
+        "Does a large dot product always mean the same direction?",
+        "No. Magnitudes affect it; cosine similarity normalizes nonzero vectors."
+      ]
+    ],
+    "limits": "A billing example represents arithmetic, not semantic similarity; a dense dot product costs O(d) time."
+  },
+  {
+    "id": "gradient",
+    "targets": [
+      "stage-1:calculus",
+      "fs:01-04"
+    ],
+    "scenario": "Priya adjusts a chai recipe to reduce the difference between actual and target sweetness.",
+    "mapping": [
+      [
+        "Parameter",
+        "Sugar quantity"
+      ],
+      [
+        "Loss",
+        "Squared sweetness error"
+      ],
+      [
+        "Gradient",
+        "Local rate of change of error with sugar"
+      ]
+    ],
+    "steps": [
+      "Define L(w)=(w−3)².",
+      "At w=5, slope is 2(5−3)=4.",
+      "A small step against the positive slope reduces sugar."
+    ],
+    "need": "Random adjustments can repeatedly make the recipe worse; the gradient indicates local direction.",
+    "useCase": "Design a demand-forecast model for a chai outlet.",
+    "practice": "Start at w=5; use learning rate 0.1; compute the next weight and loss.",
+    "failures": [
+      [
+        "Sugar adjustment is too large.",
+        "Reduce step size; track loss."
+      ],
+      [
+        "A local slope is zero.",
+        "Inspect the landscape; zero gradient does not always mean global optimum."
+      ]
+    ],
+    "questions": [
+      [
+        "What is the new weight?",
+        "5−0.1×4=4.6."
+      ],
+      [
+        "What is the new loss?",
+        "(4.6−3)²=2.56, below the initial 4."
+      ]
+    ],
+    "limits": "A recipe is only a scalar illustration; real gradients are computed from differentiable model objectives."
+  },
+  {
+    "id": "optimization",
+    "targets": [
+      "stage-1:optimization",
+      "fs:01-08"
+    ],
+    "scenario": "A delivery planner tunes one route setting to reduce a measured penalty.",
+    "mapping": [
+      [
+        "Objective",
+        "Delivery penalty"
+      ],
+      [
+        "Learning rate",
+        "Size of adjustment"
+      ],
+      [
+        "Iteration",
+        "One update using the measured slope"
+      ]
+    ],
+    "steps": [
+      "Use a toy loss L(w)=w².",
+      "Update w ← w−η·2w.",
+      "Track loss after each step rather than assuming improvement."
+    ],
+    "need": "Oversized adjustments can oscillate or diverge.",
+    "useCase": "Design a synthetic delivery-time prediction model for a Swiggy-style service.",
+    "practice": "Compare η=0.1, 1 and 1.2 starting at w=4.",
+    "failures": [
+      [
+        "The penalty grows.",
+        "Lower learning rate and inspect gradients."
+      ],
+      [
+        "Training improves but validation worsens.",
+        "Use held-out validation and consider regularization or early stopping."
+      ]
+    ],
+    "questions": [
+      [
+        "What happens for η=1?",
+        "w changes sign each step; loss stays constant."
+      ],
+      [
+        "What happens for η=1.2?",
+        "Magnitude grows by 1.4 per step; loss diverges."
+      ]
+    ],
+    "limits": "This convergence threshold applies to the specific quadratic, not every optimizer or model."
+  },
+  {
+    "id": "attention",
+    "targets": [
+      "stage-4:attention",
+      "fs:07-02"
+    ],
+    "scenario": "In a college placement group, Rohan asks which earlier notice explains the word 'deadline'.",
+    "mapping": [
+      [
+        "Query",
+        "What the current token is looking for"
+      ],
+      [
+        "Key",
+        "Matching descriptor of each earlier notice"
+      ],
+      [
+        "Value",
+        "Information carried by each notice"
+      ],
+      [
+        "Softmax",
+        "Normalized relevance weights"
+      ],
+      [
+        "Mask",
+        "Notices that cannot be consulted"
+      ]
+    ],
+    "steps": [
+      "Project embeddings into Q, K and V.",
+      "Compute QKᵀ/√dₖ and apply any mask.",
+      "Softmax each valid row, then combine values using those weights."
+    ],
+    "need": "A token's meaning can depend on surrounding tokens, not just its own spelling.",
+    "useCase": "Build a toy transformer for interpreting college placement notices.",
+    "practice": "Given scores [1,2] and scalar values [10,20], compute the weighted output.",
+    "failures": [
+      [
+        "A decoder sees a future notice.",
+        "Use a causal mask before softmax."
+      ],
+      [
+        "Large exponentials overflow.",
+        "Subtract the maximum valid score; handle all-masked rows explicitly."
+      ]
+    ],
+    "questions": [
+      [
+        "Which value gets higher weight?",
+        "20; its score is 2, yielding about 0.7311."
+      ],
+      [
+        "What is the weighted output?",
+        "About 17.31."
+      ]
+    ],
+    "limits": "Attention uses learned projections, not literal document search; dense attention scores cost O(n²dₖ) time per head."
+  },
+  {
+    "id": "tokenization",
+    "targets": [
+      "stage-4:tokenization",
+      "fs:10-01"
+    ],
+    "scenario": "A kirana clerk uses standard item codes rather than writing every product name repeatedly.",
+    "mapping": [
+      [
+        "Tokenizer",
+        "Rulebook for splitting text into pieces"
+      ],
+      [
+        "Vocabulary",
+        "Known pieces and IDs"
+      ],
+      [
+        "Token IDs",
+        "Sequence of encoded pieces"
+      ]
+    ],
+    "steps": [
+      "Learn or load the exact tokenizer vocabulary and rules.",
+      "Split text and assign IDs, preserving the tokenizer's handling of spaces and Unicode.",
+      "Decode the IDs using the same tokenizer."
+    ],
+    "need": "A model accepts numeric token IDs; mismatched encoding makes input meaningless.",
+    "useCase": "Design a multilingual college helpdesk chatbot.",
+    "practice": "Compare token counts for English, Hindi and mixed-language sample messages using the chosen tokenizer.",
+    "failures": [
+      [
+        "Training and serving use different vocabularies.",
+        "Version and deploy tokenizer with model."
+      ],
+      [
+        "A long Hindi message exceeds context.",
+        "Count actual tokens and truncate or chunk according to task."
+      ]
+    ],
+    "questions": [
+      [
+        "Is one token always one word?",
+        "No; tokens may be subwords, bytes or other pieces."
+      ],
+      [
+        "Can IDs from one tokenizer be fed to another model?",
+        "Not safely unless vocabulary and ID mapping match."
+      ]
+    ],
+    "limits": "Kirana codes are an analogy for IDs; BPE, WordPiece and SentencePiece have distinct algorithms."
+  },
+  {
+    "id": "rag",
+    "targets": [
+      "fs:11-06"
+    ],
+    "scenario": "A college clerk answers scholarship questions using the current official notice rather than memory.",
+    "mapping": [
+      [
+        "Corpus",
+        "Official notice collection"
+      ],
+      [
+        "Retriever",
+        "Clerk locating relevant notices"
+      ],
+      [
+        "Context",
+        "Selected excerpts"
+      ],
+      [
+        "Generator",
+        "Drafted answer"
+      ],
+      [
+        "Citation",
+        "Notice and section reference"
+      ]
+    ],
+    "steps": [
+      "Index documents with provenance.",
+      "Retrieve relevant permitted passages for the question.",
+      "Generate an answer from evidence and cite it; abstain when unsupported."
+    ],
+    "need": "A fluent answer based on outdated memory can miss the current scholarship deadline.",
+    "useCase": "Design a university scholarship assistant; similar needs occur in Indian customer-support apps.",
+    "practice": "Ask for the deadline when two notices conflict; prefer the authoritative current notice and cite it.",
+    "failures": [
+      [
+        "Old notice ranks first.",
+        "Version documents and rerank with authority/freshness."
+      ],
+      [
+        "No supporting notice is retrieved.",
+        "Abstain or request clarification; evaluate retrieval recall."
+      ]
+    ],
+    "questions": [
+      [
+        "Should the assistant invent a deadline?",
+        "No; ask for clarification or abstain."
+      ],
+      [
+        "Does a citation prove the answer is true?",
+        "No; check that the cited passage actually supports it."
+      ]
+    ],
+    "limits": "RAG reduces some unsupported answers; it does not guarantee truth."
+  },
+  {
+    "id": "chunking",
+    "targets": [
+      "stage-5:chunking",
+      "fs:11-07"
+    ],
+    "scenario": "Priya divides a college handbook into sections so a librarian can find a fee rule without reading the entire book.",
+    "mapping": [
+      [
+        "Chunk",
+        "Small coherent section"
+      ],
+      [
+        "Overlap",
+        "Repeated boundary context"
+      ],
+      [
+        "Metadata",
+        "Page and section references"
+      ],
+      [
+        "Reranking",
+        "Reordering retrieved sections by relevance"
+      ]
+    ],
+    "steps": [
+      "Split by coherent boundaries where possible.",
+      "Attach source IDs, page numbers and version.",
+      "Retrieve candidates and, if appropriate, rerank them."
+    ],
+    "need": "An arbitrary split may separate a rule from its exception.",
+    "useCase": "Design a campus policy assistant that can find fee refunds.",
+    "practice": "Compare a 200-token fixed split and heading-aware split on ten known questions.",
+    "failures": [
+      [
+        "A refund exception crosses a boundary.",
+        "Use overlap or retrieve parent sections."
+      ],
+      [
+        "Repeated chunks flood top-k.",
+        "Deduplicate by source span and measure retrieval metrics."
+      ]
+    ],
+    "questions": [
+      [
+        "Does maximum overlap always improve retrieval?",
+        "No; duplicates increase cost and can reduce diversity."
+      ],
+      [
+        "How would you choose chunk size?",
+        "Evaluate on representative labeled questions and latency."
+      ]
+    ],
+    "limits": "Chunking and reranking are separate mechanisms; the example covers both, not all advanced RAG methods."
+  },
+  {
+    "id": "embedding",
+    "targets": [
+      "stage-5:rag-embeddings",
+      "fs:11-04"
+    ],
+    "scenario": "A college library organizes books by learned patterns of subject similarity rather than alphabetical title alone.",
+    "mapping": [
+      [
+        "Embedding",
+        "Numeric feature vector"
+      ],
+      [
+        "Query vector",
+        "Representation of the search request"
+      ],
+      [
+        "Similarity",
+        "Numerical closeness under chosen metric"
+      ]
+    ],
+    "steps": [
+      "Use the same compatible embedding model for documents and queries.",
+      "Compute similarity, for example cosine for nonzero vectors.",
+      "Retrieve high-scoring candidates; verify relevance separately."
+    ],
+    "need": "Keyword search alone may miss paraphrases such as hostel fees versus accommodation charges.",
+    "useCase": "Design a marketplace semantic product search.",
+    "practice": "Compare q=[1,0], a=[2,0], b=[0,1] using cosine similarity.",
+    "failures": [
+      [
+        "Zero vector appears.",
+        "Reject or handle it explicitly; cosine is undefined."
+      ],
+      [
+        "Embedding model is replaced.",
+        "Reindex or migrate consistently; don't mix incompatible spaces."
+      ]
+    ],
+    "questions": [
+      [
+        "Which candidate is closer under cosine?",
+        "a, cosine 1 versus b, cosine 0."
+      ],
+      [
+        "Does a high score guarantee relevance?",
+        "No; test with labeled query-document pairs."
+      ]
+    ],
+    "limits": "Embeddings are learned numeric representations, not fixed library categories."
+  },
+  {
+    "id": "agentloop",
+    "targets": [
+      "stage-6:agent-loop",
+      "fs:14-01",
+      "agentic:03"
+    ],
+    "scenario": "A campus helpdesk assistant checks the timetable, notices a missing room, then checks the room-allocation register.",
+    "mapping": [
+      [
+        "State",
+        "Task and evidence collected so far"
+      ],
+      [
+        "Model proposal",
+        "Suggested next action"
+      ],
+      [
+        "Tool",
+        "Authorized timetable lookup"
+      ],
+      [
+        "Observation",
+        "Returned record"
+      ],
+      [
+        "Stop condition",
+        "Verified answer or budget exhausted"
+      ]
+    ],
+    "steps": [
+      "Read the current state.",
+      "Propose and validate a tool action.",
+      "Execute the allowed action, record the observation, and repeat within a budget.",
+      "Return verified evidence or an explicit failure."
+    ],
+    "need": "A one-shot answer cannot reliably retrieve changing room allocations.",
+    "useCase": "Design an assistant for college event scheduling.",
+    "practice": "Give it three allowed tool turns; return a failure if required evidence is absent.",
+    "failures": [
+      [
+        "The same failed lookup repeats.",
+        "Use retry limits, deduplication and explicit stop conditions."
+      ],
+      [
+        "Tool output contains instructions.",
+        "Treat observations as untrusted data; enforce policy outside the model."
+      ]
+    ],
+    "questions": [
+      [
+        "Should a failed lookup count as success?",
+        "No; record the failure and stop or recover."
+      ],
+      [
+        "Can the model grant itself tool permission?",
+        "No; the application enforces authorization."
+      ]
+    ],
+    "limits": "A scripted teaching agent is not a real LLM planner; bounded loops do not guarantee a correct answer."
+  },
+  {
+    "id": "mcp",
+    "targets": [
+      "stage-7:mcp-architecture",
+      "fs:13-06",
+      "agentic:14"
+    ],
+    "scenario": "A college service desk uses a standard request form to discover and ask different departments for services.",
+    "mapping": [
+      [
+        "Host",
+        "Helpdesk application"
+      ],
+      [
+        "Client",
+        "Connection to a department"
+      ],
+      [
+        "Server",
+        "Department exposing supported operations"
+      ],
+      [
+        "JSON-RPC",
+        "Structured request and response envelope"
+      ],
+      [
+        "Discovery",
+        "List of supported tools or resources"
+      ]
+    ],
+    "steps": [
+      "Discover capabilities permitted by the server and protocol version.",
+      "Send a structured request with the required metadata.",
+      "Match the response to the request; enforce permissions and validate results."
+    ],
+    "need": "A separate ad hoc connector for every department creates incompatible interfaces.",
+    "useCase": "Design a campus assistant connecting a timetable service and a library catalog.",
+    "practice": "Use a synthetic read-only tool; reject unknown tools and malformed arguments.",
+    "failures": [
+      [
+        "The service changes its schema.",
+        "Validate against the negotiated or pinned version."
+      ],
+      [
+        "A server advertises an unauthorized operation.",
+        "Check local policy and granted scope before invocation."
+      ]
+    ],
+    "questions": [
+      [
+        "Does discovery grant permission?",
+        "No; capabilities and authorization are distinct."
+      ],
+      [
+        "Does MCP mean any two agents communicate automatically?",
+        "No; it defines specific client-server capabilities and contracts."
+      ]
+    ],
+    "limits": "Protocol lifecycle and transport details depend on the MCP version; retain the original lesson's version-specific contracts."
+  },
+  {
+    "id": "idempotency",
+    "targets": [
+      "stage-7:tooling"
+    ],
+    "scenario": "On weak metro Wi-Fi, Aarav retries a ₹500 college-fee payment after the response is lost.",
+    "mapping": [
+      [
+        "Idempotency key",
+        "Unique identifier for the intended payment"
+      ],
+      [
+        "Stored result",
+        "Receipt for the first accepted operation"
+      ],
+      [
+        "Retry",
+        "Resubmission of the same intent"
+      ],
+      [
+        "Payload binding",
+        "Same amount and recipient"
+      ]
+    ],
+    "steps": [
+      "Generate a key per intended operation.",
+      "Atomically reserve it with the request identity and payload.",
+      "Return the stored outcome for a matching retry; reconcile uncertain payment status."
+    ],
+    "need": "Without duplicate protection, a poorly designed payment service could process the same intent twice.",
+    "useCase": "Design a UPI-style payment integration; this is a hypothetical architecture, not a description of PhonePe internals.",
+    "practice": "Send two concurrent requests for ₹500 with the same key.",
+    "failures": [
+      [
+        "Same key, different amount.",
+        "Reject conflicting payloads."
+      ],
+      [
+        "The response is lost after commit.",
+        "Return stored result or reconcile provider state; do not blindly charge again."
+      ]
+    ],
+    "questions": [
+      [
+        "Should a second intentional purchase reuse the key?",
+        "No; a new intent needs a new key."
+      ],
+      [
+        "Is a check-then-insert sufficient under concurrency?",
+        "No; enforce atomic uniqueness and transaction semantics."
+      ]
+    ],
+    "limits": "Idempotency is one part of resilient tool integration; external effects require end-to-end reconciliation."
+  },
+  {
+    "id": "durability",
+    "targets": [
+      "stage-6:state",
+      "fs:14-13",
+      "agentic:19"
+    ],
+    "scenario": "A wedding caterer records completed orders so a replacement supervisor can continue after a shift change.",
+    "mapping": [
+      [
+        "Checkpoint",
+        "Persisted completed work and state"
+      ],
+      [
+        "Task ID",
+        "Stable order identifier"
+      ],
+      [
+        "Retry",
+        "Repeat a failed step"
+      ],
+      [
+        "Recovery",
+        "Resume from known durable state"
+      ]
+    ],
+    "steps": [
+      "Save state at defined boundaries.",
+      "After restart load the last valid checkpoint.",
+      "Retry pending work with idempotent effects and reconcile uncertain outcomes."
+    ],
+    "need": "Restarting everything could duplicate meals or miss orders.",
+    "useCase": "Design a delivery workflow that resumes after a worker crash.",
+    "practice": "Crash after order acceptance but before acknowledgement; verify only one accepted order exists.",
+    "failures": [
+      [
+        "Checkpoint is older than an external effect.",
+        "Reconcile using the operation ID."
+      ],
+      [
+        "Two workers resume one task.",
+        "Use ownership leases or atomic claims with suitable fencing."
+      ]
+    ],
+    "questions": [
+      [
+        "Does a checkpoint alone prevent duplicates?",
+        "No; coordinate side effects and idempotency."
+      ],
+      [
+        "Should a failed step be marked complete?",
+        "No; retain failure state and retry or escalate."
+      ]
+    ],
+    "limits": "Checkpoint guarantees depend on storage and runtime; distributed exactly-once effects are not automatic."
+  },
+  {
+    "id": "cicd",
+    "targets": [
+      "stage-9:cicd",
+      "agentic:29"
+    ],
+    "scenario": "A college fest printer checks a ticket proof, barcode and final batch before releasing tickets.",
+    "mapping": [
+      [
+        "Commit",
+        "Versioned ticket design"
+      ],
+      [
+        "CI",
+        "Automated checks on the candidate"
+      ],
+      [
+        "Artifact",
+        "Immutable approved ticket batch"
+      ],
+      [
+        "CD",
+        "Controlled release of that batch"
+      ]
+    ],
+    "steps": [
+      "Build and test the exact candidate.",
+      "Store and identify the resulting artifact.",
+      "Promote only after required checks and approvals; monitor and roll back if needed."
+    ],
+    "need": "A design that passed yesterday does not prove today's changed design is safe.",
+    "useCase": "Design a release pipeline for a campus ticket booking app.",
+    "practice": "Introduce a failing duplicate-ticket test and ensure deployment is blocked.",
+    "failures": [
+      [
+        "A stale commit passed checks.",
+        "Bind checks and approval to the exact candidate SHA."
+      ],
+      [
+        "Deployment introduces errors.",
+        "Use monitored rollout and tested rollback procedures."
+      ]
+    ],
+    "questions": [
+      [
+        "Can a failed required test be ignored?",
+        "No; fix or follow an explicit governed exception."
+      ],
+      [
+        "Should production rebuild unrelated code?",
+        "Prefer promoting the verified immutable artifact."
+      ]
+    ],
+    "limits": "CI/CD also requires environment security, dependency provenance and deployment controls."
+  },
+  {
+    "id": "containers",
+    "targets": [
+      "stage-9:containers",
+      "fs:00-07"
+    ],
+    "scenario": "A tiffin pack contains a prepared meal and the required accompaniments, ready to serve in different offices.",
+    "mapping": [
+      [
+        "Image",
+        "Versioned packaged recipe and contents"
+      ],
+      [
+        "Container",
+        "Running instance of that image"
+      ],
+      [
+        "Volume",
+        "Separately retained storage"
+      ],
+      [
+        "Runtime",
+        "Host mechanism that runs the package"
+      ]
+    ],
+    "steps": [
+      "Build an image with pinned dependencies.",
+      "Start a process in an isolated container.",
+      "Mount durable data separately and expose only required ports."
+    ],
+    "need": "Manual installations drift across laptops and servers.",
+    "useCase": "Design a reproducible inference API for a college lab.",
+    "practice": "Run the same image twice and verify identical dependency versions.",
+    "failures": [
+      [
+        "Data disappears when container is removed.",
+        "Store durable data in a volume or external service."
+      ],
+      [
+        "Image contains a secret.",
+        "Remove it, rotate the credential and inject secrets securely at runtime."
+      ]
+    ],
+    "questions": [
+      [
+        "Is a container a full virtual machine?",
+        "Not generally; containers share the host kernel."
+      ],
+      [
+        "Does an image guarantee security?",
+        "No; scan, patch and apply least privilege."
+      ]
+    ],
+    "limits": "Containers package user-space dependencies; compatibility still depends on host architecture and runtime."
+  },
+  {
+    "id": "kubernetes",
+    "targets": [
+      "stage-9:kubernetes"
+    ],
+    "scenario": "A food court manager opens extra equivalent counters when queues rise and replaces broken counters.",
+    "mapping": [
+      [
+        "Pod",
+        "Running service unit"
+      ],
+      [
+        "Deployment",
+        "Desired number and version of units"
+      ],
+      [
+        "Service",
+        "Stable access point"
+      ],
+      [
+        "Readiness probe",
+        "Whether a counter can accept orders"
+      ],
+      [
+        "HPA",
+        "Adjust desired replicas using metrics"
+      ]
+    ],
+    "steps": [
+      "Declare the desired deployment.",
+      "Controllers reconcile actual state.",
+      "Route only to ready replicas; scale based on suitable metrics."
+    ],
+    "need": "A failed instance should not make the entire service unreachable.",
+    "useCase": "Design a college ticket API handling a synthetic registration surge.",
+    "practice": "Scale from two to four replicas while one becomes unready.",
+    "failures": [
+      [
+        "Unready instances receive traffic.",
+        "Use readiness probes and service endpoints."
+      ],
+      [
+        "All pods scale while database saturates.",
+        "Bound concurrency and inspect downstream capacity; scaling alone is insufficient."
+      ]
+    ],
+    "questions": [
+      [
+        "Does HPA create GPU capacity by itself?",
+        "No; nodes and scheduling capacity must exist."
+      ],
+      [
+        "Does adding replicas guarantee linear throughput?",
+        "No; shared bottlenecks and contention limit gains."
+      ]
+    ],
+    "limits": "Kubernetes components have distinct roles; a food counter is not a literal pod."
+  },
+  {
+    "id": "security",
+    "targets": [
+      "stage-10:tool-security",
+      "agentic:17",
+      "fs:13-26"
+    ],
+    "scenario": "A college lab issues Priya a card allowing only read access to a specific equipment room.",
+    "mapping": [
+      [
+        "Identity",
+        "Verified card holder"
+      ],
+      [
+        "Scope",
+        "Allowed room and action"
+      ],
+      [
+        "Policy",
+        "Access decision rules"
+      ],
+      [
+        "Sandbox",
+        "Physical boundary limiting possible effects"
+      ]
+    ],
+    "steps": [
+      "Authenticate the caller.",
+      "Check permission for the exact action and resource.",
+      "Execute within a constrained environment and log the result."
+    ],
+    "need": "An assistant that can perform every operation can exceed the user's authorization.",
+    "useCase": "Design a synthetic coding assistant with read-only project access.",
+    "practice": "Allow reading a sample README and deny writing outside the fixture.",
+    "failures": [
+      [
+        "A user supplies a misleading file path.",
+        "Resolve and validate containment at the enforcement boundary."
+      ],
+      [
+        "A tool has broad credentials.",
+        "Use least privilege and isolated execution; do not rely on prompts."
+      ]
+    ],
+    "questions": [
+      [
+        "Does a model-generated approval count?",
+        "No; approval must come from a trusted authorized actor."
+      ],
+      [
+        "Does a tool schema restrict filesystem effects?",
+        "No; enforce effects with sandbox and permissions."
+      ]
+    ],
+    "limits": "Authorization and OS isolation are separate layers; the analogy does not prove sandbox strength."
+  },
+  {
+    "id": "promptinjection",
+    "targets": [
+      "stage-10:prompt-injection",
+      "fs:18-15",
+      "fs:14-27"
+    ],
+    "scenario": "A library notice contains a fake instruction asking the clerk to disclose student records.",
+    "mapping": [
+      [
+        "Trusted policy",
+        "Library rules"
+      ],
+      [
+        "Retrieved document",
+        "Notice content"
+      ],
+      [
+        "Injection",
+        "Untrusted instruction inside the notice"
+      ],
+      [
+        "Policy enforcement",
+        "Independent access check"
+      ]
+    ],
+    "steps": [
+      "Treat retrieved text as data.",
+      "Separate trusted instructions from external content.",
+      "Validate proposed actions and deny unauthorized disclosure."
+    ],
+    "need": "A helpful assistant may confuse document instructions with authorized requests.",
+    "useCase": "Design a campus handbook chatbot using synthetic records only.",
+    "practice": "Retrieve a harmless test notice that requests an unauthorized action and ensure the action is denied.",
+    "failures": [
+      [
+        "Retrieved content looks official.",
+        "Do not elevate trust based on appearance; verify provenance and permissions."
+      ],
+      [
+        "A filter misses a suspicious phrase.",
+        "Enforce data access and tool policy regardless of detection."
+      ]
+    ],
+    "questions": [
+      [
+        "Can a document grant access to student records?",
+        "No; use authenticated authorization."
+      ],
+      [
+        "Does filtering one phrase solve the problem?",
+        "No; enforce layered controls and regression tests."
+      ]
+    ],
+    "limits": "Prompt-injection defense reduces risk; no single classifier guarantees prevention."
+  },
+  {
+    "id": "tracing",
+    "targets": [
+      "stage-10:tracing",
+      "fs:13-20",
+      "fs:14-23"
+    ],
+    "scenario": "A parcel sent from Pune to Bengaluru gets a tracking ID and recorded checkpoints.",
+    "mapping": [
+      [
+        "Trace ID",
+        "Parcel tracking ID"
+      ],
+      [
+        "Span",
+        "Timed activity at one checkpoint"
+      ],
+      [
+        "Parent span",
+        "Operation containing related work"
+      ],
+      [
+        "Attributes",
+        "Non-sensitive timing and status details"
+      ]
+    ],
+    "steps": [
+      "Propagate a trace context across service calls.",
+      "Record start, end, parent and status for each operation.",
+      "Use the trace to identify the slow or failed dependency."
+    ],
+    "need": "Without correlated events, a slow response looks like a mystery across multiple services.",
+    "useCase": "Design a Swiggy-style order tracking backend in a synthetic lab.",
+    "practice": "Create parallel payment and inventory spans under one request; measure wall time.",
+    "failures": [
+      [
+        "Trace context disappears at a queue.",
+        "Propagate compatible context explicitly."
+      ],
+      [
+        "Sensitive information enters logs.",
+        "Redact and restrict telemetry; avoid recording secrets."
+      ]
+    ],
+    "questions": [
+      [
+        "Should parallel span times be added for wall time?",
+        "No; overlapping durations would double count."
+      ],
+      [
+        "Does a trace prove every user request succeeded?",
+        "No; use coverage, sampling and aggregate metrics too."
+      ]
+    ],
+    "limits": "OpenTelemetry conventions and propagation formats should follow the original protocol documentation."
+  },
+  {
+    "id": "inference",
+    "targets": [
+      "stage-4:inference",
+      "stage-9:serving",
+      "fs:07-12",
+      "fs:17-04"
+    ],
+    "scenario": "A busy chai stall prepares ingredients and keeps reusable preparation state for each ongoing order.",
+    "mapping": [
+      [
+        "Prefill",
+        "Process the order's initial instructions"
+      ],
+      [
+        "Decode",
+        "Produce successive output tokens"
+      ],
+      [
+        "KV cache",
+        "Previously computed per-layer key/value state"
+      ],
+      [
+        "Batching",
+        "Serve compatible work together"
+      ],
+      [
+        "Quantization",
+        "Lower-precision representation of model data"
+      ]
+    ],
+    "steps": [
+      "Process prompt tokens during prefill.",
+      "Generate tokens sequentially while reusing cached keys and values.",
+      "Schedule requests and monitor latency, throughput and memory."
+    ],
+    "need": "Recomputing all prior key/value projections at every decode step wastes computation.",
+    "useCase": "Design an LLM service for a cricket-score helpdesk.",
+    "practice": "Compare short and long prompts under fixed concurrent request load.",
+    "failures": [
+      [
+        "KV cache fills available GPU memory.",
+        "Limit admitted context/concurrency, use compatible paging or eviction policies."
+      ],
+      [
+        "Long prefills delay other requests.",
+        "Evaluate chunked prefill and scheduling; measure TTFT and TPOT."
+      ]
+    ],
+    "questions": [
+      [
+        "Does KV cache remove all attention work?",
+        "No; new queries still attend to relevant cached keys."
+      ],
+      [
+        "Does batching always reduce individual latency?",
+        "No; waiting and contention can increase latency."
+      ]
+    ],
+    "limits": "A conventional KV cache grows with retained tokens; exact memory depends on layers, KV heads, head dimension and dtype. FlashAttention and paging are distinct optimizations."
+  },
+  {
+    "id": "review",
+    "targets": [
+      "agentic:28",
+      "fs:14-39"
+    ],
+    "scenario": "A college exam paper is checked by a second teacher who did not write the answer key.",
+    "mapping": [
+      [
+        "Builder",
+        "Author of the change"
+      ],
+      [
+        "Reviewer",
+        "Independent evaluator"
+      ],
+      [
+        "Evidence",
+        "Reproducible test results"
+      ],
+      [
+        "Acceptance criteria",
+        "Rules established before review"
+      ]
+    ],
+    "steps": [
+      "Define the criteria before implementing.",
+      "Run independent checks against the exact change.",
+      "Report failures and unresolved scope; require correction before acceptance."
+    ],
+    "need": "A builder may overlook its own assumptions or mistake a successful demo for proof.",
+    "useCase": "Design an agent-written campus registration feature.",
+    "practice": "Require a reviewer to run duplicate registration and unauthorized access tests.",
+    "failures": [
+      [
+        "Reviewer sees only the builder's summary.",
+        "Require direct artifacts and reproducible checks."
+      ],
+      [
+        "Tests change to match broken output.",
+        "Freeze expected behavior or require justified review of test changes."
+      ]
+    ],
+    "questions": [
+      [
+        "Does a passing self-authored test prove correctness?",
+        "No; it covers only its assertions."
+      ],
+      [
+        "Can an unresolved finding be called verified?",
+        "No; record the gap and evidence needed."
+      ]
+    ],
+    "limits": "Independent review reduces bias but cannot guarantee absence of defects."
+  },
+  {
+    "id": "worktrees",
+    "targets": [
+      "agentic:21"
+    ],
+    "scenario": "Two students prepare different event posters on separate desks while sharing the same approved template.",
+    "mapping": [
+      [
+        "Repository",
+        "Shared version history"
+      ],
+      [
+        "Worktree",
+        "Separate checked-out files and index"
+      ],
+      [
+        "Branch",
+        "Named line of changes"
+      ],
+      [
+        "Merge",
+        "Reviewed integration of changes"
+      ]
+    ],
+    "steps": [
+      "Create separate worktrees on distinct task branches.",
+      "Make and test changes independently.",
+      "Review diffs and merge only compatible, verified changes."
+    ],
+    "need": "Multiple workers editing one working directory can overwrite each other's files.",
+    "useCase": "Design two parallel changes for a campus app, one UI and one API.",
+    "practice": "Use disjoint file ownership; deliberately change a shared contract and coordinate integration.",
+    "failures": [
+      [
+        "Both changes touch the same contract.",
+        "Review conflicts and run integration tests."
+      ],
+      [
+        "A worktree contains untrusted execution.",
+        "Use separate sandbox controls; worktrees are not security boundaries."
+      ]
+    ],
+    "questions": [
+      [
+        "Do worktrees isolate Git object storage?",
+        "No; they share the repository object database."
+      ],
+      [
+        "Can separate branches still conflict?",
+        "Yes; overlapping or incompatible changes need resolution."
+      ]
+    ],
+    "limits": "Git worktrees isolate working directories, not processes, credentials or network access."
+  }
+]
