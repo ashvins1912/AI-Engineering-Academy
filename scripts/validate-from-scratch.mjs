@@ -30,3 +30,5 @@ assert.equal(guides.length,20)
 assert.ok(read('src/App.tsx').includes('<FromScratchAcademy />'))
 assert.ok(read('docs/from-scratch/UPSTREAM-LICENSE.txt').includes('MIT License'))
 console.log('542 unique source entries and 20 teaching guides validated; source bodies and runtime not verified by this check.')
+
+await import('./validate-indian-intuition.mjs')
