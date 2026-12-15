@@ -30,6 +30,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: node scripts/validate-agentic-coding.mjs
+      - run: npx --no-install tsx scripts/test-agentic-coding-simulator.ts
       - run: npm run validate:curriculum
       - run: npm run validate:topic-contract
       - run: npm run validate:canonical-topic-ui
