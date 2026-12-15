@@ -13,7 +13,10 @@ for(const line of read('src/data/curriculum.ts').split('\n')){
  if(lesson){assert.ok(stage);keys.canonical.push(stage+':'+lesson[1])}
 }
 assert.equal(keys.canonical.length,106)
+assert.equal(keys.source.length,542)
+assert.equal(keys.agentic.length,30)
 const known=new Set(Object.values(keys).flat())
+assert.equal(known.size,678)
 const used=new Set(),cardIds=new Set()
 const text=x=>typeof x==='string'&&x.trim().length>0
 for(const card of cards){
@@ -29,4 +32,6 @@ for(const card of cards){
 }
 for(const path of ['src/components/FromScratchAcademy.tsx','src/components/AgenticCodingMasterclass.tsx','src/components/AtlasLessonShell.tsx','src/App.tsx'])assert.ok(read(path).includes('<IndianIntuition'),path)
 console.log(JSON.stringify({cards:cards.length,lessonEntries:used.size,coverage:Object.fromEntries(Object.entries(keys).map(([name,ids])=>[name,{total:ids.length,enriched:ids.filter(id=>used.has(id)).length,remaining:ids.filter(id=>!used.has(id))}]))},null,2))
+assert.deepEqual([...known].filter(id=>!used.has(id)), [], 'Unenriched lesson IDs')
+assert.equal(used.size,known.size)
 console.log('Structural and ID validation only; not semantic review, runtime, learning-time or mastery certification.')
