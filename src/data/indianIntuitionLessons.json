@@ -6770,5 +6770,455 @@
       ]
     ],
     "limits": "Legal and regulatory obligations depend on jurisdiction and use case; this is an engineering governance illustration."
+  },
+  {
+    "id": "source-00-02",
+    "targets": [
+      "fs:00-02"
+    ],
+    "scenario": "A college project team keeps a dated history of report revisions.",
+    "mapping": [
+      [
+        "Commit",
+        "Recorded snapshot"
+      ],
+      [
+        "Branch",
+        "Named line of work"
+      ],
+      [
+        "Merge",
+        "Integrate histories"
+      ]
+    ],
+    "steps": [
+      "Commit coherent changes.",
+      "Use a task branch.",
+      "Review and integrate with tests."
+    ],
+    "need": "Overwriting shared files loses history and creates conflicts.",
+    "useCase": "Build a toy fest registration repository.",
+    "practice": "Have two branches edit one field and resolve the conflict.",
+    "failures": [
+      [
+        "Conflicting edits",
+        "Inspect intent and run integration tests"
+      ],
+      [
+        "Secret committed",
+        "Rotate credential and review history cleanup"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a branch duplicate the entire repository?",
+        "No, it references history."
+      ],
+      [
+        "Does resolving text conflicts prove correctness?",
+        "No."
+      ]
+    ],
+    "limits": "Git records snapshots; merging needs semantic verification."
+  },
+  {
+    "id": "source-00-03",
+    "targets": [
+      "fs:00-03"
+    ],
+    "scenario": "A college lab has many workers performing compatible matrix calculations together.",
+    "mapping": [
+      [
+        "GPU",
+        "Parallel compute hardware"
+      ],
+      [
+        "Driver/runtime",
+        "Software interface"
+      ],
+      [
+        "Device memory",
+        "Limited working storage"
+      ]
+    ],
+    "steps": [
+      "Check compatible hardware and runtime.",
+      "Run a small tensor operation on the intended device.",
+      "Measure memory before scaling."
+    ],
+    "need": "A library may run on CPU or exceed GPU memory.",
+    "useCase": "Prepare a local model-training workstation.",
+    "practice": "Compare CPU and GPU device placement on a tiny operation.",
+    "failures": [
+      [
+        "GPU unavailable",
+        "Check driver and library compatibility"
+      ],
+      [
+        "Out of memory",
+        "Reduce workload and profile allocations"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a GPU accelerate every operation?",
+        "No."
+      ],
+      [
+        "Does import prove GPU access?",
+        "No, execute a device operation."
+      ]
+    ],
+    "limits": "Hardware support varies; benchmark real workloads."
+  },
+  {
+    "id": "source-00-04",
+    "targets": [
+      "fs:00-04"
+    ],
+    "scenario": "A college library gives a limited-purpose access card to an authorized student.",
+    "mapping": [
+      [
+        "Endpoint",
+        "Service counter"
+      ],
+      [
+        "Credential",
+        "Proof of identity or access"
+      ],
+      [
+        "Scope",
+        "Permitted operation"
+      ]
+    ],
+    "steps": [
+      "Read the endpoint contract.",
+      "Supply a protected credential.",
+      "Validate response status and handle errors."
+    ],
+    "need": "Unprotected or misused API access risks data exposure.",
+    "useCase": "Build a mock campus timetable client.",
+    "practice": "Accept a synthetic valid token and reject an invalid one.",
+    "failures": [
+      [
+        "Key logged",
+        "Redact and rotate"
+      ],
+      [
+        "Rate limit reached",
+        "Honor retry guidance and bound attempts"
+      ]
+    ],
+    "questions": [
+      [
+        "Should secrets be embedded in browser code?",
+        "No."
+      ],
+      [
+        "Does authentication imply all permissions?",
+        "No."
+      ]
+    ],
+    "limits": "Use provider-specific auth contracts and synthetic credentials."
+  },
+  {
+    "id": "source-00-05",
+    "targets": [
+      "fs:00-05"
+    ],
+    "scenario": "A student keeps experiments in a lab notebook with steps and recorded outputs.",
+    "mapping": [
+      [
+        "Cell",
+        "Executable step"
+      ],
+      [
+        "Kernel",
+        "Running interpreter"
+      ],
+      [
+        "Output",
+        "Observed result"
+      ]
+    ],
+    "steps": [
+      "Run cells in dependency order.",
+      "Record data and environment versions.",
+      "Restart and run all to verify."
+    ],
+    "need": "Hidden state can make an experiment impossible to reproduce.",
+    "useCase": "Create a toy sales-analysis notebook.",
+    "practice": "Change an early variable and restart before rerunning.",
+    "failures": [
+      [
+        "Old hidden state",
+        "Restart and run all"
+      ],
+      [
+        "Sensitive output",
+        "Clear or redact before sharing"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a saved output prove current code works?",
+        "No, rerun it."
+      ],
+      [
+        "Does cell order matter?",
+        "Yes when state is shared."
+      ]
+    ],
+    "limits": "Notebooks aid exploration; production pipelines require explicit dependencies and tests."
+  },
+  {
+    "id": "source-00-06",
+    "targets": [
+      "fs:00-06"
+    ],
+    "scenario": "Two college labs keep separate equipment kits because they require different versions.",
+    "mapping": [
+      [
+        "Virtual environment",
+        "Project package isolation"
+      ],
+      [
+        "Dependency",
+        "Required library"
+      ],
+      [
+        "Pin",
+        "Recorded version"
+      ]
+    ],
+    "steps": [
+      "Create a project environment.",
+      "Install dependencies.",
+      "Verify from a clean environment."
+    ],
+    "need": "Upgrading shared packages may break another project.",
+    "useCase": "Create two toy Python projects with separate dependencies.",
+    "practice": "Run each smoke test in its own environment.",
+    "failures": [
+      [
+        "Wrong interpreter",
+        "Check executable and package path"
+      ],
+      [
+        "Version drift",
+        "Use reproducible dependency resolution"
+      ]
+    ],
+    "questions": [
+      [
+        "Does venv provide OS sandboxing?",
+        "No."
+      ],
+      [
+        "Should projects share global installs by default?",
+        "Prefer isolation."
+      ]
+    ],
+    "limits": "A virtual environment isolates packages, not all filesystem or network access."
+  },
+  {
+    "id": "source-00-08",
+    "targets": [
+      "fs:00-08"
+    ],
+    "scenario": "A college workshop arranges measuring tools before starting a project.",
+    "mapping": [
+      [
+        "Editor",
+        "Source interface"
+      ],
+      [
+        "Language server",
+        "Navigation and diagnostics"
+      ],
+      [
+        "Formatter",
+        "Consistent code formatting"
+      ]
+    ],
+    "steps": [
+      "Select project interpreter and workspace.",
+      "Configure diagnostics and formatting.",
+      "Run tests independently."
+    ],
+    "need": "Wrong editor settings can give misleading diagnostics.",
+    "useCase": "Configure a synthetic Python project.",
+    "practice": "Introduce a missing import and compare diagnostics with execution.",
+    "failures": [
+      [
+        "Wrong interpreter",
+        "Select correct environment"
+      ],
+      [
+        "Untrusted extension",
+        "Review origin and permissions"
+      ]
+    ],
+    "questions": [
+      [
+        "Does no red underline prove success?",
+        "No."
+      ],
+      [
+        "Should formatting change intended behavior?",
+        "No, review diffs."
+      ]
+    ],
+    "limits": "Editor capabilities vary; actual execution is stronger evidence."
+  },
+  {
+    "id": "source-00-10",
+    "targets": [
+      "fs:00-10"
+    ],
+    "scenario": "A kirana manager lists sales slips, filters the relevant ones and counts them.",
+    "mapping": [
+      [
+        "Command",
+        "One operation"
+      ],
+      [
+        "Pipe",
+        "Pass output to another command"
+      ],
+      [
+        "Exit status",
+        "Process outcome"
+      ]
+    ],
+    "steps": [
+      "Inspect working directory and arguments.",
+      "Run a bounded read-only command.",
+      "Compose operations and inspect exit statuses."
+    ],
+    "need": "Wrong paths or unnoticed failures affect results.",
+    "useCase": "Practice in a disposable directory.",
+    "practice": "Count matching lines in fixture text files.",
+    "failures": [
+      [
+        "Filename contains spaces",
+        "Quote arguments"
+      ],
+      [
+        "Pipeline hides failure",
+        "Inspect individual statuses"
+      ]
+    ],
+    "questions": [
+      [
+        "Do all nonzero exit codes mean the same thing?",
+        "No, command semantics differ."
+      ],
+      [
+        "Should untrusted text be evaluated as shell code?",
+        "No."
+      ]
+    ],
+    "limits": "Shell syntax varies; avoid destructive operations beyond scope."
+  },
+  {
+    "id": "source-00-11",
+    "targets": [
+      "fs:00-11"
+    ],
+    "scenario": "A college computer lab assigns accounts, directories and resource limits.",
+    "mapping": [
+      [
+        "Process",
+        "Running program"
+      ],
+      [
+        "Permission",
+        "Allowed access"
+      ],
+      [
+        "Signal",
+        "Process control notification"
+      ]
+    ],
+    "steps": [
+      "Inspect process identity.",
+      "Check file and service permissions.",
+      "Measure resource usage and failure state."
+    ],
+    "need": "A service can fail from OS conditions rather than model logic.",
+    "useCase": "Run a toy local inference process.",
+    "practice": "Inspect memory usage and logs.",
+    "failures": [
+      [
+        "Permission denied",
+        "Grant only necessary access"
+      ],
+      [
+        "Memory exhausted",
+        "Profile and set suitable limits"
+      ]
+    ],
+    "questions": [
+      [
+        "Does root safely fix every problem?",
+        "No."
+      ],
+      [
+        "Is a process a program file?",
+        "No, it is a running instance."
+      ]
+    ],
+    "limits": "Linux tools vary; observe actual system state."
+  },
+  {
+    "id": "source-00-12",
+    "targets": [
+      "fs:00-12"
+    ],
+    "scenario": "A chai counter times ordering, preparation and billing to find why service is slow.",
+    "mapping": [
+      [
+        "Debugger",
+        "Inspect execution state"
+      ],
+      [
+        "Profiler",
+        "Measure hotspots"
+      ],
+      [
+        "Trace",
+        "Observed execution sequence"
+      ]
+    ],
+    "steps": [
+      "Reproduce with a small fixture.",
+      "Measure time and memory.",
+      "Change one suspected cause and rerun."
+    ],
+    "need": "Guessing bottlenecks can optimize the wrong code.",
+    "useCase": "Profile a toy data-processing script.",
+    "practice": "Compare repeated calculation with reuse of its result.",
+    "failures": [
+      [
+        "Measurement overhead",
+        "Use consistent conditions"
+      ],
+      [
+        "Nonreproducible error",
+        "Capture input and environment"
+      ]
+    ],
+    "questions": [
+      [
+        "Does the slowest function always dominate user latency?",
+        "No, inspect critical path."
+      ],
+      [
+        "Should a fix be verified?",
+        "Yes."
+      ]
+    ],
+    "limits": "Profiling observations do not automatically prove causality."
   }
 ]
