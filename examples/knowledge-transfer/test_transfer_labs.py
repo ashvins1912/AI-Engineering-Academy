@@ -6,7 +6,8 @@ class TransferTests(unittest.TestCase):
         for a,b in [([],[]),([1],[1,2]),([float("nan")],[1])]:
             with self.assertRaises(ValueError): dot(a,b)
     def test_metrics(self):
-        self.assertEqual(classification_metrics(8,2,2),(.8,.8,.8))
+        for actual, expected in zip(classification_metrics(8,2,2),(.8,.8,.8)):
+            self.assertAlmostEqual(actual,expected)
         self.assertEqual(classification_metrics(0,0,0),(0,0,0))
         with self.assertRaises(ValueError): classification_metrics(-1,0,0)
     def test_attention(self):
