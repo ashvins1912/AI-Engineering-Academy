@@ -142,3 +142,8 @@ The [Topic Learning Studio Contract](docs/TOPIC_LEARNING_STUDIO_CONTRACT.md) def
 ## Secure Python execution readiness
 
 The authenticated remote Python playground integration contract, host-auth bridge, same-key retry behavior, runner isolation requirements and production acceptance checklist are documented in [Code Run Playground End-to-End Readiness](docs/CODE_RUN_PLAYGROUND_END_TO_END_READINESS.md). Remote execution remains disabled by default until an independently operated isolated runner and learner authentication provider are configured and security-reviewed.
+
+
+## Agentic Coding & Claude Code Masterclass
+
+Open **Frontier & Ops → Agentic Coding (30)** for a guided beginner-to-enterprise track based on Claude Code Best Practice. Each lesson includes a setup, example, action/expected-observation walkthrough, failure guide, independent assignment and evidence-based rubric. The [learning guide](docs/agentic-coding/README.md) describes safe local practice, the 30-lesson sequence and the offline reference harness. This is a supplemental studio, not a change to the existing 106-topic canonical curriculum. Client-specific labs require the learner's own reviewed installation; browser traces are instructional, not live execution or certification.
