@@ -32,6 +32,7 @@ import type { Lesson, Stage } from '../data/curriculum'
 import { getAtlasBlueprint } from '../data/atlasLessonBlueprints'
 import AtlasDiagramCard from './AtlasDiagramCard'
 import TopicLearningStudio from './TopicLearningStudio'
+import IndianIntuition from './IndianIntuition'
 import StageLabsDrawer from './StageLabsDrawer'
 import AssessmentEngine from './AssessmentEngine'
 import StudentReflection from './StudentReflection'
@@ -478,6 +479,7 @@ export default function AtlasLessonShell({
           </header>
 
           {/* UNIFIED TWO-SECTION PLAIN-ENGLISH THEORY + BUILDER CODE STUDIO */}
+          {viewMode !== 'code' && <IndianIntuition key={activeLesson.id} lessonId={activeLesson.id}/>}
           <TwoSectionLessonGuide
             lesson={activeLesson}
             stageId={activeStage.id}
