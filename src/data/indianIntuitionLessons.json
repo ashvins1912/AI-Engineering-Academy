@@ -2957,5 +2957,1282 @@
       ]
     ],
     "limits": "This is a lifecycle overview, not full implementation of every integrated system."
+  },
+  {
+    "id": "python",
+    "targets": [
+      "stage-1:python-core",
+      "fs:00-13"
+    ],
+    "scenario": "A kirana clerk processes a daily sales register: every row has an item ID, quantity and price.",
+    "mapping": [
+      [
+        "Type",
+        "Kind of value"
+      ],
+      [
+        "Function",
+        "Reusable billing calculation"
+      ],
+      [
+        "Exception",
+        "Invalid input signal"
+      ]
+    ],
+    "steps": [
+      "Read and parse each row.",
+      "Validate types and ranges.",
+      "Calculate totals and test invalid records."
+    ],
+    "need": "Malformed rows otherwise corrupt the daily total.",
+    "useCase": "Build a Python CSV validator for a synthetic kirana register.",
+    "practice": "Accept quantity 2 and price ₹60; reject negative quantity.",
+    "failures": [
+      [
+        "Text in quantity field",
+        "Catch conversion errors and report row"
+      ],
+      [
+        "Missing field",
+        "Validate schema before calculation"
+      ]
+    ],
+    "questions": [
+      [
+        "What is the valid total?",
+        "₹120."
+      ],
+      [
+        "Should invalid rows silently become zero?",
+        "No, report or quarantine according to policy."
+      ]
+    ],
+    "limits": "Types and exceptions do not replace domain validation; preserve the original Python API and tests."
+  },
+  {
+    "id": "pandas",
+    "targets": [
+      "stage-1:numpy-pandas"
+    ],
+    "scenario": "Priya compares the college canteen's orders table with its item-price table.",
+    "mapping": [
+      [
+        "Array",
+        "Ordered numeric values"
+      ],
+      [
+        "Join",
+        "Match records by item ID"
+      ],
+      [
+        "Groupby",
+        "Combine orders for each item"
+      ]
+    ],
+    "steps": [
+      "Load tables with explicit types.",
+      "Join on a stable key and validate cardinality.",
+      "Aggregate quantity and price by item."
+    ],
+    "need": "Manual copy-paste can duplicate or omit orders.",
+    "useCase": "Design a daily canteen sales analysis.",
+    "practice": "Join orders for two chai cups and three snacks to their price table.",
+    "failures": [
+      [
+        "Duplicate price key",
+        "Validate many-to-one join"
+      ],
+      [
+        "Missing price",
+        "Flag unmatched rows rather than inventing values"
+      ]
+    ],
+    "questions": [
+      [
+        "Can two matching price rows duplicate an order?",
+        "Yes."
+      ],
+      [
+        "Should missing prices be zero automatically?",
+        "No, handle them explicitly."
+      ]
+    ],
+    "limits": "NumPy broadcasting and Pandas label alignment differ; retain shape and index checks."
+  },
+  {
+    "id": "data-quality",
+    "targets": [
+      "stage-1:data-quality",
+      "stage-2:validation"
+    ],
+    "scenario": "A college predicts exam performance using only information known before the exam, not the final mark sheet.",
+    "mapping": [
+      [
+        "Schema",
+        "Expected record fields"
+      ],
+      [
+        "Leakage",
+        "Future answer entering training input"
+      ],
+      [
+        "Held-out set",
+        "Unseen evaluation records"
+      ]
+    ],
+    "steps": [
+      "Validate input schema and provenance.",
+      "Split by student or time as the task requires.",
+      "Fit preprocessing on training data only and evaluate unseen examples."
+    ],
+    "need": "A leaked answer can make an unusable model appear accurate.",
+    "useCase": "Design a synthetic student support model using pre-exam data.",
+    "practice": "Remove final-result columns and split repeated student IDs together.",
+    "failures": [
+      [
+        "Same student in both splits",
+        "Group by student ID"
+      ],
+      [
+        "Scaler fit on all data",
+        "Fit only within training folds"
+      ]
+    ],
+    "questions": [
+      [
+        "Can final marks predict themselves accurately?",
+        "Yes, but that is leakage for pre-exam prediction."
+      ],
+      [
+        "Should test data guide feature selection?",
+        "No."
+      ]
+    ],
+    "limits": "Split strategy must reflect deployment; a random split is not always appropriate."
+  },
+  {
+    "id": "logistic",
+    "targets": [
+      "stage-2:logistic-regression",
+      "fs:02-03"
+    ],
+    "scenario": "A college fest desk estimates whether a ticket needs manual review from measurable signals.",
+    "mapping": [
+      [
+        "Logit",
+        "Weighted score"
+      ],
+      [
+        "Sigmoid",
+        "Probability-like value between zero and one"
+      ],
+      [
+        "Threshold",
+        "Review decision boundary"
+      ]
+    ],
+    "steps": [
+      "Compute z=w·x+b.",
+      "Transform using 1/(1+exp(−z)).",
+      "Fit with log loss and choose a threshold on validation data."
+    ],
+    "need": "A score alone is not a useful calibrated decision rule.",
+    "useCase": "Build a synthetic binary ticket classifier.",
+    "practice": "Compute the sigmoid at z=0 and decide at threshold 0.6.",
+    "failures": [
+      [
+        "Scores overflow",
+        "Use numerically stable sigmoid and loss"
+      ],
+      [
+        "Class imbalance",
+        "Use appropriate metrics and threshold validation"
+      ]
+    ],
+    "questions": [
+      [
+        "What is sigmoid(0)?",
+        "0.5."
+      ],
+      [
+        "Is probability 0.5 above threshold 0.6?",
+        "No."
+      ]
+    ],
+    "limits": "Logistic regression estimates conditional probabilities under a model; calibration must be measured."
+  },
+  {
+    "id": "trees",
+    "targets": [
+      "stage-2:trees",
+      "fs:02-04"
+    ],
+    "scenario": "A kirana clerk routes returns by whether the receipt exists and whether the product is damaged.",
+    "mapping": [
+      [
+        "Split",
+        "Question about a feature"
+      ],
+      [
+        "Leaf",
+        "Prediction at a terminal node"
+      ],
+      [
+        "Impurity",
+        "Mix of labels in a group"
+      ]
+    ],
+    "steps": [
+      "Evaluate candidate splits on training data.",
+      "Choose a split that improves the criterion.",
+      "Repeat within depth or sample limits and evaluate held-out data."
+    ],
+    "need": "One rule cannot represent every combination of conditions.",
+    "useCase": "Design a synthetic returns triage classifier.",
+    "practice": "Compare two binary splits on eight labeled returns.",
+    "failures": [
+      [
+        "Tree memorizes examples",
+        "Limit depth or prune"
+      ],
+      [
+        "Missing feature",
+        "Use documented missing-value policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a pure training leaf prove generalization?",
+        "No."
+      ],
+      [
+        "Why use a forest?",
+        "Aggregate diverse trees to reduce variance."
+      ]
+    ],
+    "limits": "Decision-tree rules are learned from data; the example is not an actual retailer policy."
+  },
+  {
+    "id": "knn-svm",
+    "targets": [
+      "stage-2:svm-knn",
+      "fs:02-05",
+      "fs:02-06"
+    ],
+    "scenario": "A delivery dispatcher compares a new address with nearby known delivery zones, or draws a boundary separating zones.",
+    "mapping": [
+      [
+        "KNN",
+        "Vote of nearest labeled examples"
+      ],
+      [
+        "SVM",
+        "Margin-based separating boundary"
+      ],
+      [
+        "Feature scaling",
+        "Comparable measurement units"
+      ]
+    ],
+    "steps": [
+      "Scale features using training statistics.",
+      "For KNN, find nearest examples and vote.",
+      "For SVM, fit a separating decision function with a margin objective."
+    ],
+    "need": "Raw units or poor boundaries can assign the wrong zone.",
+    "useCase": "Compare KNN and a linear SVM on synthetic delivery points.",
+    "practice": "Use coordinates and a distance feature; compare held-out classifications.",
+    "failures": [
+      [
+        "One feature dominates distance",
+        "Scale features"
+      ],
+      [
+        "Classes overlap",
+        "Tune k or regularization on validation data"
+      ]
+    ],
+    "questions": [
+      [
+        "Does KNN require fitting a separating hyperplane?",
+        "No."
+      ],
+      [
+        "Does a linear SVM always separate overlapping classes perfectly?",
+        "No."
+      ]
+    ],
+    "limits": "KNN brute-force query is O(nd) for n d-dimensional examples; SVM training costs depend on solver and kernel."
+  },
+  {
+    "id": "clustering",
+    "targets": [
+      "stage-2:clustering",
+      "fs:02-07"
+    ],
+    "scenario": "A canteen groups nearby delivery addresses into practical service regions without preassigned zone labels.",
+    "mapping": [
+      [
+        "Centroid",
+        "Group centre"
+      ],
+      [
+        "Assignment",
+        "Nearest-centre membership"
+      ],
+      [
+        "DBSCAN neighborhood",
+        "Nearby points in a dense region"
+      ]
+    ],
+    "steps": [
+      "Choose features and distance metric.",
+      "For K-means, alternate assignments and centroid updates.",
+      "For DBSCAN, identify density-connected groups and noise."
+    ],
+    "need": "Manually assigning every unlabeled point is impractical.",
+    "useCase": "Cluster synthetic campus delivery locations.",
+    "practice": "Run two K-means clusters and inspect an isolated address under DBSCAN.",
+    "failures": [
+      [
+        "Different initial centres",
+        "Use multiple initializations"
+      ],
+      [
+        "Unequal density",
+        "Tune neighborhood parameters and assess suitability"
+      ]
+    ],
+    "questions": [
+      [
+        "Does K-means label noise explicitly?",
+        "No."
+      ],
+      [
+        "Do cluster IDs imply customer types?",
+        "No, inspect and validate meaning."
+      ]
+    ],
+    "limits": "K-means minimizes within-cluster squared distances; DBSCAN uses density, not centroids."
+  },
+  {
+    "id": "pca",
+    "targets": [
+      "stage-2:pca",
+      "fs:01-10"
+    ],
+    "scenario": "A college sports report summarizes correlated running measurements along their main direction of variation.",
+    "mapping": [
+      [
+        "Centered data",
+        "Measurements minus average"
+      ],
+      [
+        "Principal component",
+        "Orthogonal direction of variance"
+      ],
+      [
+        "Projection",
+        "Coordinates along chosen directions"
+      ]
+    ],
+    "steps": [
+      "Center training features, scaling when appropriate.",
+      "Find directions of maximum variance using covariance eigendecomposition or SVD.",
+      "Project onto selected components and measure retained variance."
+    ],
+    "need": "Many correlated measurements can add redundancy.",
+    "useCase": "Compress synthetic sensor features for a sports dashboard.",
+    "practice": "Compare one principal component with two on held-out data.",
+    "failures": [
+      [
+        "Test data used to fit PCA",
+        "Fit only on training data"
+      ],
+      [
+        "Low-variance signal lost",
+        "Measure downstream task performance"
+      ]
+    ],
+    "questions": [
+      [
+        "Does PCA maximize class separation?",
+        "No, it maximizes variance."
+      ],
+      [
+        "Does every projection preserve all information?",
+        "No, discarded components lose information."
+      ]
+    ],
+    "limits": "PCA is linear; t-SNE and UMAP are different nonlinear methods with distinct objectives."
+  },
+  {
+    "id": "preprocess",
+    "targets": [
+      "stage-2:data-preparation"
+    ],
+    "scenario": "A canteen combines order registers written in different formats before training a demand model.",
+    "mapping": [
+      [
+        "Missingness",
+        "Blank entry"
+      ],
+      [
+        "Encoder",
+        "Convert category into representation"
+      ],
+      [
+        "Scaler",
+        "Rescale numeric feature"
+      ]
+    ],
+    "steps": [
+      "Separate training and evaluation data.",
+      "Fit imputation, encoding and scaling on training only.",
+      "Apply the fitted pipeline to new records."
+    ],
+    "need": "Different formats can break inference or leak evaluation information.",
+    "useCase": "Design a mixed-type college canteen order pipeline.",
+    "practice": "Train with known snack categories, then submit an unseen category.",
+    "failures": [
+      [
+        "New category",
+        "Use a defined unknown-category policy"
+      ],
+      [
+        "Missing quantity",
+        "Impute or reject according to schema"
+      ]
+    ],
+    "questions": [
+      [
+        "Should the test set determine mean imputation?",
+        "No."
+      ],
+      [
+        "Should serving use a new scaler each request?",
+        "No, reuse the fitted transform."
+      ]
+    ],
+    "limits": "Choose transformations based on task and data; missingness may itself carry signal."
+  },
+  {
+    "id": "feature-engineering",
+    "targets": [
+      "stage-2:feature-engineering",
+      "fs:02-08"
+    ],
+    "scenario": "A mess manager turns daily order records into useful summaries such as previous-week average demand.",
+    "mapping": [
+      [
+        "Raw record",
+        "Individual order"
+      ],
+      [
+        "Feature",
+        "Derived input available at prediction time"
+      ],
+      [
+        "Feature contract",
+        "Definition, type and time boundary"
+      ]
+    ],
+    "steps": [
+      "Define what is known at prediction time.",
+      "Compute reproducible aggregates and representations.",
+      "Evaluate incremental value and validate serving consistency."
+    ],
+    "need": "Raw records may not expose useful patterns directly.",
+    "useCase": "Predict tomorrow's canteen demand from historical orders.",
+    "practice": "Create a seven-day trailing count using only past days.",
+    "failures": [
+      [
+        "Future order included",
+        "Use as-of time joins"
+      ],
+      [
+        "Feature differs in serving",
+        "Share transform and version the feature definition"
+      ]
+    ],
+    "questions": [
+      [
+        "Can tomorrow's actual orders be a feature?",
+        "Not for today's forecast."
+      ],
+      [
+        "Is every added feature useful?",
+        "No, evaluate held-out benefit."
+      ]
+    ],
+    "limits": "Feature importance is not proof of causal effect."
+  },
+  {
+    "id": "regularization",
+    "targets": [
+      "stage-2:regularized-regression"
+    ],
+    "scenario": "A courier pricing formula has many adjustable charges; the designer penalizes unnecessarily large coefficients.",
+    "mapping": [
+      [
+        "OLS",
+        "Unpenalized squared error"
+      ],
+      [
+        "Ridge",
+        "L2 coefficient penalty"
+      ],
+      [
+        "Lasso",
+        "L1 coefficient penalty"
+      ]
+    ],
+    "steps": [
+      "Choose the feature representation.",
+      "Fit loss plus a coefficient penalty.",
+      "Select penalty strength using validation and compare generalization."
+    ],
+    "need": "A flexible formula can fit noise instead of useful signal.",
+    "useCase": "Build a synthetic delivery price model with correlated features.",
+    "practice": "Compare λ=0 and a positive λ on noisy training data.",
+    "failures": [
+      [
+        "Too much penalty",
+        "Tune validation error"
+      ],
+      [
+        "Features have incompatible scales",
+        "Scale appropriately inside the training pipeline"
+      ]
+    ],
+    "questions": [
+      [
+        "Which penalty can create exact zeros?",
+        "L1 under suitable conditions."
+      ],
+      [
+        "Does ridge always remove features?",
+        "No, it generally shrinks them."
+      ]
+    ],
+    "limits": "Polynomial expansion can increase capacity; regularization trades bias and variance."
+  },
+  {
+    "id": "naive-bayes",
+    "targets": [
+      "stage-2:naive-bayes",
+      "fs:02-14"
+    ],
+    "scenario": "A college email desk estimates spam risk from the words in a message.",
+    "mapping": [
+      [
+        "Prior",
+        "Class frequency before features"
+      ],
+      [
+        "Likelihood",
+        "Probability of evidence under class"
+      ],
+      [
+        "Posterior",
+        "Updated class probability"
+      ]
+    ],
+    "steps": [
+      "Estimate priors and class-conditional feature statistics.",
+      "Combine likelihoods with priors, often in log space.",
+      "Normalize or choose the highest scoring class."
+    ],
+    "need": "A single word is rarely sufficient to classify a message.",
+    "useCase": "Train a synthetic campus email classifier.",
+    "practice": "Compare scores for two classes with different priors and word likelihoods.",
+    "failures": [
+      [
+        "Unseen word gives zero likelihood",
+        "Apply smoothing where appropriate"
+      ],
+      [
+        "Correlated words",
+        "Recognize independence approximation and validate"
+      ]
+    ],
+    "questions": [
+      [
+        "Does Naive Bayes assume features are conditionally independent?",
+        "Yes, given class in the model."
+      ],
+      [
+        "Does that hold exactly for natural language?",
+        "Usually not."
+      ]
+    ],
+    "limits": "Gaussian, multinomial and Bernoulli variants use different likelihood models."
+  },
+  {
+    "id": "ensemble",
+    "targets": [
+      "stage-2:ensemble-learning",
+      "fs:02-11"
+    ],
+    "scenario": "Several college volunteers estimate queue waiting time independently; a coordinator combines their estimates.",
+    "mapping": [
+      [
+        "Bootstrap sample",
+        "Resampled training records"
+      ],
+      [
+        "Base learner",
+        "Individual estimator"
+      ],
+      [
+        "Aggregation",
+        "Average or vote"
+      ]
+    ],
+    "steps": [
+      "Train multiple learners on suitable samples or features.",
+      "Aggregate predictions for bagging.",
+      "For stacking, train a combiner on out-of-fold predictions."
+    ],
+    "need": "One noisy estimator can have high variance.",
+    "useCase": "Compare a single tree with a forest on synthetic orders.",
+    "practice": "Train several trees and compare held-out errors.",
+    "failures": [
+      [
+        "Stacker sees in-sample predictions",
+        "Use out-of-fold features"
+      ],
+      [
+        "Trees highly correlated",
+        "Use appropriate sampling or feature diversity"
+      ]
+    ],
+    "questions": [
+      [
+        "Does averaging identical models reduce variance?",
+        "No useful diversity."
+      ],
+      [
+        "Can stacking use the test set to train?",
+        "No."
+      ]
+    ],
+    "limits": "Boosting is sequential, not the same as independent bagging; see its separate mechanism."
+  },
+  {
+    "id": "boosting",
+    "targets": [
+      "stage-2:boosting"
+    ],
+    "scenario": "A tuition teacher creates successive exercises to correct mistakes that previous lessons did not address.",
+    "mapping": [
+      [
+        "Weak learner",
+        "Small prediction model"
+      ],
+      [
+        "Residual or weight",
+        "Remaining error signal"
+      ],
+      [
+        "Learning rate",
+        "Contribution size"
+      ]
+    ],
+    "steps": [
+      "Start with a baseline prediction.",
+      "Fit the next learner to the method's error signal.",
+      "Combine learners gradually and validate."
+    ],
+    "need": "A single simple model may underfit complex patterns.",
+    "useCase": "Build a toy demand regression with shallow trees.",
+    "practice": "Compare validation loss after several boosting rounds.",
+    "failures": [
+      [
+        "Overfitting after many rounds",
+        "Use early stopping"
+      ],
+      [
+        "Large updates",
+        "Reduce learning rate and tune depth"
+      ]
+    ],
+    "questions": [
+      [
+        "Is gradient boosting bagging?",
+        "No, learners are added sequentially."
+      ],
+      [
+        "Does every training-loss decrease improve validation?",
+        "No."
+      ]
+    ],
+    "limits": "AdaBoost reweights examples; gradient boosting fits loss gradients, not always ordinary residuals."
+  },
+  {
+    "id": "gmm",
+    "targets": [
+      "stage-2:gmm"
+    ],
+    "scenario": "A canteen's delivery times come from overlapping short-distance and long-distance patterns, but labels are unknown.",
+    "mapping": [
+      [
+        "Gaussian component",
+        "One modeled distribution"
+      ],
+      [
+        "Responsibility",
+        "Soft component probability"
+      ],
+      [
+        "EM",
+        "Alternate inference and parameter update"
+      ]
+    ],
+    "steps": [
+      "Initialize mixture parameters.",
+      "Estimate component responsibilities for each observation.",
+      "Update weighted parameters and iterate until convergence criteria."
+    ],
+    "need": "Hard grouping can hide overlapping distributions.",
+    "useCase": "Fit a two-component mixture to synthetic delivery times.",
+    "practice": "Inspect an observation near both component means.",
+    "failures": [
+      [
+        "Covariance collapses",
+        "Regularize covariance"
+      ],
+      [
+        "Poor initialization",
+        "Use multiple runs and evaluate fit"
+      ]
+    ],
+    "questions": [
+      [
+        "Must an observation belong to exactly one component?",
+        "No, responsibilities are soft."
+      ],
+      [
+        "Does EM guarantee a global optimum?",
+        "No."
+      ]
+    ],
+    "limits": "Gaussian mixtures assume a mixture distribution; EM is typically locally convergent under suitable conditions."
+  },
+  {
+    "id": "anomaly",
+    "targets": [
+      "stage-2:anomaly-detection",
+      "fs:02-16"
+    ],
+    "scenario": "A kirana register flags a purchase amount far outside ordinary transaction patterns for review.",
+    "mapping": [
+      [
+        "Normal baseline",
+        "Typical behavior"
+      ],
+      [
+        "Anomaly score",
+        "Degree of unusualness"
+      ],
+      [
+        "Threshold",
+        "Review cutoff"
+      ]
+    ],
+    "steps": [
+      "Fit a baseline on appropriate data.",
+      "Score new observations.",
+      "Choose a review threshold and validate false alarms."
+    ],
+    "need": "Manual review of every transaction is expensive.",
+    "useCase": "Design a synthetic unusual-order detector.",
+    "practice": "Compare an ordinary ₹100 purchase with a ₹10,000 purchase.",
+    "failures": [
+      [
+        "Festival demand changes",
+        "Monitor drift and review thresholds"
+      ],
+      [
+        "Rare legitimate order flagged",
+        "Use review and measure precision"
+      ]
+    ],
+    "questions": [
+      [
+        "Does anomaly mean fraud?",
+        "No, it means unusual under the model."
+      ],
+      [
+        "Does every fraud look anomalous?",
+        "No."
+      ]
+    ],
+    "limits": "Isolation Forest, LOF and one-class SVM use different scoring mechanisms."
+  },
+  {
+    "id": "feature-selection",
+    "targets": [
+      "stage-2:feature-selection",
+      "fs:02-18"
+    ],
+    "scenario": "A courier manager compares which measured factors help predict delivery time, rather than keeping every recorded column.",
+    "mapping": [
+      [
+        "Candidate feature",
+        "Available input"
+      ],
+      [
+        "Selection",
+        "Choose useful subset"
+      ],
+      [
+        "Permutation importance",
+        "Performance change after shuffling a feature"
+      ]
+    ],
+    "steps": [
+      "Evaluate selection using training and validation splits.",
+      "Fit candidate models.",
+      "Compare held-out performance and inspect correlated features."
+    ],
+    "need": "Irrelevant inputs increase complexity and can hide leakage.",
+    "useCase": "Choose features for a synthetic ETA model.",
+    "practice": "Shuffle distance on held-out data and compare prediction error.",
+    "failures": [
+      [
+        "Correlated features share signal",
+        "Interpret importance jointly"
+      ],
+      [
+        "Selection sees test labels",
+        "Move selection inside training folds"
+      ]
+    ],
+    "questions": [
+      [
+        "Does high importance imply causality?",
+        "No."
+      ],
+      [
+        "Does removing a redundant feature always reduce accuracy?",
+        "No."
+      ]
+    ],
+    "limits": "Filter, wrapper and embedded selection have distinct criteria; importance is model- and data-dependent."
+  },
+  {
+    "id": "tuning",
+    "targets": [
+      "stage-2:hyperparameter-tuning",
+      "fs:02-12"
+    ],
+    "scenario": "A canteen manager tries a bounded set of staffing policies before choosing one for the next event.",
+    "mapping": [
+      [
+        "Hyperparameter",
+        "Setting chosen before fitting"
+      ],
+      [
+        "Trial",
+        "One configuration evaluation"
+      ],
+      [
+        "Validation",
+        "Comparison dataset"
+      ]
+    ],
+    "steps": [
+      "Define search space and budget.",
+      "Train each trial on training data and score validation.",
+      "Choose a candidate, then assess held-out performance and calibration."
+    ],
+    "need": "Blindly selecting settings can waste compute or overfit validation.",
+    "useCase": "Tune a synthetic ticket classifier's tree depth and threshold.",
+    "practice": "Compare depths 2, 4 and 8 with the same validation split.",
+    "failures": [
+      [
+        "Repeated test-set inspection",
+        "Keep test untouched until final evaluation"
+      ],
+      [
+        "Unequal trial conditions",
+        "Use consistent splits, seeds and budgets"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a learned weight a hyperparameter?",
+        "No, it is fitted."
+      ],
+      [
+        "Does best validation score guarantee best deployment?",
+        "No."
+      ]
+    ],
+    "limits": "Calibration and threshold tuning require suitable separate evidence; search is not proof of global optimality."
+  },
+  {
+    "id": "ml-serving",
+    "targets": [
+      "stage-2:ml-engineering",
+      "fs:02-19"
+    ],
+    "scenario": "A canteen moves a tested demand spreadsheet into a service that accepts daily order inputs.",
+    "mapping": [
+      [
+        "Pipeline artifact",
+        "Versioned fitted transforms and model"
+      ],
+      [
+        "API schema",
+        "Allowed input fields"
+      ],
+      [
+        "Monitoring",
+        "Observe errors and drift"
+      ]
+    ],
+    "steps": [
+      "Package model and preprocessing together.",
+      "Validate incoming features and serve versioned predictions.",
+      "Measure production behavior and maintain rollback."
+    ],
+    "need": "A notebook working on sample data does not guarantee service behavior.",
+    "useCase": "Deploy a local synthetic demand API.",
+    "practice": "Compare predictions for the same row offline and through the API.",
+    "failures": [
+      [
+        "Training-serving skew",
+        "Share fitted transformations"
+      ],
+      [
+        "New distribution",
+        "Monitor drift and evaluate before retraining"
+      ]
+    ],
+    "questions": [
+      [
+        "Should serving refit the model per request?",
+        "No."
+      ],
+      [
+        "What is needed to reproduce prediction?",
+        "Model version and compatible inputs and transforms."
+      ]
+    ],
+    "limits": "Production readiness requires security, latency, monitoring and actual deployment evidence."
+  },
+  {
+    "id": "interpretability",
+    "targets": [
+      "stage-2:model-interpretability"
+    ],
+    "scenario": "A college transport team asks why a model predicted a long travel time for a route.",
+    "mapping": [
+      [
+        "Prediction",
+        "Estimated travel time"
+      ],
+      [
+        "Attribution",
+        "Model-specific feature contribution"
+      ],
+      [
+        "Slice",
+        "Subset of similar routes"
+      ]
+    ],
+    "steps": [
+      "Inspect model behavior on representative cases.",
+      "Use appropriate explanation and error-analysis methods.",
+      "Check stability and limitations before presenting findings."
+    ],
+    "need": "A score alone may hide systematic failures across groups.",
+    "useCase": "Analyze a synthetic bus ETA model.",
+    "practice": "Compare errors for short and long routes and inspect feature attributions.",
+    "failures": [
+      [
+        "Attribution mistaken for causal effect",
+        "Separate association from causal evidence"
+      ],
+      [
+        "Correlated features",
+        "Explain method assumptions and uncertainty"
+      ]
+    ],
+    "questions": [
+      [
+        "Does SHAP prove changing a feature causes an outcome?",
+        "No."
+      ],
+      [
+        "Should overall error replace slice analysis?",
+        "No."
+      ]
+    ],
+    "limits": "Explanation methods depend on model, background data and assumptions; no method certifies fairness."
+  },
+  {
+    "id": "perceptron",
+    "targets": [
+      "stage-3:perceptron",
+      "fs:03-01"
+    ],
+    "scenario": "A fest entry checker combines several numeric signals into a score and compares it with a threshold.",
+    "mapping": [
+      [
+        "Input",
+        "Feature value"
+      ],
+      [
+        "Weight",
+        "Learned contribution"
+      ],
+      [
+        "Bias",
+        "Offset"
+      ],
+      [
+        "Activation",
+        "Output transformation"
+      ]
+    ],
+    "steps": [
+      "Multiply inputs by weights.",
+      "Sum them with bias.",
+      "Apply activation and compare with the target during training."
+    ],
+    "need": "One raw signal may not be sufficient for a decision.",
+    "useCase": "Build a synthetic binary ticket classifier.",
+    "practice": "With x=[1,2], w=[2,−1], b=1, calculate the score.",
+    "failures": [
+      [
+        "Shape mismatch",
+        "Validate input dimension"
+      ],
+      [
+        "Nonlinear pattern",
+        "Use suitable multilayer architecture"
+      ]
+    ],
+    "questions": [
+      [
+        "What is the score?",
+        "1."
+      ],
+      [
+        "Can a single linear perceptron represent XOR?",
+        "No."
+      ]
+    ],
+    "limits": "Activations and training algorithms vary; multilayer models can express nonlinear functions."
+  },
+  {
+    "id": "forward",
+    "targets": [
+      "stage-3:forward",
+      "fs:03-02"
+    ],
+    "scenario": "A wedding bill passes through quantity calculation, rate calculation and final total in a fixed order.",
+    "mapping": [
+      [
+        "Input tensor",
+        "Initial numeric data"
+      ],
+      [
+        "Layer",
+        "Transformation"
+      ],
+      [
+        "Activation",
+        "Nonlinear output"
+      ],
+      [
+        "Forward pass",
+        "Input-to-output computation"
+      ]
+    ],
+    "steps": [
+      "Apply the first layer's weights and bias.",
+      "Apply activation.",
+      "Feed output into the next layer and track shapes."
+    ],
+    "need": "Incorrect intermediate shapes or values break final predictions.",
+    "useCase": "Trace a tiny neural network for a synthetic catering estimate.",
+    "practice": "Compute ReLU for preactivations [−2,3] and use the result in the next layer.",
+    "failures": [
+      [
+        "Matrix shape mismatch",
+        "Check dimensions"
+      ],
+      [
+        "Unexpected nonfinite value",
+        "Inspect intermediate activations and numerical stability"
+      ]
+    ],
+    "questions": [
+      [
+        "What is ReLU output?",
+        "[0,3]."
+      ],
+      [
+        "Does forward propagation update weights?",
+        "No, it computes output."
+      ]
+    ],
+    "limits": "Training may use dropout or batch normalization behavior distinct from evaluation mode."
+  },
+  {
+    "id": "optimizers",
+    "targets": [
+      "stage-3:optimizers",
+      "fs:03-06"
+    ],
+    "scenario": "A route planner uses recent adjustment history to avoid repeatedly changing direction when reducing delivery error.",
+    "mapping": [
+      [
+        "Gradient",
+        "Local slope"
+      ],
+      [
+        "Momentum",
+        "Running update history"
+      ],
+      [
+        "Adam",
+        "Adaptive moment-based update"
+      ]
+    ],
+    "steps": [
+      "Compute gradients from the current batch.",
+      "Update optimizer state and parameters.",
+      "Monitor held-out loss and apply appropriate regularization."
+    ],
+    "need": "Plain fixed steps can be noisy or unstable.",
+    "useCase": "Compare SGD and momentum on a tiny synthetic loss.",
+    "practice": "Track ten steps on the same quadratic and initial weight.",
+    "failures": [
+      [
+        "Exploding updates",
+        "Check learning rate and gradient scale"
+      ],
+      [
+        "Overfitting",
+        "Use validation and regularization"
+      ]
+    ],
+    "questions": [
+      [
+        "Is Adam the same as SGD?",
+        "No, it uses adaptive moment estimates."
+      ],
+      [
+        "Does dropout run identically at inference?",
+        "Normally no."
+      ]
+    ],
+    "limits": "AdamW decouples weight decay; regularization and normalization are separate concepts."
+  },
+  {
+    "id": "sequence",
+    "targets": [
+      "stage-3:sequence",
+      "fs:07-01"
+    ],
+    "scenario": "A Mumbai local passenger remembers earlier station announcements while interpreting the current one.",
+    "mapping": [
+      [
+        "Sequence",
+        "Ordered observations"
+      ],
+      [
+        "Hidden state",
+        "Compressed past information"
+      ],
+      [
+        "Gate",
+        "Learned control of retained state"
+      ]
+    ],
+    "steps": [
+      "Read inputs in sequence.",
+      "Update hidden state with each input.",
+      "Use output and train with appropriate sequence gradients."
+    ],
+    "need": "Order can change meaning, and independent samples lose temporal context.",
+    "useCase": "Build a toy next-station predictor.",
+    "practice": "Compare identical stations in different orders.",
+    "failures": [
+      [
+        "Long dependency forgotten",
+        "Use gated architecture or attention where appropriate"
+      ],
+      [
+        "Padding treated as data",
+        "Mask padded positions"
+      ]
+    ],
+    "questions": [
+      [
+        "Can an RNN process order-sensitive information?",
+        "Yes."
+      ],
+      [
+        "Do LSTM gates guarantee perfect memory?",
+        "No."
+      ]
+    ],
+    "limits": "RNNs are recurrent; transformers use attention and different parallelization properties."
+  },
+  {
+    "id": "training-scale",
+    "targets": [
+      "stage-3:training"
+    ],
+    "scenario": "A large college exam paper grading team works in batches while recording completed progress.",
+    "mapping": [
+      [
+        "Batch",
+        "Subset processed together"
+      ],
+      [
+        "Mixed precision",
+        "Selected lower-precision calculations"
+      ],
+      [
+        "Checkpoint",
+        "Saved training state"
+      ]
+    ],
+    "steps": [
+      "Choose batch and precision based on memory.",
+      "Compute forward/backward updates and monitor loss.",
+      "Save model, optimizer and relevant state for recovery."
+    ],
+    "need": "Large models may exceed available memory or lose progress on interruption.",
+    "useCase": "Design a small reproducible training run.",
+    "practice": "Compare batch sizes and measure memory rather than assume throughput.",
+    "failures": [
+      [
+        "Out of memory",
+        "Reduce batch or use suitable memory strategies"
+      ],
+      [
+        "Resume loses optimizer state",
+        "Restore complete compatible checkpoint"
+      ]
+    ],
+    "questions": [
+      [
+        "Does mixed precision always preserve identical results?",
+        "No."
+      ],
+      [
+        "Is a saved weight file enough for exact resume?",
+        "Not necessarily."
+      ]
+    ],
+    "limits": "Training scale depends on hardware, optimizer, precision and communication; measure rather than extrapolate blindly."
   }
 ]
