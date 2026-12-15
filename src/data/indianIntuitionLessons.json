@@ -1822,5 +1822,1140 @@
       ]
     ],
     "limits": "Scoped instructions and task contracts guide work; actual authorization and isolation require runtime enforcement."
+  },
+  {
+    "id": "engineering-contract",
+    "targets": [
+      "agentic:01",
+      "fs:14-43"
+    ],
+    "scenario": "A college fest committee asks for a ticket counter that admits each student only once, not merely a nice-looking counter.",
+    "mapping": [
+      [
+        "Goal",
+        "One valid entry per student"
+      ],
+      [
+        "Constraint",
+        "No duplicate admission"
+      ],
+      [
+        "Verifier",
+        "Independent ticket tests"
+      ]
+    ],
+    "steps": [
+      "Write the expected behavior and non-goals.",
+      "Implement a small change.",
+      "Run acceptance tests and stop on evidence."
+    ],
+    "need": "A working-looking demo can hide duplicate entries.",
+    "useCase": "Build a synthetic college ticket API.",
+    "practice": "Define tests for two scans of the same ticket.",
+    "failures": [
+      [
+        "Ambiguous requirement",
+        "Write observable acceptance criteria"
+      ],
+      [
+        "Agent claims success without tests",
+        "Require actual test output"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a screenshot enough?",
+        "No, verify the duplicate-entry invariant."
+      ],
+      [
+        "Can the agent change unrelated files?",
+        "Only if scope explicitly permits it."
+      ]
+    ],
+    "limits": "A task contract guides engineering; tests cover only the behaviors asserted."
+  },
+  {
+    "id": "cli",
+    "targets": [
+      "agentic:02",
+      "fs:00-01"
+    ],
+    "scenario": "Priya sets up a college lab computer before running a project.",
+    "mapping": [
+      [
+        "Runtime",
+        "Installed interpreter"
+      ],
+      [
+        "Authentication",
+        "Valid account identity"
+      ],
+      [
+        "Permissions",
+        "Allowed filesystem and tool actions"
+      ]
+    ],
+    "steps": [
+      "Check runtime and client versions.",
+      "Authenticate using the supported method.",
+      "Open a disposable project with restricted permissions."
+    ],
+    "need": "An installed client is not automatically authorized to edit all files.",
+    "useCase": "Prepare a local coding-assistant training workstation.",
+    "practice": "Verify a read-only sample project before enabling approved writes.",
+    "failures": [
+      [
+        "Wrong runtime version",
+        "Pin compatible versions"
+      ],
+      [
+        "Overbroad permissions",
+        "Start least privilege and inspect effective policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does login grant all file access?",
+        "No, OS and application permissions still apply."
+      ],
+      [
+        "Where should a first test run?",
+        "In an isolated disposable project."
+      ]
+    ],
+    "limits": "Installation and authentication steps vary by client and release."
+  },
+  {
+    "id": "prompt-contract",
+    "targets": [
+      "agentic:04",
+      "fs:11-01"
+    ],
+    "scenario": "A kirana shop owner asks Rohan to calculate a bill with the quantities, prices and refund rules written down.",
+    "mapping": [
+      [
+        "Goal",
+        "Desired result"
+      ],
+      [
+        "Constraints",
+        "Rules for the bill"
+      ],
+      [
+        "Examples",
+        "Known correct bills"
+      ],
+      [
+        "Acceptance criteria",
+        "Checks before handing over receipt"
+      ]
+    ],
+    "steps": [
+      "State the task and inputs.",
+      "Specify constraints, expected output and examples.",
+      "Verify against the criteria rather than fluency."
+    ],
+    "need": "A vague instruction leaves room for incompatible assumptions.",
+    "useCase": "Design a product-description assistant for a small marketplace.",
+    "practice": "Require JSON with title and price fields and forbid invented prices.",
+    "failures": [
+      [
+        "Missing price",
+        "Ask or return an explicit missing value"
+      ],
+      [
+        "Valid-looking wrong output",
+        "Validate schema and factual evidence"
+      ]
+    ],
+    "questions": [
+      [
+        "Is 'make it better' testable?",
+        "Not without defined outcomes."
+      ],
+      [
+        "Does a prompt enforce permissions?",
+        "No, use independent runtime checks."
+      ]
+    ],
+    "limits": "Prompting influences output; it is not deterministic authorization or a proof of correctness."
+  },
+  {
+    "id": "context",
+    "targets": [
+      "agentic:05",
+      "fs:11-05",
+      "stage-6:memory"
+    ],
+    "scenario": "A college librarian gives a clerk only the current scholarship circular and the application rules rather than every book.",
+    "mapping": [
+      [
+        "Context",
+        "Material available for this decision"
+      ],
+      [
+        "Budget",
+        "Limited reading capacity"
+      ],
+      [
+        "Relevance",
+        "Evidence needed for the question"
+      ]
+    ],
+    "steps": [
+      "Identify the decision and required evidence.",
+      "Select current, permitted excerpts.",
+      "Keep provenance and reserve space for the answer."
+    ],
+    "need": "Irrelevant or outdated material can crowd out the actual rule.",
+    "useCase": "Design a campus knowledge assistant.",
+    "practice": "Compare answers with the current circular versus a large bundle of old notices.",
+    "failures": [
+      [
+        "Stale evidence",
+        "Filter by version and authority"
+      ],
+      [
+        "Important rule omitted",
+        "Retrieve again or explicitly abstain"
+      ]
+    ],
+    "questions": [
+      [
+        "Is more context always better?",
+        "No, relevance and budget matter."
+      ],
+      [
+        "Can memory grant new permission?",
+        "No, permissions come from trusted policy."
+      ]
+    ],
+    "limits": "Working, episodic and semantic stores differ; context selection is only one mechanism in memory engineering."
+  },
+  {
+    "id": "instructions",
+    "targets": [
+      "agentic:06",
+      "fs:14-33"
+    ],
+    "scenario": "A hostel maintenance team follows a written building handbook plus room-specific work instructions.",
+    "mapping": [
+      [
+        "Project instructions",
+        "Building handbook"
+      ],
+      [
+        "Scoped instructions",
+        "Room-specific procedure"
+      ],
+      [
+        "Runtime policy",
+        "Actual locked doors and access controls"
+      ]
+    ],
+    "steps": [
+      "Read applicable project guidance.",
+      "Resolve conflicts using the client's documented hierarchy.",
+      "Verify proposed actions against independent permissions."
+    ],
+    "need": "Inconsistent instructions lead to inconsistent changes.",
+    "useCase": "Design repository conventions for a synthetic campus app.",
+    "practice": "Record test command, coding convention and forbidden paths in project guidance.",
+    "failures": [
+      [
+        "Stale handbook",
+        "Review and version guidance"
+      ],
+      [
+        "Instruction asks for prohibited access",
+        "Deny at runtime"
+      ]
+    ],
+    "questions": [
+      [
+        "Can a handbook unlock a door?",
+        "No, actual access policy decides."
+      ],
+      [
+        "Should conflicting rules be silently ignored?",
+        "No, resolve or report them."
+      ]
+    ],
+    "limits": "Instruction precedence and filenames vary by client; project text is not an enforcement boundary."
+  },
+  {
+    "id": "memory-stores",
+    "targets": [
+      "agentic:07",
+      "fs:14-34"
+    ],
+    "scenario": "A tuition centre has a permanent rulebook, a tutor's notes from previous classes and today's worksheet.",
+    "mapping": [
+      [
+        "Project guidance",
+        "Rulebook"
+      ],
+      [
+        "Persisted memory",
+        "Tutor notes"
+      ],
+      [
+        "Session context",
+        "Today's worksheet"
+      ]
+    ],
+    "steps": [
+      "Separate durable rules from observations.",
+      "Retrieve only relevant, authorized notes.",
+      "Update notes with provenance and remove stale or sensitive data."
+    ],
+    "need": "A new tutor otherwise repeats previous work or follows outdated assumptions.",
+    "useCase": "Design a local project assistant that remembers accepted conventions.",
+    "practice": "Store a reviewed test command and verify it on the next session.",
+    "failures": [
+      [
+        "Old command no longer works",
+        "Revalidate before relying on it"
+      ],
+      [
+        "Private data saved in notes",
+        "Minimize, redact and apply retention"
+      ]
+    ],
+    "questions": [
+      [
+        "Is every prior message durable memory?",
+        "No, stores and retention differ."
+      ],
+      [
+        "Should an observed preference override policy?",
+        "No."
+      ]
+    ],
+    "limits": "Exact memory features depend on the client; notes are untrusted evidence until checked."
+  },
+  {
+    "id": "commands",
+    "targets": [
+      "agentic:09"
+    ],
+    "scenario": "A chai tapri worker says 'usual order' to invoke a known preparation routine.",
+    "mapping": [
+      [
+        "Command",
+        "Named entry point"
+      ],
+      [
+        "Arguments",
+        "Requested variation"
+      ],
+      [
+        "Workflow",
+        "Defined preparation steps"
+      ]
+    ],
+    "steps": [
+      "Define a reusable entry point.",
+      "Validate arguments and permitted scope.",
+      "Execute and report actual results."
+    ],
+    "need": "Repeating long instructions introduces inconsistent steps.",
+    "useCase": "Build a reusable local review command for a sample repo.",
+    "practice": "Invoke the same review routine on two fixture changes.",
+    "failures": [
+      [
+        "Unknown argument",
+        "Validate and reject it"
+      ],
+      [
+        "Command invokes unauthorized write",
+        "Enforce tool policy independently"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a command guarantee success?",
+        "No, inspect the execution result."
+      ],
+      [
+        "Can it silently widen scope?",
+        "No."
+      ]
+    ],
+    "limits": "Slash-command and skill behavior depends on installed client version."
+  },
+  {
+    "id": "skills",
+    "targets": [
+      "agentic:10",
+      "fs:13-24"
+    ],
+    "scenario": "A college workshop has a short catalog of manuals; the electrician opens only the electrical manual when needed.",
+    "mapping": [
+      [
+        "Skill description",
+        "Catalog entry"
+      ],
+      [
+        "Skill body",
+        "Detailed procedure"
+      ],
+      [
+        "Resources",
+        "Referenced examples"
+      ]
+    ],
+    "steps": [
+      "Discover the relevant skill by its description.",
+      "Load detailed instructions when required.",
+      "Use only permitted resources and verify output."
+    ],
+    "need": "Loading every manual wastes attention and may introduce conflicting guidance.",
+    "useCase": "Design a local coding assistant with a testing skill.",
+    "practice": "Choose between formatting and test-debugging manuals for a failing unit test.",
+    "failures": [
+      [
+        "Wrong skill chosen",
+        "Improve descriptions and test routing"
+      ],
+      [
+        "Skill contains unsafe instruction",
+        "Treat package content as untrusted and enforce permissions"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a skill confer tool access?",
+        "No."
+      ],
+      [
+        "Why load only relevant detail?",
+        "To conserve context and reduce distraction."
+      ]
+    ],
+    "limits": "Progressive disclosure is a context strategy, not a security boundary."
+  },
+  {
+    "id": "delegation",
+    "targets": [
+      "agentic:11",
+      "fs:14-45"
+    ],
+    "scenario": "A college fest coordinator asks a separate volunteer to inspect seating availability and return a short report.",
+    "mapping": [
+      [
+        "Parent agent",
+        "Coordinator"
+      ],
+      [
+        "Subagent",
+        "Specialist volunteer"
+      ],
+      [
+        "Handoff",
+        "Bounded task and result"
+      ]
+    ],
+    "steps": [
+      "Specify a narrow task and evidence requirements.",
+      "Delegate with a restricted tool set.",
+      "Review returned evidence before integrating."
+    ],
+    "need": "A single context can become crowded; delegation separates work.",
+    "useCase": "Design a synthetic code-review workflow.",
+    "practice": "Delegate read-only inspection of tests and require file references.",
+    "failures": [
+      [
+        "Subagent misses constraints",
+        "Pass an explicit contract"
+      ],
+      [
+        "Unverified conclusion",
+        "Inspect primary evidence and test it"
+      ]
+    ],
+    "questions": [
+      [
+        "Should a subagent have all parent permissions?",
+        "No, grant only necessary capabilities."
+      ],
+      [
+        "Does delegation remove review?",
+        "No."
+      ]
+    ],
+    "limits": "Separate contexts reduce some interference but add communication and verification costs."
+  },
+  {
+    "id": "orchestration-skill",
+    "targets": [
+      "agentic:12"
+    ],
+    "scenario": "A college event request goes through a reception desk, a timetable volunteer and a reusable notice template.",
+    "mapping": [
+      [
+        "Command",
+        "Reception entry point"
+      ],
+      [
+        "Agent",
+        "Task-specific coordinator"
+      ],
+      [
+        "Skill",
+        "Reusable notice procedure"
+      ]
+    ],
+    "steps": [
+      "Accept the task through the entry point.",
+      "Select the appropriate agent and skill.",
+      "Validate the transformed result before publication."
+    ],
+    "need": "Mixing coordination and formatting makes reuse and debugging harder.",
+    "useCase": "Build an offline campus weather-notice toy workflow.",
+    "practice": "Use synthetic weather values and reject an invalid unit.",
+    "failures": [
+      [
+        "Wrong skill",
+        "Validate routing and inputs"
+      ],
+      [
+        "Unsupported output",
+        "Block publication until verified"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a skill need direct network access?",
+        "Only if authorized and necessary."
+      ],
+      [
+        "Can fixture weather be called live data?",
+        "No."
+      ]
+    ],
+    "limits": "This is a conceptual composition; exact invocation contracts depend on the client."
+  },
+  {
+    "id": "hooks",
+    "targets": [
+      "agentic:13"
+    ],
+    "scenario": "A college lab records an entry check before equipment use and an inspection after return.",
+    "mapping": [
+      [
+        "Pre-event hook",
+        "Check before action"
+      ],
+      [
+        "Post-event hook",
+        "Observe result"
+      ],
+      [
+        "Event payload",
+        "Structured activity record"
+      ]
+    ],
+    "steps": [
+      "Identify supported lifecycle events.",
+      "Validate payload and run bounded checks.",
+      "Interpret documented exit and decision semantics."
+    ],
+    "need": "Without lifecycle checks, an action may run before required validation.",
+    "useCase": "Design a local fixture that blocks disallowed writes.",
+    "practice": "Try an allowed read and a forbidden write; compare event records.",
+    "failures": [
+      [
+        "Hook fails unexpectedly",
+        "Define fail-closed behavior for security-critical checks"
+      ],
+      [
+        "Event schema changes",
+        "Version and test the contract"
+      ]
+    ],
+    "questions": [
+      [
+        "Can every hook block an action?",
+        "No, event semantics differ."
+      ],
+      [
+        "Should a hook log secrets?",
+        "No."
+      ]
+    ],
+    "limits": "Hooks supplement independent authorization; consult the installed client's supported events."
+  },
+  {
+    "id": "plugins",
+    "targets": [
+      "agentic:15"
+    ],
+    "scenario": "A college lab installs an approved equipment kit from a vendor rather than accepting an unknown box.",
+    "mapping": [
+      [
+        "Plugin",
+        "Packaged extension"
+      ],
+      [
+        "Marketplace",
+        "Distribution channel"
+      ],
+      [
+        "Manifest",
+        "Declared capabilities"
+      ]
+    ],
+    "steps": [
+      "Inspect origin, version and requested capabilities.",
+      "Install only reviewed packages in the appropriate scope.",
+      "Test and monitor changes."
+    ],
+    "need": "An untrusted extension can affect tools and data.",
+    "useCase": "Design a local plugin admission checklist.",
+    "practice": "Compare an approved package with an unpinned unknown one.",
+    "failures": [
+      [
+        "Unexpected dependency",
+        "Inspect and pin provenance"
+      ],
+      [
+        "Excessive permissions",
+        "Reject or restrict installation"
+      ]
+    ],
+    "questions": [
+      [
+        "Does marketplace presence prove safety?",
+        "No."
+      ],
+      [
+        "Should updates be reviewed?",
+        "Yes, changes can alter trust and behavior."
+      ]
+    ],
+    "limits": "Plugin formats and installation controls vary across clients."
+  },
+  {
+    "id": "settings",
+    "targets": [
+      "agentic:16",
+      "fs:15-10"
+    ],
+    "scenario": "A hostel access card permits entry to the reading room, asks for approval for equipment, and denies the server room.",
+    "mapping": [
+      [
+        "Allow",
+        "Preauthorized action"
+      ],
+      [
+        "Ask",
+        "Approval required"
+      ],
+      [
+        "Deny",
+        "Prohibited action"
+      ]
+    ],
+    "steps": [
+      "Determine the effective settings and identity.",
+      "Select least-privilege action rules.",
+      "Test allowed, denied and approval-required cases."
+    ],
+    "need": "A default configuration can grant more authority than intended.",
+    "useCase": "Design synthetic agent tool permission tests.",
+    "practice": "Permit reading a fixture, ask for writing it, deny external access.",
+    "failures": [
+      [
+        "Conflicting settings",
+        "Check documented precedence and effective policy"
+      ],
+      [
+        "Stale approval",
+        "Bind authorization to exact action and expiry"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a stronger model need broad permission?",
+        "No."
+      ],
+      [
+        "Does ask mean automatically allowed?",
+        "No, trusted approval is required."
+      ]
+    ],
+    "limits": "Permission modes are client-dependent; model choice and authorization are separate."
+  },
+  {
+    "id": "compaction",
+    "targets": [
+      "agentic:18",
+      "fs:14-07"
+    ],
+    "scenario": "During a long wedding planning meeting, Priya makes a short handover note while keeping the signed order sheet separately.",
+    "mapping": [
+      [
+        "Context window",
+        "Limited active notes"
+      ],
+      [
+        "Compaction",
+        "Summary of old discussion"
+      ],
+      [
+        "Exact evidence",
+        "Original order sheet"
+      ]
+    ],
+    "steps": [
+      "Identify durable facts and constraints.",
+      "Summarize less important history.",
+      "Re-read exact evidence when making consequential decisions."
+    ],
+    "need": "Long histories exceed available context; summaries can lose critical details.",
+    "useCase": "Design a synthetic long-running coding task.",
+    "practice": "Compact conversation notes but preserve exact acceptance assertions separately.",
+    "failures": [
+      [
+        "Summary drops a constraint",
+        "Reload the original contract"
+      ],
+      [
+        "Old decision treated as current",
+        "Record version and verify"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a summary lossless?",
+        "Generally no."
+      ],
+      [
+        "Should exact test results be paraphrased for verification?",
+        "Keep original artifacts available."
+      ]
+    ],
+    "limits": "Virtual context and paging implementations differ; summaries are lossy."
+  },
+  {
+    "id": "teams",
+    "targets": [
+      "agentic:20",
+      "stage-6:patterns",
+      "fs:16-05"
+    ],
+    "scenario": "A college fest separates food, ticketing and venue teams with one coordinator.",
+    "mapping": [
+      [
+        "Supervisor",
+        "Coordinator"
+      ],
+      [
+        "Worker",
+        "Specialist team"
+      ],
+      [
+        "Ownership",
+        "Assigned work"
+      ],
+      [
+        "Integration",
+        "Combined event plan"
+      ]
+    ],
+    "steps": [
+      "Split independent tasks.",
+      "Assign ownership and handoff contracts.",
+      "Integrate results and verify shared interfaces."
+    ],
+    "need": "Overlapping edits and missing dependencies can break the final system.",
+    "useCase": "Design a campus app with separate UI and API workers.",
+    "practice": "Run two independent tasks, then validate the shared request schema.",
+    "failures": [
+      [
+        "Both workers edit one file",
+        "Coordinate ownership and review conflicts"
+      ],
+      [
+        "Dependency incomplete",
+        "Wait for required evidence before integration"
+      ]
+    ],
+    "questions": [
+      [
+        "Does parallel execution guarantee speedup?",
+        "No, coordination and dependencies matter."
+      ],
+      [
+        "Who verifies the final result?",
+        "A designated independent gate."
+      ]
+    ],
+    "limits": "Supervisor-worker is one pattern; routers, hierarchies and swarms have distinct trade-offs."
+  },
+  {
+    "id": "specification",
+    "targets": [
+      "agentic:22",
+      "fs:14-51"
+    ],
+    "scenario": "Before a college fest prints tickets, the committee writes entry rules and examples of valid and invalid tickets.",
+    "mapping": [
+      [
+        "Requirement",
+        "Desired behavior"
+      ],
+      [
+        "Specification",
+        "Precise rule"
+      ],
+      [
+        "Acceptance test",
+        "Observable verification"
+      ]
+    ],
+    "steps": [
+      "Write requirements and non-goals.",
+      "Define examples and failure behavior.",
+      "Implement and trace tests back to requirements."
+    ],
+    "need": "Teams may build different interpretations of the same request.",
+    "useCase": "Design a library reservation API.",
+    "practice": "Specify one active reservation per student-book pair and test duplicate requests.",
+    "failures": [
+      [
+        "Unclear exception",
+        "Clarify before coding"
+      ],
+      [
+        "Spec changes mid-task",
+        "Version and review affected tests"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a design document automatically verified?",
+        "No."
+      ],
+      [
+        "Should tests reflect the actual requirement?",
+        "Yes, not just current implementation."
+      ]
+    ],
+    "limits": "Specifications guide work but do not remove the need for engineering judgment."
+  },
+  {
+    "id": "methodology",
+    "targets": [
+      "agentic:23"
+    ],
+    "scenario": "A college team uses a different planning routine for a one-day poster than for a semester-long fest platform.",
+    "mapping": [
+      [
+        "Discovery",
+        "Understand uncertainty"
+      ],
+      [
+        "Plan",
+        "Choose steps and scope"
+      ],
+      [
+        "Review",
+        "Check outcomes"
+      ]
+    ],
+    "steps": [
+      "Assess task risk and uncertainty.",
+      "Choose an appropriate workflow.",
+      "Use implementation and review evidence to adapt."
+    ],
+    "need": "One rigid workflow can be too heavy for tiny tasks or too loose for risky work.",
+    "useCase": "Compare workflows for fixing a typo and changing a payment contract.",
+    "practice": "Choose a small review for the typo and staged tests for the contract.",
+    "failures": [
+      [
+        "Process overhead dominates",
+        "Simplify low-risk work"
+      ],
+      [
+        "Risky change skips review",
+        "Use stronger acceptance gates"
+      ]
+    ],
+    "questions": [
+      [
+        "Does popularity prove a methodology fits?",
+        "No."
+      ],
+      [
+        "What determines rigor?",
+        "Risk, uncertainty and impact."
+      ]
+    ],
+    "limits": "Methodology-specific commands must follow their actual documentation."
+  },
+  {
+    "id": "cross-review",
+    "targets": [
+      "agentic:24",
+      "fs:14-38"
+    ],
+    "scenario": "Two teachers independently check a college exam answer against the same rubric.",
+    "mapping": [
+      [
+        "Builder",
+        "First evaluator"
+      ],
+      [
+        "Independent review",
+        "Second evaluator"
+      ],
+      [
+        "Evidence gate",
+        "Shared rubric and tests"
+      ]
+    ],
+    "steps": [
+      "Give reviewers the same acceptance contract.",
+      "Compare findings and inspect evidence.",
+      "Resolve disagreements with reproducible tests."
+    ],
+    "need": "Two agreeing summaries can still share the same wrong assumption.",
+    "useCase": "Design a cross-model review of a local API change.",
+    "practice": "Require each reviewer to cite evidence and run the same negative test.",
+    "failures": [
+      [
+        "Both repeat a wrong premise",
+        "Check primary evidence"
+      ],
+      [
+        "Reviewer cannot reproduce result",
+        "Mark unresolved, not passed"
+      ]
+    ],
+    "questions": [
+      [
+        "Does agreement establish truth?",
+        "No."
+      ],
+      [
+        "Should one model's output override tests?",
+        "No."
+      ]
+    ],
+    "limits": "Model diversity may help but does not guarantee independent errors."
+  },
+  {
+    "id": "bounded-loop",
+    "targets": [
+      "agentic:25",
+      "fs:15-13"
+    ],
+    "scenario": "A college printer retries a failed ticket print only a fixed number of times before calling the operator.",
+    "mapping": [
+      [
+        "Iteration",
+        "One attempt"
+      ],
+      [
+        "Verifier",
+        "Check printed ticket"
+      ],
+      [
+        "Budget",
+        "Maximum attempts"
+      ],
+      [
+        "Stop reason",
+        "Success or escalation"
+      ]
+    ],
+    "steps": [
+      "Set a turn, time or cost budget.",
+      "Attempt the task and run independent verification.",
+      "Stop on verified success or explicit exhausted budget."
+    ],
+    "need": "An unchecked loop wastes resources and may repeat harmful effects.",
+    "useCase": "Design a toy coding agent that retries a failed test.",
+    "practice": "Allow three attempts; record failure if the test never passes.",
+    "failures": [
+      [
+        "Same failure repeats",
+        "Detect lack of progress and stop"
+      ],
+      [
+        "Repeated side effect",
+        "Use idempotency and approval boundaries"
+      ]
+    ],
+    "questions": [
+      [
+        "Does the agent saying done end verification?",
+        "No."
+      ],
+      [
+        "What happens after the cap?",
+        "Report failure or escalate."
+      ]
+    ],
+    "limits": "A bounded loop limits attempts, not correctness or safety by itself."
+  },
+  {
+    "id": "scheduler",
+    "targets": [
+      "agentic:26"
+    ],
+    "scenario": "A campus notice board posts a daily timetable only after the approved schedule is available.",
+    "mapping": [
+      [
+        "Trigger",
+        "Scheduled time or event"
+      ],
+      [
+        "Task state",
+        "Pending or completed job"
+      ],
+      [
+        "Delivery",
+        "Published notice"
+      ]
+    ],
+    "steps": [
+      "Define trigger, authorization and expected result.",
+      "Execute using bounded work and durable state.",
+      "Deliver once according to idempotency policy."
+    ],
+    "need": "Repeated manual checks can miss changes; duplicate jobs can spam recipients.",
+    "useCase": "Design a synthetic daily timetable notifier.",
+    "practice": "Process two identical schedule events and produce one notification.",
+    "failures": [
+      [
+        "Stale version",
+        "Check current candidate before delivery"
+      ],
+      [
+        "Duplicate trigger",
+        "Deduplicate with a durable event key"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a scheduled task imply a human approved every action?",
+        "No, define policy and approval scope."
+      ],
+      [
+        "Can a failed job be marked delivered?",
+        "No."
+      ]
+    ],
+    "limits": "Actual scheduling, channels and entitlements vary by product."
+  },
+  {
+    "id": "sdk",
+    "targets": [
+      "agentic:27",
+      "fs:11-03",
+      "fs:13-04"
+    ],
+    "scenario": "A college helpdesk form accepts a room number and status in defined fields rather than free-form handwriting.",
+    "mapping": [
+      [
+        "Agent SDK",
+        "Application control layer"
+      ],
+      [
+        "Structured output",
+        "Typed form"
+      ],
+      [
+        "Validator",
+        "Independent form check"
+      ]
+    ],
+    "steps": [
+      "Define output schema and tool policy.",
+      "Invoke the model through the application loop.",
+      "Validate structure and meaning before downstream use."
+    ],
+    "need": "Free-form output can be misread by automated systems.",
+    "useCase": "Design a synthetic room-booking assistant that returns JSON.",
+    "practice": "Require integer room ID and permitted status; reject malformed output.",
+    "failures": [
+      [
+        "Valid JSON has wrong room",
+        "Validate domain data"
+      ],
+      [
+        "Schema failure",
+        "Retry within budget or return explicit error"
+      ]
+    ],
+    "questions": [
+      [
+        "Does schema-valid mean factually correct?",
+        "No."
+      ],
+      [
+        "Can the SDK replace authorization?",
+        "No."
+      ]
+    ],
+    "limits": "Structured-output support and SDK APIs differ; validate the actual version."
+  },
+  {
+    "id": "enterprise-sdlc",
+    "targets": [
+      "agentic:30",
+      "stage-12:advanced-practicum"
+    ],
+    "scenario": "A university launches a new registration service through requirements, design, isolated build, QA and controlled release.",
+    "mapping": [
+      [
+        "Task contract",
+        "Approved requirements"
+      ],
+      [
+        "Worktree",
+        "Isolated change workspace"
+      ],
+      [
+        "Verification",
+        "Independent tests"
+      ],
+      [
+        "Release gate",
+        "Candidate-specific approval"
+      ]
+    ],
+    "steps": [
+      "Define requirements, risks and ownership.",
+      "Build in bounded isolated workspaces.",
+      "Run quality and security checks, then release only the verified candidate."
+    ],
+    "need": "Unreviewed autonomous changes can affect shared systems and data.",
+    "useCase": "Design an enterprise-style synthetic campus assistant.",
+    "practice": "Trace a requirement from task contract to test evidence and release decision.",
+    "failures": [
+      [
+        "Wrong candidate approved",
+        "Bind evidence to exact SHA"
+      ],
+      [
+        "Agent exceeds scope",
+        "Deny mutation and escalate"
+      ]
+    ],
+    "questions": [
+      [
+        "Can an agent approve its own release?",
+        "Not under independent approval policy."
+      ],
+      [
+        "Does a passing pipeline certify all production behavior?",
+        "No."
+      ]
+    ],
+    "limits": "This is a lifecycle overview, not full implementation of every integrated system."
   }
 ]
