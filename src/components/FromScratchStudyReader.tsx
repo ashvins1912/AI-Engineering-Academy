@@ -17,18 +17,18 @@ export default function FromScratchStudyReader({ text, kind }: {text:string;kind
     {q.options.map((option,j)=><label key={j} style={{display:'block',margin:'.4rem 0'}}><input type="radio" name={'source-question-'+i} checked={answers[i]===j} disabled={submitted} onChange={()=>setAnswers(old=>({...old,[i]:j}))}/> {option}</label>)}
     {submitted&&<p><strong>{answers[i]===q.correct?'Correct':'Review required'}.</strong> Source answer: {q.options[q.correct]}. {q.explanation}</p>}
    </fieldset>)}
-   <button type="button" className="bc-btn-primary" disabled={!score.complete||submitted} onClick={()=>setSubmitted(true)}>Check answers</button>
-   <button type="button" className="bc-btn-secondary" onClick={()=>{setAnswers({});setSubmitted(false)}}>Reset quiz</button>
+   <div className="fs-reading-actions"><button type="button" className="bc-btn-primary" disabled={!score.complete||submitted} onClick={()=>setSubmitted(true)}>Check answers</button>
+   <button type="button" className="bc-btn-secondary" onClick={()=>{setAnswers({});setSubmitted(false)}}>Reset quiz</button></div>
    {submitted&&<p role="status">Source-key score: {score.correct}/{score.total} ({Math.round(score.correct/score.total*100)}%). Review explanations and reproduce the relevant implementation.</p>}
   </section>
  }
  const section=sections[Math.min(index,sections.length-1)]
  return <section aria-label="Guided source lesson reader">
   <h4>Step through the original lesson</h4><p>Read each section, explain its purpose, predict any code output, then verify in an isolated local environment. The content is rendered as inert text, including code and diagram definitions.</p>
-  <label>Section <select value={index} onChange={e=>setIndex(Number(e.target.value))} style={{maxWidth:'100%'}}>{sections.map((s,i)=><option key={i} value={i}>{i+1}. {s.heading}</option>)}</select></label>
+  <label className="fs-field">Section <select value={index} onChange={e=>setIndex(Number(e.target.value))} style={{maxWidth:'100%'}}>{sections.map((s,i)=><option key={i} value={i}>{i+1}. {s.heading}</option>)}</select></label>
   <div className="ac-controls"><button type="button" className="bc-btn-secondary" disabled={index===0} onClick={()=>setIndex(i=>i-1)}>Previous section</button><button type="button" className="bc-btn-primary" disabled={index===sections.length-1} onClick={()=>setIndex(i=>i+1)}>Next section</button></div>
   <progress value={index+1} max={sections.length} aria-label="Source section progress" style={{width:'100%'}}/>
-  <h5>{section.heading}</h5><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'70vh',overflow:'auto'}}>{section.body}</pre>
+  <h5>{section.heading}</h5><pre className="fs-reading">{section.body}</pre>
   <details><summary>View full original source document</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{text}</pre></details>
  </section>
 }
