@@ -19,6 +19,7 @@ import {
 import { curriculum, type Lesson } from './data/curriculum'
 import LessonPractice from './components/LessonPractice'
 import TopicLearningStudio from './components/TopicLearningStudio'
+import IndianIntuition from './components/IndianIntuition'
 import AssessmentEngine from './components/AssessmentEngine'
 import ProductionLabs from './components/ProductionLabs'
 import AgenticInterviewStudio from './components/AgenticInterviewStudio'
@@ -427,6 +428,7 @@ export default function App() {
               </div>
 
               <div className="ux-track-grid">
+                <article className="ux-track-card"><div className="ux-track-meta"><span>From first principles</span><span>20 phases · 542 indexed source lessons</span></div><h3>AI Engineering from Scratch</h3><p>Read the original source lessons, practice interactive quizzes where available, explore animated phase guides, and run 20 phase playgrounds. Track study tasks and inspect evidence without equating it with verified mastery.</p><button type="button" className="ux-track-cta" onClick={()=>{setFrontierOpsTab('from-scratch');navigateWorkspace('frontier-ops')}}><span>Open From Scratch learning path</span><ArrowRight size={15}/></button></article>
                 <article className="ux-track-card">
                   <div className="ux-track-meta">
                     <span className="bc-tabular">01</span>
@@ -987,6 +989,7 @@ export default function App() {
                     <p>{selectedLesson.workedExample}</p>
                   </section>
 
+                  <IndianIntuition key={selectedLesson.id} lessonId={selectedLesson.id}/>
                   <TopicLearningStudio lesson={selectedLesson}/>
                 </>
               )}

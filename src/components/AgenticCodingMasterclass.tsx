@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import lessons from '../data/agenticCodingLessons.json'
+import IndianIntuition from './IndianIntuition'
 import visuals from '../data/agenticCodingVisuals.json'
 import AgenticCodingPlayground, { LessonAnimation } from './AgenticCodingPlayground'
 
@@ -42,6 +43,7 @@ export default function AgenticCodingMasterclass() {
             <button type="button" className="bc-btn-secondary" disabled={index === lessons.length - 1} onClick={() => select(index + 1)}>Next lesson</button>
           </div>
         </article>
+        <IndianIntuition key={lesson.id} lessonId={'agentic:'+lesson.id}/>
         <article className="dsde-card">
           <span className="dsde-kicker">{lesson.phase} · Lesson {lesson.id}</span>
           <h3>{lesson.title}</h3>
