@@ -6,6 +6,7 @@ import FromScratchStudyReader from './FromScratchStudyReader'
 import FromScratchCoverage from './FromScratchCoverage'
 import FromScratchEvidenceNotebook from './FromScratchEvidenceNotebook'
 import './FromScratchAcademy.css'
+import IndianIntuition from './IndianIntuition'
 
 const source = 'https://github.com/' + catalog.source
 const raw = 'https://raw.githubusercontent.com/' + catalog.source + '/' + catalog.commit + '/'
@@ -102,6 +103,7 @@ export default function FromScratchAcademy() {
       <div className="fs-mode-panel" hidden={mode!=='practice'}><FromScratchPhaseLab key={phase.id} phase={phase.id} /></div>
       <div className="fs-mode-panel" hidden={mode!=='evidence'}><FromScratchCoverage lessonId={selected.id} /><FromScratchEvidenceNotebook key={selected.id} lessonId={selected.id} title={selected.title}/></div>
       <div className="fs-mode-panel" hidden={mode!=='study'}>
+      <IndianIntuition key={selected.id} lessonId={'fs:'+selected.id}/>
       <article className="dsde-card"><h3>{selected.id} · {selected.title}</h3><p>Source track: {selected.kind} · Languages: {selected.languages}</p>
         <p><a href={source+'/tree/'+catalog.commit+'/'+selected.path} target="_blank" rel="noreferrer">Open pinned lesson folder (documentation, code, tests and other available artifacts)</a></p>
         <p>Read the source lesson before running examples in your own disposable environment. Source files are untrusted; no code, plugins or commands are executed by this reader.</p>
