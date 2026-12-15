@@ -1,3 +1,4 @@
+import KnowledgeTransfer from './KnowledgeTransfer'
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -341,6 +342,7 @@ export default function LLMDevelopmentMasterclass({
         ))}
       </div>
 
+      <details className="kt-studio-disclosure"><summary>Practice and independent readiness — {TABS.find(t=>t.id===activeTab)?.label}</summary><KnowledgeTransfer key={'llm-development:'+activeTab+(activeTab==='pretraining-algorithms'?':'+activeAlgo.id:'')} lessonId={'llm-development:'+activeTab+(activeTab==='pretraining-algorithms'?':'+activeAlgo.id:'')} title={activeTab==='pretraining-algorithms'?activeAlgo.name:TABS.find(t=>t.id===activeTab)?.label} studio={activeTab==='pretraining-algorithms'?{overview:activeAlgo.plainAnalogy,trace:activeAlgo.mathRule,practice:activeAlgo.whatItDoes,risk:'Vary one relevant hyperparameter: '+activeAlgo.keyHyperparams.join(', ')+'; measure instability and validation quality.',goal:activeAlgo.usedInLlmWhere}:{overview:TABS.find(t=>t.id===activeTab)?.label??activeTab,trace:activeTab==='llm-lifecycle'?llmLifecycleSteps.map(s=>s.title).join(' → '):'Compare the selected reference examples, data or token distribution before and after the described operation.',practice:activeTab==='trained-vs-untrained'?'Reproduce a small trained/untrained model comparison using fixed inputs and record actual outputs.':activeTab==='why-llm-internals'?'Compute a small next-token softmax and compare decoding settings.':activeTab==='ml-models-taxonomy'?'Select two candidate model families for one synthetic task and compare held-out metrics.':'Trace corpus preparation, tokenizer, initialization, training, alignment and serving in a tiny local lifecycle.',risk:'Do not infer real frontier model internals or production performance from illustrative outputs. Verify the actual model and version.',goal:'Defend an architecture or training decision with reproducible evidence.'}}/></details>
       <div className="fd-body">
         {/* ================================================================
             TAB 1: COMPLETE LLM DEVELOPMENT LIFECYCLE DFD + PLAYGROUND
