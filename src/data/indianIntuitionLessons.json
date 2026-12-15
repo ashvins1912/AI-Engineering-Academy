@@ -324,7 +324,9 @@
     "id": "chunking",
     "targets": [
       "stage-5:chunking",
-      "fs:11-07"
+      "fs:11-07",
+      "fs:05-23",
+      "fs:19-64"
     ],
     "scenario": "Priya divides a college handbook into sections so a librarian can find a fee rule without reading the entire book.",
     "mapping": [
@@ -492,7 +494,8 @@
     "targets": [
       "stage-7:mcp-architecture",
       "fs:13-06",
-      "agentic:14"
+      "agentic:14",
+      "fs:11-14"
     ],
     "scenario": "A college service desk uses a standard request form to discover and ask different departments for services.",
     "mapping": [
@@ -942,7 +945,8 @@
     "targets": [
       "stage-10:tracing",
       "fs:13-20",
-      "fs:14-23"
+      "fs:14-23",
+      "fs:19-28"
     ],
     "scenario": "A parcel sent from Pune to Bengaluru gets a tracking ID and recorded checkpoints.",
     "mapping": [
@@ -1276,7 +1280,8 @@
   {
     "id": "metrics",
     "targets": [
-      "stage-2:metrics"
+      "stage-2:metrics",
+      "fs:02-09"
     ],
     "scenario": "A college entry desk flags invalid fest tickets for manual checking.",
     "mapping": [
@@ -1499,7 +1504,8 @@
   {
     "id": "rerank",
     "targets": [
-      "stage-5:reranking"
+      "stage-5:reranking",
+      "fs:19-66"
     ],
     "scenario": "A college librarian finds twenty relevant-looking books, then reads their summaries to choose the best five.",
     "mapping": [
@@ -2856,7 +2862,8 @@
     "targets": [
       "agentic:27",
       "fs:11-03",
-      "fs:13-04"
+      "fs:13-04",
+      "fs:05-20"
     ],
     "scenario": "A college helpdesk form accepts a room number and status in defined fields rather than free-form handwriting.",
     "mapping": [
@@ -4239,7 +4246,8 @@
     "id": "position",
     "targets": [
       "stage-4:embeddings",
-      "fs:07-04"
+      "fs:07-04",
+      "fs:19-32"
     ],
     "scenario": "Two Mumbai local announcements contain the same station names in different travel orders.",
     "mapping": [
@@ -4290,7 +4298,8 @@
     "id": "multihead",
     "targets": [
       "stage-4:multihead",
-      "fs:07-03"
+      "fs:07-03",
+      "fs:19-33"
     ],
     "scenario": "Several placement-cell volunteers examine the same notice for different relationships, then combine their findings.",
     "mapping": [
@@ -4395,7 +4404,8 @@
   {
     "id": "sampling",
     "targets": [
-      "stage-4:sampling"
+      "stage-4:sampling",
+      "fs:05-16"
     ],
     "scenario": "A chai menu has several possible recommendations; a kiosk can pick the highest-scoring one or sample among plausible choices.",
     "mapping": [
@@ -4555,7 +4565,8 @@
     "targets": [
       "stage-5:retrieval",
       "stage-12:advanced-retrieval",
-      "fs:05-14"
+      "fs:05-14",
+      "fs:19-65"
     ],
     "scenario": "A librarian searches by exact course code and by meaning, then combines the two candidate lists.",
     "mapping": [
@@ -4881,7 +4892,8 @@
     "id": "rag-evaluation",
     "targets": [
       "stage-5:rag-eval",
-      "fs:05-27"
+      "fs:05-27",
+      "fs:19-68"
     ],
     "scenario": "A college librarian has an answer sheet specifying which notices are relevant for each question.",
     "mapping": [
@@ -4936,7 +4948,8 @@
     "id": "planning",
     "targets": [
       "stage-6:planning",
-      "fs:14-02"
+      "fs:14-02",
+      "fs:19-24"
     ],
     "scenario": "A fest coordinator lists tasks and dependencies before booking venue, food and entry equipment.",
     "mapping": [
@@ -8090,5 +8103,1553 @@
       ]
     ],
     "limits": "Not all stochastic processes are Markov chains."
+  },
+  {
+    "id": "source-02-01",
+    "targets": [
+      "fs:02-01"
+    ],
+    "scenario": "A canteen learns tomorrow's meal demand from past orders instead of using a fixed guess.",
+    "mapping": [
+      [
+        "Training data",
+        "Past orders and outcomes"
+      ],
+      [
+        "Model",
+        "Learned relationship"
+      ],
+      [
+        "Evaluation",
+        "Check on unseen days"
+      ]
+    ],
+    "steps": [
+      "Define input and target.",
+      "Fit a model on historical data.",
+      "Measure performance on future-like held-out days."
+    ],
+    "need": "Fixed rules cannot adapt to patterns in examples.",
+    "useCase": "Build a campus meal-demand predictor.",
+    "practice": "Predict order count using weekday and prior demand.",
+    "failures": [
+      [
+        "Future orders enter input",
+        "Prevent leakage"
+      ],
+      [
+        "Demand changes after exams",
+        "Monitor drift and re-evaluate"
+      ]
+    ],
+    "questions": [
+      [
+        "Does ML discover guaranteed causal rules?",
+        "No."
+      ],
+      [
+        "Can training accuracy prove future performance?",
+        "No."
+      ]
+    ],
+    "limits": "Supervised, unsupervised and reinforcement learning solve different problems; this illustrates supervised learning."
+  },
+  {
+    "id": "source-02-10",
+    "targets": [
+      "fs:02-10"
+    ],
+    "scenario": "A tuition tutor uses either an overly simple rule or memorizes every practice answer, then faces a new paper.",
+    "mapping": [
+      [
+        "Bias",
+        "Systematic underfitting"
+      ],
+      [
+        "Variance",
+        "Sensitivity to training examples"
+      ],
+      [
+        "Learning curve",
+        "Train and validation error versus data size"
+      ]
+    ],
+    "steps": [
+      "Train models of differing capacity.",
+      "Compare train and validation error.",
+      "Use the curves to diagnose underfitting or overfitting."
+    ],
+    "need": "Perfect memorization may fail on new examples.",
+    "useCase": "Design a synthetic exam-score predictor.",
+    "practice": "Compare a line and high-degree polynomial on noisy data.",
+    "failures": [
+      [
+        "Both errors high",
+        "Improve representation or capacity"
+      ],
+      [
+        "Train low and validation high",
+        "Regularize, collect data or reduce capacity"
+      ]
+    ],
+    "questions": [
+      [
+        "Does lower training error always improve validation?",
+        "No."
+      ],
+      [
+        "What suggests overfitting?",
+        "A persistent train-validation gap."
+      ]
+    ],
+    "limits": "Bias-variance decomposition has assumptions; curves are diagnostic evidence, not a definitive causal test."
+  },
+  {
+    "id": "source-02-15",
+    "targets": [
+      "fs:02-15"
+    ],
+    "scenario": "A kirana owner estimates tomorrow's demand from dated sales, seasonal patterns and past lags.",
+    "mapping": [
+      [
+        "Timestamp",
+        "When observation occurs"
+      ],
+      [
+        "Lag",
+        "Earlier observation"
+      ],
+      [
+        "Forecast horizon",
+        "Future period predicted"
+      ]
+    ],
+    "steps": [
+      "Sort records by time.",
+      "Build features using past values only.",
+      "Evaluate on later time windows."
+    ],
+    "need": "Random splits can expose future information.",
+    "useCase": "Forecast synthetic daily milk orders.",
+    "practice": "Use a seven-day trailing mean to forecast next day demand.",
+    "failures": [
+      [
+        "Missing dates",
+        "Represent gaps and handle them explicitly"
+      ],
+      [
+        "Festival shift",
+        "Use known calendar features and evaluate drift"
+      ]
+    ],
+    "questions": [
+      [
+        "May tomorrow's actual sales predict today?",
+        "No, not in a forward forecast."
+      ],
+      [
+        "Should random cross-validation be default?",
+        "No, use time-aware validation."
+      ]
+    ],
+    "limits": "Time series may be nonstationary; trend, seasonality and autocorrelation require separate diagnostics."
+  },
+  {
+    "id": "source-02-17",
+    "targets": [
+      "fs:02-17"
+    ],
+    "scenario": "Among 1000 college tickets, only ten are invalid; accepting everything appears 99% accurate.",
+    "mapping": [
+      [
+        "Minority class",
+        "Rare invalid tickets"
+      ],
+      [
+        "Recall",
+        "Fraction of invalid tickets detected"
+      ],
+      [
+        "Precision",
+        "Fraction of flags that are invalid"
+      ]
+    ],
+    "steps": [
+      "Inspect class counts.",
+      "Use task-appropriate metrics and train-only resampling or weights.",
+      "Select a threshold on validation data."
+    ],
+    "need": "High accuracy can hide complete failure on rare events.",
+    "useCase": "Build a synthetic invalid-ticket classifier.",
+    "practice": "Compare all-valid baseline against a detector finding eight of ten invalid tickets.",
+    "failures": [
+      [
+        "Resampling before split",
+        "Resample only training folds"
+      ],
+      [
+        "Excess false alarms",
+        "Tune threshold with cost and recall"
+      ]
+    ],
+    "questions": [
+      [
+        "What is all-valid baseline accuracy?",
+        "99%."
+      ],
+      [
+        "What is its invalid-ticket recall?",
+        "0%."
+      ]
+    ],
+    "limits": "Class weighting changes training objective; probability calibration may need separate evaluation."
+  },
+  {
+    "id": "source-02-20",
+    "targets": [
+      "fs:02-20"
+    ],
+    "scenario": "A college bus ETA model was trained during regular classes, but exam season changes travel patterns.",
+    "mapping": [
+      [
+        "Data drift",
+        "Input distribution changes"
+      ],
+      [
+        "Concept drift",
+        "Input-target relationship changes"
+      ],
+      [
+        "Monitoring",
+        "Repeated quality and input measurements"
+      ]
+    ],
+    "steps": [
+      "Record a baseline and model version.",
+      "Monitor input and observed outcome changes.",
+      "Investigate before retraining or rollback."
+    ],
+    "need": "A model that worked earlier can degrade silently.",
+    "useCase": "Monitor a toy campus bus predictor.",
+    "practice": "Shift traffic features and separately change the delay relationship.",
+    "failures": [
+      [
+        "Labels arrive late",
+        "Use proxy alerts and later outcome checks"
+      ],
+      [
+        "Drift alert without quality loss",
+        "Investigate before automatic retraining"
+      ]
+    ],
+    "questions": [
+      [
+        "Does input drift always mean quality loss?",
+        "No."
+      ],
+      [
+        "Can concept drift occur with stable input distribution?",
+        "Yes."
+      ]
+    ],
+    "limits": "Drift metrics are signals, not proof of causality or automatic retraining justification."
+  },
+  {
+    "id": "source-03-04",
+    "targets": [
+      "fs:03-04"
+    ],
+    "scenario": "A fest ticket desk converts a raw numeric score into a usable signal.",
+    "mapping": [
+      [
+        "ReLU",
+        "Keep positive values, zero negatives"
+      ],
+      [
+        "Sigmoid",
+        "Map real scores to (0,1)"
+      ],
+      [
+        "GELU",
+        "Smooth input-dependent activation"
+      ]
+    ],
+    "steps": [
+      "Compute the preactivation.",
+      "Apply the chosen nonlinear function.",
+      "Inspect outputs and gradients for training behavior."
+    ],
+    "need": "Stacked affine layers without nonlinearities remain affine.",
+    "useCase": "Build a tiny ticket-score neural network.",
+    "practice": "Compare ReLU and sigmoid at −2, 0 and 2.",
+    "failures": [
+      [
+        "Saturation reduces gradient",
+        "Choose suitable activation and initialization"
+      ],
+      [
+        "Dead ReLU units",
+        "Inspect activation distributions and adjust training"
+      ]
+    ],
+    "questions": [
+      [
+        "What is ReLU(−2)?",
+        "0."
+      ],
+      [
+        "Does sigmoid produce exact 0 or 1 for finite real inputs mathematically?",
+        "No."
+      ]
+    ],
+    "limits": "GELU is not simply ReLU; retain the exact formula in the original lesson."
+  },
+  {
+    "id": "source-03-05",
+    "targets": [
+      "fs:03-05"
+    ],
+    "scenario": "A catering planner evaluates numeric order predictions and category predictions using different error measures.",
+    "mapping": [
+      [
+        "MSE",
+        "Average squared numeric error"
+      ],
+      [
+        "Cross-entropy",
+        "Negative log probability weighted by target"
+      ],
+      [
+        "Contrastive loss",
+        "Encourage useful relative similarity"
+      ]
+    ],
+    "steps": [
+      "Choose a loss suited to the target.",
+      "Compute it on predictions and labels.",
+      "Backpropagate its gradients and evaluate independently."
+    ],
+    "need": "Wrong objective may reward behavior unrelated to the real task.",
+    "useCase": "Compare toy demand regression and drink classification.",
+    "practice": "Actual count 5, prediction 3; correct class probability 0.5.",
+    "failures": [
+      [
+        "Log of zero",
+        "Use stable logits-based loss"
+      ],
+      [
+        "Regression outliers dominate",
+        "Inspect data and consider robust objectives"
+      ]
+    ],
+    "questions": [
+      [
+        "Squared error?",
+        "4."
+      ],
+      [
+        "Single-target cross-entropy with p=0.5?",
+        "ln 2 ≈0.693."
+      ]
+    ],
+    "limits": "Contrastive objectives differ by formulation; losses do not substitute for held-out metrics."
+  },
+  {
+    "id": "source-03-07",
+    "targets": [
+      "fs:03-07"
+    ],
+    "scenario": "A college project team practices under varied conditions instead of memorizing one exact exercise.",
+    "mapping": [
+      [
+        "Dropout",
+        "Randomly zero selected activations during training"
+      ],
+      [
+        "Weight decay",
+        "Penalize or shrink weights per optimizer semantics"
+      ],
+      [
+        "Batch normalization",
+        "Normalize using batch statistics and learned parameters"
+      ]
+    ],
+    "steps": [
+      "Choose regularization and normalization deliberately.",
+      "Train with the correct mode.",
+      "Evaluate with the documented inference behavior."
+    ],
+    "need": "A high-capacity network may memorize training data or train unstably.",
+    "useCase": "Compare small synthetic classifiers with and without dropout.",
+    "practice": "Measure train and validation loss under the same split.",
+    "failures": [
+      [
+        "Dropout active unintentionally at inference",
+        "Set evaluation mode"
+      ],
+      [
+        "Batch statistics unstable",
+        "Review batch size or alternative normalization"
+      ]
+    ],
+    "questions": [
+      [
+        "Does dropout typically run unchanged at inference?",
+        "No."
+      ],
+      [
+        "Does batch normalization guarantee no overfitting?",
+        "No."
+      ]
+    ],
+    "limits": "Batch normalization and dropout are distinct; weight decay behavior depends on optimizer."
+  },
+  {
+    "id": "source-03-08",
+    "targets": [
+      "fs:03-08"
+    ],
+    "scenario": "A group of canteen billing counters starts with balanced scales so neither tiny nor enormous signals dominate the workflow.",
+    "mapping": [
+      [
+        "Initialization",
+        "Starting parameter distribution"
+      ],
+      [
+        "Activation variance",
+        "Signal spread through layers"
+      ],
+      [
+        "Gradient scale",
+        "Magnitude of backward signal"
+      ]
+    ],
+    "steps": [
+      "Choose initialization consistent with architecture.",
+      "Inspect activation and gradient statistics.",
+      "Adjust and rerun with controlled seeds."
+    ],
+    "need": "Poor initialization may cause vanishing or exploding signals.",
+    "useCase": "Train a toy multilayer classifier.",
+    "practice": "Compare zero, oversized and suitable random weight initialization.",
+    "failures": [
+      [
+        "All hidden units identical",
+        "Use symmetry-breaking initialization"
+      ],
+      [
+        "Nonfinite gradients",
+        "Check scale, dtype and learning rate"
+      ]
+    ],
+    "questions": [
+      [
+        "Are all-zero weights good for identical hidden units?",
+        "Usually no, symmetry can persist."
+      ],
+      [
+        "Does good initialization guarantee convergence?",
+        "No."
+      ]
+    ],
+    "limits": "Xavier and He initialization have specific variance assumptions and activation contexts."
+  },
+  {
+    "id": "source-03-09",
+    "targets": [
+      "fs:03-09",
+      "fs:19-44"
+    ],
+    "scenario": "A chai outlet changes its recipe cautiously at the start of an experiment, then reduces adjustment size as it settles.",
+    "mapping": [
+      [
+        "Warmup",
+        "Gradual rise in learning rate"
+      ],
+      [
+        "Schedule",
+        "Learning rate over steps"
+      ],
+      [
+        "Optimizer step",
+        "Parameter update"
+      ]
+    ],
+    "steps": [
+      "Define total optimizer steps and schedule.",
+      "Increase learning rate during warmup if appropriate.",
+      "Apply decay and compare validation behavior."
+    ],
+    "need": "A poorly chosen initial or late learning rate can destabilize training.",
+    "useCase": "Train a tiny demand model with two learning-rate schedules.",
+    "practice": "Compare constant rate with linear warmup and cosine decay.",
+    "failures": [
+      [
+        "Schedule steps counted per wrong unit",
+        "Tie schedule to intended optimizer steps"
+      ],
+      [
+        "Warmup exceeds run length",
+        "Validate configuration"
+      ]
+    ],
+    "questions": [
+      [
+        "Does gradient accumulation always advance optimizer each microbatch?",
+        "No."
+      ],
+      [
+        "Does decay guarantee lower validation loss?",
+        "No."
+      ]
+    ],
+    "limits": "Schedule formulas and step conventions vary; preserve exact original implementation."
+  },
+  {
+    "id": "source-03-10",
+    "targets": [
+      "fs:03-10"
+    ],
+    "scenario": "A kirana billing calculator records each operation so it can later explain how the final error depends on an item price.",
+    "mapping": [
+      [
+        "Tensor",
+        "Numeric value or array"
+      ],
+      [
+        "Operation graph",
+        "Recorded dependencies"
+      ],
+      [
+        "Autograd",
+        "Compute derivatives from graph"
+      ]
+    ],
+    "steps": [
+      "Implement supported operations and graph links.",
+      "Perform a forward pass.",
+      "Traverse graph backward and accumulate gradients."
+    ],
+    "need": "A training engine needs correct gradients, not just predictions.",
+    "useCase": "Build a scalar mini-autograd fixture.",
+    "practice": "Test y=x*x+x at x=3.",
+    "failures": [
+      [
+        "Shared operand gradient lost",
+        "Accumulate all contributions"
+      ],
+      [
+        "Unsupported operation",
+        "Reject explicitly and test supported ones"
+      ]
+    ],
+    "questions": [
+      [
+        "What is y?",
+        "12."
+      ],
+      [
+        "What is dy/dx?",
+        "7."
+      ]
+    ],
+    "limits": "A scalar toy engine is not a full tensor framework; broadcasting, devices and higher derivatives need further work."
+  },
+  {
+    "id": "source-03-11",
+    "targets": [
+      "fs:03-11"
+    ],
+    "scenario": "A college lab uses a common calculation toolkit rather than rebuilding every numerical operation.",
+    "mapping": [
+      [
+        "Tensor",
+        "Typed numeric array"
+      ],
+      [
+        "Autograd",
+        "Gradient computation"
+      ],
+      [
+        "Module",
+        "Parameterized model component"
+      ]
+    ],
+    "steps": [
+      "Create tensors with explicit shapes and devices.",
+      "Build a model and compute loss.",
+      "Backpropagate and update with an optimizer."
+    ],
+    "need": "Manual derivatives and device handling become error-prone as models grow.",
+    "useCase": "Build a synthetic regression model in PyTorch.",
+    "practice": "Compare one optimizer update with a hand-computed scalar example.",
+    "failures": [
+      [
+        "Gradient accumulation unintended",
+        "Clear gradients at intended boundary"
+      ],
+      [
+        "Device mismatch",
+        "Place tensors and model consistently"
+      ]
+    ],
+    "questions": [
+      [
+        "Does loss.backward normally update weights?",
+        "No."
+      ],
+      [
+        "What performs the optimizer update?",
+        "optimizer.step or the chosen equivalent."
+      ]
+    ],
+    "limits": "API details depend on version; retain the original runnable lesson and test environment."
+  },
+  {
+    "id": "source-03-12",
+    "targets": [
+      "fs:03-12"
+    ],
+    "scenario": "A college statistics lab defines a pure formula, then asks a toolkit to differentiate or evaluate it for many rows.",
+    "mapping": [
+      [
+        "Array",
+        "Numeric data"
+      ],
+      [
+        "grad",
+        "Differentiate a function"
+      ],
+      [
+        "vmap",
+        "Map a function over an axis"
+      ],
+      [
+        "jit",
+        "Compile compatible computation"
+      ]
+    ],
+    "steps": [
+      "Write a pure array function.",
+      "Apply transformations where supported.",
+      "Verify outputs, gradients and compilation assumptions."
+    ],
+    "need": "Manual vectorization and differentiation are repetitive.",
+    "useCase": "Build a tiny JAX-compatible square-loss function.",
+    "practice": "Compare grad of x² at x=3 with the manual derivative.",
+    "failures": [
+      [
+        "Python side effects inside transformed function",
+        "Use functional patterns"
+      ],
+      [
+        "Changing shapes triggers recompilation",
+        "Track shape and compilation behavior"
+      ]
+    ],
+    "questions": [
+      [
+        "What is derivative at 3?",
+        "6."
+      ],
+      [
+        "Does jit guarantee faster first call?",
+        "No, compilation costs matter."
+      ]
+    ],
+    "limits": "Transformation and device semantics are version-specific; benchmark warm and cold execution separately."
+  },
+  {
+    "id": "source-03-13",
+    "targets": [
+      "fs:03-13"
+    ],
+    "scenario": "A catering calculator produces a suspicious total, so Priya checks every intermediate stage instead of changing many settings blindly.",
+    "mapping": [
+      [
+        "Reproduction",
+        "Small failing case"
+      ],
+      [
+        "Gradient check",
+        "Compare analytical and numerical derivatives"
+      ],
+      [
+        "Diagnostic",
+        "Observed loss and activation statistics"
+      ]
+    ],
+    "steps": [
+      "Reproduce with controlled inputs and seeds.",
+      "Inspect shapes, losses and gradient ranges.",
+      "Fix one suspected issue and rerun regressions."
+    ],
+    "need": "Changing everything at once obscures the actual cause.",
+    "useCase": "Debug a synthetic tiny neural network.",
+    "practice": "Overfit a tiny clean batch as a diagnostic, then evaluate held-out behavior.",
+    "failures": [
+      [
+        "NaN loss",
+        "Find first nonfinite operation"
+      ],
+      [
+        "No parameter updates",
+        "Inspect gradients and optimizer step"
+      ]
+    ],
+    "questions": [
+      [
+        "Does fitting a tiny batch prove generalization?",
+        "No."
+      ],
+      [
+        "Should a numerical gradient check use exact equality?",
+        "Usually use an appropriate tolerance."
+      ]
+    ],
+    "limits": "Debugging heuristics are not proofs; retain reproducible evidence."
+  },
+  {
+    "id": "source-07-05",
+    "targets": [
+      "fs:07-05"
+    ],
+    "scenario": "A college translation desk reads a complete source notice, then writes the target notice sequentially while consulting the source.",
+    "mapping": [
+      [
+        "Encoder",
+        "Contextualize source tokens"
+      ],
+      [
+        "Decoder",
+        "Generate target tokens"
+      ],
+      [
+        "Cross-attention",
+        "Consult encoder representations"
+      ]
+    ],
+    "steps": [
+      "Encode the source sequence.",
+      "Decode target positions with the architecture's causal constraints.",
+      "Use cross-attention and output projection to predict target tokens."
+    ],
+    "need": "Translation often needs both source context and generated target history.",
+    "useCase": "Build a toy bilingual notice transformer.",
+    "practice": "Trace source length 4 and target length 3 through attention shapes.",
+    "failures": [
+      [
+        "Target future leakage",
+        "Use correct causal mask"
+      ],
+      [
+        "Cross-attention shape error",
+        "Check source and target dimensions"
+      ]
+    ],
+    "questions": [
+      [
+        "Can encoder and decoder sequence lengths differ?",
+        "Yes."
+      ],
+      [
+        "Does cross-attention use only decoder keys?",
+        "No, it generally uses encoder keys and values."
+      ]
+    ],
+    "limits": "Not all transformers are encoder-decoder; exact normalization and masking depend on architecture."
+  },
+  {
+    "id": "source-07-06",
+    "targets": [
+      "fs:07-06"
+    ],
+    "scenario": "A student fills in a missing word in a college notice using words on both sides.",
+    "mapping": [
+      [
+        "Masked token",
+        "Hidden piece"
+      ],
+      [
+        "Bidirectional context",
+        "Surrounding tokens"
+      ],
+      [
+        "MLM target",
+        "Original token at selected position"
+      ]
+    ],
+    "steps": [
+      "Select positions according to the training objective.",
+      "Provide masked or otherwise perturbed input.",
+      "Predict selected original tokens and evaluate loss."
+    ],
+    "need": "Understanding text can require context on both sides.",
+    "useCase": "Build a tiny masked-token exercise.",
+    "practice": "Predict the missing word in 'The exam is on [MASK] morning'.",
+    "failures": [
+      [
+        "Leak answer directly",
+        "Apply the documented corruption scheme"
+      ],
+      [
+        "Use causal generation assumptions",
+        "Use task-appropriate architecture"
+      ]
+    ],
+    "questions": [
+      [
+        "Can masked-language modeling use right-side context?",
+        "Yes."
+      ],
+      [
+        "Is BERT inherently a standard autoregressive decoder?",
+        "No."
+      ]
+    ],
+    "limits": "BERT's original corruption scheme includes more than replacing every selected token with a mask."
+  },
+  {
+    "id": "source-07-08",
+    "targets": [
+      "fs:07-08"
+    ],
+    "scenario": "A clerk reads a long college announcement and writes a short summary in a separate output sequence.",
+    "mapping": [
+      [
+        "Encoder",
+        "Read source sequence"
+      ],
+      [
+        "Decoder",
+        "Generate target sequence"
+      ],
+      [
+        "Denoising or text-to-text objective",
+        "Training task"
+      ]
+    ],
+    "steps": [
+      "Encode input tokens.",
+      "Generate output with source conditioning.",
+      "Evaluate semantic preservation and task quality."
+    ],
+    "need": "Input and output can have different lengths and roles.",
+    "useCase": "Design a toy notice summarizer.",
+    "practice": "Summarize a synthetic circular while retaining deadline and amount.",
+    "failures": [
+      [
+        "Summary invents amount",
+        "Verify against source"
+      ],
+      [
+        "Input exceeds limit",
+        "Chunk or truncate with explicit limitations"
+      ]
+    ],
+    "questions": [
+      [
+        "Must output length equal input length?",
+        "No."
+      ],
+      [
+        "Do T5 and BART have identical training objectives?",
+        "No."
+      ]
+    ],
+    "limits": "Both are encoder-decoder families with distinct pretraining recipes; consult the source lesson."
+  },
+  {
+    "id": "source-07-09",
+    "targets": [
+      "fs:07-09",
+      "fs:04-14",
+      "fs:12-01",
+      "fs:19-58",
+      "fs:19-59"
+    ],
+    "scenario": "A college image inspector divides a photograph into small square patches and examines relationships among them.",
+    "mapping": [
+      [
+        "Patch",
+        "Image region"
+      ],
+      [
+        "Patch embedding",
+        "Projected numeric representation"
+      ],
+      [
+        "Position",
+        "Patch location"
+      ],
+      [
+        "Attention",
+        "Combine patch information"
+      ]
+    ],
+    "steps": [
+      "Split image into supported patches.",
+      "Project patches and encode spatial position.",
+      "Process patch tokens using transformer blocks."
+    ],
+    "need": "Global image relationships can extend beyond nearby pixels.",
+    "useCase": "Build a toy image patch tokenizer.",
+    "practice": "Split a 32×32 image into 8×8 patches.",
+    "failures": [
+      [
+        "Image resolution incompatible",
+        "Resize or use supported patching policy"
+      ],
+      [
+        "Small details lost",
+        "Evaluate patch size and resolution"
+      ]
+    ],
+    "questions": [
+      [
+        "How many patches before special tokens?",
+        "16."
+      ],
+      [
+        "Does ViT necessarily use convolutional feature maps throughout?",
+        "No."
+      ]
+    ],
+    "limits": "Patch embedding can be implemented with a convolution; spatial handling varies."
+  },
+  {
+    "id": "source-07-10",
+    "targets": [
+      "fs:07-10",
+      "fs:06-05"
+    ],
+    "scenario": "A college lecture transcription desk converts sampled sound into time-frequency features and predicts text.",
+    "mapping": [
+      [
+        "Mel features",
+        "Frequency-based audio representation"
+      ],
+      [
+        "Audio encoder",
+        "Contextualize acoustic features"
+      ],
+      [
+        "Text decoder",
+        "Generate transcription tokens"
+      ]
+    ],
+    "steps": [
+      "Convert supported audio into model features.",
+      "Encode acoustic context.",
+      "Decode text and evaluate against reviewed transcripts."
+    ],
+    "need": "Waveform samples alone are not readily interpretable as words.",
+    "useCase": "Transcribe a synthetic or consented campus announcement.",
+    "practice": "Compare reference transcript with recognized output.",
+    "failures": [
+      [
+        "Noise obscures speech",
+        "Evaluate preprocessing and robust model choices"
+      ],
+      [
+        "Hallucinated text during silence",
+        "Apply suitable silence handling and verification"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a transcript exact ground truth automatically?",
+        "No."
+      ],
+      [
+        "Does Whisper use text output tokens?",
+        "Yes."
+      ]
+    ],
+    "limits": "Exact Whisper preprocessing, language controls and architecture must follow model-specific documentation."
+  },
+  {
+    "id": "source-07-11",
+    "targets": [
+      "fs:07-11"
+    ],
+    "scenario": "A college service desk routes different requests to selected specialist counters, not every counter.",
+    "mapping": [
+      [
+        "Router",
+        "Select expert computation"
+      ],
+      [
+        "Expert",
+        "Feed-forward subnetwork"
+      ],
+      [
+        "Top-k routing",
+        "Select limited experts"
+      ],
+      [
+        "Capacity",
+        "Bounded work per expert"
+      ]
+    ],
+    "steps": [
+      "Compute routing scores for tokens.",
+      "Dispatch to selected experts.",
+      "Combine outputs and monitor load balance."
+    ],
+    "need": "Using every expert for every token can be computationally costly.",
+    "useCase": "Build a toy sparse-expert routing simulator.",
+    "practice": "Send four tokens to two experts and inspect skew.",
+    "failures": [
+      [
+        "All tokens route to one expert",
+        "Use appropriate balancing and capacity policy"
+      ],
+      [
+        "Routing overhead dominates",
+        "Profile communication and workload"
+      ]
+    ],
+    "questions": [
+      [
+        "Are experts necessarily human-labeled topics?",
+        "No."
+      ],
+      [
+        "Does sparse activation reduce total stored parameters?",
+        "Not necessarily."
+      ]
+    ],
+    "limits": "MoE usually changes selected sublayers; exact routing, capacity and combining rules vary."
+  },
+  {
+    "id": "source-07-13",
+    "targets": [
+      "fs:07-13"
+    ],
+    "scenario": "A campus computer lab compares model sizes and dataset sizes under a fixed training budget.",
+    "mapping": [
+      [
+        "Model size",
+        "Number of parameters"
+      ],
+      [
+        "Data size",
+        "Training examples or tokens"
+      ],
+      [
+        "Compute budget",
+        "Available training work"
+      ]
+    ],
+    "steps": [
+      "Measure loss across controlled sizes and budgets.",
+      "Fit an empirical scaling relationship if supported.",
+      "Validate extrapolation and choose a resource allocation."
+    ],
+    "need": "Increasing one resource while starving another may waste compute.",
+    "useCase": "Plan a synthetic small language-model scaling experiment.",
+    "practice": "Compare several model sizes under the same token and compute accounting.",
+    "failures": [
+      [
+        "Extrapolate far beyond observed range",
+        "Report uncertainty and test assumptions"
+      ],
+      [
+        "Quality metric changes",
+        "Use consistent evaluation"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a scaling law a universal guarantee?",
+        "No, it is empirical."
+      ],
+      [
+        "Does larger model always mean better result at fixed compute?",
+        "No."
+      ]
+    ],
+    "limits": "Scaling exponents depend on dataset, objective, architecture and regime."
+  },
+  {
+    "id": "source-07-14",
+    "targets": [
+      "fs:07-14"
+    ],
+    "scenario": "A college project assembles a complete notice-completion model from small tested calculation modules.",
+    "mapping": [
+      [
+        "Tokenizer",
+        "Input IDs"
+      ],
+      [
+        "Transformer block",
+        "Attention and MLP transformations"
+      ],
+      [
+        "Output head",
+        "Token logits"
+      ],
+      [
+        "Training loss",
+        "Prediction objective"
+      ]
+    ],
+    "steps": [
+      "Implement and test individual tensor operations.",
+      "Assemble blocks with correct shapes and masks.",
+      "Train a tiny model and verify predictions and gradients."
+    ],
+    "need": "Untested components can combine into a model that silently leaks future tokens or fails training.",
+    "useCase": "Build a miniature transformer on synthetic notices.",
+    "practice": "Verify causal masking and decreasing training loss on a small fixture.",
+    "failures": [
+      [
+        "Residual shape mismatch",
+        "Check block dimensions"
+      ],
+      [
+        "Test loss contaminated",
+        "Keep a held-out corpus"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a model that executes prove causal correctness?",
+        "No."
+      ],
+      [
+        "Can tiny overfitting prove real language competence?",
+        "No."
+      ]
+    ],
+    "limits": "A small fixture teaches architecture, not large-model quality or production capacity."
+  },
+  {
+    "id": "source-07-15",
+    "targets": [
+      "fs:07-15"
+    ],
+    "scenario": "A library reader consults only nearby paragraphs or selected relevant sections instead of reading every page.",
+    "mapping": [
+      [
+        "Sliding window",
+        "Local attention range"
+      ],
+      [
+        "Sparse pattern",
+        "Selected token interactions"
+      ],
+      [
+        "Differential attention",
+        "Architecture-specific combination of attention maps"
+      ]
+    ],
+    "steps": [
+      "Define permitted attention interactions.",
+      "Compute the selected mechanism with masks or routing.",
+      "Compare memory, quality and actual kernel performance."
+    ],
+    "need": "Dense interactions scale quadratically in sequence length for the score matrix.",
+    "useCase": "Compare toy full and windowed attention on a long notice.",
+    "practice": "Set a local window and place required evidence outside it.",
+    "failures": [
+      [
+        "Needed distant token excluded",
+        "Add suitable global or retrieval mechanism"
+      ],
+      [
+        "Sparse implementation still allocates dense scores",
+        "Measure actual memory and use supported kernels"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a smaller window preserve every dependency?",
+        "No."
+      ],
+      [
+        "Is differential attention identical to sparse attention?",
+        "No."
+      ]
+    ],
+    "limits": "These are distinct mechanisms; consult exact equations rather than treating them as interchangeable."
+  },
+  {
+    "id": "source-07-16",
+    "targets": [
+      "fs:07-16",
+      "fs:10-15",
+      "fs:10-25",
+      "fs:17-05",
+      "fs:19-14"
+    ],
+    "scenario": "A fast junior clerk drafts several words of a notice; a senior checker verifies them before publishing.",
+    "mapping": [
+      [
+        "Draft model",
+        "Propose candidate tokens"
+      ],
+      [
+        "Target model",
+        "Verify proposed continuation"
+      ],
+      [
+        "Acceptance",
+        "Keep valid prefix under algorithm"
+      ]
+    ],
+    "steps": [
+      "Generate a short draft continuation.",
+      "Verify it with the target model.",
+      "Accept or reject according to the exact decoding algorithm and continue."
+    ],
+    "need": "Sequential token generation may underutilize parallel verification.",
+    "useCase": "Simulate draft and target token distributions.",
+    "practice": "Compare high and low draft agreement and measure accepted tokens.",
+    "failures": [
+      [
+        "Draft frequently disagrees",
+        "Reduce draft length or choose better draft"
+      ],
+      [
+        "Incorrect acceptance rule",
+        "Use the exact algorithm to preserve intended distribution"
+      ]
+    ],
+    "questions": [
+      [
+        "Does speculative decoding always speed up generation?",
+        "No."
+      ],
+      [
+        "Can all draft tokens be accepted without verification?",
+        "No."
+      ]
+    ],
+    "limits": "Exact sampling-preserving speculative decoding requires acceptance/correction rules; greedy variants differ."
+  },
+  {
+    "id": "source-11-02",
+    "targets": [
+      "fs:11-02"
+    ],
+    "scenario": "A tutor shows solved examples, then a student compares possible approaches before choosing an answer.",
+    "mapping": [
+      [
+        "Few-shot examples",
+        "Demonstrations in context"
+      ],
+      [
+        "Intermediate rationale",
+        "Optional structured explanation or work"
+      ],
+      [
+        "Search over candidates",
+        "Compare multiple proposed solutions"
+      ]
+    ],
+    "steps": [
+      "Provide relevant examples without leaking test answers.",
+      "Generate or evaluate candidate solutions within a budget.",
+      "Verify final output against objective evidence."
+    ],
+    "need": "A single vague request may not clarify desired output or alternative approaches.",
+    "useCase": "Design a synthetic campus timetable reasoning exercise.",
+    "practice": "Compare one demonstration with several candidate plans and a constraint checker.",
+    "failures": [
+      [
+        "Examples leak answer",
+        "Separate training and evaluation cases"
+      ],
+      [
+        "Long rationale looks plausible but wrong",
+        "Check final constraints independently"
+      ]
+    ],
+    "questions": [
+      [
+        "Do longer explanations guarantee correctness?",
+        "No."
+      ],
+      [
+        "Does comparing candidates remove the need for verification?",
+        "No."
+      ]
+    ],
+    "limits": "Few-shot prompting and search methods differ; model explanations are not guaranteed faithful to internal computation."
+  },
+  {
+    "id": "source-11-09",
+    "targets": [
+      "fs:11-09",
+      "fs:13-01",
+      "fs:13-02",
+      "fs:14-06",
+      "fs:19-23"
+    ],
+    "scenario": "A campus assistant proposes checking a room number using an authorized timetable function.",
+    "mapping": [
+      [
+        "Tool schema",
+        "Allowed argument structure"
+      ],
+      [
+        "Model proposal",
+        "Suggested call"
+      ],
+      [
+        "Dispatcher",
+        "Validated execution"
+      ],
+      [
+        "Observation",
+        "Returned result"
+      ]
+    ],
+    "steps": [
+      "Expose supported tools and schemas.",
+      "Validate the proposed call and authorization.",
+      "Execute the allowed function and return structured observation."
+    ],
+    "need": "A model cannot reliably know changing external facts without a trusted lookup.",
+    "useCase": "Build a synthetic campus timetable tool.",
+    "practice": "Accept an integer room ID and reject an unknown operation.",
+    "failures": [
+      [
+        "Malformed arguments",
+        "Validate schema"
+      ],
+      [
+        "Unauthorized action",
+        "Enforce runtime policy before execution"
+      ]
+    ],
+    "questions": [
+      [
+        "Does model text execute a tool by itself?",
+        "No, the application dispatches it."
+      ],
+      [
+        "Does valid JSON imply authorization?",
+        "No."
+      ]
+    ],
+    "limits": "Function-calling APIs differ; never execute arbitrary model-generated code as a tool."
+  },
+  {
+    "id": "source-11-10",
+    "targets": [
+      "fs:11-10"
+    ],
+    "scenario": "A college helpdesk compares answers to a reviewed question sheet and records errors before release.",
+    "mapping": [
+      [
+        "Dataset",
+        "Frozen test cases"
+      ],
+      [
+        "Expected outcome",
+        "Reviewed labels or assertions"
+      ],
+      [
+        "Metric",
+        "Measured quality"
+      ],
+      [
+        "Regression",
+        "Change from baseline"
+      ]
+    ],
+    "steps": [
+      "Define representative test cases and metrics.",
+      "Run exact candidate with controlled configuration.",
+      "Inspect failures and enforce thresholds."
+    ],
+    "need": "One successful chat cannot establish reliability.",
+    "useCase": "Evaluate a synthetic college FAQ assistant.",
+    "practice": "Include known answer, unsupported question and malformed output cases.",
+    "failures": [
+      [
+        "Test leakage",
+        "Keep separate holdout"
+      ],
+      [
+        "Judge disagrees with humans",
+        "Calibrate and review judgments"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a high average sufficient for safety?",
+        "No, inspect critical slices."
+      ],
+      [
+        "Should expected answers be changed to fit failures?",
+        "No, review changes independently."
+      ]
+    ],
+    "limits": "LLM evaluation methods are task-dependent; judge scores are not unquestionable ground truth."
+  },
+  {
+    "id": "source-11-12",
+    "targets": [
+      "fs:11-12"
+    ],
+    "scenario": "A college service desk allows public timetable requests but refuses disclosure of restricted records.",
+    "mapping": [
+      [
+        "Input checks",
+        "Detect invalid requests"
+      ],
+      [
+        "Policy",
+        "Authorization rules"
+      ],
+      [
+        "Output checks",
+        "Detect unsafe or malformed responses"
+      ],
+      [
+        "Escalation",
+        "Human review or abstention"
+      ]
+    ],
+    "steps": [
+      "Classify and validate requests.",
+      "Enforce access and action rules independently.",
+      "Check output and log or escalate failures."
+    ],
+    "need": "A fluent model can produce unauthorized or invalid outputs.",
+    "useCase": "Design a synthetic campus assistant safety fixture.",
+    "practice": "Allow a public notice lookup and deny a private fake record lookup.",
+    "failures": [
+      [
+        "Classifier misses prohibited request",
+        "Use independent access control"
+      ],
+      [
+        "False positive blocks valid request",
+        "Evaluate and tune review pathway"
+      ]
+    ],
+    "questions": [
+      [
+        "Do guardrails guarantee every output safe?",
+        "No."
+      ],
+      [
+        "Can model instructions replace permissions?",
+        "No."
+      ]
+    ],
+    "limits": "Layered controls reduce risk; classifiers, schema checks and authorization are distinct."
+  },
+  {
+    "id": "source-11-13",
+    "targets": [
+      "fs:11-13"
+    ],
+    "scenario": "A campus FAQ app connects a web form, controlled retrieval, model generation and a support dashboard.",
+    "mapping": [
+      [
+        "API",
+        "Request boundary"
+      ],
+      [
+        "Retriever",
+        "Authorized evidence lookup"
+      ],
+      [
+        "Model gateway",
+        "Controlled model call"
+      ],
+      [
+        "Telemetry",
+        "Operational evidence"
+      ]
+    ],
+    "steps": [
+      "Validate identity and input.",
+      "Retrieve context and generate within budgets.",
+      "Verify output, monitor latency and handle errors."
+    ],
+    "need": "A model demo alone lacks production reliability, security and operations.",
+    "useCase": "Build a synthetic helpdesk vertical slice.",
+    "practice": "Run a supported query, missing-evidence query and simulated provider failure.",
+    "failures": [
+      [
+        "Provider timeout",
+        "Bound retries and use safe fallback"
+      ],
+      [
+        "Unauthorized context",
+        "Enforce access before retrieval"
+      ]
+    ],
+    "questions": [
+      [
+        "Is local success equivalent to deployed readiness?",
+        "No."
+      ],
+      [
+        "Should the application invent evidence when provider fails?",
+        "No."
+      ]
+    ],
+    "limits": "A vertical slice verifies tested paths only; deployment acceptance needs real environment evidence."
+  },
+  {
+    "id": "source-11-15",
+    "targets": [
+      "fs:11-15",
+      "fs:17-06",
+      "fs:17-14"
+    ],
+    "scenario": "A clerk repeatedly receives the same handbook preamble before different student questions and reuses compatible prior processing.",
+    "mapping": [
+      [
+        "Prefix cache",
+        "Reuse compatible prompt computation"
+      ],
+      [
+        "Exact response cache",
+        "Stored output for identical request"
+      ],
+      [
+        "Semantic cache",
+        "Reuse based on similarity under policy"
+      ]
+    ],
+    "steps": [
+      "Distinguish cache type and identity.",
+      "Scope reuse to compatible model, prompt and authorization state.",
+      "Measure hits, freshness and cost."
+    ],
+    "need": "Repeated processing wastes compute, but unsafe reuse can return wrong answers.",
+    "useCase": "Design a synthetic FAQ cache experiment.",
+    "practice": "Compare identical prefix with changed policy and separate user scopes.",
+    "failures": [
+      [
+        "Stale policy reused",
+        "Version keys and invalidate"
+      ],
+      [
+        "Private response reused across tenant",
+        "Scope and recheck authorization"
+      ]
+    ],
+    "questions": [
+      [
+        "Is prefix caching the same as response caching?",
+        "No."
+      ],
+      [
+        "Can semantic similarity prove answer equivalence?",
+        "No."
+      ]
+    ],
+    "limits": "Cache availability, eviction and pricing vary by provider; do not infer exact savings."
   }
 ]
