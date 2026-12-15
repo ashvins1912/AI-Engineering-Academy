@@ -1,0 +1,142 @@
+[
+  {
+    "id": 0,
+    "goal": "Set up reproducible environments before running models.",
+    "flow": "Inspect Python/runtime versions → isolate dependencies → run a smoke test → record versions.",
+    "practice": "Build an isolated project; compare clean-environment installation with an intentionally missing package.",
+    "evidence": "Environment manifest, successful smoke test and a diagnosis of one dependency failure."
+  },
+  {
+    "id": 1,
+    "goal": "Connect mathematical operations to model behavior.",
+    "flow": "Draw vectors/matrices → calculate intermediate values → implement → compare against a numerical library.",
+    "practice": "Compute dot products and cosine similarity by hand; reject mismatched dimensions and zero norms.",
+    "evidence": "Manual derivation, numerical test and edge-case handling."
+  },
+  {
+    "id": 2,
+    "goal": "Learn how data becomes a predictive model and how to measure generalization.",
+    "flow": "Prepare data → split without leakage → fit → evaluate → compare baseline.",
+    "practice": "Train a small classifier with a held-out split; deliberately leak a feature and explain the misleading metric.",
+    "evidence": "Data split, confusion matrix, baseline comparison and leakage test."
+  },
+  {
+    "id": 3,
+    "goal": "Understand parameter updates rather than treating neural networks as black boxes.",
+    "flow": "Forward pass → loss → backward gradients → optimizer → validation.",
+    "practice": "Implement a scalar or tiny neural network; compare analytical gradients to finite differences.",
+    "evidence": "Loss trace, gradient check, convergence and failure diagnosis."
+  },
+  {
+    "id": 4,
+    "goal": "Trace visual inputs from pixels to features and decisions.",
+    "flow": "Image tensor → convolution/patches → feature representation → prediction → evaluation.",
+    "practice": "Apply a small filter to a 3×3 image and compare feature maps with a library.",
+    "evidence": "Input tensor, intermediate maps, border handling and tests."
+  },
+  {
+    "id": 5,
+    "goal": "Understand text representations and sequence processing.",
+    "flow": "Normalize/tokenize → represent tokens → model sequence/retrieval → evaluate.",
+    "practice": "Compare lexical retrieval and simple embedding similarity on a small document set.",
+    "evidence": "Token trace, ranking evidence and out-of-vocabulary failure."
+  },
+  {
+    "id": 6,
+    "goal": "Understand how sound becomes digital features and language.",
+    "flow": "Waveform → sampling → spectral features → model → transcription/synthesis.",
+    "practice": "Generate a synthetic sine wave and inspect its frequency peak; vary sample rate.",
+    "evidence": "Waveform, spectrum, sampling assumptions and error observations."
+  },
+  {
+    "id": 7,
+    "goal": "Understand attention and transformer internals.",
+    "flow": "Tokens → embeddings → Q/K/V → masked attention → residual/MLP → output.",
+    "practice": "Calculate a tiny attention matrix and verify masking and row-normalization.",
+    "evidence": "Tensor shapes, attention weights, expected values and causal-mask test."
+  },
+  {
+    "id": 8,
+    "goal": "Study how generative objectives produce new samples.",
+    "flow": "Representation → conditioning/noise → generation steps → evaluation.",
+    "practice": "Trace a toy denoising process and compare a fixed-seed sample against an altered schedule.",
+    "evidence": "Seed, intermediate states, evaluation and limitations."
+  },
+  {
+    "id": 9,
+    "goal": "Understand sequential decision-making under rewards.",
+    "flow": "State → action → reward → update → next state.",
+    "practice": "Build a small grid-world value update and compare exploration policies.",
+    "evidence": "Reward trace, policy, termination and reproducible evaluation."
+  },
+  {
+    "id": 10,
+    "goal": "Trace model development from raw text to inference.",
+    "flow": "Corpus → tokenizer → batches → transformer → loss → training → evaluation.",
+    "practice": "Train a tiny local next-token model; compare held-out loss before and after training.",
+    "evidence": "Tokenizer, checkpoint, loss curve, memory notes and test set."
+  },
+  {
+    "id": 11,
+    "goal": "Build LLM applications whose outputs can be evaluated.",
+    "flow": "Input → prompt/context → model → structured output → verifier.",
+    "practice": "Implement a small retrieval benchmark with known relevant documents; compare ranking metrics.",
+    "evidence": "Per-query retrieval scores, grounded answer checks and regression cases."
+  },
+  {
+    "id": 12,
+    "goal": "Connect representations across modalities.",
+    "flow": "Input encoders → feature alignment → fusion → prediction.",
+    "practice": "Compare toy text and image feature vectors; test missing modality behavior.",
+    "evidence": "Input shapes, fusion trace, modality failure and evaluation."
+  },
+  {
+    "id": 13,
+    "goal": "Understand protocol contracts and permissioned tool execution.",
+    "flow": "Discovery → schema → identity/policy → invoke → validate → observe.",
+    "practice": "Implement a local read-only tool contract; reject malformed and unauthorized calls.",
+    "evidence": "Schema, valid and invalid traces, trust boundaries and explicit limitations."
+  },
+  {
+    "id": 14,
+    "goal": "Implement bounded agent control loops and evaluation.",
+    "flow": "Goal → state → action proposal → tool → observation → verification → stop.",
+    "practice": "Build a scripted local agent with calculator and state store; enforce turn limits and check actual results.",
+    "evidence": "Trace, turn budget, unknown-tool test and verifier."
+  },
+  {
+    "id": 15,
+    "goal": "Design persistent workflows with explicit stop and recovery conditions.",
+    "flow": "Goal → queue → checkpoint → bounded action → recovery or completion.",
+    "practice": "Simulate a failed worker and retry using idempotent task IDs.",
+    "evidence": "State transitions, checkpoint recovery and duplicate prevention."
+  },
+  {
+    "id": 16,
+    "goal": "Coordinate specialized workers without uncontrolled shared mutation.",
+    "flow": "Task graph → ownership → parallel work → handoff → integration.",
+    "practice": "Assign two independent tasks; inject an ownership conflict and block integration.",
+    "evidence": "Ownership matrix, trace, conflict recovery and integration tests."
+  },
+  {
+    "id": 17,
+    "goal": "Measure and operate AI services under resource constraints.",
+    "flow": "Request → routing → prefill/decode → response → telemetry → release.",
+    "practice": "Simulate a serving queue and compare latency/throughput under different batch sizes.",
+    "evidence": "Workload, latency distribution, capacity assumptions and bottleneck explanation."
+  },
+  {
+    "id": 18,
+    "goal": "Design defensible AI controls and evaluate their limitations.",
+    "flow": "Threat model → policy → enforcement → negative tests → audit.",
+    "practice": "Use synthetic tool requests to test deny-by-default access and approval boundaries.",
+    "evidence": "Threat model, denied cases, allowed cases and audit evidence."
+  },
+  {
+    "id": 19,
+    "goal": "Integrate foundations into independently verifiable products.",
+    "flow": "Requirements → design → staged builds → tests → evaluation → release gate.",
+    "practice": "Choose a capstone, define independent acceptance checks and build incremental versions.",
+    "evidence": "Runnable artifact, test reports, diagrams, risks, reproducibility and demo."
+  }
+]
