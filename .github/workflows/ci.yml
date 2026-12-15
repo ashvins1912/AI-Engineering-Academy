@@ -148,6 +148,14 @@ jobs:
       - name: Assess actual source and verify content hashes
         if: ${{ !cancelled() && (steps.source_import.outcome == 'success' || steps.source_import.outcome == 'failure') }}
         run: python scripts/assess-from-scratch.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build offline learning distribution
+        run: |
+          npm install
+          npm run build
+          python scripts/verify-from-scratch-dist.py
       - name: Preserve source coverage evidence
         if: always()
         uses: actions/upload-artifact@v4
