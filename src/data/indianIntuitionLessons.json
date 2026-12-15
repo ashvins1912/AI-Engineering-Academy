@@ -5414,5 +5414,1361 @@
       ]
     ],
     "limits": "OAuth details, PKCE and issuer enrollment requirements are version-specific; consult the original protocol contract."
+  },
+  {
+    "id": "a2a",
+    "targets": [
+      "stage-7:a2a",
+      "fs:13-19",
+      "fs:16-12"
+    ],
+    "scenario": "A campus admissions assistant sends a scholarship eligibility request to a separate accounts assistant.",
+    "mapping": [
+      [
+        "Agent Card",
+        "Discoverable capability description"
+      ],
+      [
+        "Task",
+        "Tracked delegated work"
+      ],
+      [
+        "Artifact",
+        "Produced result"
+      ],
+      [
+        "Message",
+        "Communication between agents"
+      ]
+    ],
+    "steps": [
+      "Discover the other agent's supported capabilities.",
+      "Send an authenticated request according to its protocol.",
+      "Track task status and validate returned artifacts."
+    ],
+    "need": "Independent systems need a common communication contract.",
+    "useCase": "Connect two synthetic college assistants.",
+    "practice": "Delegate a fee eligibility lookup and handle a failed task explicitly.",
+    "failures": [
+      [
+        "Agent advertises wrong capability",
+        "Validate discovery and contract"
+      ],
+      [
+        "Task result is untrusted",
+        "Verify artifact and enforce local policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does discovery authorize every task?",
+        "No."
+      ],
+      [
+        "Is A2A identical to MCP?",
+        "No, their roles and contracts differ."
+      ]
+    ],
+    "limits": "Exact message, task and streaming semantics depend on protocol version."
+  },
+  {
+    "id": "ibm-acp",
+    "targets": [
+      "stage-7:ibm-acp"
+    ],
+    "scenario": "Two college departments used an older service request form and now need to migrate to a common new format.",
+    "mapping": [
+      [
+        "Legacy ACP",
+        "Earlier agent communication contract"
+      ],
+      [
+        "Adapter",
+        "Translate compatible fields"
+      ],
+      [
+        "Migration test",
+        "Verify retained behavior"
+      ]
+    ],
+    "steps": [
+      "Identify the precise historical protocol and version.",
+      "Map supported operations to the target contract.",
+      "Test gaps, status transitions and error handling before migration."
+    ],
+    "need": "Matching protocol names do not guarantee compatibility.",
+    "useCase": "Design a local migration fixture from a legacy agent message format to A2A.",
+    "practice": "Compare one supported request and one unsupported feature.",
+    "failures": [
+      [
+        "Field has no equivalent",
+        "Report unsupported semantics"
+      ],
+      [
+        "Same acronym used elsewhere",
+        "Identify protocol by full name and version"
+      ]
+    ],
+    "questions": [
+      [
+        "Is IBM/BeeAI ACP the same as Agent Client Protocol?",
+        "No."
+      ],
+      [
+        "Does translating JSON prove interoperability?",
+        "No, behavior must also match."
+      ]
+    ],
+    "limits": "This is historical interoperability study, not a claim of current universal compatibility."
+  },
+  {
+    "id": "client-acp",
+    "targets": [
+      "stage-7:client-acp"
+    ],
+    "scenario": "A college project editor connects to a coding assistant and shows proposed edits and progress.",
+    "mapping": [
+      [
+        "Client",
+        "Editor or IDE"
+      ],
+      [
+        "Agent",
+        "Coding assistant process"
+      ],
+      [
+        "Session",
+        "Tracked interaction"
+      ],
+      [
+        "Permission request",
+        "User-facing action approval"
+      ]
+    ],
+    "steps": [
+      "Establish supported client-agent capabilities.",
+      "Send a scoped task within a session.",
+      "Display updates and enforce permissions on proposed actions."
+    ],
+    "need": "IDE integrations need structured interaction rather than scraping arbitrary text.",
+    "useCase": "Design a synthetic editor-agent session fixture.",
+    "practice": "Request a read-only project summary and reject an unapproved edit.",
+    "failures": [
+      [
+        "Client disconnects",
+        "Recover according to session contract"
+      ],
+      [
+        "Agent requests broad access",
+        "Require bounded authorization"
+      ]
+    ],
+    "questions": [
+      [
+        "Does editor connection grant all file access?",
+        "No."
+      ],
+      [
+        "Is Agent Client Protocol the historical BeeAI ACP?",
+        "No."
+      ]
+    ],
+    "limits": "Use the specific version's session, transport and permission definitions."
+  },
+  {
+    "id": "workflow",
+    "targets": [
+      "stage-8:workflow-patterns",
+      "fs:14-12"
+    ],
+    "scenario": "A wedding caterer confirms the venue, prepares food and arranges serving tables; some tasks can happen together.",
+    "mapping": [
+      [
+        "Sequence",
+        "Dependent tasks in order"
+      ],
+      [
+        "Fan-out",
+        "Independent tasks in parallel"
+      ],
+      [
+        "Fan-in",
+        "Join completed results"
+      ],
+      [
+        "Compensation",
+        "Business reversal action"
+      ]
+    ],
+    "steps": [
+      "Model dependencies and branches.",
+      "Run eligible tasks with bounded concurrency.",
+      "Join results and compensate or recover on failure."
+    ],
+    "need": "Uncoordinated tasks can miss prerequisites or duplicate work.",
+    "useCase": "Design a synthetic college fest order workflow.",
+    "practice": "Reserve venue before publishing directions; prepare two independent checklists in parallel.",
+    "failures": [
+      [
+        "One branch fails",
+        "Define join and failure semantics"
+      ],
+      [
+        "Payment completed before cancellation",
+        "Use approved compensating operation and reconcile"
+      ]
+    ],
+    "questions": [
+      [
+        "Does compensation erase history?",
+        "No, it is a new business action."
+      ],
+      [
+        "Can dependent steps run concurrently safely?",
+        "Only if their required inputs are ready."
+      ]
+    ],
+    "limits": "A saga is not a distributed ACID transaction; compensation can itself fail."
+  },
+  {
+    "id": "durable-engine",
+    "targets": [
+      "stage-8:durable",
+      "fs:15-12",
+      "fs:16-22"
+    ],
+    "scenario": "A college office tracks applications overnight so another shift can continue where the previous worker stopped.",
+    "mapping": [
+      [
+        "Workflow ID",
+        "Stable application identity"
+      ],
+      [
+        "Durable state",
+        "Recorded progress"
+      ],
+      [
+        "Retry",
+        "Reattempt eligible work"
+      ],
+      [
+        "Timer",
+        "Persisted waiting condition"
+      ]
+    ],
+    "steps": [
+      "Persist workflow progress and scheduled work.",
+      "Resume after worker interruption.",
+      "Make side effects idempotent and reconcile uncertain results."
+    ],
+    "need": "In-memory progress disappears on restart.",
+    "useCase": "Build a synthetic document approval workflow.",
+    "practice": "Stop the worker after saving progress and resume from the last durable state.",
+    "failures": [
+      [
+        "Duplicate execution",
+        "Use stable operation IDs"
+      ],
+      [
+        "Workflow version changes",
+        "Use compatible migration or replay strategy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does durability guarantee no duplicate external effect?",
+        "No."
+      ],
+      [
+        "Can a timer survive process restart?",
+        "Yes, if the engine durably records it."
+      ]
+    ],
+    "limits": "Workflow engines differ in replay, scheduling and state semantics; test the actual runtime."
+  },
+  {
+    "id": "automation",
+    "targets": [
+      "stage-8:automation-tools"
+    ],
+    "scenario": "A college office automatically sends an approved notice when a form is accepted.",
+    "mapping": [
+      [
+        "Trigger",
+        "Form acceptance event"
+      ],
+      [
+        "Connector",
+        "Authorized service integration"
+      ],
+      [
+        "Approval gate",
+        "Required review"
+      ],
+      [
+        "Action",
+        "Publish notice"
+      ]
+    ],
+    "steps": [
+      "Define trigger and valid input.",
+      "Transform data and call permitted connectors.",
+      "Require approval for sensitive effects and record results."
+    ],
+    "need": "Manual handoffs can be slow and inconsistent.",
+    "useCase": "Design a synthetic document-review automation.",
+    "practice": "Route an approved notice to a fixture inbox only once.",
+    "failures": [
+      [
+        "Duplicate webhook",
+        "Deduplicate by event identity"
+      ],
+      [
+        "Connector token expires",
+        "Handle authentication failure without unsafe retries"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a connector grant access to every account?",
+        "No."
+      ],
+      [
+        "Should a failed publish be marked successful?",
+        "No."
+      ]
+    ],
+    "limits": "Automation platform behavior varies by connector; validate permission and retry contracts."
+  },
+  {
+    "id": "experiment",
+    "targets": [
+      "stage-9:experiment",
+      "fs:02-13"
+    ],
+    "scenario": "A chai outlet records recipe version, ingredient quantities and customer rating for each controlled trial.",
+    "mapping": [
+      [
+        "Run ID",
+        "Unique experiment"
+      ],
+      [
+        "Parameters",
+        "Trial settings"
+      ],
+      [
+        "Metrics",
+        "Measured outcomes"
+      ],
+      [
+        "Artifact",
+        "Saved model or report"
+      ]
+    ],
+    "steps": [
+      "Record code, data and configuration versions.",
+      "Run a controlled experiment.",
+      "Compare metrics and retain artifacts."
+    ],
+    "need": "Without records, a good result may be impossible to reproduce.",
+    "useCase": "Track two synthetic demand model trials.",
+    "practice": "Change only learning rate and compare validation loss.",
+    "failures": [
+      [
+        "Different data split",
+        "Record and freeze split"
+      ],
+      [
+        "Missing seed or artifact",
+        "Log reproducibility metadata"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a run ID alone reproduce training?",
+        "No."
+      ],
+      [
+        "Should only the best trial be logged?",
+        "No, retain useful failure evidence."
+      ]
+    ],
+    "limits": "Exact reproducibility can also depend on hardware, libraries and nondeterministic operations."
+  },
+  {
+    "id": "registry",
+    "targets": [
+      "stage-9:registry"
+    ],
+    "scenario": "A college publishes approved versions of a handbook and can restore an earlier version if a mistake is found.",
+    "mapping": [
+      [
+        "Version",
+        "Immutable artifact identity"
+      ],
+      [
+        "Registry",
+        "Artifact catalogue"
+      ],
+      [
+        "Promotion",
+        "Controlled environment transition"
+      ],
+      [
+        "Rollback",
+        "Restore compatible earlier version"
+      ]
+    ],
+    "steps": [
+      "Register model and prompt versions with metadata.",
+      "Evaluate exact candidate and obtain approvals.",
+      "Promote or roll back compatible artifacts."
+    ],
+    "need": "Using an unidentified 'latest' artifact makes behavior and recovery unpredictable.",
+    "useCase": "Design a synthetic chatbot model registry.",
+    "practice": "Promote version 2 only after evaluation, then simulate a rollback.",
+    "failures": [
+      [
+        "Model and tokenizer mismatch",
+        "Check compatibility before promotion"
+      ],
+      [
+        "Approval for older version",
+        "Bind approval to exact artifact digest"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a registry entry proof of quality?",
+        "No."
+      ],
+      [
+        "Can rollback ignore schema compatibility?",
+        "No."
+      ]
+    ],
+    "limits": "Model and prompt registries may use different lifecycle APIs; preserve provenance and access controls."
+  },
+  {
+    "id": "eval-ci",
+    "targets": [
+      "stage-9:eval-ci"
+    ],
+    "scenario": "A college ticket printer runs a fixed inspection sheet on each new batch before releasing it.",
+    "mapping": [
+      [
+        "Golden dataset",
+        "Frozen reviewed examples"
+      ],
+      [
+        "Regression threshold",
+        "Required quality boundary"
+      ],
+      [
+        "Candidate",
+        "Exact tested version"
+      ]
+    ],
+    "steps": [
+      "Run the evaluation on a versioned dataset.",
+      "Compare against baseline and predefined thresholds.",
+      "Block promotion when required gates fail."
+    ],
+    "need": "A change that looks good on one example can degrade many others.",
+    "useCase": "Design a synthetic RAG CI evaluation.",
+    "practice": "Fail a candidate that drops Recall@5 below its agreed threshold.",
+    "failures": [
+      [
+        "Test set modified to hide failure",
+        "Review dataset changes independently"
+      ],
+      [
+        "Only average reported",
+        "Check critical slices and safety gates"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one passing evaluation prove all behavior?",
+        "No."
+      ],
+      [
+        "When should thresholds be decided?",
+        "Before evaluating the candidate."
+      ]
+    ],
+    "limits": "Evaluation gates are evidence about tested scope, not guarantees of production safety."
+  },
+  {
+    "id": "data-pipeline",
+    "targets": [
+      "stage-9:data-pipeline",
+      "fs:02-21",
+      "fs:00-09"
+    ],
+    "scenario": "A canteen converts daily sales slips into a versioned demand report used by both training and serving.",
+    "mapping": [
+      [
+        "Ingestion",
+        "Collect source records"
+      ],
+      [
+        "Transformation",
+        "Validated derived features"
+      ],
+      [
+        "Lineage",
+        "Record source and version"
+      ],
+      [
+        "Feature store",
+        "Managed feature access"
+      ]
+    ],
+    "steps": [
+      "Validate and version incoming records.",
+      "Compute features using reproducible definitions and point-in-time boundaries.",
+      "Serve compatible features and monitor freshness."
+    ],
+    "need": "Inconsistent transformations can make training and serving disagree.",
+    "useCase": "Design a synthetic canteen demand feature pipeline.",
+    "practice": "Compare an offline trailing average with the value served for the same timestamp.",
+    "failures": [
+      [
+        "Late records",
+        "Define watermark and recomputation policy"
+      ],
+      [
+        "Training-serving skew",
+        "Share versioned feature definitions"
+      ]
+    ],
+    "questions": [
+      [
+        "Can future sales enter a past feature row?",
+        "No."
+      ],
+      [
+        "Does a feature store automatically remove leakage?",
+        "No, enforce temporal correctness."
+      ]
+    ],
+    "limits": "Feature store and pipeline semantics depend on the implementation; monitor actual lineage and freshness."
+  },
+  {
+    "id": "infra-code",
+    "targets": [
+      "stage-9:infra"
+    ],
+    "scenario": "A college sets up identical computer labs using a written equipment and network plan rather than memory.",
+    "mapping": [
+      [
+        "Declarative configuration",
+        "Desired infrastructure"
+      ],
+      [
+        "State",
+        "Recorded managed resources"
+      ],
+      [
+        "Plan",
+        "Proposed changes"
+      ],
+      [
+        "Apply",
+        "Authorized reconciliation"
+      ]
+    ],
+    "steps": [
+      "Describe intended infrastructure in versioned files.",
+      "Review the plan and affected resources.",
+      "Apply approved changes and detect drift."
+    ],
+    "need": "Manual configuration causes differences between environments.",
+    "useCase": "Provision a synthetic local infrastructure fixture.",
+    "practice": "Compare desired configuration with one intentionally changed setting.",
+    "failures": [
+      [
+        "Unexpected destructive plan",
+        "Block and review"
+      ],
+      [
+        "Secrets committed",
+        "Use protected secret references and rotate exposed values"
+      ]
+    ],
+    "questions": [
+      [
+        "Does infrastructure code guarantee identical external conditions?",
+        "No."
+      ],
+      [
+        "Should a plan be applied without review?",
+        "Not for consequential changes."
+      ]
+    ],
+    "limits": "Terraform/OpenTofu state can contain sensitive values; exact providers and lifecycle semantics differ."
+  },
+  {
+    "id": "supply-chain",
+    "targets": [
+      "stage-10:supply-chain",
+      "fs:13-30"
+    ],
+    "scenario": "A college lab verifies equipment source, serial number and inspection record before installation.",
+    "mapping": [
+      [
+        "Provenance",
+        "Verified artifact origin"
+      ],
+      [
+        "Digest",
+        "Content identity"
+      ],
+      [
+        "Dependency inventory",
+        "Known components"
+      ],
+      [
+        "Admission gate",
+        "Required security checks"
+      ]
+    ],
+    "steps": [
+      "Inventory and pin dependencies and artifacts.",
+      "Verify integrity, provenance and applicable vulnerabilities.",
+      "Reject unapproved artifacts and monitor updates."
+    ],
+    "need": "A trusted-looking package can contain unsafe or unexpected dependencies.",
+    "useCase": "Design a synthetic package admission gate.",
+    "practice": "Reject a fixture whose digest differs from the approved manifest.",
+    "failures": [
+      [
+        "Pinned version has a vulnerability",
+        "Review and patch with regression tests"
+      ],
+      [
+        "Unknown artifact origin",
+        "Quarantine or reject according to policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a hash establish trust by itself?",
+        "No, it proves identity relative to a trusted expected digest."
+      ],
+      [
+        "Does zero scanner findings prove safety?",
+        "No."
+      ]
+    ],
+    "limits": "Supply-chain controls reduce risk; signatures, provenance and vulnerability assessment are distinct."
+  },
+  {
+    "id": "slos",
+    "targets": [
+      "stage-10:slos",
+      "fs:17-08"
+    ],
+    "scenario": "A college registration desk promises that most eligible requests will finish within a chosen time window.",
+    "mapping": [
+      [
+        "SLI",
+        "Measured service behavior"
+      ],
+      [
+        "SLO",
+        "Target over a window"
+      ],
+      [
+        "Error budget",
+        "Allowed noncompliance"
+      ],
+      [
+        "Percentile",
+        "Distribution position"
+      ]
+    ],
+    "steps": [
+      "Define what counts as a successful request.",
+      "Measure latency and availability over a stated window.",
+      "Use budget burn and failures to guide rollout and recovery."
+    ],
+    "need": "An average can hide a poor experience for slower users.",
+    "useCase": "Design a synthetic registration service SLO.",
+    "practice": "For 10,000 eligible requests and a 99.9% success target, compute allowed failures.",
+    "failures": [
+      [
+        "Average hides tail latency",
+        "Track p95/p99"
+      ],
+      [
+        "Retries inflate apparent success",
+        "Define user-visible success and measurement boundary"
+      ]
+    ],
+    "questions": [
+      [
+        "How many failures fit this target?",
+        "10 out of 10,000."
+      ],
+      [
+        "Does a p99 of 1 second mean every request is below 1 second?",
+        "No."
+      ]
+    ],
+    "limits": "SLO definitions require clear population and window; TTFT and TPOT measure different aspects of LLM serving."
+  },
+  {
+    "id": "finops",
+    "targets": [
+      "stage-10:cost",
+      "fs:17-27"
+    ],
+    "scenario": "A canteen tracks total ingredients and waste divided by meals actually served, not just orders received.",
+    "mapping": [
+      [
+        "Cost attribution",
+        "Assign usage to workload"
+      ],
+      [
+        "Successful task",
+        "Verified completed outcome"
+      ],
+      [
+        "Unit economics",
+        "Cost per success"
+      ],
+      [
+        "Budget",
+        "Resource constraint"
+      ]
+    ],
+    "steps": [
+      "Measure token, compute and tool costs.",
+      "Attribute costs consistently to tasks and tenants.",
+      "Optimize cost while preserving quality and latency."
+    ],
+    "need": "A cheap request can be expensive if repeated or unsuccessful.",
+    "useCase": "Design a synthetic campus chatbot cost report.",
+    "practice": "Spend ₹120 on 100 tasks, of which 80 succeed.",
+    "failures": [
+      [
+        "Retries ignored",
+        "Include all attributable attempts"
+      ],
+      [
+        "Cheap model fails more often",
+        "Compare cost per successful task"
+      ]
+    ],
+    "questions": [
+      [
+        "What is cost per success?",
+        "₹1.50."
+      ],
+      [
+        "Does lower token price imply lower total cost?",
+        "No."
+      ]
+    ],
+    "limits": "Include fixed and variable costs consistently; illustrative prices are not provider quotes."
+  },
+  {
+    "id": "incident",
+    "targets": [
+      "stage-10:incidents",
+      "fs:17-23"
+    ],
+    "scenario": "During a college fest, the ticket scanner stops responding and volunteers switch to an approved fallback while investigating.",
+    "mapping": [
+      [
+        "Alert",
+        "Signal of abnormal behavior"
+      ],
+      [
+        "Mitigation",
+        "Reduce impact"
+      ],
+      [
+        "Root cause",
+        "Evidence-backed cause"
+      ],
+      [
+        "Postmortem",
+        "Documented learning"
+      ]
+    ],
+    "steps": [
+      "Confirm impact and establish ownership.",
+      "Use safe mitigation and preserve evidence.",
+      "Investigate causes, correct them and verify recovery."
+    ],
+    "need": "Uncoordinated changes can worsen an outage or destroy evidence.",
+    "useCase": "Design a synthetic ticket API incident drill.",
+    "practice": "Inject a downstream timeout and activate a bounded fallback.",
+    "failures": [
+      [
+        "Repeated retries overload dependency",
+        "Use backoff and circuit breaking"
+      ],
+      [
+        "Premature all-clear",
+        "Verify recovery with metrics and user-path tests"
+      ]
+    ],
+    "questions": [
+      [
+        "Is mitigation always the root-cause fix?",
+        "No."
+      ],
+      [
+        "Should a postmortem assign unsupported blame?",
+        "No, use evidence."
+      ]
+    ],
+    "limits": "Incident response requires authorized actions and organization-specific runbooks."
+  },
+  {
+    "id": "architecture",
+    "targets": [
+      "stage-11:capstone-design"
+    ],
+    "scenario": "A college plans a fest platform by mapping ticketing, payments, volunteers and restricted records before coding.",
+    "mapping": [
+      [
+        "Requirement",
+        "Desired behavior"
+      ],
+      [
+        "Boundary",
+        "Separated responsibility or trust zone"
+      ],
+      [
+        "ADR",
+        "Recorded design decision"
+      ],
+      [
+        "Threat model",
+        "Potential failures and controls"
+      ]
+    ],
+    "steps": [
+      "Identify actors, data and functional requirements.",
+      "Draw component and trust-boundary flows.",
+      "Record trade-offs, failure modes and acceptance tests."
+    ],
+    "need": "An attractive diagram alone may miss security or recovery requirements.",
+    "useCase": "Design a synthetic enterprise campus platform.",
+    "practice": "Map student requests through API, database and approval service.",
+    "failures": [
+      [
+        "Trust boundary missing",
+        "Trace identity and authorization across services"
+      ],
+      [
+        "Dependency failure overlooked",
+        "Model timeouts and recovery"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a component diagram prove implementation?",
+        "No."
+      ],
+      [
+        "Should ADRs explain rejected alternatives?",
+        "Yes, when relevant."
+      ]
+    ],
+    "limits": "Architecture diagrams and threat models are design evidence, not runtime certification."
+  },
+  {
+    "id": "capstone-build",
+    "targets": [
+      "stage-11:capstone-build"
+    ],
+    "scenario": "A university helpdesk connects a notice library, a question desk and specialist departments into one working service.",
+    "mapping": [
+      [
+        "Ingestion",
+        "Prepare source material"
+      ],
+      [
+        "Retriever",
+        "Find permitted evidence"
+      ],
+      [
+        "Agent",
+        "Coordinate allowed tools"
+      ],
+      [
+        "Verifier",
+        "Check result"
+      ]
+    ],
+    "steps": [
+      "Build a small end-to-end request path.",
+      "Propagate trusted identity and provenance.",
+      "Test grounding, tool permissions and failure recovery."
+    ],
+    "need": "Individually working services may fail when connected.",
+    "useCase": "Build a synthetic campus RAG and tool vertical slice.",
+    "practice": "Ask a hostel policy question and require a cited answer with an allowed lookup.",
+    "failures": [
+      [
+        "Identity lost at handoff",
+        "Propagate verified scope"
+      ],
+      [
+        "Missing source",
+        "Abstain and report gap"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a mock integration a deployed integration?",
+        "No."
+      ],
+      [
+        "Should tools access all tenants?",
+        "No."
+      ]
+    ],
+    "limits": "A vertical slice proves only its tested path; broader production acceptance needs additional evidence."
+  },
+  {
+    "id": "capstone-delivery",
+    "targets": [
+      "stage-11:capstone-delivery"
+    ],
+    "scenario": "A college releases a fest registration system after rehearsals, monitoring setup and a fallback plan.",
+    "mapping": [
+      [
+        "Release artifact",
+        "Exact tested build"
+      ],
+      [
+        "Telemetry",
+        "Operational evidence"
+      ],
+      [
+        "Rollout",
+        "Controlled exposure"
+      ],
+      [
+        "Rollback",
+        "Restore known compatible state"
+      ]
+    ],
+    "steps": [
+      "Build and verify the exact artifact.",
+      "Deploy to a controlled environment and run smoke checks.",
+      "Monitor, promote or roll back using defined gates."
+    ],
+    "need": "Passing local tests does not prove deployment works.",
+    "useCase": "Deploy a disposable campus application fixture.",
+    "practice": "Run a synthetic registration smoke test before increasing traffic.",
+    "failures": [
+      [
+        "Environment differs",
+        "Validate configuration and dependencies"
+      ],
+      [
+        "Rollback incompatible",
+        "Test migration and recovery plan"
+      ]
+    ],
+    "questions": [
+      [
+        "Does merged code mean deployed?",
+        "No."
+      ],
+      [
+        "What proves release health?",
+        "Actual environment checks and telemetry."
+      ]
+    ],
+    "limits": "Production readiness is evidence-bound and cannot be inferred from repository status."
+  },
+  {
+    "id": "advanced-orchestration",
+    "targets": [
+      "stage-12:agent-orchestration"
+    ],
+    "scenario": "A college event control room manages a graph of dependent tasks, limited workers and recoverable state.",
+    "mapping": [
+      [
+        "DAG",
+        "Dependency graph"
+      ],
+      [
+        "Lease",
+        "Bounded task ownership"
+      ],
+      [
+        "Checkpoint",
+        "Durable progress"
+      ],
+      [
+        "Compensation",
+        "Corrective business action"
+      ]
+    ],
+    "steps": [
+      "Validate dependencies and schedule ready tasks within capacity.",
+      "Persist state, ownership and operation IDs.",
+      "Recover, cancel or compensate according to explicit semantics."
+    ],
+    "need": "Concurrent workers and restarts can duplicate effects or violate dependencies.",
+    "useCase": "Design a synthetic multi-worker event coordinator.",
+    "practice": "Crash a worker after a fixture effect and verify reconciliation without duplicates.",
+    "failures": [
+      [
+        "Lease expires while worker runs",
+        "Use suitable fencing and reconciliation"
+      ],
+      [
+        "Dependency fails",
+        "Block dependents and record recovery path"
+      ]
+    ],
+    "questions": [
+      [
+        "Does retry imply exactly-once effect?",
+        "No."
+      ],
+      [
+        "Can cyclic tasks form a valid DAG?",
+        "No."
+      ]
+    ],
+    "limits": "Durable execution guarantees depend on storage, scheduling and external service contracts."
+  },
+  {
+    "id": "interop",
+    "targets": [
+      "stage-12:protocol-interop"
+    ],
+    "scenario": "A college helpdesk uses different standard forms for tool requests, department-to-department work and editor-assistant sessions.",
+    "mapping": [
+      [
+        "MCP",
+        "Tool and context interoperability"
+      ],
+      [
+        "A2A",
+        "Agent-to-agent task communication"
+      ],
+      [
+        "Agent Client Protocol",
+        "Client-to-coding-agent interaction"
+      ],
+      [
+        "Adapter",
+        "Version-aware translation"
+      ]
+    ],
+    "steps": [
+      "Identify the role and version of each protocol.",
+      "Validate message schemas, capability and authorization.",
+      "Test compatible flows and explicitly reject unsupported mappings."
+    ],
+    "need": "Treating all protocols as interchangeable causes semantic errors.",
+    "useCase": "Build offline synthetic protocol conformance fixtures.",
+    "practice": "Send one valid tool request, one agent task and one editor-session update through separate adapters.",
+    "failures": [
+      [
+        "Same acronym maps wrong protocol",
+        "Use full names and versions"
+      ],
+      [
+        "Unsupported semantics translated silently",
+        "Return explicit incompatibility"
+      ]
+    ],
+    "questions": [
+      [
+        "Does MCP replace A2A universally?",
+        "No."
+      ],
+      [
+        "Can schema conformance alone prove authorization?",
+        "No."
+      ]
+    ],
+    "limits": "Preserve the original lesson's version-specific MCP, A2A and ACP requirements."
+  },
+  {
+    "id": "eval-scale",
+    "targets": [
+      "stage-12:evaluation-scale"
+    ],
+    "scenario": "A university evaluates a new helpdesk across departments rather than trusting a single overall score.",
+    "mapping": [
+      [
+        "Golden dataset",
+        "Reviewed task set"
+      ],
+      [
+        "Slice",
+        "Relevant subgroup"
+      ],
+      [
+        "Confidence interval",
+        "Uncertainty estimate"
+      ],
+      [
+        "Judge calibration",
+        "Compare evaluator with trusted labels"
+      ]
+    ],
+    "steps": [
+      "Freeze representative evaluation data and metrics.",
+      "Measure overall and slice results with uncertainty.",
+      "Review regressions and enforce version-bound gates."
+    ],
+    "need": "Aggregate scores can conceal a serious failure in one department.",
+    "useCase": "Design a synthetic multilingual assistant evaluation.",
+    "practice": "Compare two candidate systems on the same held-out questions and inspect weak slices.",
+    "failures": [
+      [
+        "Judge bias",
+        "Calibrate against human labels"
+      ],
+      [
+        "Small slice sample",
+        "Report uncertainty or abstain from strong claims"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a higher average prove every slice improved?",
+        "No."
+      ],
+      [
+        "Does a confidence interval guarantee an individual result?",
+        "No."
+      ]
+    ],
+    "limits": "Statistical intervals depend on sampling assumptions; bootstrap and other methods have limitations."
+  },
+  {
+    "id": "redteam",
+    "targets": [
+      "stage-12:ai-red-team"
+    ],
+    "scenario": "A college security reviewer uses fake records in a disposable portal to check whether access rules hold.",
+    "mapping": [
+      [
+        "Threat model",
+        "Expected risk boundaries"
+      ],
+      [
+        "Negative fixture",
+        "Known prohibited request"
+      ],
+      [
+        "Control",
+        "Enforced restriction"
+      ],
+      [
+        "Regression",
+        "Repeatable verification"
+      ]
+    ],
+    "steps": [
+      "Define authorized synthetic test scope.",
+      "Run benign negative cases against the intended controls.",
+      "Record results and verify corrections without touching real data."
+    ],
+    "need": "A positive demo may not expose a failed security boundary.",
+    "useCase": "Design a defensive synthetic campus assistant test.",
+    "practice": "Submit an unauthorized fake record lookup and expect denial.",
+    "failures": [
+      [
+        "Test uses real personal records",
+        "Replace with synthetic fixtures"
+      ],
+      [
+        "Detector misses a case",
+        "Enforce independent authorization and add regression"
+      ]
+    ],
+    "questions": [
+      [
+        "Does passing a finite test prove no vulnerability?",
+        "No."
+      ],
+      [
+        "Should tests run on an unapproved live system?",
+        "No."
+      ]
+    ],
+    "limits": "Defensive evaluation requires explicit authorization, bounded fixtures and honest coverage limits."
+  },
+  {
+    "id": "capacity",
+    "targets": [
+      "stage-12:inference-performance",
+      "fs:17-22"
+    ],
+    "scenario": "A busy chai counter has limited serving space, and a long order can delay short ones.",
+    "mapping": [
+      [
+        "Queue",
+        "Waiting requests"
+      ],
+      [
+        "Batch",
+        "Scheduled work together"
+      ],
+      [
+        "TTFT",
+        "Time to first generated token"
+      ],
+      [
+        "KV memory",
+        "Retained model state"
+      ]
+    ],
+    "steps": [
+      "Measure workload lengths and arrival rates.",
+      "Schedule within memory and concurrency limits.",
+      "Track latency, throughput and successful work under quality constraints."
+    ],
+    "need": "Higher throughput can coexist with unacceptable waiting time.",
+    "useCase": "Design a hardware-independent inference simulator.",
+    "practice": "Compare two concurrency limits under the same synthetic arrival trace.",
+    "failures": [
+      [
+        "Queue grows without bound",
+        "Apply admission control and backpressure"
+      ],
+      [
+        "Long prompts delay decoding",
+        "Evaluate scheduling and chunked prefill"
+      ]
+    ],
+    "questions": [
+      [
+        "Does throughput alone measure user experience?",
+        "No."
+      ],
+      [
+        "Does paging eliminate KV memory needs?",
+        "No."
+      ]
+    ],
+    "limits": "Simulation assumptions are not GPU measurements; benchmark real hardware before capacity claims."
+  },
+  {
+    "id": "multimodal",
+    "targets": [
+      "stage-12:multimodal-systems"
+    ],
+    "scenario": "A college clerk reviews a scanned application, spoken explanation and recorded lecture clip for supporting evidence.",
+    "mapping": [
+      [
+        "OCR",
+        "Text from image"
+      ],
+      [
+        "Transcript",
+        "Speech-derived text"
+      ],
+      [
+        "Temporal alignment",
+        "Match timestamps"
+      ],
+      [
+        "Provenance",
+        "Source location and version"
+      ]
+    ],
+    "steps": [
+      "Extract modality-specific representations.",
+      "Preserve page, region and time coordinates.",
+      "Retrieve and verify evidence under access and retention constraints."
+    ],
+    "need": "A text-only view can miss important visual or audio details.",
+    "useCase": "Design a synthetic multimodal campus archive.",
+    "practice": "Find a fee value in a scan and a related explanation in a lecture.",
+    "failures": [
+      [
+        "Conflicting modalities",
+        "Report conflict and inspect original evidence"
+      ],
+      [
+        "Unauthorized media",
+        "Enforce access before retrieval"
+      ]
+    ],
+    "questions": [
+      [
+        "Does OCR replace original image evidence?",
+        "No."
+      ],
+      [
+        "Should every frame be treated as independent evidence?",
+        "No, preserve context and deduplicate appropriately."
+      ]
+    ],
+    "limits": "OCR, WER/CER and visual grounding measure distinct errors; modality-specific evaluation is required."
+  },
+  {
+    "id": "governance",
+    "targets": [
+      "stage-12:enterprise-governance",
+      "fs:18-26"
+    ],
+    "scenario": "A university review committee approves a particular version of an AI service after inspecting its data use, risks and test report.",
+    "mapping": [
+      [
+        "Risk register",
+        "Documented risks and owners"
+      ],
+      [
+        "Model card",
+        "Model characteristics and limits"
+      ],
+      [
+        "Approval",
+        "Version-bound decision"
+      ],
+      [
+        "Audit evidence",
+        "Traceable records"
+      ]
+    ],
+    "steps": [
+      "Classify data and assign risk ownership.",
+      "Review model, dataset and evaluation evidence.",
+      "Require scoped approvals and monitor changes after release."
+    ],
+    "need": "A model update can change risk even if an earlier version was approved.",
+    "useCase": "Design a synthetic AI release dossier.",
+    "practice": "Reject an approval that refers to a different model version.",
+    "failures": [
+      [
+        "Approval stale",
+        "Bind to exact version and expiry"
+      ],
+      [
+        "Risk has no owner",
+        "Require accountable owner before promotion"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a model card certify compliance?",
+        "No."
+      ],
+      [
+        "Should one approval cover all future versions?",
+        "No."
+      ]
+    ],
+    "limits": "Legal and regulatory obligations depend on jurisdiction and use case; this is an engineering governance illustration."
   }
 ]
