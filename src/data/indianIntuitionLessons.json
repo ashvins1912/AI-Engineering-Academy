@@ -20312,5 +20312,1064 @@
       ]
     ],
     "limits": "CAIS and CAISSI/CAISI names and roles require pinned source verification; no current institutional claims."
+  },
+  {
+    "id": "source-16-01",
+    "targets": [
+      "fs:16-01"
+    ],
+    "scenario": "A college fest needs separate venue, catering and ticket teams because no single worker has all the expertise or time.",
+    "mapping": [
+      [
+        "Agent",
+        "Specialist decision-making unit"
+      ],
+      [
+        "Task split",
+        "Assign subgoals"
+      ],
+      [
+        "Coordinator",
+        "Integrate results"
+      ]
+    ],
+    "steps": [
+      "Identify independent or specialist work.",
+      "Assign bounded roles.",
+      "Verify combined outcome."
+    ],
+    "need": "One agent may lack context or parallel capacity, while many agents add coordination cost.",
+    "useCase": "Compare one versus two toy campus assistants.",
+    "practice": "Solve a synthetic venue-and-food task under the same budget.",
+    "failures": [
+      [
+        "Duplicate work",
+        "Assign ownership"
+      ],
+      [
+        "Handoff loses evidence",
+        "Use explicit contracts"
+      ]
+    ],
+    "questions": [
+      [
+        "Do more agents guarantee better results?",
+        "No."
+      ],
+      [
+        "When is one agent preferable?",
+        "When coordination costs outweigh benefits."
+      ]
+    ],
+    "limits": "Multi-agent design should be justified by measured task outcomes."
+  },
+  {
+    "id": "source-16-02",
+    "targets": [
+      "fs:16-02"
+    ],
+    "scenario": "A college department sends a request, receives an agreement or refusal, and later receives the result.",
+    "mapping": [
+      [
+        "Speech act",
+        "Message intent"
+      ],
+      [
+        "ACL",
+        "Defined communication vocabulary"
+      ],
+      [
+        "Conversation",
+        "Related exchange"
+      ]
+    ],
+    "steps": [
+      "Label message intent.",
+      "Track participants and conversation state.",
+      "Validate response against contract."
+    ],
+    "need": "Text alone may not specify whether it requests, informs or commits.",
+    "useCase": "Build a toy department message exchange.",
+    "practice": "Distinguish request, refusal and inform messages.",
+    "failures": [
+      [
+        "Intent misinterpreted",
+        "Use typed acts"
+      ],
+      [
+        "Response unrelated",
+        "Correlate conversation IDs"
+      ]
+    ],
+    "questions": [
+      [
+        "Is an inform message an approval?",
+        "No."
+      ],
+      [
+        "Does common syntax guarantee shared meaning?",
+        "No."
+      ]
+    ],
+    "limits": "FIPA-ACL is a historical standard with specific semantics; retain source definitions."
+  },
+  {
+    "id": "source-16-03",
+    "targets": [
+      "fs:16-03"
+    ],
+    "scenario": "Two college departments exchange forms with agreed fields, identifiers and error rules.",
+    "mapping": [
+      [
+        "Protocol",
+        "Communication contract"
+      ],
+      [
+        "Envelope",
+        "Message metadata"
+      ],
+      [
+        "Correlation ID",
+        "Match reply to request"
+      ]
+    ],
+    "steps": [
+      "Choose supported protocol and version.",
+      "Validate message and identity.",
+      "Handle errors and unsupported capabilities."
+    ],
+    "need": "Incompatible contracts break independent services.",
+    "useCase": "Build two synthetic agents exchanging messages.",
+    "practice": "Send one valid and one malformed request.",
+    "failures": [
+      [
+        "Version mismatch",
+        "Negotiate or reject"
+      ],
+      [
+        "Duplicate message",
+        "Use stable ID and deduplication"
+      ]
+    ],
+    "questions": [
+      [
+        "Does JSON alone establish interoperability?",
+        "No."
+      ],
+      [
+        "Should unsupported fields be silently interpreted?",
+        "No."
+      ]
+    ],
+    "limits": "Transport, message semantics and authorization are separate concerns."
+  },
+  {
+    "id": "source-16-04",
+    "targets": [
+      "fs:16-04"
+    ],
+    "scenario": "A fest coordinator models each volunteer as a unit with local observations, allowed actions and messages.",
+    "mapping": [
+      [
+        "Agent state",
+        "Local task information"
+      ],
+      [
+        "Observation",
+        "Available evidence"
+      ],
+      [
+        "Action",
+        "Permitted operation"
+      ],
+      [
+        "Message",
+        "Communication"
+      ]
+    ],
+    "steps": [
+      "Define each unit's state and action space.",
+      "Specify communication and update rules.",
+      "Simulate joint behavior and verify goals."
+    ],
+    "need": "Vague roles make coordination behavior impossible to test.",
+    "useCase": "Build a toy two-agent scheduling model.",
+    "practice": "Record one local action and one message per step.",
+    "failures": [
+      [
+        "Shared state overwritten",
+        "Define ownership and synchronization"
+      ],
+      [
+        "Invalid action",
+        "Validate action space"
+      ]
+    ],
+    "questions": [
+      [
+        "Must every agent share all state?",
+        "No."
+      ],
+      [
+        "Does local success prove joint success?",
+        "No."
+      ]
+    ],
+    "limits": "Formal multi-agent primitives depend on chosen environment and model."
+  },
+  {
+    "id": "source-16-06",
+    "targets": [
+      "fs:16-06"
+    ],
+    "scenario": "A fest director delegates venue setup to a lead, who assigns seating and signage to separate volunteers.",
+    "mapping": [
+      [
+        "Hierarchy",
+        "Parent-child responsibilities"
+      ],
+      [
+        "Decomposition",
+        "Split goal into subgoals"
+      ],
+      [
+        "Drift",
+        "Subtask deviates from original intent"
+      ]
+    ],
+    "steps": [
+      "Translate goals into explicit subtask contracts.",
+      "Delegate with prerequisites and scope.",
+      "Review integrated result against original goal."
+    ],
+    "need": "Each delegation can omit a critical constraint.",
+    "useCase": "Build a toy hierarchical campus task.",
+    "practice": "Ensure all subtasks retain a venue capacity limit.",
+    "failures": [
+      [
+        "Constraint lost in delegation",
+        "Include inherited invariants"
+      ],
+      [
+        "Conflicting subtasks",
+        "Coordinate dependencies and verify integration"
+      ]
+    ],
+    "questions": [
+      [
+        "Does deeper hierarchy always improve scale?",
+        "No."
+      ],
+      [
+        "Can each subtask pass while overall goal fails?",
+        "Yes."
+      ]
+    ],
+    "limits": "Hierarchy adds communication and decomposition risk."
+  },
+  {
+    "id": "source-16-07",
+    "targets": [
+      "fs:16-07"
+    ],
+    "scenario": "Several students propose different solutions to a timetable puzzle and critique one another.",
+    "mapping": [
+      [
+        "Specialist",
+        "Distinct reasoning role"
+      ],
+      [
+        "Proposal",
+        "Candidate solution"
+      ],
+      [
+        "Debate",
+        "Exchange critiques"
+      ]
+    ],
+    "steps": [
+      "Obtain independent candidates.",
+      "Share evidence and critiques within a budget.",
+      "Verify selected result externally."
+    ],
+    "need": "A single reasoning path may miss alternatives.",
+    "useCase": "Run a synthetic multi-agent timetable debate.",
+    "practice": "Compare proposals against actual non-overlap constraints.",
+    "failures": [
+      [
+        "Agents repeat same assumption",
+        "Require independent evidence"
+      ],
+      [
+        "Debate never converges",
+        "Cap turns and choose verified result or abstain"
+      ]
+    ],
+    "questions": [
+      [
+        "Does agreement prove truth?",
+        "No."
+      ],
+      [
+        "Is a debate transcript an independent test?",
+        "No."
+      ]
+    ],
+    "limits": "Society-of-mind and debate designs differ; measure actual benefit."
+  },
+  {
+    "id": "source-16-08",
+    "targets": [
+      "fs:16-08",
+      "fs:19-10"
+    ],
+    "scenario": "A college team separates planning, implementation, criticism and acceptance of a project.",
+    "mapping": [
+      [
+        "Planner",
+        "Design steps"
+      ],
+      [
+        "Executor",
+        "Perform scoped work"
+      ],
+      [
+        "Critic",
+        "Find potential defects"
+      ],
+      [
+        "Verifier",
+        "Check frozen requirements"
+      ]
+    ],
+    "steps": [
+      "Define responsibilities and input contracts.",
+      "Execute bounded work and record evidence.",
+      "Have verifier independently check result."
+    ],
+    "need": "One actor can overlook mistakes in its own work.",
+    "useCase": "Build a toy code-change review team.",
+    "practice": "Require a negative test from a separate reviewer.",
+    "failures": [
+      [
+        "Critic invents defects",
+        "Require reproducible evidence"
+      ],
+      [
+        "Verifier changes acceptance",
+        "Freeze or independently review criteria"
+      ]
+    ],
+    "questions": [
+      [
+        "Does role label establish independence?",
+        "No."
+      ],
+      [
+        "Can a reviewer approve on confidence alone?",
+        "No."
+      ]
+    ],
+    "limits": "Enforce roles and permissions outside prompts."
+  },
+  {
+    "id": "source-16-09",
+    "targets": [
+      "fs:16-09"
+    ],
+    "scenario": "Fest volunteers coordinate locally through a shared network instead of sending every message through one leader.",
+    "mapping": [
+      [
+        "Peer",
+        "Participating worker"
+      ],
+      [
+        "Network edge",
+        "Allowed communication"
+      ],
+      [
+        "Swarm",
+        "Distributed coordination pattern"
+      ]
+    ],
+    "steps": [
+      "Define peer communication and task ownership.",
+      "Bound concurrent work and messages.",
+      "Reconcile results against global goal."
+    ],
+    "need": "Central bottlenecks may slow work, while peer coordination may create conflicts.",
+    "useCase": "Compare synthetic central and peer task allocation.",
+    "practice": "Simulate two volunteers claiming the same task.",
+    "failures": [
+      [
+        "Duplicate claim",
+        "Use atomic ownership or coordination protocol"
+      ],
+      [
+        "Message storm",
+        "Apply limits and backpressure"
+      ]
+    ],
+    "questions": [
+      [
+        "Does decentralization guarantee fault tolerance?",
+        "No."
+      ],
+      [
+        "Can peers edit the same file safely without coordination?",
+        "Not reliably."
+      ]
+    ],
+    "limits": "Swarm patterns vary and require explicit consistency rules."
+  },
+  {
+    "id": "source-16-10",
+    "targets": [
+      "fs:16-10"
+    ],
+    "scenario": "A college committee selects who speaks next based on agenda and unresolved work.",
+    "mapping": [
+      [
+        "Conversation state",
+        "Current messages and task status"
+      ],
+      [
+        "Speaker selector",
+        "Choose next agent"
+      ],
+      [
+        "Stop condition",
+        "Verified completion or budget"
+      ]
+    ],
+    "steps": [
+      "Define allowed participants and transitions.",
+      "Select speaker according to task state.",
+      "Check progress and stop within budget."
+    ],
+    "need": "Uncontrolled discussion can loop without producing a result.",
+    "useCase": "Build a toy group-chat scheduler.",
+    "practice": "Prevent a reviewer from speaking before a draft exists.",
+    "failures": [
+      [
+        "Repeated speaker without progress",
+        "Detect loops"
+      ],
+      [
+        "Unauthorized participant",
+        "Validate role and scope"
+      ]
+    ],
+    "questions": [
+      [
+        "Does round-robin always suit dependencies?",
+        "No."
+      ],
+      [
+        "Should chat end only when agent says done?",
+        "No, use acceptance and budgets."
+      ]
+    ],
+    "limits": "Speaker selection is a scheduling policy, not correctness proof."
+  },
+  {
+    "id": "source-16-11",
+    "targets": [
+      "fs:16-11"
+    ],
+    "scenario": "A college helpdesk transfers a request to the specialist department with a complete scoped request rather than assuming shared private memory.",
+    "mapping": [
+      [
+        "Handoff",
+        "Transfer responsibility"
+      ],
+      [
+        "Routine",
+        "Reusable task procedure"
+      ],
+      [
+        "Explicit context",
+        "Required state passed with request"
+      ]
+    ],
+    "steps": [
+      "Define handoff input and result contract.",
+      "Pass only needed authorized context.",
+      "Validate result and preserve ownership."
+    ],
+    "need": "Implicit state assumptions break independent agents.",
+    "useCase": "Build a synthetic stateless specialist handoff.",
+    "practice": "Transfer a public timetable lookup and reject missing course ID.",
+    "failures": [
+      [
+        "Missing context",
+        "Validate request"
+      ],
+      [
+        "Privilege expands during handoff",
+        "Preserve scope and check policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does stateless mean no durable application state?",
+        "No."
+      ],
+      [
+        "Does handoff grant permissions?",
+        "No."
+      ]
+    ],
+    "limits": "Exact routine and handoff semantics depend on framework."
+  },
+  {
+    "id": "source-16-13",
+    "targets": [
+      "fs:16-13"
+    ],
+    "scenario": "A fest committee posts approved updates on a shared board while each team keeps its private work notes separate.",
+    "mapping": [
+      [
+        "Blackboard",
+        "Shared task state"
+      ],
+      [
+        "Entry",
+        "Versioned contribution"
+      ],
+      [
+        "Concurrency control",
+        "Rules for concurrent updates"
+      ]
+    ],
+    "steps": [
+      "Define shared schema and permissions.",
+      "Publish versioned contributions.",
+      "Resolve conflicts and verify provenance."
+    ],
+    "need": "Independent workers may otherwise act on incompatible assumptions.",
+    "useCase": "Build a synthetic shared task board.",
+    "practice": "Have two workers update one task using version checks.",
+    "failures": [
+      [
+        "Lost update",
+        "Use compare-and-set or transaction"
+      ],
+      [
+        "Untrusted entry becomes instruction",
+        "Treat data separately from policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does shared memory require unrestricted writes?",
+        "No."
+      ],
+      [
+        "Does last writer always win safely?",
+        "No."
+      ]
+    ],
+    "limits": "Shared blackboard consistency depends on storage and update semantics."
+  },
+  {
+    "id": "source-16-14",
+    "targets": [
+      "fs:16-14"
+    ],
+    "scenario": "Several college servers must agree on a ticket ledger even if some nodes fail or provide inconsistent information.",
+    "mapping": [
+      [
+        "Replica",
+        "Copy of state"
+      ],
+      [
+        "Consensus",
+        "Agree on ordered decision"
+      ],
+      [
+        "Byzantine fault",
+        "Arbitrary faulty behavior"
+      ]
+    ],
+    "steps": [
+      "Specify fault and network assumptions.",
+      "Run a suitable consensus protocol.",
+      "Verify safety and liveness under supported faults."
+    ],
+    "need": "Independent decisions can produce conflicting records.",
+    "useCase": "Simulate a toy replica agreement scenario.",
+    "practice": "Compare ordinary majority voting with a protocol's stated fault threshold.",
+    "failures": [
+      [
+        "Network partition",
+        "Respect protocol quorum and availability rules"
+      ],
+      [
+        "Fault exceeds model",
+        "Report guarantees no longer apply"
+      ]
+    ],
+    "questions": [
+      [
+        "Is simple voting always Byzantine fault tolerant?",
+        "No."
+      ],
+      [
+        "Do all consensus algorithms tolerate the same faults?",
+        "No."
+      ]
+    ],
+    "limits": "Use exact protocol assumptions; common BFT thresholds are not universal."
+  },
+  {
+    "id": "source-16-15",
+    "targets": [
+      "fs:16-15"
+    ],
+    "scenario": "Several student reviewers independently choose answers and a coordinator compares majority votes with evidence checks.",
+    "mapping": [
+      [
+        "Vote",
+        "Candidate selection"
+      ],
+      [
+        "Self-consistency",
+        "Aggregate multiple sampled answers"
+      ],
+      [
+        "Topology",
+        "Who communicates with whom"
+      ]
+    ],
+    "steps": [
+      "Collect candidates under defined conditions.",
+      "Aggregate using chosen method.",
+      "Verify answer against ground truth where possible."
+    ],
+    "need": "One candidate may be wrong; correlated errors can dominate votes.",
+    "useCase": "Evaluate synthetic arithmetic question candidates.",
+    "practice": "Compare five identical wrong answers with one verified correct answer.",
+    "failures": [
+      [
+        "Correlated samples",
+        "Encourage independent evidence"
+      ],
+      [
+        "Majority wrong",
+        "Use objective verifier"
+      ]
+    ],
+    "questions": [
+      [
+        "Does majority imply correctness?",
+        "No."
+      ],
+      [
+        "Does repeated sampling guarantee independent errors?",
+        "No."
+      ]
+    ],
+    "limits": "Voting and debate differ; use calibrated evaluation."
+  },
+  {
+    "id": "source-16-16",
+    "targets": [
+      "fs:16-16"
+    ],
+    "scenario": "Two college clubs negotiate use of a shared room under time and capacity constraints.",
+    "mapping": [
+      [
+        "Preference",
+        "Ranked outcomes"
+      ],
+      [
+        "Offer",
+        "Proposed agreement"
+      ],
+      [
+        "Utility",
+        "Defined value of outcome"
+      ]
+    ],
+    "steps": [
+      "Define feasible outcomes and constraints.",
+      "Exchange bounded offers.",
+      "Accept only authorized mutually valid agreement."
+    ],
+    "need": "Independent goals can conflict over limited resources.",
+    "useCase": "Simulate a toy room allocation negotiation.",
+    "practice": "Find a schedule satisfying both clubs' constraints.",
+    "failures": [
+      [
+        "Agent promises unavailable room",
+        "Check feasibility"
+      ],
+      [
+        "Negotiation loops",
+        "Cap rounds and use fallback"
+      ]
+    ],
+    "questions": [
+      [
+        "Does agreement imply fairness?",
+        "No."
+      ],
+      [
+        "Can a negotiated offer override room policy?",
+        "No."
+      ]
+    ],
+    "limits": "Negotiation mechanisms depend on information and incentive assumptions."
+  },
+  {
+    "id": "source-16-17",
+    "targets": [
+      "fs:16-17"
+    ],
+    "scenario": "A simulated campus has virtual students following simple daily routines and interactions.",
+    "mapping": [
+      [
+        "Agent state",
+        "Simulated preferences and memory"
+      ],
+      [
+        "Environment",
+        "Shared fictional world"
+      ],
+      [
+        "Emergent behavior",
+        "Population-level pattern"
+      ]
+    ],
+    "steps": [
+      "Define synthetic environment and agent rules.",
+      "Run simulation with controlled seeds.",
+      "Inspect aggregate behavior and limitations."
+    ],
+    "need": "Complex interactions may produce unexpected patterns.",
+    "useCase": "Simulate a small fictional campus schedule.",
+    "practice": "Compare movement patterns under two rules.",
+    "failures": [
+      [
+        "Simulation mistaken for real prediction",
+        "Label assumptions"
+      ],
+      [
+        "One seed overinterpreted",
+        "Run multiple seeds"
+      ]
+    ],
+    "questions": [
+      [
+        "Does plausible simulation prove human behavior?",
+        "No."
+      ],
+      [
+        "Are synthetic agents real people?",
+        "No."
+      ]
+    ],
+    "limits": "Generative-agent simulations require external validation before real-world inference."
+  },
+  {
+    "id": "source-16-18",
+    "targets": [
+      "fs:16-18"
+    ],
+    "scenario": "A campus planner estimates what another simulated worker has observed before coordinating a task.",
+    "mapping": [
+      [
+        "Observation model",
+        "Information available to an agent"
+      ],
+      [
+        "Belief estimate",
+        "Hypothesis about another agent's state"
+      ],
+      [
+        "Coordination",
+        "Adapt action to shared task"
+      ]
+    ],
+    "steps": [
+      "Represent distinct observations.",
+      "Infer possible counterpart state with uncertainty.",
+      "Choose action and verify actual communication."
+    ],
+    "need": "Assuming all agents know the same facts causes failures.",
+    "useCase": "Simulate two workers with different room information.",
+    "practice": "Ask one to coordinate without seeing the other's private state.",
+    "failures": [
+      [
+        "Assumed belief wrong",
+        "Communicate or revise"
+      ],
+      [
+        "Uncertainty hidden",
+        "Report alternative hypotheses"
+      ]
+    ],
+    "questions": [
+      [
+        "Does predicting another agent imply consciousness?",
+        "No."
+      ],
+      [
+        "Should inferred state replace actual evidence?",
+        "No."
+      ]
+    ],
+    "limits": "Theory-of-mind benchmark behavior is not proof of subjective experience."
+  },
+  {
+    "id": "source-16-19",
+    "targets": [
+      "fs:16-19"
+    ],
+    "scenario": "A campus route optimizer explores several candidate paths inspired by collective search patterns.",
+    "mapping": [
+      [
+        "Particle position",
+        "Candidate solution"
+      ],
+      [
+        "Pheromone-like weight",
+        "Accumulated route preference"
+      ],
+      [
+        "Fitness",
+        "Objective value"
+      ]
+    ],
+    "steps": [
+      "Initialize candidate solutions.",
+      "Update candidates using PSO or ACO-specific rule.",
+      "Evaluate and stop within budget."
+    ],
+    "need": "Large search spaces make exhaustive evaluation expensive.",
+    "useCase": "Compare toy route optimization methods.",
+    "practice": "Optimize a small synthetic distance function.",
+    "failures": [
+      [
+        "Premature convergence",
+        "Maintain exploration"
+      ],
+      [
+        "Infeasible candidate",
+        "Validate constraints"
+      ]
+    ],
+    "questions": [
+      [
+        "Are PSO and ACO identical?",
+        "No."
+      ],
+      [
+        "Do they guarantee global optimum on arbitrary tasks?",
+        "No."
+      ]
+    ],
+    "limits": "PSO uses particle updates; ACO uses probabilistic construction and trail updates."
+  },
+  {
+    "id": "source-16-21",
+    "targets": [
+      "fs:16-21"
+    ],
+    "scenario": "A fictional college marketplace allocates limited task credits and tracks verified completion history.",
+    "mapping": [
+      [
+        "Incentive",
+        "Reward rule"
+      ],
+      [
+        "Reputation",
+        "Evidence-based historical score"
+      ],
+      [
+        "Budget",
+        "Limited resources"
+      ]
+    ],
+    "steps": [
+      "Define simulated incentives and task ownership.",
+      "Record verified outcomes rather than self-claims.",
+      "Evaluate incentives and unintended behavior."
+    ],
+    "need": "A reward rule may encourage metric gaming or unfair allocation.",
+    "useCase": "Build a synthetic task-credit simulation.",
+    "practice": "Compare reward per attempt with reward per verified success.",
+    "failures": [
+      [
+        "Fake reputation events",
+        "Verify provenance"
+      ],
+      [
+        "Reward exploits metric",
+        "Use independent quality controls"
+      ]
+    ],
+    "questions": [
+      [
+        "Does reputation guarantee trust?",
+        "No."
+      ],
+      [
+        "Does higher reward guarantee better system behavior?",
+        "No."
+      ]
+    ],
+    "limits": "This is a toy incentive model, not advice about real token investments."
+  },
+  {
+    "id": "source-16-23",
+    "targets": [
+      "fs:16-23"
+    ],
+    "scenario": "A fest committee agrees on a wrong venue size because everyone copied the same unverified estimate.",
+    "mapping": [
+      [
+        "Coordination failure",
+        "Joint task breaks"
+      ],
+      [
+        "Groupthink",
+        "Correlated agreement"
+      ],
+      [
+        "Monoculture",
+        "Shared model or assumptions"
+      ]
+    ],
+    "steps": [
+      "Identify failure categories.",
+      "Create synthetic negative scenarios.",
+      "Measure correction and recovery independently."
+    ],
+    "need": "Agents can amplify shared errors.",
+    "useCase": "Test a multi-agent venue planner.",
+    "practice": "Supply conflicting capacity evidence and require source verification.",
+    "failures": [
+      [
+        "Everyone repeats wrong premise",
+        "Require independent checks"
+      ],
+      [
+        "Responsibility gap",
+        "Assign explicit ownership"
+      ]
+    ],
+    "questions": [
+      [
+        "Does agreement prove correctness?",
+        "No."
+      ],
+      [
+        "Can diverse agents still share biases?",
+        "Yes."
+      ]
+    ],
+    "limits": "MAST and other taxonomies are scoped research tools, not exhaustive guarantees."
+  },
+  {
+    "id": "source-16-24",
+    "targets": [
+      "fs:16-24"
+    ],
+    "scenario": "A college evaluates whether a project team completes dependent tasks correctly, not just how many messages it sends.",
+    "mapping": [
+      [
+        "Joint success",
+        "Verified combined outcome"
+      ],
+      [
+        "Coordination cost",
+        "Messages, time or compute"
+      ],
+      [
+        "Benchmark",
+        "Frozen tasks and scorer"
+      ]
+    ],
+    "steps": [
+      "Define tasks and cooperation constraints.",
+      "Run comparable teams and single-agent baseline.",
+      "Measure success, cost and failure modes."
+    ],
+    "need": "More collaboration can increase cost without improving outcomes.",
+    "useCase": "Build synthetic two-agent dependency benchmark.",
+    "practice": "Compare serial and coordinated execution.",
+    "failures": [
+      [
+        "Evaluator counts messages as success",
+        "Use actual task outcome"
+      ],
+      [
+        "Unfair resource budget",
+        "Normalize and report conditions"
+      ]
+    ],
+    "questions": [
+      [
+        "Does more communication mean better coordination?",
+        "No."
+      ],
+      [
+        "Should individual and joint metrics both be inspected?",
+        "Yes."
+      ]
+    ],
+    "limits": "Benchmark claims require exact environment, versions and scoring."
+  },
+  {
+    "id": "source-16-25",
+    "targets": [
+      "fs:16-25"
+    ],
+    "scenario": "A campus lab compares case studies of several team architectures under their actual task conditions.",
+    "mapping": [
+      [
+        "Case study",
+        "Documented example"
+      ],
+      [
+        "Architecture",
+        "Coordination pattern"
+      ],
+      [
+        "Evidence",
+        "Measured outcome and scope"
+      ]
+    ],
+    "steps": [
+      "Read pinned case-study sources.",
+      "Compare task, budget and evaluation conditions.",
+      "Record transferable lessons and limitations."
+    ],
+    "need": "A fashionable architecture may not fit another workload.",
+    "useCase": "Create a synthetic comparison matrix for three team designs.",
+    "practice": "Separate documented results from proposed experiments.",
+    "failures": [
+      [
+        "Stale case study treated as latest",
+        "Check publication and version"
+      ],
+      [
+        "Different tasks compared as same",
+        "Normalize or qualify comparison"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one case establish universal superiority?",
+        "No."
+      ],
+      [
+        "Can a case study replace local tests?",
+        "No."
+      ]
+    ],
+    "limits": "Do not infer current state of the art from historical examples."
   }
 ]
