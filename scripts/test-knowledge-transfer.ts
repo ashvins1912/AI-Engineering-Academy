@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {assessReadiness,dimensions,normalizeReadiness} from '../src/data/knowledgeTransfer.ts'
+import {assessReadiness,dimensions,normalizeReadiness,recommendedTrack} from '../src/data/knowledgeTransfer.ts'
 const empty=assessReadiness({})
 assert.equal(empty.interview.points,0)
 assert.equal(empty.allIndependent,false)
@@ -20,4 +20,10 @@ for(const level of [0,1,2,3,4]){
  const v=Object.fromEntries(dimensions.map(d=>[d,{level,artifact:'observed'}]))
  assert.equal(assessReadiness(v).allIndependent,level>=3)
 }
+assert.equal(recommendedTrack('stage-1:vectors'),'foundation')
+assert.equal(recommendedTrack('stage-12:advanced-practicum'),'advanced')
+assert.equal(recommendedTrack('fs:07-02'),'models')
+assert.equal(recommendedTrack('fs:19-87'),'advanced')
+assert.equal(recommendedTrack('agentic:30'),'agents')
+assert.equal(recommendedTrack('fs:99-01'),undefined)
 console.log('Knowledge transfer scoring, missing evidence, malformed storage and non-compensating gates passed')
