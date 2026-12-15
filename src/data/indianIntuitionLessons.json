@@ -9651,5 +9651,1370 @@
       ]
     ],
     "limits": "Cache availability, eviction and pricing vary by provider; do not infer exact savings."
+  },
+  {
+    "id": "source-08-01",
+    "targets": [
+      "fs:08-01"
+    ],
+    "scenario": "A college poster team compares different ways of creating new posters from examples.",
+    "mapping": [
+      [
+        "Training distribution",
+        "Patterns in existing examples"
+      ],
+      [
+        "Latent variable",
+        "Hidden representation"
+      ],
+      [
+        "Generator",
+        "Produces samples"
+      ]
+    ],
+    "steps": [
+      "Identify the data representation and objective.",
+      "Train a model to capture useful distribution structure.",
+      "Sample and evaluate new outputs."
+    ],
+    "need": "A classifier can label a poster but does not necessarily generate one.",
+    "useCase": "Design a synthetic campus poster generator comparison.",
+    "practice": "Compare reconstruction, adversarial and denoising objectives on toy data.",
+    "failures": [
+      [
+        "Memorized examples",
+        "Check duplication and held-out behavior"
+      ],
+      [
+        "Mode missing",
+        "Measure diversity"
+      ]
+    ],
+    "questions": [
+      [
+        "Is generation classification?",
+        "No."
+      ],
+      [
+        "Does realistic output prove training data was not memorized?",
+        "No."
+      ]
+    ],
+    "limits": "Autoregressive, VAE, GAN, diffusion and flow methods use different objectives."
+  },
+  {
+    "id": "source-08-02",
+    "targets": [
+      "fs:08-02"
+    ],
+    "scenario": "A student compresses a detailed campus map into a small set of coordinates, then reconstructs it.",
+    "mapping": [
+      [
+        "Encoder",
+        "Compress input"
+      ],
+      [
+        "Latent representation",
+        "Compact code"
+      ],
+      [
+        "Decoder",
+        "Reconstruct or generate"
+      ]
+    ],
+    "steps": [
+      "Encode an input.",
+      "For VAE, estimate a latent distribution and sample using the training method.",
+      "Decode and optimize reconstruction plus appropriate latent regularization."
+    ],
+    "need": "Useful low-dimensional structure can support compression and generation.",
+    "useCase": "Build a toy image autoencoder.",
+    "practice": "Compare reconstruction from two latent dimensions versus a larger code.",
+    "failures": [
+      [
+        "Bottleneck loses detail",
+        "Measure reconstruction and task error"
+      ],
+      [
+        "VAE ignores latent code",
+        "Inspect KL and reconstruction balance"
+      ]
+    ],
+    "questions": [
+      [
+        "Is every autoencoder generative in the same way as VAE?",
+        "No."
+      ],
+      [
+        "Does VAE use a distribution over latent values?",
+        "Typically yes."
+      ]
+    ],
+    "limits": "VAE objective is an ELBO-related objective with a reconstruction and KL term."
+  },
+  {
+    "id": "source-08-03",
+    "targets": [
+      "fs:08-03",
+      "fs:04-09"
+    ],
+    "scenario": "A poster designer makes synthetic tickets while a reviewer learns to distinguish generated tickets from reference examples.",
+    "mapping": [
+      [
+        "Generator",
+        "Produce sample"
+      ],
+      [
+        "Discriminator",
+        "Distinguish real and generated"
+      ],
+      [
+        "Adversarial loss",
+        "Competing training signals"
+      ]
+    ],
+    "steps": [
+      "Sample latent noise.",
+      "Train discriminator on real and generated examples.",
+      "Train generator using adversarial feedback."
+    ],
+    "need": "A simple reconstruction objective may not capture realistic sample structure.",
+    "useCase": "Train a toy GAN on synthetic shapes.",
+    "practice": "Compare distribution coverage with a reference set.",
+    "failures": [
+      [
+        "Mode collapse",
+        "Measure diversity and adjust training"
+      ],
+      [
+        "Discriminator overwhelms generator",
+        "Balance training and inspect gradients"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a GAN require an explicit likelihood for every output?",
+        "Not generally."
+      ],
+      [
+        "Does one convincing sample prove quality?",
+        "No."
+      ]
+    ],
+    "limits": "GAN variants use different losses; reviewer metaphor does not imply independent human judgment."
+  },
+  {
+    "id": "source-08-04",
+    "targets": [
+      "fs:08-04"
+    ],
+    "scenario": "A designer turns a campus building outline into a colored illustration while keeping the outline as input.",
+    "mapping": [
+      [
+        "Condition",
+        "Input outline or label"
+      ],
+      [
+        "Generator",
+        "Conditional output"
+      ],
+      [
+        "Discriminator",
+        "Judge output given condition"
+      ]
+    ],
+    "steps": [
+      "Provide paired or appropriate conditional examples.",
+      "Train generation with the conditioning input.",
+      "Check both realism and condition adherence."
+    ],
+    "need": "Unconditional generation cannot reliably follow a requested outline.",
+    "useCase": "Build a synthetic outline-to-shape translation model.",
+    "practice": "Compare generated shape against the input contour.",
+    "failures": [
+      [
+        "Condition ignored",
+        "Evaluate conditional consistency"
+      ],
+      [
+        "Paired examples misaligned",
+        "Validate data correspondence"
+      ]
+    ],
+    "questions": [
+      [
+        "Is Pix2Pix typically paired image translation?",
+        "Yes."
+      ],
+      [
+        "Does a realistic image guarantee correct condition?",
+        "No."
+      ]
+    ],
+    "limits": "Conditional GANs vary; Pix2Pix combines adversarial and reconstruction-related objectives."
+  },
+  {
+    "id": "source-08-05",
+    "targets": [
+      "fs:08-05"
+    ],
+    "scenario": "A designer adjusts color, shape and fine detail of a synthetic campus illustration through controls at different levels.",
+    "mapping": [
+      [
+        "Mapping network",
+        "Transform latent code"
+      ],
+      [
+        "Style modulation",
+        "Influence layer features"
+      ],
+      [
+        "Synthesis network",
+        "Generate image"
+      ]
+    ],
+    "steps": [
+      "Map latent inputs to style representations.",
+      "Modulate synthesis layers according to architecture.",
+      "Sample and inspect controlled changes and diversity."
+    ],
+    "need": "A single entangled representation can make controlled generation difficult.",
+    "useCase": "Study synthetic shape generation with coarse and fine controls.",
+    "practice": "Vary one style code and compare output changes.",
+    "failures": [
+      [
+        "Style factors entangled",
+        "Measure rather than assume disentanglement"
+      ],
+      [
+        "Artifacts at fine scales",
+        "Inspect architecture and training"
+      ]
+    ],
+    "questions": [
+      [
+        "Are style coordinates guaranteed interpretable?",
+        "No."
+      ],
+      [
+        "Is StyleGAN just a text prompt interface?",
+        "No."
+      ]
+    ],
+    "limits": "StyleGAN generations differ; exact modulation and normalization depend on architecture."
+  },
+  {
+    "id": "source-08-06",
+    "targets": [
+      "fs:08-06",
+      "fs:04-10"
+    ],
+    "scenario": "A college image exercise gradually adds noise to a clear synthetic poster and teaches a model to reverse the corruption.",
+    "mapping": [
+      [
+        "Forward process",
+        "Add scheduled noise"
+      ],
+      [
+        "Denoiser",
+        "Predict noise or related target"
+      ],
+      [
+        "Reverse process",
+        "Iteratively produce sample"
+      ]
+    ],
+    "steps": [
+      "Define a noise schedule.",
+      "Train on corrupted examples with timestep information.",
+      "Sample using the corresponding reverse procedure."
+    ],
+    "need": "Learning small denoising steps can model complex distributions.",
+    "useCase": "Build a toy scalar or tiny image DDPM fixture.",
+    "practice": "Compare clean data, noisy input and several reverse steps.",
+    "failures": [
+      [
+        "Incorrect schedule",
+        "Use consistent training/sampling definitions"
+      ],
+      [
+        "NaN coefficients",
+        "Validate numerical ranges"
+      ]
+    ],
+    "questions": [
+      [
+        "Does adding noise alone generate useful images?",
+        "No."
+      ],
+      [
+        "Is one reverse step necessarily sufficient?",
+        "No."
+      ]
+    ],
+    "limits": "DDPM equations are specific; this is not merely averaging pixels."
+  },
+  {
+    "id": "source-08-07",
+    "targets": [
+      "fs:08-07",
+      "fs:04-11"
+    ],
+    "scenario": "A poster generator performs the costly editing on a compressed representation and expands it back to a picture.",
+    "mapping": [
+      [
+        "VAE encoder",
+        "Image to latent"
+      ],
+      [
+        "Latent denoiser",
+        "Denoise compressed features"
+      ],
+      [
+        "Decoder",
+        "Latent to image"
+      ]
+    ],
+    "steps": [
+      "Encode training images into latent space.",
+      "Train conditional diffusion there.",
+      "Decode sampled latents into pixels."
+    ],
+    "need": "Operating in compressed space can reduce computation versus pixel-space diffusion.",
+    "useCase": "Build a toy latent-image pipeline.",
+    "practice": "Compare tensor sizes of pixel and latent representations.",
+    "failures": [
+      [
+        "Latent loses fine text",
+        "Inspect reconstruction limitations"
+      ],
+      [
+        "Wrong latent scaling",
+        "Use model-compatible scaling"
+      ]
+    ],
+    "questions": [
+      [
+        "Is latent diffusion identical to pixel-space diffusion?",
+        "No."
+      ],
+      [
+        "Can decoding recover information never represented?",
+        "Not reliably."
+      ]
+    ],
+    "limits": "Stable Diffusion variants have distinct encoders, denoisers and text-conditioning mechanisms."
+  },
+  {
+    "id": "source-08-08",
+    "targets": [
+      "fs:08-08"
+    ],
+    "scenario": "A college poster designer asks for a specific outline while adapting a reusable style module.",
+    "mapping": [
+      [
+        "Conditioning",
+        "Additional generation signal"
+      ],
+      [
+        "ControlNet-like control",
+        "Architecture-specific spatial guidance"
+      ],
+      [
+        "LoRA",
+        "Low-rank adaptation"
+      ]
+    ],
+    "steps": [
+      "Choose control and compatible base model.",
+      "Train or load the appropriate adaptation.",
+      "Evaluate image quality and condition adherence separately."
+    ],
+    "need": "A text prompt alone may not preserve the required layout.",
+    "useCase": "Design a synthetic poster layout control experiment.",
+    "practice": "Compare generated output with and without a supplied edge map.",
+    "failures": [
+      [
+        "Condition incompatible",
+        "Match preprocessing and model version"
+      ],
+      [
+        "Adapter overpowers intended behavior",
+        "Tune strength and evaluate"
+      ]
+    ],
+    "questions": [
+      [
+        "Is LoRA a spatial control map?",
+        "No."
+      ],
+      [
+        "Does adding conditioning guarantee compliance?",
+        "No."
+      ]
+    ],
+    "limits": "ControlNet and LoRA are distinct mechanisms; retain original implementation details."
+  },
+  {
+    "id": "source-08-09",
+    "targets": [
+      "fs:08-09"
+    ],
+    "scenario": "Priya repairs a missing area in a synthetic campus illustration or extends its border.",
+    "mapping": [
+      [
+        "Mask",
+        "Region to edit"
+      ],
+      [
+        "Context",
+        "Existing pixels or latents"
+      ],
+      [
+        "Condition",
+        "Requested completion"
+      ]
+    ],
+    "steps": [
+      "Define the edit region.",
+      "Condition generation on remaining content.",
+      "Composite or verify unchanged regions according to method."
+    ],
+    "need": "Generating the entire image may unnecessarily change valid content.",
+    "useCase": "Create a toy masked-image completion task.",
+    "practice": "Remove a rectangular region and evaluate boundary consistency.",
+    "failures": [
+      [
+        "Mask inverted",
+        "Verify editable region"
+      ],
+      [
+        "Unmasked content changes",
+        "Use explicit preservation controls and compare pixels"
+      ]
+    ],
+    "questions": [
+      [
+        "Does inpainting fill an interior region?",
+        "Yes."
+      ],
+      [
+        "Does outpainting extend beyond the existing canvas?",
+        "Typically yes."
+      ]
+    ],
+    "limits": "Exact preservation depends on the editing algorithm and compositing."
+  },
+  {
+    "id": "source-08-10",
+    "targets": [
+      "fs:08-10",
+      "fs:04-28"
+    ],
+    "scenario": "A campus animation team creates consecutive frames of a moving shuttle, maintaining its appearance over time.",
+    "mapping": [
+      [
+        "Frame",
+        "Image at one time"
+      ],
+      [
+        "Temporal model",
+        "Capture relationships across frames"
+      ],
+      [
+        "Condition",
+        "Motion or text request"
+      ]
+    ],
+    "steps": [
+      "Represent frames or video latents.",
+      "Model spatial and temporal dependencies.",
+      "Generate and measure consistency over time."
+    ],
+    "need": "Independent frame generation can flicker or change object identity.",
+    "useCase": "Build a synthetic moving-shape video experiment.",
+    "practice": "Generate a short sequence and track shape position.",
+    "failures": [
+      [
+        "Temporal flicker",
+        "Use temporal conditioning and evaluate"
+      ],
+      [
+        "Long sequence exceeds memory",
+        "Use supported windowing or compression"
+      ]
+    ],
+    "questions": [
+      [
+        "Does high frame quality imply smooth motion?",
+        "No."
+      ],
+      [
+        "Can frame sampling miss a short event?",
+        "Yes."
+      ]
+    ],
+    "limits": "Video generation architectures differ; toy animation is not trained video diffusion."
+  },
+  {
+    "id": "source-08-11",
+    "targets": [
+      "fs:08-11"
+    ],
+    "scenario": "A campus audio lab generates a short synthetic tone sequence from a learned representation.",
+    "mapping": [
+      [
+        "Audio tokens or latents",
+        "Compressed sound representation"
+      ],
+      [
+        "Generator",
+        "Produce sequence"
+      ],
+      [
+        "Decoder",
+        "Reconstruct waveform"
+      ]
+    ],
+    "steps": [
+      "Represent audio with the chosen codec or features.",
+      "Train or sample the generative model.",
+      "Decode and evaluate signal and perceptual quality."
+    ],
+    "need": "Raw waveforms are long and may be expensive to model directly.",
+    "useCase": "Generate synthetic tones with a small audio fixture.",
+    "practice": "Compare duration and spectral peaks against a reference.",
+    "failures": [
+      [
+        "Clipping",
+        "Normalize and validate amplitude"
+      ],
+      [
+        "Discontinuous segments",
+        "Use compatible decoding and boundary handling"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a codec generate content by itself?",
+        "No, it represents or reconstructs audio."
+      ],
+      [
+        "Does spectral similarity guarantee perceptual quality?",
+        "No."
+      ]
+    ],
+    "limits": "Use consented or synthetic audio; model and codec semantics vary."
+  },
+  {
+    "id": "source-08-12",
+    "targets": [
+      "fs:08-12"
+    ],
+    "scenario": "A college design team creates a 3D model of a simple campus building from a representation that can be viewed at several angles.",
+    "mapping": [
+      [
+        "Geometry",
+        "3D structure"
+      ],
+      [
+        "Appearance",
+        "Surface or radiance information"
+      ],
+      [
+        "Renderer",
+        "Produce view"
+      ]
+    ],
+    "steps": [
+      "Choose a 3D representation.",
+      "Generate or optimize it from conditioning or observations.",
+      "Render multiple views and evaluate consistency."
+    ],
+    "need": "A convincing single image may hide inconsistent 3D geometry.",
+    "useCase": "Build a synthetic cube reconstruction fixture.",
+    "practice": "Inspect front and side views against known geometry.",
+    "failures": [
+      [
+        "One view ambiguous",
+        "Use multi-view evidence or priors"
+      ],
+      [
+        "Surface artifacts",
+        "Evaluate geometric and rendering metrics"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one image uniquely determine 3D geometry?",
+        "No."
+      ],
+      [
+        "Is rendering itself geometry generation?",
+        "No."
+      ]
+    ],
+    "limits": "Meshes, point clouds and neural fields are different representations."
+  },
+  {
+    "id": "source-08-13",
+    "targets": [
+      "fs:08-13",
+      "fs:04-23"
+    ],
+    "scenario": "A campus planner moves a cloud of synthetic delivery points from an initial distribution toward a target distribution.",
+    "mapping": [
+      [
+        "Source distribution",
+        "Initial samples"
+      ],
+      [
+        "Velocity field",
+        "Learned movement direction"
+      ],
+      [
+        "ODE solver",
+        "Integrate movement"
+      ]
+    ],
+    "steps": [
+      "Define paths between distributions for training.",
+      "Fit velocity field with the chosen objective.",
+      "Integrate the learned field to sample."
+    ],
+    "need": "Directly modeling a complex target distribution can be difficult.",
+    "useCase": "Simulate a toy one-dimensional transport field.",
+    "practice": "Move samples from one Gaussian-like fixture to another.",
+    "failures": [
+      [
+        "Incorrect time convention",
+        "Match training and integration"
+      ],
+      [
+        "Large solver steps",
+        "Check discretization error"
+      ]
+    ],
+    "questions": [
+      [
+        "Is flow matching always diffusion?",
+        "No."
+      ],
+      [
+        "Does a learned velocity field guarantee exact transport?",
+        "No."
+      ]
+    ],
+    "limits": "Rectified flow and general flow matching have distinct path and objective choices."
+  },
+  {
+    "id": "source-08-14",
+    "targets": [
+      "fs:08-14"
+    ],
+    "scenario": "A college poster contest judges both visual distribution similarity and whether a poster matches its description.",
+    "mapping": [
+      [
+        "FID",
+        "Feature-distribution distance estimate"
+      ],
+      [
+        "CLIP score",
+        "Image-text embedding alignment"
+      ],
+      [
+        "Human review",
+        "Task-specific quality evidence"
+      ]
+    ],
+    "steps": [
+      "Collect comparable generated and reference sets.",
+      "Compute metrics with compatible feature models.",
+      "Inspect diversity, prompt adherence and failure cases."
+    ],
+    "need": "One attractive example can hide poor distribution coverage.",
+    "useCase": "Evaluate synthetic poster outputs.",
+    "practice": "Compare a diverse set and many copies of one high-quality poster.",
+    "failures": [
+      [
+        "Small sample biases FID",
+        "Use consistent adequate sample sizes"
+      ],
+      [
+        "Score misses visible errors",
+        "Add human or task-specific checks"
+      ]
+    ],
+    "questions": [
+      [
+        "Does lower FID always mean better for every task?",
+        "No."
+      ],
+      [
+        "Does high CLIP score prove factual correctness?",
+        "No."
+      ]
+    ],
+    "limits": "FID and CLIP-based scores depend on feature model and evaluation protocol."
+  },
+  {
+    "id": "source-08-19",
+    "targets": [
+      "fs:08-19"
+    ],
+    "scenario": "A designer first draws a rough campus poster, then adds increasingly detailed versions.",
+    "mapping": [
+      [
+        "Coarse scale",
+        "Low-resolution representation"
+      ],
+      [
+        "Next-scale prediction",
+        "Predict finer token grid"
+      ],
+      [
+        "Decoder",
+        "Reconstruct image"
+      ]
+    ],
+    "steps": [
+      "Encode images at defined scales.",
+      "Predict finer scales conditioned on earlier scales.",
+      "Decode and evaluate consistency."
+    ],
+    "need": "Generating high-resolution structure all at once can be difficult.",
+    "useCase": "Study a toy multi-scale image representation.",
+    "practice": "Reconstruct a simple shape from coarse and finer grids.",
+    "failures": [
+      [
+        "Coarse layout wrong",
+        "Evaluate errors at every scale"
+      ],
+      [
+        "Unsupported scale shape",
+        "Validate tokenizer and model contract"
+      ]
+    ],
+    "questions": [
+      [
+        "Is next-scale prediction identical to raster next-pixel prediction?",
+        "No."
+      ],
+      [
+        "Does coarse consistency guarantee fine detail?",
+        "No."
+      ]
+    ],
+    "limits": "VAR uses a specific multi-scale autoregressive design; the analogy is conceptual."
+  },
+  {
+    "id": "source-09-01",
+    "targets": [
+      "fs:09-01"
+    ],
+    "scenario": "A campus shuttle chooses its next move based on current location and receives a reward for reaching a destination safely.",
+    "mapping": [
+      [
+        "State",
+        "Current location and relevant context"
+      ],
+      [
+        "Action",
+        "Allowed movement"
+      ],
+      [
+        "Reward",
+        "Numeric feedback"
+      ],
+      [
+        "Policy",
+        "Action selection rule"
+      ]
+    ],
+    "steps": [
+      "Define state, actions and transition dynamics.",
+      "Choose an action from a policy.",
+      "Observe next state and reward, then evaluate return."
+    ],
+    "need": "One-step choices may ignore future consequences.",
+    "useCase": "Build a synthetic campus gridworld.",
+    "practice": "Compare short and long routes with different reward penalties.",
+    "failures": [
+      [
+        "State omits traffic condition",
+        "Include sufficient state or model partial observability"
+      ],
+      [
+        "Reward encourages bad shortcut",
+        "Revise reward and test constraints"
+      ]
+    ],
+    "questions": [
+      [
+        "Is reward the same as total return?",
+        "No, return aggregates future rewards."
+      ],
+      [
+        "Does an MDP require deterministic transitions?",
+        "No."
+      ]
+    ],
+    "limits": "Markov assumption concerns the transition/reward distribution given current state and action."
+  },
+  {
+    "id": "source-09-02",
+    "targets": [
+      "fs:09-02"
+    ],
+    "scenario": "A campus route planner knows all allowed connections and travel penalties, so it computes a value for each location.",
+    "mapping": [
+      [
+        "Transition model",
+        "Known route dynamics"
+      ],
+      [
+        "Value function",
+        "Expected future return"
+      ],
+      [
+        "Bellman update",
+        "Combine current reward and successor value"
+      ]
+    ],
+    "steps": [
+      "Initialize state values.",
+      "Apply Bellman expectation or optimality updates.",
+      "Extract or improve policy and check convergence."
+    ],
+    "need": "Choosing only the immediate best reward can miss better routes.",
+    "useCase": "Solve a tiny known gridworld.",
+    "practice": "Compare value iteration and a fixed policy evaluation.",
+    "failures": [
+      [
+        "State space huge",
+        "Use approximate methods"
+      ],
+      [
+        "Wrong terminal value",
+        "Define terminal and discount semantics"
+      ]
+    ],
+    "questions": [
+      [
+        "Does dynamic programming need a model in this formulation?",
+        "Yes."
+      ],
+      [
+        "Does value iteration update using future value estimates?",
+        "Yes."
+      ]
+    ],
+    "limits": "Convergence conditions depend on discounting, task structure and update method."
+  },
+  {
+    "id": "source-09-03",
+    "targets": [
+      "fs:09-03"
+    ],
+    "scenario": "A delivery planner estimates route quality from completed trips instead of knowing every transition probability.",
+    "mapping": [
+      [
+        "Episode",
+        "One completed trip"
+      ],
+      [
+        "Return",
+        "Discounted sum of rewards"
+      ],
+      [
+        "Monte Carlo estimate",
+        "Average sampled returns"
+      ]
+    ],
+    "steps": [
+      "Run episodes using a policy.",
+      "Compute returns from observed rewards.",
+      "Average returns for relevant states or actions."
+    ],
+    "need": "A full transition model may be unavailable.",
+    "useCase": "Estimate value in a toy campus route simulator.",
+    "practice": "Compare estimates from 10 versus 100 seeded trips.",
+    "failures": [
+      [
+        "Rare route poorly sampled",
+        "Improve coverage and report uncertainty"
+      ],
+      [
+        "Episode truncation",
+        "Handle terminal and truncation semantics"
+      ]
+    ],
+    "questions": [
+      [
+        "Does Monte Carlo need bootstrapped next-state value?",
+        "Not in standard episodic return estimation."
+      ],
+      [
+        "Do more samples guarantee zero error?",
+        "No."
+      ]
+    ],
+    "limits": "Monte Carlo estimates have sampling variance; off-policy variants need appropriate corrections."
+  },
+  {
+    "id": "source-09-04",
+    "targets": [
+      "fs:09-04"
+    ],
+    "scenario": "A shuttle driver learns whether moving left or right is valuable by combining immediate feedback with estimated future benefit.",
+    "mapping": [
+      [
+        "Q(s,a)",
+        "Estimated action value"
+      ],
+      [
+        "TD target",
+        "Reward plus discounted next estimate"
+      ],
+      [
+        "Learning rate",
+        "Update size"
+      ]
+    ],
+    "steps": [
+      "Observe state, action, reward and next state.",
+      "For Q-learning use the max next-action value; for SARSA use the next chosen action.",
+      "Update the current estimate and repeat."
+    ],
+    "need": "Immediate reward alone may favor a poor long-term path.",
+    "useCase": "Build a synthetic gridworld learner.",
+    "practice": "With Q=1, reward=4, max next Q=2, γ=.9, α=.5 compute Q-learning update.",
+    "failures": [
+      [
+        "Terminal state bootstrapped incorrectly",
+        "Mask terminal value"
+      ],
+      [
+        "Exploration inadequate",
+        "Use suitable exploration and evaluate separately"
+      ]
+    ],
+    "questions": [
+      [
+        "New Q?",
+        "3.4."
+      ],
+      [
+        "Is SARSA's target always the max next Q?",
+        "No, it uses the chosen next action."
+      ]
+    ],
+    "limits": "Tabular convergence has assumptions; approximate value learning may behave differently."
+  },
+  {
+    "id": "source-09-05",
+    "targets": [
+      "fs:09-05"
+    ],
+    "scenario": "A campus robot cannot maintain a separate table for every camera observation, so it estimates action values with a network.",
+    "mapping": [
+      [
+        "Q-network",
+        "Approximate action values"
+      ],
+      [
+        "Replay buffer",
+        "Stored transitions"
+      ],
+      [
+        "Target network",
+        "Stabilize target estimates"
+      ]
+    ],
+    "steps": [
+      "Collect transitions.",
+      "Sample experience and compute TD targets.",
+      "Train the Q-network and update target network as specified."
+    ],
+    "need": "A tabular state-action table can be impractical for high-dimensional observations.",
+    "useCase": "Build a small synthetic discrete-action environment.",
+    "practice": "Compare a tabular learner with a tiny Q-network.",
+    "failures": [
+      [
+        "Targets change too rapidly",
+        "Use target-network strategy"
+      ],
+      [
+        "Correlated experience",
+        "Use suitable replay sampling"
+      ]
+    ],
+    "questions": [
+      [
+        "Does DQN output a continuous control action by default?",
+        "Typically discrete action values."
+      ],
+      [
+        "Does replay make samples fully independent?",
+        "No."
+      ]
+    ],
+    "limits": "DQN variants differ; stability and exploration require actual evaluation."
+  },
+  {
+    "id": "source-09-06",
+    "targets": [
+      "fs:09-06"
+    ],
+    "scenario": "A campus robot tries routes and increases the probability of choices associated with better measured returns.",
+    "mapping": [
+      [
+        "Policy parameter",
+        "Controls action probabilities"
+      ],
+      [
+        "Sampled action",
+        "Chosen move"
+      ],
+      [
+        "Return",
+        "Observed future reward"
+      ]
+    ],
+    "steps": [
+      "Sample trajectories under the current policy.",
+      "Estimate gradient using returns and log probabilities.",
+      "Update policy and evaluate fresh trajectories."
+    ],
+    "need": "Direct policy learning can handle stochastic action selection.",
+    "useCase": "Train a toy two-action bandit.",
+    "practice": "Compare action probabilities after rewarding one action more often.",
+    "failures": [
+      [
+        "High variance",
+        "Use baseline or more samples"
+      ],
+      [
+        "Probability becomes near zero",
+        "Maintain suitable exploration"
+      ]
+    ],
+    "questions": [
+      [
+        "Does REINFORCE need a Q-table?",
+        "No."
+      ],
+      [
+        "Does one high-reward sample prove the action optimal?",
+        "No."
+      ]
+    ],
+    "limits": "Policy-gradient estimators have assumptions; objectives and variance reduction differ."
+  },
+  {
+    "id": "source-09-07",
+    "targets": [
+      "fs:09-07"
+    ],
+    "scenario": "A shuttle coordinator proposes actions while a separate estimator predicts how valuable the current situation is.",
+    "mapping": [
+      [
+        "Actor",
+        "Policy"
+      ],
+      [
+        "Critic",
+        "Value estimator"
+      ],
+      [
+        "Advantage",
+        "Relative benefit estimate"
+      ]
+    ],
+    "steps": [
+      "Sample action from actor.",
+      "Update critic using observed return or TD target.",
+      "Update actor using an advantage estimate."
+    ],
+    "need": "A learned baseline can reduce variance of policy updates.",
+    "useCase": "Build a toy actor-critic gridworld.",
+    "practice": "Track actor probabilities and critic error separately.",
+    "failures": [
+      [
+        "Critic inaccurate",
+        "Monitor value loss and tune updates"
+      ],
+      [
+        "Asynchronous workers stale",
+        "Control synchronization and validate behavior"
+      ]
+    ],
+    "questions": [
+      [
+        "Does critic directly execute actions?",
+        "No."
+      ],
+      [
+        "Are A2C and A3C identical scheduling methods?",
+        "No."
+      ]
+    ],
+    "limits": "Actor-critic methods differ in synchronization, target and advantage computation."
+  },
+  {
+    "id": "source-09-08",
+    "targets": [
+      "fs:09-08"
+    ],
+    "scenario": "A campus shuttle policy is improved in small reviewed changes rather than replacing it with a radically different policy at every batch.",
+    "mapping": [
+      [
+        "Old policy",
+        "Behavior used for rollout"
+      ],
+      [
+        "Probability ratio",
+        "New versus old action likelihood"
+      ],
+      [
+        "Clipped objective",
+        "Limit incentive for large ratio changes"
+      ]
+    ],
+    "steps": [
+      "Collect rollouts from the behavior policy.",
+      "Estimate advantages and compute ratios.",
+      "Optimize the PPO objective and monitor policy change."
+    ],
+    "need": "Large policy updates can destabilize learning.",
+    "useCase": "Simulate probability ratios and clipped surrogate terms.",
+    "practice": "Compare ratios 1.05 and 1.5 for positive advantage with ε=.2.",
+    "failures": [
+      [
+        "Wrong old log probability",
+        "Store rollout log probabilities"
+      ],
+      [
+        "Excessive update",
+        "Monitor KL and use suitable stopping"
+      ]
+    ],
+    "questions": [
+      [
+        "Does clipping strictly bound every parameter change?",
+        "No."
+      ],
+      [
+        "Is PPO a reward model?",
+        "No, it is a policy optimization method."
+      ]
+    ],
+    "limits": "PPO has several variants; clipping is a surrogate objective, not a guarantee of safety."
+  },
+  {
+    "id": "source-09-09",
+    "targets": [
+      "fs:09-09",
+      "fs:10-07"
+    ],
+    "scenario": "Two campus helpdesk answers are ranked by reviewers, and a model learns to predict that preference.",
+    "mapping": [
+      [
+        "Preference pair",
+        "Chosen and rejected responses"
+      ],
+      [
+        "Reward model",
+        "Predict relative preference"
+      ],
+      [
+        "Policy optimization",
+        "Improve expected reward under constraints"
+      ]
+    ],
+    "steps": [
+      "Collect reviewed preference pairs.",
+      "Train and validate reward model.",
+      "Optimize the policy while monitoring quality and reward overoptimization."
+    ],
+    "need": "A raw next-token objective may not match desired assistant behavior.",
+    "useCase": "Build a toy preference-ranking dataset for notices.",
+    "practice": "Prefer supported answers over invented deadlines and assess held-out pairs.",
+    "failures": [
+      [
+        "Reward hacking",
+        "Use independent evaluation"
+      ],
+      [
+        "Biased preferences",
+        "Review labels and slices"
+      ]
+    ],
+    "questions": [
+      [
+        "Does high predicted reward prove factual truth?",
+        "No."
+      ],
+      [
+        "Is preference learning identical to human review at inference?",
+        "No."
+      ]
+    ],
+    "limits": "RLHF pipelines vary; preserve distinction between reward modeling and policy optimization."
+  },
+  {
+    "id": "source-09-10",
+    "targets": [
+      "fs:09-10",
+      "fs:16-20"
+    ],
+    "scenario": "Several college shuttle agents share roads and must learn actions that interact with each other.",
+    "mapping": [
+      [
+        "Agent",
+        "Decision-making unit"
+      ],
+      [
+        "Joint state/action",
+        "Combined environment information"
+      ],
+      [
+        "Shared reward",
+        "Team objective when defined"
+      ]
+    ],
+    "steps": [
+      "Define each agent's observations and actions.",
+      "Collect joint experience.",
+      "Train and evaluate coordination under the chosen MARL setup."
+    ],
+    "need": "Independent policies can interfere in a shared environment.",
+    "useCase": "Simulate two toy shuttles using a narrow shared route.",
+    "practice": "Reward safe coordination and compare independent versus coordinated policy.",
+    "failures": [
+      [
+        "Other policies change during training",
+        "Account for nonstationarity"
+      ],
+      [
+        "Team reward hides individual behavior",
+        "Inspect trajectories and credit assignment"
+      ]
+    ],
+    "questions": [
+      [
+        "Does MARL require shared reward?",
+        "No, tasks may be cooperative or competitive."
+      ],
+      [
+        "Does more agents guarantee improvement?",
+        "No."
+      ]
+    ],
+    "limits": "Centralized training and decentralized execution are design choices, not universal requirements."
+  },
+  {
+    "id": "source-09-11",
+    "targets": [
+      "fs:09-11"
+    ],
+    "scenario": "A college robot practices in a simulated corridor before testing carefully in a controlled real lab.",
+    "mapping": [
+      [
+        "Simulator",
+        "Approximate environment"
+      ],
+      [
+        "Reality gap",
+        "Difference from actual dynamics"
+      ],
+      [
+        "Domain randomization",
+        "Vary simulation conditions"
+      ]
+    ],
+    "steps": [
+      "Train in simulation with relevant variations.",
+      "Evaluate on unseen simulated conditions.",
+      "Transfer only with controlled safety checks and measure actual performance."
+    ],
+    "need": "A policy may exploit simulation assumptions absent in reality.",
+    "useCase": "Design a toy robot navigation transfer experiment.",
+    "practice": "Vary friction or observation noise in simulation and compare robustness.",
+    "failures": [
+      [
+        "Simulation exploit",
+        "Improve model and constraints"
+      ],
+      [
+        "Unsafe transfer",
+        "Use supervised controlled test and fallback"
+      ]
+    ],
+    "questions": [
+      [
+        "Does simulator success prove real-world readiness?",
+        "No."
+      ],
+      [
+        "Can randomization reduce some reality-gap effects?",
+        "Yes, but not guarantee transfer."
+      ]
+    ],
+    "limits": "No physical device operation is needed for the teaching fixture."
+  },
+  {
+    "id": "source-09-12",
+    "targets": [
+      "fs:09-12"
+    ],
+    "scenario": "A student learns a toy board game by observing state, making moves and receiving outcome feedback.",
+    "mapping": [
+      [
+        "Game state",
+        "Board configuration"
+      ],
+      [
+        "Action",
+        "Legal move"
+      ],
+      [
+        "Terminal reward",
+        "Outcome"
+      ],
+      [
+        "Policy",
+        "Move selection"
+      ]
+    ],
+    "steps": [
+      "Define rules and legal actions.",
+      "Train using appropriate self-play or environment interaction.",
+      "Evaluate against frozen opponents and unseen states."
+    ],
+    "need": "Immediate move quality may conflict with winning later.",
+    "useCase": "Build a synthetic small board-game agent.",
+    "practice": "Compare random and learned policies under the same rules.",
+    "failures": [
+      [
+        "Illegal move selected",
+        "Mask or reject invalid actions"
+      ],
+      [
+        "Overfits one opponent",
+        "Evaluate varied opponents"
+      ]
+    ],
+    "questions": [
+      [
+        "Does winning against one opponent prove optimality?",
+        "No."
+      ],
+      [
+        "Can sparse terminal rewards make learning difficult?",
+        "Yes."
+      ]
+    ],
+    "limits": "Game environments vary in observability and reward structure; benchmark independently."
   }
 ]
