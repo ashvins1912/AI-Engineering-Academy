@@ -7220,5 +7220,875 @@
       ]
     ],
     "limits": "Profiling observations do not automatically prove causality."
+  },
+  {
+    "id": "source-01-01",
+    "targets": [
+      "fs:01-01"
+    ],
+    "scenario": "Kirana quantities [2,3] and prices [60,100] form paired lists for calculating a bill.",
+    "mapping": [
+      [
+        "Vector",
+        "Ordered coordinates"
+      ],
+      [
+        "Dot product",
+        "Sum of paired products"
+      ],
+      [
+        "Rank",
+        "Independent directions"
+      ]
+    ],
+    "steps": [
+      "Represent data as compatible vectors.",
+      "Multiply and sum matching entries.",
+      "Inspect linear independence and projections."
+    ],
+    "need": "Wrong dimensions or order can corrupt calculations.",
+    "useCase": "Build a toy grocery-billing and vector exercise.",
+    "practice": "Compute the bill and check whether [2,4] is a multiple of [1,2].",
+    "failures": [
+      [
+        "Unequal lengths",
+        "Reject before multiplying"
+      ],
+      [
+        "Zero norm",
+        "Handle undefined cosine explicitly"
+      ]
+    ],
+    "questions": [
+      [
+        "What is the bill?",
+        "₹420."
+      ],
+      [
+        "Are [1,2] and [2,4] independent?",
+        "No."
+      ]
+    ],
+    "limits": "Dot product depends on magnitude and alignment; cosine requires nonzero vectors."
+  },
+  {
+    "id": "source-01-03",
+    "targets": [
+      "fs:01-03"
+    ],
+    "scenario": "A designer scales a college campus map along horizontal and vertical directions.",
+    "mapping": [
+      [
+        "Matrix",
+        "Linear transformation"
+      ],
+      [
+        "Eigenvector",
+        "Nonzero direction preserved up to scaling"
+      ],
+      [
+        "Eigenvalue",
+        "Scale factor"
+      ]
+    ],
+    "steps": [
+      "Choose a matrix.",
+      "Multiply by a vector.",
+      "Verify Av=λv for candidate eigenvectors."
+    ],
+    "need": "Geometric transformations change feature representations.",
+    "useCase": "Build a toy campus map transformation.",
+    "practice": "Apply diag(2,3) to [1,0] and [0,1].",
+    "failures": [
+      [
+        "Shape mismatch",
+        "Check dimensions"
+      ],
+      [
+        "Wrong eigenvector claim",
+        "Verify defining equation"
+      ]
+    ],
+    "questions": [
+      [
+        "Eigenvalue for [1,0]?",
+        "2."
+      ],
+      [
+        "Is the zero vector an eigenvector?",
+        "No."
+      ]
+    ],
+    "limits": "Not every matrix has a real eigenbasis; affine translation is a separate operation."
+  },
+  {
+    "id": "source-01-05",
+    "targets": [
+      "fs:01-05"
+    ],
+    "scenario": "A catering invoice multiplies quantities and rates before computing a final numerical penalty.",
+    "mapping": [
+      [
+        "Computation graph",
+        "Connected operations"
+      ],
+      [
+        "Local derivative",
+        "Sensitivity at one operation"
+      ],
+      [
+        "Chain rule",
+        "Combine derivatives along paths"
+      ]
+    ],
+    "steps": [
+      "Compute and record intermediate values.",
+      "Differentiate the final loss backward.",
+      "Accumulate gradients from multiple paths."
+    ],
+    "need": "An early parameter can affect several downstream values.",
+    "useCase": "Build a scalar gradient engine.",
+    "practice": "For y=3x and L=y² at x=2, compute dL/dx.",
+    "failures": [
+      [
+        "Shared node used twice",
+        "Sum contributions"
+      ],
+      [
+        "Nondifferentiable point",
+        "Use documented derivative convention"
+      ]
+    ],
+    "questions": [
+      [
+        "What is y?",
+        "6."
+      ],
+      [
+        "What is dL/dx?",
+        "36."
+      ]
+    ],
+    "limits": "Automatic differentiation is not finite differences or symbolic algebra."
+  },
+  {
+    "id": "source-01-07",
+    "targets": [
+      "fs:01-07"
+    ],
+    "scenario": "A fest ticket detector flags invalid tickets, but also some valid ones.",
+    "mapping": [
+      [
+        "Prior",
+        "Probability before flag"
+      ],
+      [
+        "Likelihood",
+        "Flag probability under class"
+      ],
+      [
+        "Posterior",
+        "Updated probability after flag"
+      ]
+    ],
+    "steps": [
+      "Define base rate and conditional probabilities.",
+      "Apply Bayes rule.",
+      "Interpret the result under the assumed population."
+    ],
+    "need": "Ignoring a rare base rate makes detection seem more reliable than it is.",
+    "useCase": "Build a synthetic ticket screening model.",
+    "practice": "Of 1000 tickets, 10 invalid; flag 9 invalid and 99 valid.",
+    "failures": [
+      [
+        "Reverse conditional confused",
+        "Use correct Bayes denominator"
+      ],
+      [
+        "Base rate changes",
+        "Re-estimate on representative data"
+      ]
+    ],
+    "questions": [
+      [
+        "Probability of invalid given flag?",
+        "9/108≈8.33%."
+      ],
+      [
+        "Does 90% sensitivity imply 90% precision?",
+        "No."
+      ]
+    ],
+    "limits": "Synthetic counts are exact for this fixture; real estimates have uncertainty."
+  },
+  {
+    "id": "source-01-09",
+    "targets": [
+      "fs:01-09"
+    ],
+    "scenario": "A canteen predicts whether an order will be chai or coffee.",
+    "mapping": [
+      [
+        "Distribution",
+        "Probabilities of choices"
+      ],
+      [
+        "Entropy",
+        "Expected uncertainty"
+      ],
+      [
+        "Cross-entropy",
+        "Prediction loss"
+      ],
+      [
+        "KL divergence",
+        "Directed distribution difference"
+      ]
+    ],
+    "steps": [
+      "Define valid probability distributions.",
+      "Compute information quantities using a consistent log base.",
+      "Compare predictions against target distribution."
+    ],
+    "need": "Confident incorrect predictions should be penalized.",
+    "useCase": "Evaluate a toy drink-order predictor.",
+    "practice": "Compare target [1,0] with predictions [0.9,0.1] and [0.1,0.9].",
+    "failures": [
+      [
+        "Zero predicted probability for positive target",
+        "Use stable log probabilities and handle infinite loss"
+      ],
+      [
+        "Assume KL symmetric",
+        "Retain its directed definition"
+      ]
+    ],
+    "questions": [
+      [
+        "Which has lower cross-entropy?",
+        "[0.9,0.1]."
+      ],
+      [
+        "Is KL a metric?",
+        "No, it is not generally symmetric."
+      ]
+    ],
+    "limits": "Entropy units depend on log base; KL may be infinite."
+  },
+  {
+    "id": "source-01-11",
+    "targets": [
+      "fs:01-11"
+    ],
+    "scenario": "A college survey table is approximated using a few dominant numeric patterns.",
+    "mapping": [
+      [
+        "U and V",
+        "Orthogonal directions"
+      ],
+      [
+        "Singular values",
+        "Strengths of components"
+      ],
+      [
+        "Rank-k approximation",
+        "Keep k largest components"
+      ]
+    ],
+    "steps": [
+      "Decompose A=UΣVᵀ.",
+      "Inspect singular values.",
+      "Reconstruct and measure approximation error."
+    ],
+    "need": "Redundant large matrices can consume storage and computation.",
+    "useCase": "Compress a synthetic survey matrix.",
+    "practice": "Compare full reconstruction with rank-one approximation.",
+    "failures": [
+      [
+        "Useful small component lost",
+        "Measure task error"
+      ],
+      [
+        "Ill-conditioned inverse",
+        "Use suitable truncation or regularization"
+      ]
+    ],
+    "questions": [
+      [
+        "Are singular values negative?",
+        "No."
+      ],
+      [
+        "Does keeping fewer components preserve all information?",
+        "Not generally."
+      ]
+    ],
+    "limits": "SVD applies to rectangular matrices; truncated SVD is optimal among rank-k approximations in spectral and Frobenius norms."
+  },
+  {
+    "id": "source-01-12",
+    "targets": [
+      "fs:01-12"
+    ],
+    "scenario": "A canteen stores orders by day, counter and item in a multi-dimensional table.",
+    "mapping": [
+      [
+        "Tensor",
+        "Numeric multi-axis array"
+      ],
+      [
+        "Shape",
+        "Axis sizes"
+      ],
+      [
+        "Broadcasting",
+        "Compatible expansion"
+      ],
+      [
+        "Reduction",
+        "Aggregation along axes"
+      ]
+    ],
+    "steps": [
+      "Label and verify axes.",
+      "Apply compatible tensor operations.",
+      "Reduce along the intended axis."
+    ],
+    "need": "Confused axes can silently produce wrong totals.",
+    "useCase": "Analyze a synthetic order tensor of shape [2,3,4].",
+    "practice": "Sum over the item axis.",
+    "failures": [
+      [
+        "Wrong broadcast axis",
+        "Assert dimensions"
+      ],
+      [
+        "Flatten loses meaning",
+        "Preserve relevant axis metadata"
+      ]
+    ],
+    "questions": [
+      [
+        "Output shape after summing last axis?",
+        "[2,3] without keepdims."
+      ],
+      [
+        "Does broadcasting always copy data?",
+        "No."
+      ]
+    ],
+    "limits": "Tensor library storage and broadcasting semantics vary."
+  },
+  {
+    "id": "source-01-13",
+    "targets": [
+      "fs:01-13"
+    ],
+    "scenario": "A college accounts calculation must combine very large and very small numbers without invalid intermediate values.",
+    "mapping": [
+      [
+        "Overflow",
+        "Exceed numeric range"
+      ],
+      [
+        "Underflow",
+        "Tiny value rounds toward zero"
+      ],
+      [
+        "Stable reformulation",
+        "Safer equivalent computation"
+      ]
+    ],
+    "steps": [
+      "Inspect numeric range and dtype.",
+      "Use stable operations such as log-sum-exp.",
+      "Test extreme and ordinary values."
+    ],
+    "need": "Correct mathematical formulas can produce infinities or NaN in finite precision.",
+    "useCase": "Implement stable softmax.",
+    "practice": "Normalize scores [1000,1001] after subtracting their maximum.",
+    "failures": [
+      [
+        "Exponent overflow",
+        "Shift logits by maximum"
+      ],
+      [
+        "All entries invalid",
+        "Handle explicitly, not by division by zero"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a common shift change softmax mathematically?",
+        "No."
+      ],
+      [
+        "Does high precision solve every problem?",
+        "No."
+      ]
+    ],
+    "limits": "Floating-point arithmetic is approximate; stability depends on algorithm and dtype."
+  },
+  {
+    "id": "source-01-14",
+    "targets": [
+      "fs:01-14"
+    ],
+    "scenario": "A campus delivery planner compares straight-line and grid-like distances.",
+    "mapping": [
+      [
+        "L1 distance",
+        "Sum absolute coordinate differences"
+      ],
+      [
+        "L2 distance",
+        "Euclidean distance"
+      ],
+      [
+        "Norm",
+        "Magnitude relative to origin"
+      ]
+    ],
+    "steps": [
+      "Choose a metric suited to the task.",
+      "Compute coordinate differences.",
+      "Compare distances and validate scaling."
+    ],
+    "need": "Different metrics can rank neighbors differently.",
+    "useCase": "Build a toy campus nearest-neighbor search.",
+    "practice": "Measure between [0,0] and [3,4].",
+    "failures": [
+      [
+        "Incompatible units",
+        "Scale features appropriately"
+      ],
+      [
+        "Zero vector in cosine",
+        "Reject or define fallback"
+      ]
+    ],
+    "questions": [
+      [
+        "What is L1 distance?",
+        "7."
+      ],
+      [
+        "What is L2 distance?",
+        "5."
+      ]
+    ],
+    "limits": "Cosine similarity is not a norm; road-network distance may differ from both."
+  },
+  {
+    "id": "source-01-15",
+    "targets": [
+      "fs:01-15"
+    ],
+    "scenario": "A canteen records daily demand to estimate typical sales and variation.",
+    "mapping": [
+      [
+        "Mean",
+        "Average"
+      ],
+      [
+        "Median",
+        "Middle value"
+      ],
+      [
+        "Variance",
+        "Squared deviation with defined denominator"
+      ]
+    ],
+    "steps": [
+      "Collect representative observations.",
+      "Compute location and spread.",
+      "Report uncertainty and inspect outliers."
+    ],
+    "need": "An average can conceal unstable demand.",
+    "useCase": "Summarize synthetic orders [10,10,20].",
+    "practice": "Compare mean and median.",
+    "failures": [
+      [
+        "Outlier distorts mean",
+        "Inspect distribution and report median"
+      ],
+      [
+        "Small sample",
+        "Avoid overconfident claims"
+      ]
+    ],
+    "questions": [
+      [
+        "What is median?",
+        "10."
+      ],
+      [
+        "Is sample variance always divided by n?",
+        "No, the usual unbiased estimate uses n−1."
+      ]
+    ],
+    "limits": "Summary statistics do not establish distribution shape or causality."
+  },
+  {
+    "id": "source-01-16",
+    "targets": [
+      "fs:01-16"
+    ],
+    "scenario": "A college surveys students across departments rather than just friends in one class.",
+    "mapping": [
+      [
+        "Population",
+        "All relevant students"
+      ],
+      [
+        "Sample",
+        "Observed subset"
+      ],
+      [
+        "Stratification",
+        "Sampling within groups"
+      ]
+    ],
+    "steps": [
+      "Define target population.",
+      "Choose sampling and inclusion rules.",
+      "Assess representativeness and uncertainty."
+    ],
+    "need": "Convenience samples can overrepresent one group.",
+    "useCase": "Design a synthetic campus service survey.",
+    "practice": "Sample proportionally by department and compare with equal allocation.",
+    "failures": [
+      [
+        "Nonresponse",
+        "Assess and adjust if justified"
+      ],
+      [
+        "Rare group underrepresented",
+        "Stratify or oversample with suitable weighting"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a larger biased sample eliminate bias?",
+        "No."
+      ],
+      [
+        "Does stratification guarantee every estimate is unbiased?",
+        "No."
+      ]
+    ],
+    "limits": "Document selection, weights and nonresponse assumptions."
+  },
+  {
+    "id": "source-01-17",
+    "targets": [
+      "fs:01-17"
+    ],
+    "scenario": "A shop knows totals of mixed-item bills and wants to infer individual prices.",
+    "mapping": [
+      [
+        "Coefficient matrix",
+        "Item quantities"
+      ],
+      [
+        "Unknown vector",
+        "Unit prices"
+      ],
+      [
+        "Right-hand side",
+        "Observed totals"
+      ]
+    ],
+    "steps": [
+      "Write Ax=b.",
+      "Check consistency and rank.",
+      "Solve with a suitable method and verify residual."
+    ],
+    "need": "Insufficient independent equations cannot identify all prices.",
+    "useCase": "Solve a synthetic system x+y=100 and 2x+y=160.",
+    "practice": "Verify both totals.",
+    "failures": [
+      [
+        "Dependent equations",
+        "Detect nonunique solution"
+      ],
+      [
+        "Nearly dependent rows",
+        "Use stable solver and assess conditioning"
+      ]
+    ],
+    "questions": [
+      [
+        "What is x?",
+        "60."
+      ],
+      [
+        "What is y?",
+        "40."
+      ]
+    ],
+    "limits": "Singular systems may have none or many exact solutions; least squares is a related objective."
+  },
+  {
+    "id": "source-01-18",
+    "targets": [
+      "fs:01-18"
+    ],
+    "scenario": "A campus delivery planner minimizes a bowl-shaped penalty for one adjustable setting.",
+    "mapping": [
+      [
+        "Convex objective",
+        "Bowl-like loss"
+      ],
+      [
+        "Feasible set",
+        "Allowed settings"
+      ],
+      [
+        "Optimum",
+        "Lowest feasible loss"
+      ]
+    ],
+    "steps": [
+      "Define objective and constraints.",
+      "Check convexity assumptions.",
+      "Optimize and verify termination."
+    ],
+    "need": "An unsuitable method can waste work or choose an infeasible setting.",
+    "useCase": "Minimize (x−3)² over [0,5].",
+    "practice": "Compare an interior and a boundary candidate.",
+    "failures": [
+      [
+        "Step leaves feasible set",
+        "Project or use constrained solver"
+      ],
+      [
+        "Assume every neural loss convex",
+        "Verify assumptions"
+      ]
+    ],
+    "questions": [
+      [
+        "Where is the minimum?",
+        "x=3."
+      ],
+      [
+        "Are differentiable convex stationary minima global under suitable conditions?",
+        "Yes."
+      ]
+    ],
+    "limits": "Strict convexity can imply uniqueness; algorithm convergence still depends on conditions."
+  },
+  {
+    "id": "source-01-19",
+    "targets": [
+      "fs:01-19"
+    ],
+    "scenario": "An audio lab represents a rotating signal with two perpendicular coordinates.",
+    "mapping": [
+      [
+        "Real part",
+        "Horizontal component"
+      ],
+      [
+        "Imaginary part",
+        "Vertical component"
+      ],
+      [
+        "Magnitude",
+        "Distance from origin"
+      ],
+      [
+        "Phase",
+        "Angle"
+      ]
+    ],
+    "steps": [
+      "Represent a value as a+bi.",
+      "Use magnitude and phase for rotation.",
+      "Combine using complex arithmetic."
+    ],
+    "need": "Amplitude alone may lose phase information.",
+    "useCase": "Analyze a synthetic rotating signal.",
+    "practice": "Compute magnitude of 3+4i and i multiplied by i.",
+    "failures": [
+      [
+        "Wrong dtype",
+        "Use complex arithmetic"
+      ],
+      [
+        "Phase wrap",
+        "Handle angles appropriately"
+      ]
+    ],
+    "questions": [
+      [
+        "Magnitude of 3+4i?",
+        "5."
+      ],
+      [
+        "What is i²?",
+        "−1."
+      ]
+    ],
+    "limits": "Complex values are mathematical representations; many AI models use real tensors."
+  },
+  {
+    "id": "source-01-20",
+    "targets": [
+      "fs:01-20"
+    ],
+    "scenario": "A recording contains both low fan hum and a higher whistle.",
+    "mapping": [
+      [
+        "Time-domain samples",
+        "Waveform"
+      ],
+      [
+        "Frequency bins",
+        "Spectral components"
+      ],
+      [
+        "Magnitude",
+        "Component strength"
+      ],
+      [
+        "Phase",
+        "Relative timing"
+      ]
+    ],
+    "steps": [
+      "Sample at a suitable rate.",
+      "Compute DFT or FFT.",
+      "Inspect peaks and retain phase for reconstruction."
+    ],
+    "need": "A waveform can hide repeating frequency patterns.",
+    "useCase": "Analyze a synthetic 4 Hz sine wave sampled at 32 Hz.",
+    "practice": "Use 32 samples and compare a second higher frequency.",
+    "failures": [
+      [
+        "Aliasing",
+        "Use sufficient sampling and filtering"
+      ],
+      [
+        "Spectral leakage",
+        "Choose window and interpret resolution"
+      ]
+    ],
+    "questions": [
+      [
+        "What is bin spacing at 32 samples and 32 Hz?",
+        "1 Hz."
+      ],
+      [
+        "Does FFT invent frequencies?",
+        "No, it efficiently computes DFT."
+      ]
+    ],
+    "limits": "FFT typically costs O(n log n); finite windows affect resolution."
+  },
+  {
+    "id": "source-01-21",
+    "targets": [
+      "fs:01-21"
+    ],
+    "scenario": "Mumbai local stations and connections form a network of reachable locations.",
+    "mapping": [
+      [
+        "Vertex",
+        "Station"
+      ],
+      [
+        "Edge",
+        "Connection"
+      ],
+      [
+        "Weight",
+        "Travel cost"
+      ],
+      [
+        "Traversal",
+        "Explore connections"
+      ]
+    ],
+    "steps": [
+      "Model nodes and directed edges where needed.",
+      "Choose traversal based on weight assumptions.",
+      "Track visited nodes and verify paths."
+    ],
+    "need": "A list alone does not capture connectivity.",
+    "useCase": "Build a synthetic campus shuttle graph.",
+    "practice": "Compare BFS hop count with weighted shortest path.",
+    "failures": [
+      [
+        "Cycle",
+        "Track visited nodes"
+      ],
+      [
+        "Negative weight",
+        "Use appropriate algorithm or reject"
+      ]
+    ],
+    "questions": [
+      [
+        "Does BFS minimize arbitrary weighted costs?",
+        "No."
+      ],
+      [
+        "Can standard Dijkstra handle negative edges safely?",
+        "No."
+      ]
+    ],
+    "limits": "With adjacency lists BFS is O(V+E); weighted algorithm costs depend on implementation."
+  },
+  {
+    "id": "source-01-22",
+    "targets": [
+      "fs:01-22"
+    ],
+    "scenario": "A bus's delay changes between stops under uncertain traffic.",
+    "mapping": [
+      [
+        "State",
+        "Current delay category"
+      ],
+      [
+        "Transition",
+        "Probabilistic state change"
+      ],
+      [
+        "Trajectory",
+        "Sequence of states"
+      ]
+    ],
+    "steps": [
+      "Specify states and transition assumptions.",
+      "Generate successive states.",
+      "Estimate behavior and uncertainty over time."
+    ],
+    "need": "One independent probability may miss temporal dependence.",
+    "useCase": "Simulate a two-state on-time/delayed chain.",
+    "practice": "Compare seeded paths under one transition matrix.",
+    "failures": [
+      [
+        "Rows do not sum to one",
+        "Validate probabilities"
+      ],
+      [
+        "Assume Markov without support",
+        "Test whether history matters"
+      ]
+    ],
+    "questions": [
+      [
+        "Does Markov imply independent states?",
+        "No."
+      ],
+      [
+        "Do identical transition probabilities yield identical paths?",
+        "No."
+      ]
+    ],
+    "limits": "Not all stochastic processes are Markov chains."
   }
 ]
