@@ -3,6 +3,7 @@ import cards from '../data/indianIntuitionLessons.json'
 import {assessReadiness,dimensions,levelLabels,normalizeReadiness,recommendedTrack,type Dimension,type Readiness} from '../data/knowledgeTransfer'
 import './KnowledgeTransfer.css'
 import pathways from '../data/knowledgeTransferPaths.json'
+import ScenarioRecall from './ScenarioRecall'
 const labels:Record<Dimension,string>={explain:'Explain in plain English',trace:'Trace inputs and outputs',write:'Write independently',debug:'Diagnose and fix',build:'Integrate into a system',interview:'Defend in an interview'}
 const cardIndex=new Map(cards.flatMap(c=>c.targets.map(id=>[id,c] as const)))
 export default function KnowledgeTransfer({lessonId,title}:{lessonId:string;title?:string}){
@@ -34,6 +35,7 @@ export default function KnowledgeTransfer({lessonId,title}:{lessonId:string;titl
  <label>Evidence reference or result (no secrets or personal data)<textarea rows={3} maxLength={2000} value={entry.artifact} onChange={e=>update({artifact:e.target.value})} placeholder="Local test output, file reference, calculation or reviewed response"/></label>
  <p role="status">{saved}. No evidence text means zero points for this dimension.</p>
  <div className="kt-actions"><button type="button" disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous step</button><button type="button" disabled={step===5} onClick={()=>setStep(s=>s+1)}>Next step</button></div></article>
+ {step===5&&<ScenarioRecall questions={card.questions}/>}
  <div className="kt-scores">{([['Interview',results.interview],['Independent coding',results.coding],['System building',results.building]] as const).map(([name,g])=><div key={name}><strong>{name}: {g.points}/{g.max}</strong><progress aria-label={name} value={g.points} max={g.max}/><span>{g.ready?'Independent practice claimed on all required skills':'Practice or evidence still needed'}</span></div>)}</div>
  <p>Self-reported practice indicators only. A score is not objective competence or certification. Require independently checked code, tests and interview answers for acceptance.</p>
  </section>
