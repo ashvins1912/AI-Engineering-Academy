@@ -30,6 +30,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: node scripts/validate-from-scratch.mjs
+      - run: npx --no-install tsx scripts/test-from-scratch-labs.ts
       - run: node scripts/validate-agentic-coding.mjs
       - run: npx --no-install tsx scripts/test-agentic-coding-simulator.ts
       - run: npm run validate:curriculum
