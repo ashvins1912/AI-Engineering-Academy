@@ -19,6 +19,7 @@ import {
 import { curriculum, type Lesson } from './data/curriculum'
 import LessonPractice from './components/LessonPractice'
 import TopicLearningStudio from './components/TopicLearningStudio'
+import IndianIntuition from './components/IndianIntuition'
 import AssessmentEngine from './components/AssessmentEngine'
 import ProductionLabs from './components/ProductionLabs'
 import AgenticInterviewStudio from './components/AgenticInterviewStudio'
@@ -988,6 +989,7 @@ export default function App() {
                     <p>{selectedLesson.workedExample}</p>
                   </section>
 
+                  <IndianIntuition key={selectedLesson.id} lessonId={selectedLesson.id}/>
                   <TopicLearningStudio lesson={selectedLesson}/>
                 </>
               )}
