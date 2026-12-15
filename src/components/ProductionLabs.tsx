@@ -1,3 +1,4 @@
+import KnowledgeTransfer from './KnowledgeTransfer'
 import { useEffect, useState } from 'react'
 import { Activity, AlertTriangle, ArrowRight, CheckCircle2, Cloud, Database, GitBranch, Play, RotateCcw, ShieldCheck, Workflow } from 'lucide-react'
 import TokenStreamTypewriter from './TokenStreamTypewriter'
@@ -80,6 +81,7 @@ export default function ProductionLabs() {
   </div>
   <div className="production-lab-card">
    <div className="production-lab-intro"><div className="production-lab-icon"><Icon size={22}/></div><div><h3>{active.title}</h3><p>{active.subtitle}</p><span>{active.tools}</span></div></div>
+   <details className="kt-studio-disclosure"><summary>Practice and independent readiness — {active.title}</summary><KnowledgeTransfer key={'production:'+active.id+':'+scenario.id} lessonId={'production:'+active.id+':'+scenario.id} title={active.title+' — '+scenario.title} studio={{overview:active.when,trace:active.steps.join(' → '),practice:scenario.description,risk:scenario.diagnosis+' — '+scenario.fix,goal:active.objective+' Observe: '+scenario.signals.join(', ')}}/></details>
    <div className="production-when"><strong>When should you use this?</strong><p>{active.when}</p></div>
    <div className="production-lab-grid">
     <div className="production-lab-work">
