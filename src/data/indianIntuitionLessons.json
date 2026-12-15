@@ -17636,5 +17636,1776 @@
       ]
     ],
     "limits": "AI-assisted analysis is not ground truth; use only authorized examples."
+  },
+  {
+    "id": "source-14-03",
+    "targets": [
+      "fs:14-03"
+    ],
+    "scenario": "A student records why a practice answer failed, then uses the note on the next attempt.",
+    "mapping": [
+      [
+        "Attempt",
+        "Candidate solution"
+      ],
+      [
+        "Reflection",
+        "Feedback-derived note"
+      ],
+      [
+        "Memory",
+        "Retained correction"
+      ]
+    ],
+    "steps": [
+      "Attempt a task.",
+      "Evaluate with independent feedback.",
+      "Store a concise reflection and retry within a cap."
+    ],
+    "need": "Repeated attempts can repeat the same mistake.",
+    "useCase": "Build a toy campus task retry agent.",
+    "practice": "Record why an invalid room ID failed and retry with validated input.",
+    "failures": [
+      [
+        "Incorrect reflection",
+        "Verify feedback"
+      ],
+      [
+        "Repeated failure",
+        "Stop within budget"
+      ]
+    ],
+    "questions": [
+      [
+        "Does verbal reflection update model weights by definition?",
+        "No."
+      ],
+      [
+        "Does a reflection prove the next attempt correct?",
+        "No."
+      ]
+    ],
+    "limits": "Reflexion uses feedback and verbal memory; exact implementations differ."
+  },
+  {
+    "id": "source-14-04",
+    "targets": [
+      "fs:14-04"
+    ],
+    "scenario": "A fest planner considers several venue arrangements, evaluates promising branches and abandons bad ones.",
+    "mapping": [
+      [
+        "Thought candidate",
+        "Proposed intermediate solution"
+      ],
+      [
+        "Search tree",
+        "Alternatives and dependencies"
+      ],
+      [
+        "Evaluator",
+        "Score or verify candidates"
+      ]
+    ],
+    "steps": [
+      "Generate bounded candidate branches.",
+      "Evaluate and expand promising branches.",
+      "Verify selected outcome."
+    ],
+    "need": "Greedy first choice may miss a viable plan.",
+    "useCase": "Search a synthetic venue scheduling puzzle.",
+    "practice": "Compare two branches against room-capacity constraints.",
+    "failures": [
+      [
+        "Search explodes",
+        "Cap branches and depth"
+      ],
+      [
+        "Evaluator unreliable",
+        "Use independent constraints"
+      ]
+    ],
+    "questions": [
+      [
+        "Does larger search guarantee correctness?",
+        "No."
+      ],
+      [
+        "Does every branch need a tool action?",
+        "No."
+      ]
+    ],
+    "limits": "ToT and LATS have distinct search and feedback methods."
+  },
+  {
+    "id": "source-14-05",
+    "targets": [
+      "fs:14-05"
+    ],
+    "scenario": "A college notice writer drafts, checks and revises a statement using independent records where possible.",
+    "mapping": [
+      [
+        "Draft",
+        "Initial answer"
+      ],
+      [
+        "Critique",
+        "Identify deficiencies"
+      ],
+      [
+        "Refinement",
+        "Revised result"
+      ],
+      [
+        "Tool evidence",
+        "External check"
+      ]
+    ],
+    "steps": [
+      "Generate candidate.",
+      "Critique against criteria and use permitted evidence.",
+      "Revise and independently verify."
+    ],
+    "need": "A first draft may contain unsupported claims.",
+    "useCase": "Build a synthetic notice correction loop.",
+    "practice": "Correct a deadline contradicted by approved source.",
+    "failures": [
+      [
+        "Critic repeats same false premise",
+        "Use external evidence"
+      ],
+      [
+        "Refinement worsens result",
+        "Compare against frozen criteria"
+      ]
+    ],
+    "questions": [
+      [
+        "Is self-critique ground truth?",
+        "No."
+      ],
+      [
+        "Can tool results help verify a claim?",
+        "Yes, if trusted and relevant."
+      ]
+    ],
+    "limits": "Self-Refine and CRITIC have different feedback mechanisms."
+  },
+  {
+    "id": "source-14-08",
+    "targets": [
+      "fs:14-08"
+    ],
+    "scenario": "A tuition center keeps separate student-independent rule notes and periodically organizes old experiment notes outside live requests.",
+    "mapping": [
+      [
+        "Memory block",
+        "Scoped persistent record"
+      ],
+      [
+        "Background computation",
+        "Deferred maintenance"
+      ],
+      [
+        "Context",
+        "Active evidence"
+      ]
+    ],
+    "steps": [
+      "Define memory scopes and retention.",
+      "Retrieve relevant blocks for a task.",
+      "Review background updates before reusing them."
+    ],
+    "need": "Long-term notes can crowd out current evidence or become stale.",
+    "useCase": "Simulate a project memory store.",
+    "practice": "Reconcile a superseded test command with its newer version.",
+    "failures": [
+      [
+        "Sensitive data stored",
+        "Redact and limit retention"
+      ],
+      [
+        "Background update overwrites rule",
+        "Use version and authority checks"
+      ]
+    ],
+    "questions": [
+      [
+        "Should every message be stored forever?",
+        "No."
+      ],
+      [
+        "Does a background update automatically become trusted policy?",
+        "No."
+      ]
+    ],
+    "limits": "Memory-block and sleep-time implementations vary by runtime."
+  },
+  {
+    "id": "source-14-09",
+    "targets": [
+      "fs:14-09"
+    ],
+    "scenario": "A college helpdesk keeps exact student-independent course IDs, related-course links and similarity-based notice search in separate stores.",
+    "mapping": [
+      [
+        "KV store",
+        "Exact key lookup"
+      ],
+      [
+        "Graph",
+        "Entity relationships"
+      ],
+      [
+        "Vector store",
+        "Similarity retrieval"
+      ]
+    ],
+    "steps": [
+      "Choose store by query type.",
+      "Retrieve scoped evidence from appropriate stores.",
+      "Merge results and preserve provenance."
+    ],
+    "need": "A single representation may not handle every memory query.",
+    "useCase": "Build a synthetic course knowledge memory.",
+    "practice": "Lookup one exact course, related courses and similar notices.",
+    "failures": [
+      [
+        "Cross-store inconsistency",
+        "Version records and reconcile"
+      ],
+      [
+        "Unauthorized memory result",
+        "Enforce scope before retrieval"
+      ]
+    ],
+    "questions": [
+      [
+        "Is vector similarity exact key lookup?",
+        "No."
+      ],
+      [
+        "Does a graph edge establish truth?",
+        "Only with verified evidence."
+      ]
+    ],
+    "limits": "Hybrid memory needs consistent identities, privacy controls and evaluation."
+  },
+  {
+    "id": "source-14-10",
+    "targets": [
+      "fs:14-10"
+    ],
+    "scenario": "A college robotics club saves tested reusable procedures after solving a new simulated task.",
+    "mapping": [
+      [
+        "Skill library",
+        "Reusable procedure"
+      ],
+      [
+        "Task feedback",
+        "Observed success or failure"
+      ],
+      [
+        "Lifelong learning",
+        "Accumulate and reuse skills"
+      ]
+    ],
+    "steps": [
+      "Solve a bounded synthetic task.",
+      "Verify and package a reusable procedure.",
+      "Retrieve and evaluate it on new tasks."
+    ],
+    "need": "Reinventing a verified procedure wastes work.",
+    "useCase": "Build a toy gridworld skill library.",
+    "practice": "Save a verified route-following procedure and test a changed map.",
+    "failures": [
+      [
+        "Skill relies on old map",
+        "Declare assumptions and retest"
+      ],
+      [
+        "Unreviewed code stored",
+        "Require review and execution limits"
+      ]
+    ],
+    "questions": [
+      [
+        "Does storing a skill update model weights automatically?",
+        "No."
+      ],
+      [
+        "Can old skills become invalid?",
+        "Yes."
+      ]
+    ],
+    "limits": "Voyager-style skill reuse is not uncontrolled self-modification."
+  },
+  {
+    "id": "source-14-11",
+    "targets": [
+      "fs:14-11"
+    ],
+    "scenario": "A fest planner decomposes 'prepare event' into smaller tasks and compares alternative schedules.",
+    "mapping": [
+      [
+        "HTN task",
+        "Hierarchical decomposition"
+      ],
+      [
+        "Primitive action",
+        "Executable step"
+      ],
+      [
+        "Evolutionary search",
+        "Evaluate and vary candidate plans"
+      ]
+    ],
+    "steps": [
+      "Define valid decomposition methods.",
+      "Produce candidate plans satisfying dependencies.",
+      "Evaluate and improve within a budget."
+    ],
+    "need": "Large tasks need explicit structure and constraints.",
+    "useCase": "Plan a synthetic event setup.",
+    "practice": "Decompose venue booking and equipment setup into dependent steps.",
+    "failures": [
+      [
+        "Invalid decomposition",
+        "Check prerequisites"
+      ],
+      [
+        "Search ignores constraints",
+        "Reject infeasible plans"
+      ]
+    ],
+    "questions": [
+      [
+        "Is HTN merely a flat checklist?",
+        "No."
+      ],
+      [
+        "Does an evolutionary search guarantee global optimum?",
+        "No."
+      ]
+    ],
+    "limits": "HTN and evolutionary planning are distinct techniques."
+  },
+  {
+    "id": "source-14-14",
+    "targets": [
+      "fs:14-14"
+    ],
+    "scenario": "A college office gives each department its own inbox and internal work records.",
+    "mapping": [
+      [
+        "Actor",
+        "Independent stateful unit"
+      ],
+      [
+        "Mailbox",
+        "Incoming messages"
+      ],
+      [
+        "Message",
+        "Request between actors"
+      ]
+    ],
+    "steps": [
+      "Send messages instead of arbitrary shared-state mutation.",
+      "Process each actor's state according to runtime semantics.",
+      "Coordinate responses and failures."
+    ],
+    "need": "Uncontrolled shared memory makes concurrency hard to reason about.",
+    "useCase": "Simulate two campus actors.",
+    "practice": "Send two ordered requests to a single fixture mailbox.",
+    "failures": [
+      [
+        "Mailbox overload",
+        "Bound queues and backpressure"
+      ],
+      [
+        "Duplicate message",
+        "Use operation identity and safe effects"
+      ]
+    ],
+    "questions": [
+      [
+        "Does actor model eliminate distributed failures?",
+        "No."
+      ],
+      [
+        "Is shared mutable state required between actors?",
+        "No."
+      ]
+    ],
+    "limits": "Message ordering and delivery guarantees depend on the actor runtime."
+  },
+  {
+    "id": "source-14-15",
+    "targets": [
+      "fs:14-15"
+    ],
+    "scenario": "A college event team assigns separate planner, implementer and reviewer responsibilities.",
+    "mapping": [
+      [
+        "Role",
+        "Specialized responsibility"
+      ],
+      [
+        "Task",
+        "Scoped assignment"
+      ],
+      [
+        "Process",
+        "Coordination rule"
+      ]
+    ],
+    "steps": [
+      "Define roles and acceptance criteria.",
+      "Assign work with clear ownership.",
+      "Review integrated outcome independently."
+    ],
+    "need": "Overlapping roles can leave gaps or duplicate work.",
+    "useCase": "Build a synthetic role-based coding team.",
+    "practice": "Assign UI, API and independent test tasks.",
+    "failures": [
+      [
+        "Role lacks context",
+        "Pass required contract and evidence"
+      ],
+      [
+        "Reviewer also builds same change",
+        "Require independent review where needed"
+      ]
+    ],
+    "questions": [
+      [
+        "Does naming a role enforce permissions?",
+        "No."
+      ],
+      [
+        "Does more roles guarantee better output?",
+        "No."
+      ]
+    ],
+    "limits": "Role-based frameworks vary; use actual authorization and evidence gates."
+  },
+  {
+    "id": "source-14-16",
+    "targets": [
+      "fs:14-16"
+    ],
+    "scenario": "A campus assistant hands a specialist request to another approved assistant while retaining tracing and safety rules.",
+    "mapping": [
+      [
+        "Agent",
+        "Task-specific model loop"
+      ],
+      [
+        "Handoff",
+        "Transfer responsibility"
+      ],
+      [
+        "Guardrail",
+        "Validation or policy check"
+      ],
+      [
+        "Trace",
+        "Recorded execution"
+      ]
+    ],
+    "steps": [
+      "Define agents, tools and handoff conditions.",
+      "Validate handoff scope and inputs.",
+      "Observe trace and independently verify outcome."
+    ],
+    "need": "Different tasks may need specialized tools, but handoffs can lose context.",
+    "useCase": "Build a synthetic two-agent workflow.",
+    "practice": "Handoff a library lookup and reject an unauthorized write.",
+    "failures": [
+      [
+        "Context omitted",
+        "Pass required contract"
+      ],
+      [
+        "Guardrail failure",
+        "Fail safely and record reason"
+      ]
+    ],
+    "questions": [
+      [
+        "Does handoff grant specialist new privileges?",
+        "No."
+      ],
+      [
+        "Does SDK tracing prove correctness?",
+        "No."
+      ]
+    ],
+    "limits": "Use the exact Agents SDK version and its guardrail semantics."
+  },
+  {
+    "id": "source-14-17",
+    "targets": [
+      "fs:14-17"
+    ],
+    "scenario": "A college workshop exposes reusable task coordination as a library rather than rewriting it for each project.",
+    "mapping": [
+      [
+        "Harness",
+        "Reusable control loop"
+      ],
+      [
+        "Subagent",
+        "Scoped delegated worker"
+      ],
+      [
+        "Session store",
+        "Persisted task state"
+      ]
+    ],
+    "steps": [
+      "Define library contracts and policy boundaries.",
+      "Delegate and store progress through supported interfaces.",
+      "Test restart and integration behavior."
+    ],
+    "need": "Repeated harness code can diverge across applications.",
+    "useCase": "Build a toy harness used by two synthetic tasks.",
+    "practice": "Resume a recorded task without duplicating fixture effects.",
+    "failures": [
+      [
+        "Library state leaks between users",
+        "Isolate sessions"
+      ],
+      [
+        "Incompatible contract update",
+        "Version interfaces and tests"
+      ]
+    ],
+    "questions": [
+      [
+        "Is harness the language model itself?",
+        "No."
+      ],
+      [
+        "Does session storage guarantee recovery?",
+        "No."
+      ]
+    ],
+    "limits": "A reusable harness still needs runtime-specific security and persistence."
+  },
+  {
+    "id": "source-14-18",
+    "targets": [
+      "fs:14-18"
+    ],
+    "scenario": "A college helpdesk processes many queued requests with controlled workers, retries and monitoring.",
+    "mapping": [
+      [
+        "Runtime",
+        "Executes agent tasks"
+      ],
+      [
+        "Queue",
+        "Pending work"
+      ],
+      [
+        "Checkpoint",
+        "Durable state"
+      ],
+      [
+        "Worker budget",
+        "Bounded resources"
+      ]
+    ],
+    "steps": [
+      "Accept validated work.",
+      "Schedule with capacity and persistence.",
+      "Handle failure and monitor successful outcomes."
+    ],
+    "need": "A notebook agent loop may fail under concurrency or interruption.",
+    "useCase": "Build a synthetic queued agent service.",
+    "practice": "Crash a worker and resume one pending task safely.",
+    "failures": [
+      [
+        "Duplicate effect",
+        "Use idempotency and reconciliation"
+      ],
+      [
+        "Queue grows",
+        "Backpressure and alerting"
+      ]
+    ],
+    "questions": [
+      [
+        "Does async execution imply durability?",
+        "No."
+      ],
+      [
+        "Does a successful local demo prove production readiness?",
+        "No."
+      ]
+    ],
+    "limits": "Runtime guarantees require measured execution and deployment evidence."
+  },
+  {
+    "id": "source-14-19",
+    "targets": [
+      "fs:14-19"
+    ],
+    "scenario": "A college compares coding assistants on the same frozen set of reviewed tasks.",
+    "mapping": [
+      [
+        "Benchmark task",
+        "Defined challenge"
+      ],
+      [
+        "Scorer",
+        "Independent success rule"
+      ],
+      [
+        "Trajectory",
+        "Observed tool actions"
+      ]
+    ],
+    "steps": [
+      "Choose benchmark and exact version.",
+      "Run controlled budgets and environments.",
+      "Report task success and limitations."
+    ],
+    "need": "Cherry-picked demos hide failures.",
+    "useCase": "Evaluate a toy code-fix assistant on three fixture bugs.",
+    "practice": "Require actual tests rather than a success message.",
+    "failures": [
+      [
+        "Benchmark leaked",
+        "Keep holdout and investigate overlap"
+      ],
+      [
+        "Unequal resources",
+        "Report budgets and conditions"
+      ]
+    ],
+    "questions": [
+      [
+        "Do SWE-bench and GAIA measure identical skills?",
+        "No."
+      ],
+      [
+        "Does one benchmark prove all agent capability?",
+        "No."
+      ]
+    ],
+    "limits": "AgentBench and other benchmarks have distinct protocols."
+  },
+  {
+    "id": "source-14-20",
+    "targets": [
+      "fs:14-20"
+    ],
+    "scenario": "A simulated college portal asks assistants to complete predefined UI tasks and checks actual resulting state.",
+    "mapping": [
+      [
+        "Environment",
+        "Controlled web or desktop fixture"
+      ],
+      [
+        "Action",
+        "UI interaction"
+      ],
+      [
+        "Evaluator",
+        "Verify goal state"
+      ]
+    ],
+    "steps": [
+      "Reset fixture to known state.",
+      "Run allowed interactions under budget.",
+      "Score resulting state and record failures."
+    ],
+    "need": "A convincing narrative does not prove a UI task completed.",
+    "useCase": "Build a synthetic campus portal benchmark.",
+    "practice": "Open a public schedule and verify correct tab state.",
+    "failures": [
+      [
+        "Environment changes between trials",
+        "Reset and pin fixtures"
+      ],
+      [
+        "Action outside scope",
+        "Block at runtime"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a clicked button prove final task success?",
+        "No."
+      ],
+      [
+        "Are WebArena and OSWorld the same environment?",
+        "No."
+      ]
+    ],
+    "limits": "Use authorized environments and benchmark-specific scoring."
+  },
+  {
+    "id": "source-14-21",
+    "targets": [
+      "fs:14-21"
+    ],
+    "scenario": "A campus assistant reads a simulated portal screen and proposes a permitted click, then checks what changed.",
+    "mapping": [
+      [
+        "Observation",
+        "Screenshot or UI state"
+      ],
+      [
+        "Action",
+        "Proposed interaction"
+      ],
+      [
+        "Verifier",
+        "Check resulting state"
+      ]
+    ],
+    "steps": [
+      "Observe authorized fixture.",
+      "Validate action and target.",
+      "Execute only permitted action and verify outcome."
+    ],
+    "need": "Visual agents can misread controls or follow misleading page text.",
+    "useCase": "Use a synthetic timetable portal.",
+    "practice": "Select public timetable tab and deny unrelated form submission.",
+    "failures": [
+      [
+        "Unexpected page instruction",
+        "Treat as untrusted data"
+      ],
+      [
+        "Wrong control",
+        "Stop and reobserve"
+      ]
+    ],
+    "questions": [
+      [
+        "Does seeing a screen grant permission?",
+        "No."
+      ],
+      [
+        "Can screenshot alone prove backend effect?",
+        "No."
+      ]
+    ],
+    "limits": "Product-specific computer-use capabilities vary; synthetic fixture only."
+  },
+  {
+    "id": "source-14-24",
+    "targets": [
+      "fs:14-24",
+      "fs:19-11"
+    ],
+    "scenario": "A college operations desk records a timeline for each helpdesk task so failures can be traced.",
+    "mapping": [
+      [
+        "Trace",
+        "Correlated task execution"
+      ],
+      [
+        "Span",
+        "Timed operation"
+      ],
+      [
+        "Evaluation record",
+        "Measured outcome"
+      ]
+    ],
+    "steps": [
+      "Instrument model and tool calls.",
+      "Correlate timings and status.",
+      "Review failures with privacy-preserving telemetry."
+    ],
+    "need": "Without traces, repeated failures are hard to diagnose.",
+    "useCase": "Build a toy agent trace report.",
+    "practice": "Compare two parallel tool spans and task wall time.",
+    "failures": [
+      [
+        "Secrets enter logs",
+        "Redact and restrict access"
+      ],
+      [
+        "Missing span",
+        "Propagate context"
+      ]
+    ],
+    "questions": [
+      [
+        "Should overlapping span durations be added as wall time?",
+        "No."
+      ],
+      [
+        "Does a trace guarantee task success?",
+        "No."
+      ]
+    ],
+    "limits": "Langfuse, Phoenix and Opik have different instrumentation and evaluation capabilities."
+  },
+  {
+    "id": "source-14-25",
+    "targets": [
+      "fs:14-25"
+    ],
+    "scenario": "Several student reviewers debate a proposed event plan, then check the final plan against constraints.",
+    "mapping": [
+      [
+        "Agent proposal",
+        "Candidate solution"
+      ],
+      [
+        "Debate turn",
+        "Exchange critique"
+      ],
+      [
+        "Aggregator",
+        "Choose or combine outcome"
+      ]
+    ],
+    "steps": [
+      "Give agents common task and evidence.",
+      "Collect bounded independent proposals and critiques.",
+      "Verify final result externally."
+    ],
+    "need": "Different perspectives can identify missed constraints, but agreement may still be wrong.",
+    "useCase": "Run synthetic multi-agent review of a venue plan.",
+    "practice": "Ask two agents to find capacity conflicts.",
+    "failures": [
+      [
+        "Groupthink",
+        "Require independent first responses"
+      ],
+      [
+        "Long debate wastes budget",
+        "Cap turns and require progress"
+      ]
+    ],
+    "questions": [
+      [
+        "Does consensus prove truth?",
+        "No."
+      ],
+      [
+        "Should verification be replaced by voting?",
+        "No."
+      ]
+    ],
+    "limits": "Debate topology and independence assumptions affect results."
+  },
+  {
+    "id": "source-14-26",
+    "targets": [
+      "fs:14-26"
+    ],
+    "scenario": "A college helpdesk repeatedly checks the wrong notice, exceeds its budget or claims a task finished without evidence.",
+    "mapping": [
+      [
+        "Failure mode",
+        "Recurring problem pattern"
+      ],
+      [
+        "Stop reason",
+        "Why task ended"
+      ],
+      [
+        "Verifier",
+        "Independent outcome check"
+      ]
+    ],
+    "steps": [
+      "Define expected behavior.",
+      "Inject bounded failures.",
+      "Measure recovery, stopping and correctness."
+    ],
+    "need": "Agent outputs can conceal looping or incorrect tool use.",
+    "useCase": "Test a toy helpdesk agent.",
+    "practice": "Inject unavailable tool and malformed results.",
+    "failures": [
+      [
+        "Repeated failures",
+        "Detect lack of progress and stop"
+      ],
+      [
+        "False success",
+        "Require independent assertions"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a successful tool call prove goal success?",
+        "No."
+      ],
+      [
+        "Can retries create repeated side effects?",
+        "Yes."
+      ]
+    ],
+    "limits": "Failure taxonomy is not exhaustive; use task-specific tests."
+  },
+  {
+    "id": "source-14-28",
+    "targets": [
+      "fs:14-28"
+    ],
+    "scenario": "A fest coordinator compares routing, supervisor-led and peer-coordinated teams.",
+    "mapping": [
+      [
+        "Router",
+        "Select specialist"
+      ],
+      [
+        "Supervisor",
+        "Assign and integrate work"
+      ],
+      [
+        "Swarm or hierarchy",
+        "Different coordination structure"
+      ]
+    ],
+    "steps": [
+      "Choose topology based on dependencies.",
+      "Assign bounded responsibilities.",
+      "Measure coordination quality and failure recovery."
+    ],
+    "need": "A topology that suits independent work may fail on dependent tasks.",
+    "useCase": "Compare synthetic UI/API coordination patterns.",
+    "practice": "Run a dependency failure in two topologies.",
+    "failures": [
+      [
+        "Overlapping ownership",
+        "Use explicit contracts"
+      ],
+      [
+        "Unbounded messages",
+        "Limit turns and queue capacity"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a swarm guarantee no central bottleneck?",
+        "No."
+      ],
+      [
+        "Does hierarchy remove need for verification?",
+        "No."
+      ]
+    ],
+    "limits": "Patterns are not interchangeable; evaluate actual orchestration."
+  },
+  {
+    "id": "source-14-31",
+    "targets": [
+      "fs:14-31"
+    ],
+    "scenario": "A capable college developer still fails when requirements, test data and permissions are unclear.",
+    "mapping": [
+      [
+        "Workbench",
+        "Engineering environment and contracts"
+      ],
+      [
+        "Model",
+        "Task proposer"
+      ],
+      [
+        "Feedback",
+        "Observed tests and errors"
+      ]
+    ],
+    "steps": [
+      "Define the intended outcome.",
+      "Provide scoped context and tools.",
+      "Verify with reproducible tests."
+    ],
+    "need": "Model capability cannot compensate for missing evidence or unsafe execution boundaries.",
+    "useCase": "Build a synthetic coding workbench.",
+    "practice": "Compare same task with and without clear test contract.",
+    "failures": [
+      [
+        "No reliable reproduction",
+        "Add fixture and expected result"
+      ],
+      [
+        "Model exceeds scope",
+        "Enforce boundaries"
+      ]
+    ],
+    "questions": [
+      [
+        "Does stronger model remove need for tests?",
+        "No."
+      ],
+      [
+        "Is a workbench merely a prompt?",
+        "No."
+      ]
+    ],
+    "limits": "A workbench includes state, tools, constraints and feedback."
+  },
+  {
+    "id": "source-14-32",
+    "targets": [
+      "fs:14-32",
+      "fs:19-20"
+    ],
+    "scenario": "A college lab provides a minimal desk containing only task instructions, allowed tools, fixtures and test results.",
+    "mapping": [
+      [
+        "Contract",
+        "Scope and expected result"
+      ],
+      [
+        "Workspace",
+        "Isolated files"
+      ],
+      [
+        "Verifier",
+        "Test gate"
+      ]
+    ],
+    "steps": [
+      "Prepare minimal authorized workspace.",
+      "Run bounded task and capture output.",
+      "Verify before accepting changes."
+    ],
+    "need": "Excess tools and irrelevant context can increase failure surface.",
+    "useCase": "Build a tiny read-only workbench fixture.",
+    "practice": "Allow reading one file and reject an unrelated write.",
+    "failures": [
+      [
+        "Missing dependency",
+        "Document setup and smoke test"
+      ],
+      [
+        "Output unverified",
+        "Block acceptance"
+      ]
+    ],
+    "questions": [
+      [
+        "Does minimal mean no safety controls?",
+        "No."
+      ],
+      [
+        "Should arbitrary tools be added automatically?",
+        "No."
+      ]
+    ],
+    "limits": "Minimal workbench is a scoped design, not a full platform."
+  },
+  {
+    "id": "source-14-35",
+    "targets": [
+      "fs:14-35"
+    ],
+    "scenario": "A college lab uses a reviewed setup checklist before any student starts an experiment.",
+    "mapping": [
+      [
+        "Initialization script",
+        "Reproducible setup"
+      ],
+      [
+        "Prerequisite",
+        "Required dependency"
+      ],
+      [
+        "Smoke test",
+        "Verify environment"
+      ]
+    ],
+    "steps": [
+      "Review setup script before execution.",
+      "Install or configure only approved dependencies.",
+      "Run environment checks and record versions."
+    ],
+    "need": "A task can fail because setup drifted.",
+    "useCase": "Create a synthetic project bootstrap.",
+    "practice": "Run twice in disposable environment and inspect idempotence.",
+    "failures": [
+      [
+        "Untrusted setup command",
+        "Review and isolate execution"
+      ],
+      [
+        "Second run corrupts state",
+        "Make setup idempotent where possible"
+      ]
+    ],
+    "questions": [
+      [
+        "Does script success prove all dependencies correct?",
+        "No, run smoke tests."
+      ],
+      [
+        "Should setup access production secrets?",
+        "No."
+      ]
+    ],
+    "limits": "Scripts are executable code; use reviewed isolated fixtures."
+  },
+  {
+    "id": "source-14-37",
+    "targets": [
+      "fs:14-37",
+      "fs:19-55"
+    ],
+    "scenario": "A student changes a toy program, runs tests, reads the error and makes one targeted correction.",
+    "mapping": [
+      [
+        "Action",
+        "Candidate change"
+      ],
+      [
+        "Observation",
+        "Actual tool or test output"
+      ],
+      [
+        "Feedback loop",
+        "Use evidence for next decision"
+      ]
+    ],
+    "steps": [
+      "Make bounded change.",
+      "Run relevant checks.",
+      "Interpret results and stop or revise."
+    ],
+    "need": "Without feedback, an agent may repeat mistaken assumptions.",
+    "useCase": "Build a toy RED/GREEN coding task.",
+    "practice": "Require a failing test before correction and rerun after.",
+    "failures": [
+      [
+        "Test output ignored",
+        "Bind next step to result"
+      ],
+      [
+        "Verifier changed to force pass",
+        "Review test changes independently"
+      ]
+    ],
+    "questions": [
+      [
+        "Does passing unrelated test prove fix?",
+        "No."
+      ],
+      [
+        "Should repeated failure trigger infinite retries?",
+        "No."
+      ]
+    ],
+    "limits": "Feedback quality matters; bounded loops do not prove completeness."
+  },
+  {
+    "id": "source-14-40",
+    "targets": [
+      "fs:14-40"
+    ],
+    "scenario": "A college project shifts to another student who receives the exact task state and unresolved issues.",
+    "mapping": [
+      [
+        "Handoff",
+        "Transfer of task context"
+      ],
+      [
+        "Checkpoint",
+        "Known durable state"
+      ],
+      [
+        "Evidence link",
+        "Reference to test result"
+      ]
+    ],
+    "steps": [
+      "Record completed and pending tasks.",
+      "Preserve exact candidate and constraints.",
+      "Incoming worker revalidates before continuing."
+    ],
+    "need": "A new session can repeat work or rely on stale claims.",
+    "useCase": "Create a synthetic session handover.",
+    "practice": "Resume a pending test using recorded commit and expected outcome.",
+    "failures": [
+      [
+        "Candidate changed",
+        "Recheck revision"
+      ],
+      [
+        "Handoff claims success without artifact",
+        "Mark unresolved"
+      ]
+    ],
+    "questions": [
+      [
+        "Does summary replace original test log?",
+        "No."
+      ],
+      [
+        "Should new worker revalidate assumptions?",
+        "Yes."
+      ]
+    ],
+    "limits": "Handoff should preserve evidence without copying secrets."
+  },
+  {
+    "id": "source-14-41",
+    "targets": [
+      "fs:14-41",
+      "fs:19-09"
+    ],
+    "scenario": "A student applies a reviewed engineering workbench to an owned project rather than an isolated toy alone.",
+    "mapping": [
+      [
+        "Repository scope",
+        "Authorized project"
+      ],
+      [
+        "System map",
+        "Relevant components"
+      ],
+      [
+        "Candidate diff",
+        "Proposed changes"
+      ]
+    ],
+    "steps": [
+      "Inspect repo contracts and test baseline.",
+      "Apply bounded task in isolated branch.",
+      "Run relevant regression and record exact candidate."
+    ],
+    "need": "Real repositories contain hidden dependencies and constraints.",
+    "useCase": "Practice on an owned synthetic multi-module repo.",
+    "practice": "Fix one scoped validation bug and run integration tests.",
+    "failures": [
+      [
+        "Unrelated changes",
+        "Review diff and restrict scope"
+      ],
+      [
+        "Existing failing tests",
+        "Distinguish baseline from regression"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a test pass in one fixture prove real repo success?",
+        "No."
+      ],
+      [
+        "Should changes go directly to main?",
+        "Not under reviewed release process."
+      ]
+    ],
+    "limits": "Actual repository integration requires authorization and evidence."
+  },
+  {
+    "id": "source-14-42",
+    "targets": [
+      "fs:14-42",
+      "fs:19-29"
+    ],
+    "scenario": "A college workshop publishes a reusable approved kit of setup instructions, policies and tests.",
+    "mapping": [
+      [
+        "Workbench pack",
+        "Versioned bundle"
+      ],
+      [
+        "Example task",
+        "Reproducible fixture"
+      ],
+      [
+        "Acceptance gate",
+        "Required checks"
+      ]
+    ],
+    "steps": [
+      "Package instructions and tool contracts.",
+      "Include safe setup and positive/negative fixtures.",
+      "Verify installation and execution in supported environment."
+    ],
+    "need": "A one-off workbench is hard to reproduce.",
+    "useCase": "Ship a toy reusable workbench pack.",
+    "practice": "Install it in a fresh disposable workspace and run tests.",
+    "failures": [
+      [
+        "Missing dependency",
+        "Declare version and smoke check"
+      ],
+      [
+        "Unreviewed tool capability",
+        "Restrict and audit"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a package README sufficient proof?",
+        "No."
+      ],
+      [
+        "Should every runtime be declared supported?",
+        "Only those tested."
+      ]
+    ],
+    "limits": "Capstone acceptance requires runnable artifacts, not just this companion."
+  },
+  {
+    "id": "source-14-44",
+    "targets": [
+      "fs:14-44"
+    ],
+    "scenario": "A fest planner creates a task schedule from confirmed venue availability and real constraints.",
+    "mapping": [
+      [
+        "Evidence",
+        "Verified input"
+      ],
+      [
+        "Plan step",
+        "Proposed action"
+      ],
+      [
+        "Dependency",
+        "Required predecessor"
+      ],
+      [
+        "Acceptance check",
+        "Expected outcome"
+      ]
+    ],
+    "steps": [
+      "Inspect current evidence.",
+      "Map each proposed step to requirements and prerequisites.",
+      "Revise plan when evidence conflicts."
+    ],
+    "need": "A plausible plan may depend on nonexistent resources.",
+    "useCase": "Design a synthetic execution plan for campus app change.",
+    "practice": "Require a known API contract and test fixture before implementation.",
+    "failures": [
+      [
+        "Assumption unverified",
+        "Mark and investigate"
+      ],
+      [
+        "Plan has no test",
+        "Add measurable acceptance"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a detailed plan prove implementation?",
+        "No."
+      ],
+      [
+        "Should evidence be attached to consequential steps?",
+        "Yes."
+      ]
+    ],
+    "limits": "Planning is distinct from executing and verifying work."
+  },
+  {
+    "id": "source-14-46",
+    "targets": [
+      "fs:14-46"
+    ],
+    "scenario": "A college project team records why a repeated bug escaped review and adds a regression to prevent recurrence.",
+    "mapping": [
+      [
+        "Correction",
+        "Fix observed defect"
+      ],
+      [
+        "System improvement",
+        "Change process or guard"
+      ],
+      [
+        "Regression test",
+        "Check defect does not return"
+      ]
+    ],
+    "steps": [
+      "Capture the failure evidence.",
+      "Fix the immediate defect and identify systemic gap.",
+      "Add reviewed guard or regression and measure recurrence."
+    ],
+    "need": "Fixing the symptom alone allows repeated failures.",
+    "useCase": "Improve a synthetic code-review workflow.",
+    "practice": "After duplicate ticket bug, add negative concurrency test.",
+    "failures": [
+      [
+        "Overfit rule to one example",
+        "Test adjacent cases"
+      ],
+      [
+        "Rule blocks valid work",
+        "Add negative controls and review"
+      ]
+    ],
+    "questions": [
+      [
+        "Does every correction deserve a global rule?",
+        "No, assess scope and cost."
+      ],
+      [
+        "Does writing a rule prove prevention?",
+        "No."
+      ]
+    ],
+    "limits": "Process improvements need evidence and ownership."
+  },
+  {
+    "id": "source-14-47",
+    "targets": [
+      "fs:14-47"
+    ],
+    "scenario": "A college helpdesk asks whether the goal is fewer unresolved requests, not merely a prettier dashboard.",
+    "mapping": [
+      [
+        "Outcome",
+        "Desired real change"
+      ],
+      [
+        "Output",
+        "Produced artifact"
+      ],
+      [
+        "Metric",
+        "Observable measure"
+      ]
+    ],
+    "steps": [
+      "Define who needs the result and why.",
+      "Choose measurable outcome and constraints.",
+      "Select artifact only after outcome is clear."
+    ],
+    "need": "A polished artifact may not solve the user's problem.",
+    "useCase": "Plan a synthetic campus support feature.",
+    "practice": "Compare success rate with a dashboard-only deliverable.",
+    "failures": [
+      [
+        "Proxy metric misleading",
+        "Validate against actual outcome"
+      ],
+      [
+        "Goal ambiguous",
+        "Clarify acceptance criteria"
+      ]
+    ],
+    "questions": [
+      [
+        "Is number of generated reports necessarily success?",
+        "No."
+      ],
+      [
+        "Can an output support several outcomes?",
+        "Yes."
+      ]
+    ],
+    "limits": "Outcome design is not a promise of impact; measure results."
+  },
+  {
+    "id": "source-14-48",
+    "targets": [
+      "fs:14-48"
+    ],
+    "scenario": "A college designer observes how students actually request hostel repairs before building an app.",
+    "mapping": [
+      [
+        "Current workflow",
+        "Real task sequence"
+      ],
+      [
+        "Actor",
+        "Person or system involved"
+      ],
+      [
+        "Pain point",
+        "Observed friction"
+      ]
+    ],
+    "steps": [
+      "Observe or interview authorized participants.",
+      "Map real handoffs and exceptions.",
+      "Validate proposed improvement against workflow."
+    ],
+    "need": "Designing from assumptions may automate the wrong process.",
+    "useCase": "Use a synthetic campus repair journey.",
+    "practice": "Map request, assignment, completion and escalation.",
+    "failures": [
+      [
+        "Only ideal path documented",
+        "Include exceptions"
+      ],
+      [
+        "Assumptions treated as evidence",
+        "Separate observation from hypothesis"
+      ]
+    ],
+    "questions": [
+      [
+        "Does stated preference always equal actual behavior?",
+        "No."
+      ],
+      [
+        "Should real personal records be collected for toy study?",
+        "No."
+      ]
+    ],
+    "limits": "Use consented research or synthetic fixtures and preserve privacy."
+  },
+  {
+    "id": "source-14-49",
+    "targets": [
+      "fs:14-49"
+    ],
+    "scenario": "A fest team checks whether a venue is available before investing in a detailed ticket system.",
+    "mapping": [
+      [
+        "Assumption",
+        "Unverified condition"
+      ],
+      [
+        "Risk",
+        "Impact if false"
+      ],
+      [
+        "Experiment",
+        "Small evidence-gathering test"
+      ]
+    ],
+    "steps": [
+      "List assumptions and consequences.",
+      "Prioritize by uncertainty and impact.",
+      "Test the highest-risk one with bounded evidence."
+    ],
+    "need": "Building on a false critical assumption wastes work.",
+    "useCase": "Design a synthetic campus event planning test.",
+    "practice": "Verify venue capacity contract before designing seating UI.",
+    "failures": [
+      [
+        "Easy assumption tested first",
+        "Prioritize risk"
+      ],
+      [
+        "One result overgeneralized",
+        "Record scope and uncertainty"
+      ]
+    ],
+    "questions": [
+      [
+        "Does high confidence remove need for evidence?",
+        "Not for material risks."
+      ],
+      [
+        "Should all assumptions be treated equally?",
+        "No."
+      ]
+    ],
+    "limits": "Risk ranking is a decision aid, not quantitative certainty without data."
+  },
+  {
+    "id": "source-14-50",
+    "targets": [
+      "fs:14-50"
+    ],
+    "scenario": "A college tests one hostel's registration flow before building every requested feature.",
+    "mapping": [
+      [
+        "Vertical slice",
+        "Small end-to-end path"
+      ],
+      [
+        "Decision",
+        "What evidence should change"
+      ],
+      [
+        "Acceptance",
+        "Observable result"
+      ]
+    ],
+    "steps": [
+      "Identify riskiest decision.",
+      "Build smallest meaningful path.",
+      "Evaluate and choose next step."
+    ],
+    "need": "Large speculative builds delay useful feedback.",
+    "useCase": "Build a synthetic one-course booking slice.",
+    "practice": "Test valid booking and duplicate booking before adding dashboards.",
+    "failures": [
+      [
+        "Slice excludes critical boundary",
+        "Include essential integration and failure"
+      ],
+      [
+        "Prototype treated as production",
+        "Label scope honestly"
+      ]
+    ],
+    "questions": [
+      [
+        "Does smallest slice mean no tests?",
+        "No."
+      ],
+      [
+        "Should a slice prove unrelated features?",
+        "No."
+      ]
+    ],
+    "limits": "A vertical slice can inform decisions without certifying complete system."
+  },
+  {
+    "id": "source-14-52",
+    "targets": [
+      "fs:14-52"
+    ],
+    "scenario": "A college sets its registration success target before launching a new portal.",
+    "mapping": [
+      [
+        "Success metric",
+        "Measured desired behavior"
+      ],
+      [
+        "Baseline",
+        "Existing performance"
+      ],
+      [
+        "Guardrail",
+        "Failure limit"
+      ]
+    ],
+    "steps": [
+      "Define eligible requests and metric.",
+      "Measure baseline and set thresholds before test.",
+      "Evaluate candidate and inspect trade-offs."
+    ],
+    "need": "Choosing metrics after seeing results encourages cherry-picking.",
+    "useCase": "Evaluate a synthetic ticket portal.",
+    "practice": "Set duplicate-admission rate target before running fixture.",
+    "failures": [
+      [
+        "Metric ignores failures",
+        "Use end-to-end outcome"
+      ],
+      [
+        "Threshold changed after results",
+        "Version and justify changes"
+      ]
+    ],
+    "questions": [
+      [
+        "Should target be chosen after test output?",
+        "Prefer beforehand."
+      ],
+      [
+        "Does one metric represent all quality?",
+        "No."
+      ]
+    ],
+    "limits": "Metrics require population, window and uncertainty definitions."
+  },
+  {
+    "id": "source-14-53",
+    "targets": [
+      "fs:14-53"
+    ],
+    "scenario": "A college distinguishes a clickable mockup, a limited hostel pilot and a system used by all students.",
+    "mapping": [
+      [
+        "Prototype",
+        "Explore idea"
+      ],
+      [
+        "Pilot",
+        "Bounded real or representative trial"
+      ],
+      [
+        "Production",
+        "Operated service"
+      ]
+    ],
+    "steps": [
+      "Define purpose and required assurance.",
+      "Choose appropriate environment and users.",
+      "Set exit criteria and risk controls."
+    ],
+    "need": "A prototype may lack operational and security controls needed for production.",
+    "useCase": "Plan a synthetic campus app rollout.",
+    "practice": "Specify evidence required to move from fixture to pilot.",
+    "failures": [
+      [
+        "Demo labeled production",
+        "State actual scope"
+      ],
+      [
+        "Pilot expands uncontrolled",
+        "Limit cohort and enforce gates"
+      ]
+    ],
+    "questions": [
+      [
+        "Does prototype success mean release ready?",
+        "No."
+      ],
+      [
+        "Can a pilot require security checks?",
+        "Yes."
+      ]
+    ],
+    "limits": "Readiness depends on actual use, data, impact and operational evidence."
+  },
+  {
+    "id": "source-14-54",
+    "targets": [
+      "fs:14-54"
+    ],
+    "scenario": "A college operations team improves a review checklist after incidents and retires obsolete rules.",
+    "mapping": [
+      [
+        "Feedback ratchet",
+        "Repeated evidence-based improvement"
+      ],
+      [
+        "Owner",
+        "Accountable maintainer"
+      ],
+      [
+        "Retirement",
+        "Remove stale control"
+      ]
+    ],
+    "steps": [
+      "Record recurring failure.",
+      "Assign reviewed improvement and owner.",
+      "Measure effect and retire or revise when obsolete."
+    ],
+    "need": "Unmaintained rules accumulate and create conflicting guidance.",
+    "useCase": "Maintain a synthetic workbench rule register.",
+    "practice": "Add one rule after a defect and test when it should no longer apply.",
+    "failures": [
+      [
+        "No owner",
+        "Assign responsibility"
+      ],
+      [
+        "Rule grows stale",
+        "Set review and retirement criteria"
+      ]
+    ],
+    "questions": [
+      [
+        "Does adding more rules always improve quality?",
+        "No."
+      ],
+      [
+        "Should a stale rule be retained forever?",
+        "No."
+      ]
+    ],
+    "limits": "Improvements require measured benefit and governance."
   }
 ]
