@@ -14262,5 +14262,809 @@
       ]
     ],
     "limits": "Dialogue-state tracking needs defined slots, correction semantics and evaluation."
+  },
+  {
+    "id": "source-06-01",
+    "targets": [
+      "fs:06-01"
+    ],
+    "scenario": "A recording at a chai counter captures voices as changing air-pressure values over time.",
+    "mapping": [
+      [
+        "Waveform",
+        "Sampled amplitude"
+      ],
+      [
+        "Sample rate",
+        "Samples per second"
+      ],
+      [
+        "FFT",
+        "Efficient frequency transform"
+      ]
+    ],
+    "steps": [
+      "Sample at a suitable rate.",
+      "Inspect time-domain values.",
+      "Compute spectrum and compare frequencies."
+    ],
+    "need": "Raw waveforms can conceal repeating frequency components.",
+    "useCase": "Analyze a synthetic campus bell tone.",
+    "practice": "Sample a 4 Hz tone at 32 Hz for one second.",
+    "failures": [
+      [
+        "Aliasing",
+        "Use sufficient sample rate and filtering"
+      ],
+      [
+        "Clipping",
+        "Check amplitude and dtype"
+      ]
+    ],
+    "questions": [
+      [
+        "What is the bin spacing?",
+        "1 Hz."
+      ],
+      [
+        "Does FFT create frequencies?",
+        "No."
+      ]
+    ],
+    "limits": "Sampling and windowing affect resolution; FFT typically costs O(n log n)."
+  },
+  {
+    "id": "source-06-02",
+    "targets": [
+      "fs:06-02"
+    ],
+    "scenario": "A student sees a lecture recording as a time-frequency chart showing which sound bands are active.",
+    "mapping": [
+      [
+        "STFT",
+        "Frequency analysis over short windows"
+      ],
+      [
+        "Spectrogram",
+        "Time-frequency magnitude or power"
+      ],
+      [
+        "Mel filterbank",
+        "Frequency-band transformation"
+      ]
+    ],
+    "steps": [
+      "Frame the waveform.",
+      "Compute short-time spectra.",
+      "Apply mel filters and optional log scaling."
+    ],
+    "need": "A whole-recording spectrum loses when sounds occurred.",
+    "useCase": "Build a toy audio feature extractor.",
+    "practice": "Compare a low tone followed by a high tone.",
+    "failures": [
+      [
+        "Window too long",
+        "Balance time and frequency resolution"
+      ],
+      [
+        "Log zero",
+        "Use stable floor or supported transform"
+      ]
+    ],
+    "questions": [
+      [
+        "Does mel spectrogram preserve all waveform information?",
+        "No."
+      ],
+      [
+        "Does shorter window improve time resolution?",
+        "Generally yes, with frequency trade-off."
+      ]
+    ],
+    "limits": "Mel scaling approximates perceptual frequency spacing; exact parameters are model-dependent."
+  },
+  {
+    "id": "source-06-03",
+    "targets": [
+      "fs:06-03"
+    ],
+    "scenario": "A campus alert system labels short synthetic sound clips as bell, fan or silence.",
+    "mapping": [
+      [
+        "Clip",
+        "Audio segment"
+      ],
+      [
+        "Features",
+        "Waveform or spectral representation"
+      ],
+      [
+        "Classifier",
+        "Predicted sound label"
+      ]
+    ],
+    "steps": [
+      "Prepare reviewed labeled clips.",
+      "Extract compatible features.",
+      "Train and measure per-class errors."
+    ],
+    "need": "A simple loudness threshold cannot distinguish every sound.",
+    "useCase": "Build a synthetic sound classifier.",
+    "practice": "Classify generated tones and noise under varied amplitudes.",
+    "failures": [
+      [
+        "Same source appears in both splits",
+        "Group related clips"
+      ],
+      [
+        "Background noise changes",
+        "Test robustness"
+      ]
+    ],
+    "questions": [
+      [
+        "Does audio classification produce a transcript?",
+        "No."
+      ],
+      [
+        "Can high loudness identify class reliably?",
+        "Not generally."
+      ]
+    ],
+    "limits": "Sound labels depend on annotation and recording conditions."
+  },
+  {
+    "id": "source-06-04",
+    "targets": [
+      "fs:06-04"
+    ],
+    "scenario": "A college clerk listens to a recorded announcement and writes the spoken words.",
+    "mapping": [
+      [
+        "Acoustic input",
+        "Audio waveform or features"
+      ],
+      [
+        "ASR model",
+        "Map sound to text"
+      ],
+      [
+        "Decoder",
+        "Choose transcription tokens"
+      ]
+    ],
+    "steps": [
+      "Prepare audio using model contract.",
+      "Decode text from acoustic evidence.",
+      "Evaluate against reviewed transcripts."
+    ],
+    "need": "Manual transcription is slow, but automated text can contain errors.",
+    "useCase": "Transcribe synthetic or consented campus announcements.",
+    "practice": "Compare recognized dates with reference transcript.",
+    "failures": [
+      [
+        "Background noise",
+        "Test noise robustness"
+      ],
+      [
+        "Hallucinated speech in silence",
+        "Use silence handling and review"
+      ]
+    ],
+    "questions": [
+      [
+        "Does ASR understand every spoken fact correctly?",
+        "No."
+      ],
+      [
+        "Should names and numbers be checked?",
+        "Yes."
+      ]
+    ],
+    "limits": "ASR architecture and decoding vary; use consented audio."
+  },
+  {
+    "id": "source-06-06",
+    "targets": [
+      "fs:06-06"
+    ],
+    "scenario": "A college access exercise compares an enrolled speaker's consented sample with a new sample, without assuming a voice is a secure identity proof.",
+    "mapping": [
+      [
+        "Enrollment",
+        "Reference voice representation"
+      ],
+      [
+        "Speaker embedding",
+        "Numeric voice feature"
+      ],
+      [
+        "Verification threshold",
+        "Acceptance decision"
+      ]
+    ],
+    "steps": [
+      "Collect consented or synthetic enrollment and test samples.",
+      "Compare compatible representations.",
+      "Evaluate false acceptance and rejection."
+    ],
+    "need": "A similar-sounding voice can be mistaken for another speaker.",
+    "useCase": "Design a synthetic speaker-verification evaluation.",
+    "practice": "Compare matching and nonmatching fixture embeddings.",
+    "failures": [
+      [
+        "Replay or synthetic voice",
+        "Use independent anti-spoof controls and stronger authentication"
+      ],
+      [
+        "Noisy sample",
+        "Measure error rates under noise"
+      ]
+    ],
+    "questions": [
+      [
+        "Is speaker identification the same as verification?",
+        "No, identification chooses identity; verification tests a claim."
+      ],
+      [
+        "Does a matching voice prove identity?",
+        "No."
+      ]
+    ],
+    "limits": "Voice biometrics are sensitive; use explicit consent and do not deploy as sole authentication."
+  },
+  {
+    "id": "source-06-07",
+    "targets": [
+      "fs:06-07"
+    ],
+    "scenario": "A college kiosk reads an approved text notice aloud using a synthetic voice.",
+    "mapping": [
+      [
+        "Text front end",
+        "Normalize and tokenize text"
+      ],
+      [
+        "Acoustic or audio model",
+        "Generate sound representation"
+      ],
+      [
+        "Vocoder or decoder",
+        "Produce waveform"
+      ]
+    ],
+    "steps": [
+      "Prepare text and pronunciation inputs.",
+      "Generate acoustic representation or tokens.",
+      "Decode and evaluate intelligibility."
+    ],
+    "need": "Text alone is inaccessible in some situations.",
+    "useCase": "Build a toy notice reader with a permitted synthetic voice.",
+    "practice": "Compare pronunciation of a date and course code.",
+    "failures": [
+      [
+        "Number mispronounced",
+        "Use appropriate text normalization"
+      ],
+      [
+        "Audio discontinuity",
+        "Inspect decoder and boundaries"
+      ]
+    ],
+    "questions": [
+      [
+        "Does TTS transcribe input speech?",
+        "No, it synthesizes speech from text."
+      ],
+      [
+        "Does natural sound guarantee correct words?",
+        "No."
+      ]
+    ],
+    "limits": "TTS systems differ in intermediate representation and voice controls."
+  },
+  {
+    "id": "source-06-08",
+    "targets": [
+      "fs:06-08"
+    ],
+    "scenario": "A consenting college theatre performer tests an authorized synthetic voice style while keeping identity and permissions explicit.",
+    "mapping": [
+      [
+        "Reference audio",
+        "Consented voice example"
+      ],
+      [
+        "Speaker conditioning",
+        "Representation influencing output"
+      ],
+      [
+        "Conversion or synthesis",
+        "Generate transformed audio"
+      ]
+    ],
+    "steps": [
+      "Use only consented or synthetic reference material.",
+      "Apply the supported transformation.",
+      "Label generated output and evaluate quality and misuse risks."
+    ],
+    "need": "Voice resemblance can create misleading identity cues.",
+    "useCase": "Study voice similarity using toy embeddings without imitating a real person.",
+    "practice": "Compare generated synthetic speaker features under two authorized conditions.",
+    "failures": [
+      [
+        "Unauthorized voice use",
+        "Reject and enforce consent policy"
+      ],
+      [
+        "Output misrepresents identity",
+        "Clearly disclose synthesis and verify provenance"
+      ]
+    ],
+    "questions": [
+      [
+        "Does similar voice prove speaker identity?",
+        "No."
+      ],
+      [
+        "Can consent for recording imply consent to clone?",
+        "No."
+      ]
+    ],
+    "limits": "Voice conversion and cloning differ; use safe consented fixtures, not impersonation."
+  },
+  {
+    "id": "source-06-09",
+    "targets": [
+      "fs:06-09"
+    ],
+    "scenario": "A campus music club models a short original sequence of synthetic tones.",
+    "mapping": [
+      [
+        "Audio representation",
+        "Notes, tokens or waveform latents"
+      ],
+      [
+        "Condition",
+        "Style or timing cue"
+      ],
+      [
+        "Generator",
+        "Sample new sequence"
+      ]
+    ],
+    "steps": [
+      "Choose an original synthetic dataset.",
+      "Train or sample the chosen model.",
+      "Decode and assess rhythm, diversity and audio quality."
+    ],
+    "need": "Independent note samples may lack coherent musical structure.",
+    "useCase": "Generate a toy original tone sequence.",
+    "practice": "Compare repeated patterns and varied rhythm.",
+    "failures": [
+      [
+        "Copied training sequence",
+        "Check duplication"
+      ],
+      [
+        "Discontinuous sound",
+        "Use suitable decoder and boundaries"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a generated clip necessarily have original content?",
+        "No."
+      ],
+      [
+        "Does pleasing melody prove distribution quality?",
+        "No."
+      ]
+    ],
+    "limits": "Use original or permitted material; representations and generation architectures vary."
+  },
+  {
+    "id": "source-06-10",
+    "targets": [
+      "fs:06-10",
+      "fs:12-19"
+    ],
+    "scenario": "A campus assistant listens to a synthetic sound clip and answers a question about the sound.",
+    "mapping": [
+      [
+        "Audio encoder",
+        "Acoustic features"
+      ],
+      [
+        "Modality bridge",
+        "Align audio and language representations"
+      ],
+      [
+        "Language model",
+        "Produce conditioned text"
+      ]
+    ],
+    "steps": [
+      "Encode audio with compatible preprocessing.",
+      "Connect audio features to language representation.",
+      "Generate and verify against labeled audio."
+    ],
+    "need": "A transcript alone may omit non-speech events.",
+    "useCase": "Build a toy audio-question answering fixture.",
+    "practice": "Ask whether a generated clip contains a bell or fan tone.",
+    "failures": [
+      [
+        "Model ignores audio",
+        "Test counterfactual audio pairs"
+      ],
+      [
+        "Unsupported sound claim",
+        "Check evidence and abstain"
+      ]
+    ],
+    "questions": [
+      [
+        "Are audio-language models always ASR systems?",
+        "No."
+      ],
+      [
+        "Can text alone answer every audio question?",
+        "No."
+      ]
+    ],
+    "limits": "Audio-language model architectures differ; retain original model-specific contracts."
+  },
+  {
+    "id": "source-06-11",
+    "targets": [
+      "fs:06-11",
+      "fs:14-22"
+    ],
+    "scenario": "A campus audio alert service processes small buffers as sound arrives instead of waiting for the whole recording.",
+    "mapping": [
+      [
+        "Buffer",
+        "Short audio chunk"
+      ],
+      [
+        "Stream state",
+        "Retained context"
+      ],
+      [
+        "Latency",
+        "Time from input to output"
+      ]
+    ],
+    "steps": [
+      "Receive timestamped chunks.",
+      "Process with compatible state and overlap.",
+      "Measure end-to-end delay and handle backpressure."
+    ],
+    "need": "Waiting for complete recordings can make interactive systems slow.",
+    "useCase": "Build a toy streaming tone detector.",
+    "practice": "Compare chunk lengths and detection delay.",
+    "failures": [
+      [
+        "Dropped buffer",
+        "Record gaps and recover"
+      ],
+      [
+        "Processing slower than real time",
+        "Bound queue and optimize workload"
+      ]
+    ],
+    "questions": [
+      [
+        "Does smaller buffer always reduce total latency?",
+        "No."
+      ],
+      [
+        "Can processing ignore chunk boundaries?",
+        "Not if state or overlap matters."
+      ]
+    ],
+    "limits": "Real-time audio behavior depends on hardware, scheduling and codec."
+  },
+  {
+    "id": "source-06-12",
+    "targets": [
+      "fs:06-12",
+      "fs:19-03"
+    ],
+    "scenario": "A campus voice helpdesk listens, interprets a question and speaks a supported answer.",
+    "mapping": [
+      [
+        "ASR",
+        "Speech to text"
+      ],
+      [
+        "LLM or dialogue system",
+        "Interpret and answer"
+      ],
+      [
+        "TTS",
+        "Text to speech"
+      ]
+    ],
+    "steps": [
+      "Detect and transcribe utterance.",
+      "Generate a grounded response under policy.",
+      "Synthesize output and handle interruptions."
+    ],
+    "need": "A fluent voice pipeline can propagate errors across stages.",
+    "useCase": "Build a synthetic voice FAQ pipeline.",
+    "practice": "Ask a reviewed notice question and test a misheard date.",
+    "failures": [
+      [
+        "ASR error changes request",
+        "Confirm critical values"
+      ],
+      [
+        "Response unsupported",
+        "Retrieve evidence or abstain"
+      ]
+    ],
+    "questions": [
+      [
+        "Does fluent TTS prove the answer correct?",
+        "No."
+      ],
+      [
+        "Where should tool authorization happen?",
+        "At the application boundary."
+      ]
+    ],
+    "limits": "This cascade differs from native speech-to-speech models."
+  },
+  {
+    "id": "source-06-13",
+    "targets": [
+      "fs:06-13"
+    ],
+    "scenario": "A campus lab compresses synthetic audio into a sequence of learned discrete codes and reconstructs it later.",
+    "mapping": [
+      [
+        "Encoder",
+        "Map waveform to latent"
+      ],
+      [
+        "Codebook",
+        "Discrete representation"
+      ],
+      [
+        "Decoder",
+        "Reconstruct waveform"
+      ]
+    ],
+    "steps": [
+      "Encode audio using compatible preprocessing.",
+      "Quantize or tokenize latent according to codec.",
+      "Decode and measure bitrate and quality."
+    ],
+    "need": "Raw audio samples are expensive to transmit or model.",
+    "useCase": "Compare toy audio coding representations.",
+    "practice": "Measure reconstruction error for two code budgets.",
+    "failures": [
+      [
+        "Incompatible codec versions",
+        "Bind model and codebook"
+      ],
+      [
+        "Excessive compression",
+        "Evaluate intelligibility and quality"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a neural codec an ASR transcript?",
+        "No."
+      ],
+      [
+        "Does lower bitrate guarantee equal quality?",
+        "No."
+      ]
+    ],
+    "limits": "EnCodec, SNAC, Mimi and DAC have distinct codebook and rate designs."
+  },
+  {
+    "id": "source-06-14",
+    "targets": [
+      "fs:06-14"
+    ],
+    "scenario": "A college phone helpdesk waits until a caller has finished speaking and detects when the caller starts again.",
+    "mapping": [
+      [
+        "VAD",
+        "Detect likely speech segments"
+      ],
+      [
+        "Turn boundary",
+        "Decide when to respond"
+      ],
+      [
+        "Barge-in",
+        "Handle interruption"
+      ]
+    ],
+    "steps": [
+      "Analyze audio frames for speech activity.",
+      "Use timing and dialogue policy to decide turns.",
+      "Interrupt or resume output safely."
+    ],
+    "need": "Talking over a user or waiting too long harms interaction.",
+    "useCase": "Build a synthetic audio turn-taking fixture.",
+    "practice": "Insert short silence within a sentence and longer silence after it.",
+    "failures": [
+      [
+        "Noise triggers false speech",
+        "Tune and evaluate VAD"
+      ],
+      [
+        "Pause mistaken for end",
+        "Use appropriate hangover and turn policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does VAD recognize spoken words?",
+        "No."
+      ],
+      [
+        "Is silence always the end of a turn?",
+        "No."
+      ]
+    ],
+    "limits": "Speech detection and conversational turn-taking are distinct."
+  },
+  {
+    "id": "source-06-15",
+    "targets": [
+      "fs:06-15",
+      "fs:12-20"
+    ],
+    "scenario": "A campus interpreter processes incoming speech and begins an authorized spoken reply as information becomes available.",
+    "mapping": [
+      [
+        "Streaming input",
+        "Incremental audio chunks"
+      ],
+      [
+        "Model state",
+        "Context carried between steps"
+      ],
+      [
+        "Streaming output",
+        "Incremental generated audio"
+      ]
+    ],
+    "steps": [
+      "Feed timestamped audio according to model contract.",
+      "Maintain state while generating output.",
+      "Handle turn-taking, latency and interruption."
+    ],
+    "need": "Full-utterance waiting can delay interactive conversation.",
+    "useCase": "Simulate a synthetic incremental speech pipeline.",
+    "practice": "Compare waiting for all chunks with early processing.",
+    "failures": [
+      [
+        "Stale state after interruption",
+        "Reset or reconcile correctly"
+      ],
+      [
+        "Late input changes meaning",
+        "Allow correction and verify critical details"
+      ]
+    ],
+    "questions": [
+      [
+        "Is streaming identical to real-time guarantee?",
+        "No."
+      ],
+      [
+        "Do Moshi and Hibiki have identical objectives?",
+        "No."
+      ]
+    ],
+    "limits": "Model-specific speech-to-speech and translation behavior must follow pinned source."
+  },
+  {
+    "id": "source-06-16",
+    "targets": [
+      "fs:06-16"
+    ],
+    "scenario": "A college security lab checks synthetic recordings for replay or generated-audio indicators before accepting an authorized test claim.",
+    "mapping": [
+      [
+        "Anti-spoof score",
+        "Estimate suspicious audio"
+      ],
+      [
+        "Watermark",
+        "Embedded provenance signal"
+      ],
+      [
+        "Verification",
+        "Independent decision"
+      ]
+    ],
+    "steps": [
+      "Define threat and consented fixtures.",
+      "Evaluate detector and watermark checks.",
+      "Combine evidence with independent authentication."
+    ],
+    "need": "A realistic recording may not originate from the claimed source.",
+    "useCase": "Build a defensive synthetic audio integrity test.",
+    "practice": "Compare known clean and transformed fixtures.",
+    "failures": [
+      [
+        "Detector misses a spoof",
+        "Use layered controls"
+      ],
+      [
+        "Watermark absent",
+        "Do not infer authenticity solely from absence"
+      ]
+    ],
+    "questions": [
+      [
+        "Does watermark detection prove speaker identity?",
+        "No."
+      ],
+      [
+        "Does one classifier guarantee spoof prevention?",
+        "No."
+      ]
+    ],
+    "limits": "Use bounded defensive fixtures; watermark and anti-spoof reliability depend on conditions."
+  },
+  {
+    "id": "source-06-17",
+    "targets": [
+      "fs:06-17"
+    ],
+    "scenario": "A college reviews transcripts and synthetic speech quality using separate measures.",
+    "mapping": [
+      [
+        "WER",
+        "Word edit errors divided by reference word count"
+      ],
+      [
+        "MOS",
+        "Mean human rating under protocol"
+      ],
+      [
+        "Benchmark",
+        "Reviewed task set"
+      ]
+    ],
+    "steps": [
+      "Freeze reference text and scoring rules.",
+      "Calculate word errors and collect suitable quality ratings.",
+      "Report uncertainty and per-language failures."
+    ],
+    "need": "One score may hide poor pronunciation or recognition.",
+    "useCase": "Evaluate a synthetic transcription fixture.",
+    "practice": "Reference has ten words and output has two substitutions.",
+    "failures": [
+      [
+        "Text normalization inconsistent",
+        "Use common scoring rules"
+      ],
+      [
+        "Small listener panel",
+        "Report sample and uncertainty"
+      ]
+    ],
+    "questions": [
+      [
+        "WER for two substitutions and no other errors?",
+        "20%."
+      ],
+      [
+        "Does low WER imply natural TTS?",
+        "No."
+      ]
+    ],
+    "limits": "WER may exceed 100% with insertions; MOS and audio understanding benchmarks measure different properties."
   }
 ]
