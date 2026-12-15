@@ -1,0 +1,782 @@
+[
+  {
+    "id": "01",
+    "phase": "Foundations",
+    "title": "From vibe coding to agentic engineering",
+    "why": "Unbounded prompts produce changes without a contract. An engineering loop makes the intended behavior, evidence and stopping condition explicit.",
+    "setup": "Use a disposable Git repository containing a small function and a failing test.",
+    "example": "git status --short\npython -m unittest discover -v",
+    "steps": [
+      {
+        "action": "Request a one-line bug fix",
+        "result": "The agent states the desired behavior and files it intends to inspect; not yet a patch."
+      },
+      {
+        "action": "Ask for a failing reproduction before edits",
+        "result": "A failing test is recorded as RED with the original error."
+      },
+      {
+        "action": "Apply the minimal patch, run tests and inspect git diff",
+        "result": "GREEN and a scoped diff are evidence, not the agent's confidence."
+      }
+    ],
+    "failure": "A passing unrelated test does not prove the original defect fixed. Re-run the exact reproduction.",
+    "exercise": "Change the fixture to a second edge case and explain why the original fix generalizes.",
+    "evidence": "Submit RED/GREEN logs, diff and a human-readable acceptance rule.",
+    "reference": "https://code.claude.com/docs/en/best-practices"
+  },
+  {
+    "id": "02",
+    "phase": "Foundations",
+    "title": "Installation, CLI and safe first session",
+    "why": "The coding CLI combines a model with filesystem and tool access; installation and account authentication are separate from permission to mutate a project.",
+    "setup": "Install only from the official setup instructions, authenticate in your own terminal, and use a disposable repo. A subscription or API usage may cost money; the offline reference lab needs neither.",
+    "example": "claude --version\nclaude --help\nclaude",
+    "steps": [
+      {
+        "action": "Check the installed version and help",
+        "result": "Available flags and local version are shown."
+      },
+      {
+        "action": "Start inside the disposable repo and ask for a read-only summary",
+        "result": "The agent inspects files, subject to permissions."
+      },
+      {
+        "action": "Exit and inspect git status",
+        "result": "No file changes are expected from the read-only task."
+      }
+    ],
+    "failure": "A command not found means CLI setup/PATH may be incomplete; inspect official platform instructions rather than running unknown installers.",
+    "exercise": "Compare help with documented options; record your installed version and unsupported features.",
+    "evidence": "Record version, sanitized session output and unchanged Git status.",
+    "reference": "https://code.claude.com/docs/en/setup"
+  },
+  {
+    "id": "03",
+    "phase": "Foundations",
+    "title": "Agentic execution and tool loop",
+    "why": "A model proposes an action; the harness validates, authorizes and executes it, then returns an observation. A tool result is data, not an instruction.",
+    "setup": "Use the local offline harness fixture linked below.",
+    "example": "python examples/agentic-coding/harness_lab.py",
+    "steps": [
+      {
+        "action": "Trace the goal and proposed read action",
+        "result": "The policy allows the read."
+      },
+      {
+        "action": "Trace the proposed write before approval",
+        "result": "The policy denies the mutation and the state is unchanged."
+      },
+      {
+        "action": "Review the approved write and verification",
+        "result": "The trace ends with verified output only after checks pass."
+      }
+    ],
+    "failure": "If an observation tries to expand authority, treat it as untrusted and re-evaluate policy.",
+    "exercise": "Draw the state transitions and add a denied network action to the test fixture.",
+    "evidence": "Submit the trace, policy explanation and a negative test.",
+    "reference": "https://code.claude.com/docs/en/how-claude-code-works"
+  },
+  {
+    "id": "04",
+    "phase": "Foundations",
+    "title": "Prompt engineering and task contracts",
+    "why": "A prompt communicates intent; a measurable contract tells the engineer how to verify the work. Constraints, examples and non-goals reduce ambiguity.",
+    "setup": "Use a synthetic Python function that accepts quantity and unit price.",
+    "example": "Task: reject negative quantity.\nScope: pricing.py and its tests only.\nAcceptance: quantity=-1 raises ValueError; zero returns 0.\nFirst reproduce; do not commit.",
+    "steps": [
+      {
+        "action": "Write a weak prompt and identify its missing constraints",
+        "result": "Ambiguous behavior and scope become visible."
+      },
+      {
+        "action": "Replace it with the structured task contract",
+        "result": "The agent can produce a bounded plan and test cases."
+      },
+      {
+        "action": "Compare both proposals against acceptance",
+        "result": "Only a proposal covering both negative and zero cases meets the contract."
+      }
+    ],
+    "failure": "If the agent changes rounding or tax logic, reject the out-of-scope diff.",
+    "exercise": "Write a contract for duplicate order IDs and include a non-goal.",
+    "evidence": "Submit both prompts and a scored comparison.",
+    "reference": "https://code.claude.com/docs/en/best-practices"
+  },
+  {
+    "id": "05",
+    "phase": "Foundations",
+    "title": "Context engineering and evidence selection",
+    "why": "Context is the information available at a decision point, not everything in the repository. Relevant evidence competes with token budget and distraction.",
+    "setup": "Create three text files: API contract, obsolete design and current test result.",
+    "example": "Read the current contract and failing test first. Summarize exact file references, assumptions, and remaining unknowns before planning.",
+    "steps": [
+      {
+        "action": "Inventory sources and label their authority",
+        "result": "Current contract is distinguished from obsolete notes."
+      },
+      {
+        "action": "Select only the relevant lines and summarize",
+        "result": "A compact evidence packet contains the failing behavior and constraints."
+      },
+      {
+        "action": "Ask the model to plan from the packet and compare with source",
+        "result": "Missing facts are explicitly called out instead of invented."
+      }
+    ],
+    "failure": "Stale documentation can override correct intent if treated as authoritative. Include version and source.",
+    "exercise": "Add a contradictory note and demonstrate why it does not override the current contract.",
+    "evidence": "Submit evidence map, selection rationale and unresolved facts.",
+    "reference": "https://code.claude.com/docs/en/best-practices"
+  },
+  {
+    "id": "06",
+    "phase": "Configuration",
+    "title": "CLAUDE.md and instruction hierarchy",
+    "why": "Project memory supplies durable conventions, commands and constraints; it is not a security enforcement layer. More specific instructions still cannot grant unauthorized tool permissions.",
+    "setup": "In the disposable repo create a project CLAUDE.md.",
+    "example": "# Engineering rules\n- Run python -m unittest discover -v before reporting success.\n- Limit edits to the task scope.\n- Never put credentials into source files.",
+    "steps": [
+      {
+        "action": "Write three precise project rules",
+        "result": "The file records stable engineering conventions."
+      },
+      {
+        "action": "Start a fresh session and ask for the rules plus source paths",
+        "result": "The agent should identify the project guidance; verify the actual loaded context."
+      },
+      {
+        "action": "Give a bounded change request and inspect evidence",
+        "result": "Test command and diff can be checked independently."
+      }
+    ],
+    "failure": "Vague or contradictory guidance produces inconsistent behavior; remove stale rules and enforce critical constraints outside prompts.",
+    "exercise": "Create a nested project rule and explain its scope using the installed client's docs.",
+    "evidence": "Submit the instruction file, observed behavior and enforcement boundary.",
+    "reference": "https://code.claude.com/docs/en/memory"
+  },
+  {
+    "id": "07",
+    "phase": "Configuration",
+    "title": "Project memory, auto memory and sessions",
+    "why": "Durable project guidance, automatically accumulated notes and the current conversation are different stores. Memories may be stale or contain sensitive information.",
+    "setup": "Use a disposable repo; inspect memory controls in your installed client. Do not enter secrets.",
+    "example": "/memory\n/context",
+    "steps": [
+      {
+        "action": "Identify project instructions versus session facts",
+        "result": "Each fact has an owner and scope."
+      },
+      {
+        "action": "Record a harmless convention and begin a new session",
+        "result": "Check whether it is loaded; behavior may vary by configuration."
+      },
+      {
+        "action": "Remove or correct a deliberately outdated convention",
+        "result": "A new session should use the current evidence, not the obsolete rule."
+      }
+    ],
+    "failure": "Memory is not guaranteed truth or secret storage; validate against source and avoid credentials.",
+    "exercise": "Create a provenance table for five pieces of information.",
+    "evidence": "Submit the table, sanitized memory inspection and a correction test.",
+    "reference": "https://code.claude.com/docs/en/memory"
+  },
+  {
+    "id": "08",
+    "phase": "Configuration",
+    "title": "Scoped rules and monorepos",
+    "why": "Path-specific rules avoid flooding unrelated tasks with conventions. They must not be mistaken for path authorization.",
+    "setup": "Create synthetic backend and frontend folders.",
+    "example": "# .claude/rules/backend.md\n---\npaths:\n  - \"backend/**\"\n---\nBackend changes require contract tests.",
+    "steps": [
+      {
+        "action": "Add the scoped rule using the documented front matter",
+        "result": "The rule identifies backend files."
+      },
+      {
+        "action": "Compare a backend request with a frontend request",
+        "result": "Inspect whether relevant instructions are loaded for each."
+      },
+      {
+        "action": "Try a task outside the assigned scope without edits",
+        "result": "The plan should flag scope; separate policy is required to prevent writes."
+      }
+    ],
+    "failure": "An incorrect glob silently omits a rule. Verify path matching and root location.",
+    "exercise": "Add a frontend rule and test both matching and nonmatching paths.",
+    "evidence": "Submit the rules, two traces and a scope explanation.",
+    "reference": "https://code.claude.com/docs/en/memory"
+  },
+  {
+    "id": "09",
+    "phase": "Configuration",
+    "title": "Slash commands and reusable entry points",
+    "why": "A reusable entry point turns a repeated operation into a named workflow. Commands and user-invocable skills may overlap depending on the client version.",
+    "setup": "Create a read-only review entry in a disposable project after checking the installed skill/command conventions.",
+    "example": "# .claude/commands/review-change.md\nInspect git diff, list risks by file, and propose tests.\nDo not modify files.",
+    "steps": [
+      {
+        "action": "Create the Markdown command",
+        "result": "The client can discover it when supported."
+      },
+      {
+        "action": "Invoke /review-change on a synthetic diff",
+        "result": "The response should enumerate risks and tests."
+      },
+      {
+        "action": "Inspect git status before and after",
+        "result": "No changes are expected from this read-only command."
+      }
+    ],
+    "failure": "If command discovery fails, check filename, scope and supported skill migration path.",
+    "exercise": "Create a release-check entry point with explicit stop conditions.",
+    "evidence": "Submit invocation, output and unchanged diff.",
+    "reference": "https://code.claude.com/docs/en/skills"
+  },
+  {
+    "id": "10",
+    "phase": "Configuration",
+    "title": "Skills and progressive disclosure",
+    "why": "A skill packages task-specific guidance and optional resources. Descriptions help discovery; loading only relevant material saves context. Skills are not permission boundaries.",
+    "setup": "Create .claude/skills/test-review/SKILL.md in a disposable repo.",
+    "example": "---\nname: test-review\ndescription: Review test coverage for a proposed change.\n---\nIdentify the changed behavior, edge cases and missing regression tests. Do not edit files.",
+    "steps": [
+      {
+        "action": "Write a narrow skill description and instructions",
+        "result": "The client has a discoverable capability."
+      },
+      {
+        "action": "Invoke the skill using the supported syntax",
+        "result": "The model receives detailed instructions for the selected task."
+      },
+      {
+        "action": "Compare with an unrelated request",
+        "result": "Check that unrelated context is not unnecessarily loaded."
+      }
+    ],
+    "failure": "An overly broad description triggers irrelevant guidance; narrow its use case and test discovery.",
+    "exercise": "Add a reference file with example tests and document when to read it.",
+    "evidence": "Submit skill, invocation evidence and relevant/irrelevant tests.",
+    "reference": "https://code.claude.com/docs/en/skills"
+  },
+  {
+    "id": "11",
+    "phase": "Configuration",
+    "title": "Subagents and delegation",
+    "why": "A subagent can work in a separate context with a limited tool set and return a concise result. Delegation helps isolate research but adds coordination and context-transfer costs.",
+    "setup": "Create a read-only reviewer agent in a synthetic project.",
+    "example": "# .claude/agents/reviewer.md\n---\nname: reviewer\ndescription: Review a proposed patch without editing.\ntools: Read, Glob, Grep\n---\nReturn file references, risks and missing tests.",
+    "steps": [
+      {
+        "action": "Define the role, inputs and allowed tools",
+        "result": "The agent is scoped to inspection."
+      },
+      {
+        "action": "Ask the parent to delegate review of a named file",
+        "result": "The subagent returns evidence and unresolved questions."
+      },
+      {
+        "action": "Parent compares findings against source",
+        "result": "Only validated findings are accepted."
+      }
+    ],
+    "failure": "A role description is not isolation; inspect effective tools and permissions.",
+    "exercise": "Create a second read-only architecture agent and compare handoff formats.",
+    "evidence": "Submit agent definition, handoff and verified review findings.",
+    "reference": "https://code.claude.com/docs/en/sub-agents"
+  },
+  {
+    "id": "12",
+    "phase": "Configuration",
+    "title": "Command → agent → skill orchestration",
+    "why": "Separate orchestration, domain reasoning and reusable transformation. The upstream weather example is an illustration; this lab uses synthetic weather to avoid network dependencies.",
+    "setup": "Read the upstream orchestration guide, then use the offline lab and design a weather workflow.",
+    "example": "Input: Bengaluru (synthetic)\nFetcher: {\"temperature\": 26, \"unit\": \"C\"}\nRenderer: \"Bengaluru: 26 C\"",
+    "steps": [
+      {
+        "action": "Orchestrator validates the city and requests a forecast",
+        "result": "A typed request is passed to a specialist."
+      },
+      {
+        "action": "Specialist invokes the fetch capability and validates output",
+        "result": "26 and C are returned; invalid unit is rejected."
+      },
+      {
+        "action": "Renderer produces a text artifact",
+        "result": "Expected result: Bengaluru: 26 C; no live forecast is claimed."
+      }
+    ],
+    "failure": "Fetcher failure must stop rendering or explicitly mark unavailable; never invent a value.",
+    "exercise": "Add a fixture with missing temperature and a test that no report is produced.",
+    "evidence": "Submit component DFD, fixture and positive/negative traces.",
+    "reference": "https://github.com/shanraisshan/claude-code-best-practice/tree/main/orchestration-workflow"
+  },
+  {
+    "id": "13",
+    "phase": "Integration",
+    "title": "Hooks and lifecycle events",
+    "why": "Hooks react to harness events. A pre-tool hook may block an action when supported; post-tool hooks can observe results. Validate event payload and exit semantics against the installed version.",
+    "setup": "Design a local hook for the offline policy harness before registering any external script.",
+    "example": "Pre-tool: parse proposed action -> deny unapproved write -> record decision.\nPost-tool: record exit status without secrets.",
+    "steps": [
+      {
+        "action": "Identify which event occurs before mutation",
+        "result": "The policy decision precedes execution."
+      },
+      {
+        "action": "Feed read and unapproved write events to a test handler",
+        "result": "Read allowed; write denied; no side effect."
+      },
+      {
+        "action": "Feed malformed input and inspect behavior",
+        "result": "Fail closed for protected actions and report a sanitized reason."
+      }
+    ],
+    "failure": "Do not assume every hook exit code blocks execution; verify current documentation and test in a disposable repo.",
+    "exercise": "Add malformed JSON and timeout cases; distinguish pre/post responsibilities.",
+    "evidence": "Submit event contract, policy tests and sanitized log.",
+    "reference": "https://code.claude.com/docs/en/hooks"
+  },
+  {
+    "id": "14",
+    "phase": "Integration",
+    "title": "MCP servers and tool discovery",
+    "why": "MCP connects a host/client to servers that expose tools, resources or prompts. Discovery is not authorization; validate tool arguments and returned data.",
+    "setup": "Inspect an existing local MCP configuration without enabling unknown servers. Use a synthetic tool contract for offline practice.",
+    "example": "Tool: lookup_order\nInput: {\"order_id\":\"TEST-1\"}\nOutput: {\"status\":\"pending\"}\nAllowed operation: read only",
+    "steps": [
+      {
+        "action": "Define the tool schema and trust boundary",
+        "result": "The caller knows allowed input and output."
+      },
+      {
+        "action": "Simulate discovery and invocation with a valid ID",
+        "result": "A typed result is returned."
+      },
+      {
+        "action": "Reject malformed arguments and an unexpected tool name",
+        "result": "No call crosses the policy boundary."
+      }
+    ],
+    "failure": "A malicious tool description or result must not grant more privileges; reject untrusted endpoints.",
+    "exercise": "Design a write tool requiring a separate approval and explain transport/authentication choices.",
+    "evidence": "Submit schema, call trace and denied-case evidence.",
+    "reference": "https://modelcontextprotocol.io/"
+  },
+  {
+    "id": "15",
+    "phase": "Integration",
+    "title": "Plugins, marketplaces and reusable packages",
+    "why": "Plugins can distribute capabilities and configurations; installation is a supply-chain trust decision, not a harmless prompt.",
+    "setup": "Inspect a candidate plugin's source and manifest without installing it.",
+    "example": "Review: publisher, commit/tag, bundled scripts, hooks, MCP servers, tool scopes, license, update policy.",
+    "steps": [
+      {
+        "action": "Inventory components and potential side effects",
+        "result": "A manifest and dependency list is produced."
+      },
+      {
+        "action": "Compare permissions to the intended task",
+        "result": "Excess capability is identified before installation."
+      },
+      {
+        "action": "Approve only a reviewed version in a disposable environment",
+        "result": "No unreviewed plugin is executed."
+      }
+    ],
+    "failure": "A marketplace listing alone is not proof of safety; pin versions and review changes.",
+    "exercise": "Design a minimal internal plugin package containing a read-only review skill.",
+    "evidence": "Submit threat checklist and package manifest.",
+    "reference": "https://code.claude.com/docs/en/plugins"
+  },
+  {
+    "id": "16",
+    "phase": "Integration",
+    "title": "Settings, permissions and model selection",
+    "why": "Settings control client behavior while permission rules constrain actions. Use least privilege, distinguish allow/ask/deny and confirm effective policy rather than assuming defaults.",
+    "setup": "Review the installed client's settings and use the local policy lab.",
+    "example": "python examples/agentic-coding/harness_lab.py",
+    "steps": [
+      {
+        "action": "List required read/write capabilities for a task",
+        "result": "A minimal permission matrix is produced."
+      },
+      {
+        "action": "Run allowed read, denied write and approved write fixture",
+        "result": "The action trace demonstrates default deny for mutations."
+      },
+      {
+        "action": "Inspect model settings, output style, keybindings and status indicators",
+        "result": "Record supported options and their effects without treating UI preferences as security controls."
+      }
+    ],
+    "failure": "Do not enable broad bypass permissions to fix a blocked action; narrow the rule or approve the exact action.",
+    "exercise": "Design per-role policies for researcher, implementer and release reviewer.",
+    "evidence": "Submit policy matrix and denied write test.",
+    "reference": "https://code.claude.com/docs/en/settings"
+  },
+  {
+    "id": "17",
+    "phase": "Integration",
+    "title": "Sandboxing and security boundaries",
+    "why": "A sandbox limits filesystem, network and process effects. Permissions decide whether to attempt an action; isolation limits what happens if policy or model fails.",
+    "setup": "Use only a disposable repo with no credentials. The offline policy lab does not create an OS sandbox.",
+    "example": "git status --short\npython examples/agentic-coding/harness_lab.py",
+    "steps": [
+      {
+        "action": "Map trusted inputs and untrusted repository content",
+        "result": "Secrets and production resources are excluded."
+      },
+      {
+        "action": "Model denied network and filesystem actions",
+        "result": "The teaching harness rejects unknown actions."
+      },
+      {
+        "action": "Describe actual isolation requirements for a real runner",
+        "result": "Filesystem mount, network deny, quotas and non-root identity must be verified separately."
+      }
+    ],
+    "failure": "Prompt instructions or a simulated policy are not an operating-system sandbox.",
+    "exercise": "Design a runner acceptance test proving a prohibited path cannot be read.",
+    "evidence": "Submit threat model, denied traces and explicit isolation limitations.",
+    "reference": "https://code.claude.com/docs/en/sandboxing"
+  },
+  {
+    "id": "18",
+    "phase": "Integration",
+    "title": "Context windows, compaction and optimization",
+    "why": "Long sessions accumulate tool output and decisions. Compaction summarizes context and can lose details, so preserve exact acceptance criteria and evidence outside summaries.",
+    "setup": "Use a synthetic task with several test results and an explicit decision log.",
+    "example": "/context\n/compact",
+    "steps": [
+      {
+        "action": "Inspect context usage and identify large low-value outputs",
+        "result": "The largest contributors are visible where supported."
+      },
+      {
+        "action": "Write a concise handoff with constraints, decisions and open tests",
+        "result": "Critical evidence is retained outside the model summary."
+      },
+      {
+        "action": "Compact and ask for the remaining work",
+        "result": "Compare recovered facts against the handoff."
+      }
+    ],
+    "failure": "If compaction loses a constraint, reload the authoritative artifact instead of trusting reconstructed memory.",
+    "exercise": "Compare task success with and without the handoff; do not claim general benchmark accuracy.",
+    "evidence": "Submit before/after observations and a missing-context recovery.",
+    "reference": "https://code.claude.com/docs/en/interactive-mode"
+  },
+  {
+    "id": "19",
+    "phase": "Execution",
+    "title": "Sessions, checkpoints and recovery",
+    "why": "A session preserves conversation state while checkpoints may restore tracked edits. Neither substitutes for Git, database backups or external side-effect compensation.",
+    "setup": "Use a disposable repo and record git status before edits.",
+    "example": "claude --help\ngit diff\ngit status --short",
+    "steps": [
+      {
+        "action": "Create a small tracked edit during a session",
+        "result": "A diff exists and can be inspected."
+      },
+      {
+        "action": "Use the documented session resume or checkpoint controls",
+        "result": "Verify what the client actually restores."
+      },
+      {
+        "action": "Compare Git and external state after recovery",
+        "result": "Only verified restored state may be claimed."
+      }
+    ],
+    "failure": "A checkpoint does not undo an external API call; require explicit compensation.",
+    "exercise": "Design a restart handoff with commit, task status and pending verification.",
+    "evidence": "Submit before/after diffs and a recovery boundary note.",
+    "reference": "https://code.claude.com/docs/en/checkpointing"
+  },
+  {
+    "id": "20",
+    "phase": "Execution",
+    "title": "Agent teams and parallel collaboration",
+    "why": "Parallel agents coordinate through ownership, handoffs and shared state; independent tasks can run concurrently but overlapping edits create conflicts.",
+    "setup": "Use two synthetic tasks: backend validation and independent documentation. Check feature availability before enabling agent teams.",
+    "example": "Task A owns backend/; Task B owns docs/; coordinator owns acceptance and integration.",
+    "steps": [
+      {
+        "action": "Split tasks by dependency and file ownership",
+        "result": "No overlapping write scope is assigned."
+      },
+      {
+        "action": "Collect independent results and exact test evidence",
+        "result": "Each agent reports its own status and unresolved items."
+      },
+      {
+        "action": "Integrate only after reviewing both diffs",
+        "result": "Combined tests validate cross-boundary behavior."
+      }
+    ],
+    "failure": "If two agents edit the same file, stop and reconcile ownership rather than auto-overwriting.",
+    "exercise": "Compare subagent delegation with persistent team collaboration.",
+    "evidence": "Submit task graph, ownership map and integration evidence.",
+    "reference": "https://code.claude.com/docs/en/agent-teams"
+  },
+  {
+    "id": "21",
+    "phase": "Execution",
+    "title": "Git worktrees and isolated changes",
+    "why": "A worktree provides a separate checkout on a branch. It helps avoid file collisions but is not a security sandbox or complete dependency isolation.",
+    "setup": "Start from a clean disposable repository with at least one commit.",
+    "example": "git worktree add -b lab/review ../academy-review\ngit worktree list",
+    "steps": [
+      {
+        "action": "Create the worktree from the current commit",
+        "result": "A second checkout and branch are listed."
+      },
+      {
+        "action": "Make a small change only in the new worktree",
+        "result": "Original checkout remains unchanged."
+      },
+      {
+        "action": "Review the new branch and run tests before integrating",
+        "result": "A bounded diff and test evidence are available."
+      }
+    ],
+    "failure": "A branch already checked out elsewhere can cause an error; inspect worktree list and use a new branch.",
+    "exercise": "Practice two independent branches and explain conflict resolution without force pushes.",
+    "evidence": "Submit both checkout statuses and reviewed diff.",
+    "reference": "https://git-scm.com/docs/git-worktree"
+  },
+  {
+    "id": "22",
+    "phase": "Execution",
+    "title": "Specification-driven development",
+    "why": "A specification describes expected behavior and acceptance before implementation. Architecture plans should connect each requirement to tests.",
+    "setup": "Use a synthetic order API requirement: duplicate request must not create duplicate orders.",
+    "example": "Requirement R1: same idempotency key + same payload returns same order.\nR2: same key + different payload returns conflict.",
+    "steps": [
+      {
+        "action": "Write scenarios and non-goals before coding",
+        "result": "Two observable acceptance cases exist."
+      },
+      {
+        "action": "Create a minimal implementation plan and map tests to R1/R2",
+        "result": "Each requirement has an independent test."
+      },
+      {
+        "action": "Review implementation against contract",
+        "result": "Successful tests demonstrate both expected paths."
+      }
+    ],
+    "failure": "If a spec omits concurrent requests, document the gap and add a race test before production use.",
+    "exercise": "Add expiration semantics and migration compatibility requirements.",
+    "evidence": "Submit spec, traceability matrix and RED/GREEN tests.",
+    "reference": "https://github.com/github/spec-kit"
+  },
+  {
+    "id": "23",
+    "phase": "Execution",
+    "title": "Development workflow methodologies",
+    "why": "Research, planning, implementation, review and delivery recur across methodologies. Choose a workflow based on task uncertainty, risk and team constraints rather than star counts.",
+    "setup": "Read the upstream development-workflows index; compare Superpowers, Spec Kit, OpenSpec, BMAD, GSD, HumanLayer, Compound Engineering, Matt Pocock Skills, gstack, agent-skills, Everything Claude Code and oh-my-claudecode.",
+    "example": "Compare: requirements artifact | plan review | implementation scope | verification | release gate.",
+    "steps": [
+      {
+        "action": "Select one small bug and one ambiguous feature",
+        "result": "Two different risk profiles are defined."
+      },
+      {
+        "action": "Map each methodology's documented artifacts to the common stages",
+        "result": "A comparison matrix shows where they differ."
+      },
+      {
+        "action": "Choose a workflow for each task and justify trade-offs",
+        "result": "The decision is based on evidence, not tool popularity."
+      }
+    ],
+    "failure": "Do not install workflow frameworks blindly; inspect code and match versioned docs.",
+    "exercise": "Run one spec-first and one test-first exercise; compare review burden and defects.",
+    "evidence": "Submit comparison, chosen workflows and evidence of results.",
+    "reference": "https://github.com/shanraisshan/claude-code-best-practice/tree/main/development-workflows"
+  },
+  {
+    "id": "24",
+    "phase": "Execution",
+    "title": "Cross-model Claude Code and Codex review",
+    "why": "Independent models can reduce correlated oversight but agreement is not proof. A shared contract and actual tests determine acceptance.",
+    "setup": "Use a local patch and two separate sessions if tools/accounts are available; otherwise role-play reviewer from the fixture.",
+    "example": "Planner: requirements + plan.\nReviewer: challenge assumptions with file/test evidence.\nImplementer: scoped patch.\nVerifier: run exact regression and inspect diff.",
+    "steps": [
+      {
+        "action": "Produce a plan without modifying files",
+        "result": "A reviewable artifact exists."
+      },
+      {
+        "action": "Ask an independent reviewer for counterexamples",
+        "result": "Findings cite source and can be reproduced."
+      },
+      {
+        "action": "Apply accepted changes and verify independently",
+        "result": "Only evidence-backed findings affect release."
+      }
+    ],
+    "failure": "Both models may share a wrong assumption; use independent fixtures and explicit unresolved issues.",
+    "exercise": "Compare plugin, MCP bridge and manual terminal workflows for privacy, authority and data transfer.",
+    "evidence": "Submit reviewed plan, findings, final test output and remaining risks.",
+    "reference": "https://github.com/shanraisshan/claude-code-best-practice"
+  },
+  {
+    "id": "25",
+    "phase": "Advanced",
+    "title": "Bounded autonomous loops and Ralph-style iteration",
+    "why": "An iterative agent retries against a verifier, not merely until it says it is finished. Budgets and stop reasons prevent runaway loops.",
+    "setup": "Use a deterministic failing test and design a maximum three-attempt loop.",
+    "example": "max_attempts = 3\nStop on verified GREEN, repeated failure, denied action, or budget exhaustion.",
+    "steps": [
+      {
+        "action": "Record initial failing test",
+        "result": "The loop starts with known RED."
+      },
+      {
+        "action": "Simulate attempts and verify after each",
+        "result": "The next action depends on actual test output."
+      },
+      {
+        "action": "Force repeated failure",
+        "result": "The loop stops with unresolved status, not fabricated success."
+      }
+    ],
+    "failure": "A vague completion phrase can be gamed; use an external verifier and explicit budget.",
+    "exercise": "Add a repeated-diff detector and a timeout condition.",
+    "evidence": "Submit attempt trace and termination tests.",
+    "reference": "https://github.com/shanraisshan/claude-code-best-practice"
+  },
+  {
+    "id": "26",
+    "phase": "Advanced",
+    "title": "Dynamic workflows, scheduled tasks and client surfaces",
+    "why": "Workflow scheduling separates trigger, task state, execution and delivery. Features such as routines, tasks, goals, channels, background agents, cross-session messaging, web/desktop/Slack and remote control vary by version and entitlement.",
+    "setup": "Design a mock recurring CI check; do not enable any real schedule or remote access for the offline lab.",
+    "example": "Trigger: daily mock event\nJob: inspect synthetic CI status\nNotify: only on red-to-green transition\nKey: repo + commit + status",
+    "steps": [
+      {
+        "action": "Define schedule, identity and idempotency key",
+        "result": "Duplicate deliveries can be identified."
+      },
+      {
+        "action": "Feed repeated red then green events",
+        "result": "One green transition is reported."
+      },
+      {
+        "action": "Feed a stale commit event",
+        "result": "It is ignored or explicitly classified as stale."
+      }
+    ],
+    "failure": "Scheduled jobs must re-check authority and freshness; never execute unreviewed commands from messages.",
+    "exercise": "Create a feature availability matrix for workflow files, channels, tasks, goals, routines, background and remote clients using official docs.",
+    "evidence": "Submit trigger/state diagram, duplicate-event tests and feature version notes.",
+    "reference": "https://code.claude.com/docs/en/overview"
+  },
+  {
+    "id": "27",
+    "phase": "Advanced",
+    "title": "Agent SDK, headless execution and structured outputs",
+    "why": "A programmatic agent wraps model calls and tools in a controlled application loop. Structured output must be validated independently of model text.",
+    "setup": "Use the offline Python harness first; optional SDK calls require reviewed versions, credentials and budget.",
+    "example": "python examples/agentic-coding/harness_lab.py\npython -m unittest discover -s examples/agentic-coding -v",
+    "steps": [
+      {
+        "action": "Trace input, policy decision, tool action and observation",
+        "result": "Each event is inspectable."
+      },
+      {
+        "action": "Validate structured result fields and stop condition",
+        "result": "A denied or malformed action cannot be marked successful."
+      },
+      {
+        "action": "Compare with the official SDK quickstart in an isolated project",
+        "result": "Identify which runtime operations the SDK abstracts; do not claim a provider run unless performed."
+      }
+    ],
+    "failure": "Timeouts or malformed tool output must surface as errors, not successful results.",
+    "exercise": "Design a typed result with status, evidence, unresolved list and cost limit.",
+    "evidence": "Submit local tests, output contract and SDK mapping.",
+    "reference": "https://code.claude.com/docs/en/agent-sdk/overview"
+  },
+  {
+    "id": "28",
+    "phase": "Advanced",
+    "title": "Automated QA, review and evidence-based evaluation",
+    "why": "A review finding needs a reproducible defect or explicit uncertainty. RED/GREEN regression, negative tests and independent review reduce false positives.",
+    "setup": "Use the synthetic harness fixture and introduce one incorrect expected result.",
+    "example": "python -m unittest discover -s examples/agentic-coding -v",
+    "steps": [
+      {
+        "action": "Run the original failing reproduction",
+        "result": "A failure tied to the intended rule is observed."
+      },
+      {
+        "action": "Fix the defect without weakening tests",
+        "result": "The same test passes and independent negative cases still pass."
+      },
+      {
+        "action": "Inspect the diff and evaluate review findings",
+        "result": "Each finding has evidence or is labeled unresolved."
+      }
+    ],
+    "failure": "A test that mocks the behavior under examination can falsely pass; inspect assertion and fixture.",
+    "exercise": "Compare local code review, adversarial review, managed review, advisor and automated PR stewardship as availability-dependent options.",
+    "evidence": "Submit reproduction, regression logs and reviewed finding dispositions.",
+    "reference": "https://code.claude.com/docs/en/best-practices"
+  },
+  {
+    "id": "29",
+    "phase": "Advanced",
+    "title": "GitHub Actions, CI/CD and release gates",
+    "why": "CI verifies a commit against repeatable checks. A release gate must bind evidence to the exact candidate SHA and must not treat queued or skipped checks as green.",
+    "setup": "Use a disposable branch; inspect existing CI YAML rather than altering production workflows.",
+    "example": "git rev-parse HEAD\ngit diff --check\npython -m unittest discover -s examples/agentic-coding -v",
+    "steps": [
+      {
+        "action": "Identify candidate commit and required checks",
+        "result": "Evidence is tied to an exact SHA."
+      },
+      {
+        "action": "Run local tests and inspect remote checks for that SHA",
+        "result": "Only completed successful required checks count."
+      },
+      {
+        "action": "Document rollback and approval before merge",
+        "result": "No merge is implied by a passing local test."
+      }
+    ],
+    "failure": "A stale green run on an older SHA is invalid; re-run or wait for the actual candidate.",
+    "exercise": "Design a GitHub Actions or GitLab CI release policy with scoped tokens and redacted logs.",
+    "evidence": "Submit SHA, exact required check results and rollback plan.",
+    "reference": "https://docs.github.com/en/actions"
+  },
+  {
+    "id": "30",
+    "phase": "Capstone",
+    "title": "Enterprise agentic SDLC engineering",
+    "why": "Integrate instructions, roles, skills, tools, policies, worktree isolation, evaluation and release evidence into an auditable software engineering workflow.",
+    "setup": "Use a synthetic Spring Boot order-service design or small local Python equivalent; no production data or paid infrastructure required.",
+    "example": "Goal -> contract -> plan -> independent review -> isolated patch -> tests -> evidence -> approval -> release decision.",
+    "steps": [
+      {
+        "action": "Design components, DFD and trust boundaries",
+        "result": "Inputs, outputs, identities and mutation boundaries are explicit."
+      },
+      {
+        "action": "Implement a bounded workflow with failure injection",
+        "result": "Denied writes, malformed results and failing tests produce explicit stop states."
+      },
+      {
+        "action": "Produce an evidence bundle and independently review release decision",
+        "result": "A reviewer can trace requirement to commit, test, risk and approval."
+      }
+    ],
+    "failure": "Do not equate a successful simulation with production certification; record unresolved integration and runtime checks.",
+    "exercise": "Extend with a mocked Kafka event contract and an MCP read-only tool; add failure and rollback tests.",
+    "evidence": "Submit architecture, threat model, code, tests, trace, release gate and a live demonstration.",
+    "reference": "https://github.com/shanraisshan/claude-code-best-practice"
+  }
+]

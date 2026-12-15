@@ -1,0 +1,15 @@
+.ac-visual,.ac-playground{display:grid;gap:1rem;min-width:0}
+.ac-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.ac-visual progress{width:100%;height:.7rem;accent-color:#38bdf8}
+.ac-playground label{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.ac-playground select,.ac-visual select{max-width:100%;padding:.45rem;border-radius:.4rem;background:var(--surface,#162235);color:#f1f5f9;border:1px solid #64748b}
+.ac-flow{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.65rem;padding:0;margin:0}
+.ac-flow li{min-width:0}
+.ac-node{width:100%;min-height:74px;display:grid;gap:.4rem;text-align:left;padding:.7rem;border-radius:.6rem;border:1px solid #64748b;background:transparent;color:inherit;transition:background .25s,border-color .25s,transform .25s}
+.ac-node small{font-size:.75rem}
+.ac-node.ac-active{border:2px solid #38bdf8;background:#12344d;color:#f1f5f9;transform:translateY(-2px)}
+.ac-node.ac-past{border-color:#22c55e}
+.ac-node:focus-visible,.ac-controls button:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+.ac-payload{border:1px solid #64748b;border-radius:.6rem;padding:.8rem;min-width:0}
+.ac-visual pre,.ac-playground pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+@media(prefers-reduced-motion:reduce){.ac-node{transition:none;transform:none}}

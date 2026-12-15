@@ -30,6 +30,7 @@ import VirtualLabWorkspace from './components/VirtualLabWorkspace'
 import LLMDevelopmentMasterclass from './components/LLMDevelopmentMasterclass'
 import DataScienceEngineeringStudio from './components/DataScienceEngineeringStudio'
 import HarnessEngineeringStudio from './components/HarnessEngineeringStudio'
+import AgenticCodingMasterclass from './components/AgenticCodingMasterclass'
 import MLRoadmap2026Studio from './components/MLRoadmap2026Studio'
 import BuildAiSystemsStudio from './components/BuildAiSystemsStudio'
 import AiToolsProtocolsStudio from './components/AiToolsProtocolsStudio'
@@ -45,7 +46,7 @@ import { useSiteVisitors } from './hooks/useSiteVisitors'
 
 type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops' | 'progress'
 type StudioTrack = 'ai-stack-5step' | 'plain-english' | 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
-type FrontierOpsTab = 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
+type FrontierOpsTab = 'agentic-coding' | 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 type ModalTab = 'learn' | 'practice' | 'assess'
 
@@ -754,6 +755,7 @@ export default function App() {
                 <h2>Frontier LLMs, Production Failure Labs &amp; Senior Interviews</h2>
               </div>
               <div className="bc-segmented" role="tablist" aria-label="Frontier and operations mode">
+                <button type="button" role="tab" aria-selected={frontierOpsTab === 'agentic-coding'} className={frontierOpsTab === 'agentic-coding' ? 'active' : ''} onClick={() => setFrontierOpsTab('agentic-coding')}>Agentic Coding (30)</button>
                 <button
                   type="button"
                   role="tab"
@@ -820,6 +822,7 @@ export default function App() {
               </div>
             </div>
 
+            {frontierOpsTab === 'agentic-coding' && <AgenticCodingMasterclass />}
             {frontierOpsTab === 'ai-tools' && (
               <AiToolsProtocolsStudio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
             )}
