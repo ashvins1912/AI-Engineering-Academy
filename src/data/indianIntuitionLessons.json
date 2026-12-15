@@ -15066,5 +15066,961 @@
       ]
     ],
     "limits": "WER may exceed 100% with insertions; MOS and audio understanding benchmarks measure different properties."
+  },
+  {
+    "id": "source-12-03",
+    "targets": [
+      "fs:12-03",
+      "fs:19-61"
+    ],
+    "scenario": "A campus photo desk uses a small panel of learned questions to extract useful details from a large image feature collection.",
+    "mapping": [
+      [
+        "Frozen vision encoder",
+        "Image features"
+      ],
+      [
+        "Q-Former",
+        "Learned query bottleneck"
+      ],
+      [
+        "Frozen LLM",
+        "Text generation"
+      ]
+    ],
+    "steps": [
+      "Encode image.",
+      "Let learned queries cross-attend to features.",
+      "Project bridge outputs into the text model and evaluate."
+    ],
+    "need": "A text model cannot directly consume arbitrary vision features.",
+    "useCase": "Build a toy visual-query bridge.",
+    "practice": "Compare many image patches with a fixed number of learned query outputs.",
+    "failures": [
+      [
+        "Bridge loses fine details",
+        "Evaluate OCR and localization tasks"
+      ],
+      [
+        "Shape mismatch",
+        "Check projection and model config"
+      ]
+    ],
+    "questions": [
+      [
+        "Are Q-Former queries ordinary user questions?",
+        "No, learned vectors."
+      ],
+      [
+        "Does freezing both large models mean nothing trains?",
+        "No, the bridge can train."
+      ]
+    ],
+    "limits": "BLIP-2 uses a particular two-stage training recipe."
+  },
+  {
+    "id": "source-12-04",
+    "targets": [
+      "fs:12-04"
+    ],
+    "scenario": "A college clerk learns to consult pictures through a new gated connection while preserving the old text-reading process at initialization.",
+    "mapping": [
+      [
+        "Resampler",
+        "Fixed-size visual latent set"
+      ],
+      [
+        "Cross-attention",
+        "Read image features"
+      ],
+      [
+        "Gate",
+        "Scale added contribution"
+      ]
+    ],
+    "steps": [
+      "Resample visual features.",
+      "Insert gated cross-attention as defined.",
+      "Initialize gate appropriately and train the bridge."
+    ],
+    "need": "Adding visual features can disrupt an existing text model.",
+    "useCase": "Simulate a small gated residual connection.",
+    "practice": "Set tanh(gate)=0 and compare text state before and after.",
+    "failures": [
+      [
+        "Gate never opens",
+        "Inspect gradients and training"
+      ],
+      [
+        "Wrong interleaved association",
+        "Use correct media masks"
+      ]
+    ],
+    "questions": [
+      [
+        "At zero gate, what is added visual contribution?",
+        "Zero."
+      ],
+      [
+        "Is this proof text behavior never changes after training?",
+        "No."
+      ]
+    ],
+    "limits": "Flamingo's architecture and few-shot conditioning have specific masking rules."
+  },
+  {
+    "id": "source-12-05",
+    "targets": [
+      "fs:12-05"
+    ],
+    "scenario": "A college assistant learns to answer questions about scanned notices using paired images and reviewed responses.",
+    "mapping": [
+      [
+        "Vision encoder",
+        "Image features"
+      ],
+      [
+        "Projector",
+        "Match language representation"
+      ],
+      [
+        "Visual instruction data",
+        "Image/question/answer examples"
+      ]
+    ],
+    "steps": [
+      "Encode the image.",
+      "Project features into supported language inputs.",
+      "Tune using aligned examples and test grounding."
+    ],
+    "need": "A visual bridge alone may not teach useful question answering.",
+    "useCase": "Build a toy visual instruction dataset.",
+    "practice": "Ask for the amount shown in a synthetic receipt.",
+    "failures": [
+      [
+        "Wrong image-answer pair",
+        "Validate alignment"
+      ],
+      [
+        "Model ignores image",
+        "Test counterfactual image pairs"
+      ]
+    ],
+    "questions": [
+      [
+        "Does text-only fine-tuning teach visual grounding automatically?",
+        "No."
+      ],
+      [
+        "Does projector alone guarantee correct answers?",
+        "No."
+      ]
+    ],
+    "limits": "LLaVA recipes differ across revisions; inspect exact encoder and projector."
+  },
+  {
+    "id": "source-12-06",
+    "targets": [
+      "fs:12-06"
+    ],
+    "scenario": "A clerk scans both narrow receipts and wide timetable charts without squashing everything into a square.",
+    "mapping": [
+      [
+        "Patch",
+        "Local visual region"
+      ],
+      [
+        "Packing",
+        "Combine variable-length patch sequences"
+      ],
+      [
+        "Block mask",
+        "Prevent unrelated packed images attending to each other"
+      ]
+    ],
+    "steps": [
+      "Patch each image at supported resolution.",
+      "Pack or tile with correct spatial metadata.",
+      "Apply model-specific masks and inspect token budget."
+    ],
+    "need": "Forced resizing can destroy small text and layout.",
+    "useCase": "Pack a synthetic 2×4 and 3×3 patch grid.",
+    "practice": "Verify each image's token ranges and allowed interactions.",
+    "failures": [
+      [
+        "Cross-image leakage",
+        "Use appropriate block mask"
+      ],
+      [
+        "Too many patches",
+        "Bound token budget and evaluate resolution"
+      ]
+    ],
+    "questions": [
+      [
+        "Do all images need identical aspect ratios?",
+        "No in supported variable-resolution designs."
+      ],
+      [
+        "Does packing imply images share context?",
+        "Not with proper independent masks."
+      ]
+    ],
+    "limits": "NaFlex, NaViT and tiling approaches differ."
+  },
+  {
+    "id": "source-12-07",
+    "targets": [
+      "fs:12-07"
+    ],
+    "scenario": "A campus lab compares visual assistants by checking the recipe, not just the final model name.",
+    "mapping": [
+      [
+        "Vision backbone",
+        "Visual representation"
+      ],
+      [
+        "Training mix",
+        "Image-text and instruction examples"
+      ],
+      [
+        "Evaluation",
+        "Measured multimodal behavior"
+      ]
+    ],
+    "steps": [
+      "Record architecture, data and training stages.",
+      "Run controlled ablations.",
+      "Compare grounding and text quality on held-out tasks."
+    ],
+    "need": "A bigger model may not fix a weak data or alignment recipe.",
+    "useCase": "Compare two toy image-question training recipes.",
+    "practice": "Change one data mix or projector setting at a time.",
+    "failures": [
+      [
+        "Different benchmarks",
+        "Hold evaluation fixed"
+      ],
+      [
+        "Contaminated data",
+        "Review overlap and provenance"
+      ]
+    ],
+    "questions": [
+      [
+        "Can architecture alone explain every score difference?",
+        "No."
+      ],
+      [
+        "Does open weight imply open training data?",
+        "No."
+      ]
+    ],
+    "limits": "Model comparisons require exact versions and comparable evaluations."
+  },
+  {
+    "id": "source-12-08",
+    "targets": [
+      "fs:12-08"
+    ],
+    "scenario": "A campus assistant answers about one image, two related images or a short clip without mixing their identities.",
+    "mapping": [
+      [
+        "Image tokens",
+        "Per-image features"
+      ],
+      [
+        "Multi-image sequence",
+        "Multiple visual inputs"
+      ],
+      [
+        "Video representation",
+        "Time-ordered visual features"
+      ]
+    ],
+    "steps": [
+      "Encode each supported visual input.",
+      "Preserve image identity and ordering.",
+      "Evaluate single-image, multi-image and video questions separately."
+    ],
+    "need": "One-image competence does not establish cross-image or temporal reasoning.",
+    "useCase": "Create a synthetic two-image comparison task.",
+    "practice": "Ask which of two labeled diagrams has a larger circle.",
+    "failures": [
+      [
+        "Image order swapped",
+        "Track media IDs"
+      ],
+      [
+        "Video frame missed",
+        "Evaluate sampling policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Does multi-image support imply unlimited images?",
+        "No."
+      ],
+      [
+        "Does visual accuracy guarantee temporal accuracy?",
+        "No."
+      ]
+    ],
+    "limits": "LLaVA-OneVision's specific preprocessing and model recipes remain in the source lesson."
+  },
+  {
+    "id": "source-12-09",
+    "targets": [
+      "fs:12-09"
+    ],
+    "scenario": "A campus video assistant samples a quiet corridor less often than a fast-changing event while recording real timestamps.",
+    "mapping": [
+      [
+        "Temporal position",
+        "Time coordinate"
+      ],
+      [
+        "Spatial position",
+        "Height and width coordinates"
+      ],
+      [
+        "Dynamic FPS",
+        "Variable frame sampling rate"
+      ]
+    ],
+    "steps": [
+      "Choose a sampling budget based on task.",
+      "Preserve frame times and spatial metadata.",
+      "Apply model-specific positional encoding and evaluate grounding."
+    ],
+    "need": "Fixed sampling may miss short events or waste tokens.",
+    "useCase": "Compare synthetic clips sampled at two rates.",
+    "practice": "Locate a short event using original timestamps.",
+    "failures": [
+      [
+        "Frame index treated as time",
+        "Retain actual timestamps"
+      ],
+      [
+        "Fast event missed",
+        "Increase suitable sampling or report uncertainty"
+      ]
+    ],
+    "questions": [
+      [
+        "Does doubling FPS double time coverage?",
+        "No, it increases sampled frames for the same duration."
+      ],
+      [
+        "Does every Qwen-VL version share identical encoding?",
+        "No."
+      ]
+    ],
+    "limits": "M-RoPE and dynamic-FPS details are revision-specific."
+  },
+  {
+    "id": "source-12-10",
+    "targets": [
+      "fs:12-10"
+    ],
+    "scenario": "A college training programme teaches text and diagrams together from the beginning rather than adding visual lessons only at the end.",
+    "mapping": [
+      [
+        "Native multimodal corpus",
+        "Interleaved visual and text training"
+      ],
+      [
+        "Mixer",
+        "Choose training examples"
+      ],
+      [
+        "Alignment",
+        "Learn relationships across modalities"
+      ]
+    ],
+    "steps": [
+      "Prepare authorized mixed-modality data.",
+      "Train with the specified mixture and objectives.",
+      "Measure visual and text behavior separately."
+    ],
+    "need": "Adding a new modality later may require alignment work and cause forgetting.",
+    "useCase": "Simulate a mixed-modality training sampler.",
+    "practice": "Compare text-only-first and mixed sampling schedules.",
+    "failures": [
+      [
+        "One modality dominates",
+        "Monitor sampling balance"
+      ],
+      [
+        "Text quality drops",
+        "Evaluate held-out text tasks"
+      ]
+    ],
+    "questions": [
+      [
+        "Does mixed pretraining guarantee no forgetting?",
+        "No."
+      ],
+      [
+        "Can corpus mixing alone reproduce InternVL3?",
+        "No."
+      ]
+    ],
+    "limits": "Native pretraining is one recipe; exact performance requires actual model evidence."
+  },
+  {
+    "id": "source-12-11",
+    "targets": [
+      "fs:12-11"
+    ],
+    "scenario": "A college notebook stores both words and small picture codes in one ordered stream.",
+    "mapping": [
+      [
+        "Image tokenizer",
+        "Discrete visual codes"
+      ],
+      [
+        "Shared vocabulary",
+        "Noncolliding text and image IDs"
+      ],
+      [
+        "Causal decoder",
+        "Predict next token"
+      ]
+    ],
+    "steps": [
+      "Encode images to discrete tokens.",
+      "Interleave image and text with defined markers.",
+      "Train next-token prediction and decode compatible outputs."
+    ],
+    "need": "Separate input-only image representations limit unified token generation.",
+    "useCase": "Build a toy mixed-token vocabulary.",
+    "practice": "Serialize one text-image-text sequence.",
+    "failures": [
+      [
+        "Token ID collision",
+        "Reserve distinct ranges"
+      ],
+      [
+        "Invalid modality boundary",
+        "Validate markers and decoding"
+      ]
+    ],
+    "questions": [
+      [
+        "Can a discrete image token represent a patch code?",
+        "Yes."
+      ],
+      [
+        "Does quantization preserve every pixel?",
+        "No."
+      ]
+    ],
+    "limits": "Chameleon uses a specific visual tokenizer and training-stability design."
+  },
+  {
+    "id": "source-12-12",
+    "targets": [
+      "fs:12-12"
+    ],
+    "scenario": "A campus animation generator predicts a sequence of image or video codes one at a time, like a sentence.",
+    "mapping": [
+      [
+        "Visual code",
+        "Discrete image/video token"
+      ],
+      [
+        "Unified vocabulary",
+        "Text and visual IDs"
+      ],
+      [
+        "Next-token objective",
+        "Predict following code"
+      ]
+    ],
+    "steps": [
+      "Encode media with compatible tokenizer.",
+      "Train causal prediction over interleaved tokens.",
+      "Sample and decode into output media."
+    ],
+    "need": "A unified autoregressive objective can support multiple modalities.",
+    "useCase": "Study a toy video-code sequence.",
+    "practice": "Predict next code in a synthetic moving-shape sequence.",
+    "failures": [
+      [
+        "Codebook mismatch",
+        "Version tokenizer and model"
+      ],
+      [
+        "Long media sequence",
+        "Bound token budget"
+      ]
+    ],
+    "questions": [
+      [
+        "Does Emu3's core objective require a diffusion loss?",
+        "No, the studied recipe uses next-token prediction."
+      ],
+      [
+        "Does that guarantee all generated video is coherent?",
+        "No."
+      ]
+    ],
+    "limits": "Retain original video tokenizer and inference guidance details."
+  },
+  {
+    "id": "source-12-13",
+    "targets": [
+      "fs:12-13"
+    ],
+    "scenario": "A college creative system uses one shared processing engine but different training exercises for words and pictures.",
+    "mapping": [
+      [
+        "Text tokens",
+        "Discrete language input"
+      ],
+      [
+        "Continuous patches",
+        "Image representation"
+      ],
+      [
+        "Two losses",
+        "Next-token and image denoising objectives"
+      ]
+    ],
+    "steps": [
+      "Interleave compatible modality inputs.",
+      "Apply architecture-specific attention masks.",
+      "Optimize text and image losses on shared parameters."
+    ],
+    "need": "One discrete-token objective may not suit continuous image representations.",
+    "useCase": "Build a toy shared model with two output losses.",
+    "practice": "Check which loss applies to text versus image positions.",
+    "failures": [
+      [
+        "Loss applied to wrong modality",
+        "Use explicit masks"
+      ],
+      [
+        "One loss dominates",
+        "Monitor weighting and validation"
+      ]
+    ],
+    "questions": [
+      [
+        "Must Transfusion quantize images into VQ codes?",
+        "No, its design uses continuous image representations."
+      ],
+      [
+        "Are both objectives identical?",
+        "No."
+      ]
+    ],
+    "limits": "Use the source's exact diffusion and masking equations."
+  },
+  {
+    "id": "source-12-14",
+    "targets": [
+      "fs:12-14"
+    ],
+    "scenario": "A puzzle system fills several missing picture-code positions while writing text in sequence.",
+    "mapping": [
+      [
+        "Discrete image token",
+        "Image code"
+      ],
+      [
+        "Mask schedule",
+        "Choose hidden codes"
+      ],
+      [
+        "Hybrid attention",
+        "Different allowed interactions"
+      ]
+    ],
+    "steps": [
+      "Mask image tokens according to schedule.",
+      "Predict masked codes and iterate according to sampler.",
+      "Use causal prediction for text positions."
+    ],
+    "need": "Parallel masked prediction differs from one-token-at-a-time generation.",
+    "useCase": "Build a toy discrete masked-image sampler.",
+    "practice": "Recover masked values in a small synthetic code grid.",
+    "failures": [
+      [
+        "Wrong mask semantics",
+        "Validate attention and loss masks"
+      ],
+      [
+        "Sampler fills invalid codes",
+        "Check vocabulary constraints"
+      ]
+    ],
+    "questions": [
+      [
+        "Is masked image decoding the same as causal raster decoding?",
+        "No."
+      ],
+      [
+        "Does fewer steps guarantee better quality?",
+        "No."
+      ]
+    ],
+    "limits": "Show-o unifies tasks with a specific hybrid design; retain original formulation."
+  },
+  {
+    "id": "source-12-15",
+    "targets": [
+      "fs:12-15"
+    ],
+    "scenario": "A college designer uses one representation for understanding a poster and another for reconstructing crisp pixels.",
+    "mapping": [
+      [
+        "Understanding encoder",
+        "Semantic visual features"
+      ],
+      [
+        "Generation tokenizer",
+        "Reconstruction-friendly codes"
+      ],
+      [
+        "Shared backbone",
+        "Common transformer"
+      ]
+    ],
+    "steps": [
+      "Route understanding inputs through the semantic encoder.",
+      "Use generation codes for image generation path.",
+      "Train and evaluate both tasks separately."
+    ],
+    "need": "One representation may trade semantic abstraction against reconstruction detail.",
+    "useCase": "Compare toy semantic and reconstruction representations.",
+    "practice": "Classify a shape and reconstruct its exact color using separate features.",
+    "failures": [
+      [
+        "Wrong encoder selected",
+        "Validate task routing"
+      ],
+      [
+        "One objective degrades",
+        "Evaluate both modalities"
+      ]
+    ],
+    "questions": [
+      [
+        "Does decoupling mean two completely independent models?",
+        "Not necessarily, backbone may be shared."
+      ],
+      [
+        "Are semantic features always pixel-reconstructable?",
+        "No."
+      ]
+    ],
+    "limits": "Janus-Pro's exact encoder and generation routing follow the pinned source."
+  },
+  {
+    "id": "source-12-16",
+    "targets": [
+      "fs:12-16"
+    ],
+    "scenario": "A campus communication system handles text, pictures and synthetic sound using distinct code ranges in one stream.",
+    "mapping": [
+      [
+        "Modality tokenizer",
+        "Convert input to codes"
+      ],
+      [
+        "Token range",
+        "Noncolliding IDs"
+      ],
+      [
+        "Causal stream",
+        "Incremental multimodal generation"
+      ]
+    ],
+    "steps": [
+      "Allocate compatible code ranges.",
+      "Serialize modalities with boundaries.",
+      "Decode generated codes using matching modality decoder."
+    ],
+    "need": "Unmarked media codes can be interpreted as the wrong modality.",
+    "useCase": "Build a toy text-image-audio token stream.",
+    "practice": "Detect an invalid code range and reject it.",
+    "failures": [
+      [
+        "Vocabulary collision",
+        "Reserve explicit ranges"
+      ],
+      [
+        "Decoder loses stream boundary",
+        "Track modality markers and state"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one transformer mean one tokenizer for every modality?",
+        "No."
+      ],
+      [
+        "Does streaming guarantee real-time latency?",
+        "No."
+      ]
+    ],
+    "limits": "MIO's training stages and tokenizers are model-specific."
+  },
+  {
+    "id": "source-12-18",
+    "targets": [
+      "fs:12-18"
+    ],
+    "scenario": "A student searches an hour-long campus recording by selecting key segments instead of loading every frame.",
+    "mapping": [
+      [
+        "Token budget",
+        "Number of visual/text representations"
+      ],
+      [
+        "Compression",
+        "Reduce redundant visual input"
+      ],
+      [
+        "Retrieval",
+        "Select relevant segments"
+      ]
+    ],
+    "steps": [
+      "Estimate token count from frames and patches.",
+      "Choose supported long-context or retrieval approach.",
+      "Measure evidence recall at varied positions."
+    ],
+    "need": "Long videos can exceed practical compute and memory.",
+    "useCase": "Build a toy long-video needle test.",
+    "practice": "Place a short synthetic event at three time positions.",
+    "failures": [
+      [
+        "Compression loses event",
+        "Evaluate short-event recall"
+      ],
+      [
+        "Context too large",
+        "Use retrieval and explicit budget"
+      ]
+    ],
+    "questions": [
+      [
+        "Do advertised context limits prove recall?",
+        "No."
+      ],
+      [
+        "Does higher FPS always improve answer quality?",
+        "No."
+      ]
+    ],
+    "limits": "Long-video architectures trade context, compression and retrieval; evaluate actual workload."
+  },
+  {
+    "id": "source-12-21",
+    "targets": [
+      "fs:12-21"
+    ],
+    "scenario": "A simulated campus robot receives an instruction, observes the environment and proposes a bounded movement.",
+    "mapping": [
+      [
+        "Vision",
+        "Observed scene"
+      ],
+      [
+        "Language",
+        "Task description"
+      ],
+      [
+        "Action head",
+        "Predicted control representation"
+      ]
+    ],
+    "steps": [
+      "Encode observation and instruction.",
+      "Produce action according to model contract.",
+      "Verify action within simulated constraints."
+    ],
+    "need": "Language answers alone cannot control an embodied task.",
+    "useCase": "Use a disposable simulated grid robot.",
+    "practice": "Ask it to reach a marked cell without crossing boundaries.",
+    "failures": [
+      [
+        "Unsafe predicted movement",
+        "Apply independent action limits"
+      ],
+      [
+        "Simulation differs from reality",
+        "Do not transfer without controlled tests"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a VLA output always use text actions?",
+        "No."
+      ],
+      [
+        "Does simulation success authorize real robot operation?",
+        "No."
+      ]
+    ],
+    "limits": "RT-2, OpenVLA, π0 and GR00T have distinct action representations; synthetic only."
+  },
+  {
+    "id": "source-12-23",
+    "targets": [
+      "fs:12-23"
+    ],
+    "scenario": "A college librarian compares a question to several visual regions of each scanned fee page rather than one plain-text summary.",
+    "mapping": [
+      [
+        "Page embedding set",
+        "Multiple visual vectors"
+      ],
+      [
+        "Query token vector",
+        "Text feature"
+      ],
+      [
+        "MaxSim",
+        "Best matching region score per query token"
+      ]
+    ],
+    "steps": [
+      "Encode pages into multiple vectors.",
+      "Encode query token vectors.",
+      "Aggregate maximum compatible similarities and rank pages."
+    ],
+    "need": "OCR or one-vector summaries can lose layout and small details.",
+    "useCase": "Build a toy multi-vector page retrieval index.",
+    "practice": "Compare a query with two pages containing different table regions.",
+    "failures": [
+      [
+        "Wrong embedding space",
+        "Use compatible encoders"
+      ],
+      [
+        "Unauthorized page ranked",
+        "Enforce access before exposure"
+      ]
+    ],
+    "questions": [
+      [
+        "Does late interaction use only one vector per page?",
+        "No."
+      ],
+      [
+        "Does high MaxSim prove a fee value correct?",
+        "No."
+      ]
+    ],
+    "limits": "ColPali-like retrieval needs original page evidence and exact scoring formulation."
+  },
+  {
+    "id": "source-12-24",
+    "targets": [
+      "fs:12-24",
+      "fs:19-04"
+    ],
+    "scenario": "A campus archive searches both lecture audio and scanned notices for evidence relevant to a question.",
+    "mapping": [
+      [
+        "Modality encoder",
+        "Represent each input type"
+      ],
+      [
+        "Cross-modal alignment",
+        "Comparable feature space"
+      ],
+      [
+        "Retrieval",
+        "Rank eligible evidence"
+      ]
+    ],
+    "steps": [
+      "Index modality-specific features with provenance.",
+      "Encode query using compatible model.",
+      "Retrieve and verify across sources."
+    ],
+    "need": "Text-only retrieval may miss a visual or sound fact.",
+    "useCase": "Build a synthetic multimodal retrieval test.",
+    "practice": "Search for a bell sound and a labeled image separately.",
+    "failures": [
+      [
+        "Incompatible feature spaces",
+        "Use aligned models or separate rankings"
+      ],
+      [
+        "Missing timestamp or page",
+        "Preserve source coordinates"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a shared vector space prove relevance?",
+        "No."
+      ],
+      [
+        "Can different modalities need different metrics?",
+        "Yes."
+      ]
+    ],
+    "limits": "Cross-modal RAG design and evaluation vary by representation."
+  },
+  {
+    "id": "source-12-25",
+    "targets": [
+      "fs:12-25"
+    ],
+    "scenario": "A simulated college portal assistant reads a screenshot, chooses a permitted UI action and checks the resulting state.",
+    "mapping": [
+      [
+        "Observation",
+        "Screenshot or structured UI state"
+      ],
+      [
+        "Action proposal",
+        "Suggested interaction"
+      ],
+      [
+        "Policy",
+        "Allowed actions"
+      ],
+      [
+        "Verifier",
+        "Check expected result"
+      ]
+    ],
+    "steps": [
+      "Observe a disposable UI fixture.",
+      "Validate proposed action against scope.",
+      "Execute only allowed interaction and verify state."
+    ],
+    "need": "Visual UI agents may misread controls or act outside scope.",
+    "useCase": "Build a synthetic campus portal task.",
+    "practice": "Select a public timetable tab and reject an unapproved form submission.",
+    "failures": [
+      [
+        "Untrusted page instruction",
+        "Treat content as data"
+      ],
+      [
+        "Wrong control clicked",
+        "Verify target and stop on unexpected state"
+      ]
+    ],
+    "questions": [
+      [
+        "Does screenshot understanding grant permission?",
+        "No."
+      ],
+      [
+        "Can visual success prove backend operation succeeded?",
+        "No."
+      ]
+    ],
+    "limits": "Use authorized simulated UI; this is not a production computer-use capability."
   }
 ]
