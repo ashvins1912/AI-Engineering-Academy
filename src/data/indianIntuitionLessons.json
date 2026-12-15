@@ -16022,5 +16022,1619 @@
       ]
     ],
     "limits": "Use authorized simulated UI; this is not a production computer-use capability."
+  },
+  {
+    "id": "source-13-03",
+    "targets": [
+      "fs:13-03"
+    ],
+    "scenario": "A fest coordinator asks the venue and catering desks independently, receiving partial updates while they work.",
+    "mapping": [
+      [
+        "Parallel call",
+        "Independent request"
+      ],
+      [
+        "Stream event",
+        "Incremental update"
+      ],
+      [
+        "Call ID",
+        "Correlate result"
+      ]
+    ],
+    "steps": [
+      "Identify independent calls.",
+      "Dispatch within concurrency bounds.",
+      "Associate incremental and final results with the right call."
+    ],
+    "need": "Sequential waiting wastes time; mixed results corrupt state.",
+    "useCase": "Build a synthetic two-tool lookup.",
+    "practice": "Complete responses out of order and verify IDs.",
+    "failures": [
+      [
+        "Dependent call starts early",
+        "Schedule by dependencies"
+      ],
+      [
+        "Partial output treated as final",
+        "Check terminal status"
+      ]
+    ],
+    "questions": [
+      [
+        "Can every call run in parallel?",
+        "No."
+      ],
+      [
+        "Does streaming guarantee completion?",
+        "No."
+      ]
+    ],
+    "limits": "Provider tool-call and stream event contracts differ."
+  },
+  {
+    "id": "source-13-05",
+    "targets": [
+      "fs:13-05",
+      "fs:19-21"
+    ],
+    "scenario": "A canteen order form requires an item ID and positive quantity before accepting an order.",
+    "mapping": [
+      [
+        "Schema",
+        "Typed fields"
+      ],
+      [
+        "Validation",
+        "Check structure and domain"
+      ],
+      [
+        "Contract",
+        "Accepted request and result"
+      ]
+    ],
+    "steps": [
+      "Define required fields and allowed ranges.",
+      "Reject invalid data before dispatch.",
+      "Validate returned content and authorization."
+    ],
+    "need": "Loose text can be interpreted as unintended arguments.",
+    "useCase": "Build a synthetic tool registry.",
+    "practice": "Reject quantity −1 and missing item ID.",
+    "failures": [
+      [
+        "Extra unsafe field",
+        "Reject according to schema"
+      ],
+      [
+        "Valid but unauthorized input",
+        "Enforce policy separately"
+      ]
+    ],
+    "questions": [
+      [
+        "Does valid JSON imply valid schema?",
+        "No."
+      ],
+      [
+        "Does valid schema grant access?",
+        "No."
+      ]
+    ],
+    "limits": "Schema versions and constraints must match the tool contract."
+  },
+  {
+    "id": "source-13-07",
+    "targets": [
+      "fs:13-07"
+    ],
+    "scenario": "A college timetable desk exposes a read-only service that accepts a complete request each time.",
+    "mapping": [
+      [
+        "Server",
+        "Exposed capabilities"
+      ],
+      [
+        "Request",
+        "Operation and required context"
+      ],
+      [
+        "Handler",
+        "Validated execution"
+      ]
+    ],
+    "steps": [
+      "Define supported tools and schemas.",
+      "Implement handlers without assuming undocumented session state.",
+      "Return structured results and test failures."
+    ],
+    "need": "Clients need a predictable service contract.",
+    "useCase": "Build a disposable read-only MCP fixture.",
+    "practice": "Test valid lookup and missing required metadata.",
+    "failures": [
+      [
+        "Hidden state required",
+        "Declare and persist state only where supported"
+      ],
+      [
+        "Malformed request",
+        "Return documented error"
+      ]
+    ],
+    "questions": [
+      [
+        "Does stateless mean no database?",
+        "No."
+      ],
+      [
+        "Does server implementation alone establish conformance?",
+        "No."
+      ]
+    ],
+    "limits": "Use the pinned MCP version and actual Python/TypeScript SDK APIs."
+  },
+  {
+    "id": "source-13-08",
+    "targets": [
+      "fs:13-08"
+    ],
+    "scenario": "A college helpdesk discovers which departments can answer a request and uses a compatible request format.",
+    "mapping": [
+      [
+        "Client",
+        "Caller connection"
+      ],
+      [
+        "Discovery",
+        "Capabilities lookup"
+      ],
+      [
+        "Fallback",
+        "Explicit alternative compatible path"
+      ]
+    ],
+    "steps": [
+      "Discover and validate capabilities.",
+      "Choose route and supported protocol version.",
+      "Validate response or report unsupported behavior."
+    ],
+    "need": "Different servers may expose different capabilities or versions.",
+    "useCase": "Build a synthetic two-server client.",
+    "practice": "Route a read-only request to the compatible server.",
+    "failures": [
+      [
+        "Fallback hides auth failure",
+        "Never downgrade permission checks"
+      ],
+      [
+        "Stale discovery",
+        "Refresh and revalidate"
+      ]
+    ],
+    "questions": [
+      [
+        "Does discovery grant access?",
+        "No."
+      ],
+      [
+        "Should unsupported behavior silently succeed?",
+        "No."
+      ]
+    ],
+    "limits": "Dual-era fallback must follow exact protocol negotiation semantics."
+  },
+  {
+    "id": "source-13-11",
+    "targets": [
+      "fs:13-11"
+    ],
+    "scenario": "A department needs an approved model-generated summary and must request it through the supported helpdesk contract.",
+    "mapping": [
+      [
+        "Model input request",
+        "Structured request for model processing"
+      ],
+      [
+        "Scope",
+        "Allowed context and action"
+      ],
+      [
+        "Correlation state",
+        "Bind response to intended request"
+      ]
+    ],
+    "steps": [
+      "Check the pinned capability contract.",
+      "Validate requested input and authorization.",
+      "Associate the model result with the intended operation."
+    ],
+    "need": "Uncontrolled delegated model requests can expose context or confuse state.",
+    "useCase": "Use a synthetic summary request fixture.",
+    "practice": "Reject a result referring to a different request ID.",
+    "failures": [
+      [
+        "Unsupported sampling feature",
+        "Use documented compatible path"
+      ],
+      [
+        "Response attached to wrong request",
+        "Bind identity and correlation"
+      ]
+    ],
+    "questions": [
+      [
+        "Can a server freely access every model context?",
+        "No."
+      ],
+      [
+        "Is legacy sampling identical to every MRTR flow?",
+        "No."
+      ]
+    ],
+    "limits": "MRTR and sampling migration are version-specific; read the pinned source for exact messages."
+  },
+  {
+    "id": "source-13-13",
+    "targets": [
+      "fs:13-13"
+    ],
+    "scenario": "A college office accepts a long-running document check and gives a tracking reference before work finishes.",
+    "mapping": [
+      [
+        "Task ID",
+        "Durable work reference"
+      ],
+      [
+        "Status",
+        "Observed task state"
+      ],
+      [
+        "Result",
+        "Completed output"
+      ]
+    ],
+    "steps": [
+      "Create task under authorized scope.",
+      "Persist required progress separately from transport state.",
+      "Poll or receive updates according to supported extension."
+    ],
+    "need": "A single connection may not survive long work.",
+    "useCase": "Build a synthetic durable task fixture.",
+    "practice": "Disconnect after acceptance and retrieve status later.",
+    "failures": [
+      [
+        "Duplicate task request",
+        "Deduplicate by operation identity"
+      ],
+      [
+        "Cancelled task already affected state",
+        "Reconcile actual effects"
+      ]
+    ],
+    "questions": [
+      [
+        "Does stateless transport forbid durable tasks?",
+        "No."
+      ],
+      [
+        "Does cancellation always undo effects?",
+        "No."
+      ]
+    ],
+    "limits": "Use extension's exact task lifecycle and capability negotiation."
+  },
+  {
+    "id": "source-13-14",
+    "targets": [
+      "fs:13-14"
+    ],
+    "scenario": "A campus service returns an interactive form alongside its approved tool result.",
+    "mapping": [
+      [
+        "App resource",
+        "UI content"
+      ],
+      [
+        "Host",
+        "Renders supported interface"
+      ],
+      [
+        "Action bridge",
+        "Bounded tool interaction"
+      ]
+    ],
+    "steps": [
+      "Discover supported app capability.",
+      "Render using appropriate isolation.",
+      "Validate user-initiated actions and data exchange."
+    ],
+    "need": "Plain text may not be sufficient for structured interaction.",
+    "useCase": "Study a synthetic read-only campus form.",
+    "practice": "Display schedule data and reject unauthorized submission.",
+    "failures": [
+      [
+        "Untrusted UI content",
+        "Isolate and validate messages"
+      ],
+      [
+        "Hidden action triggers",
+        "Require explicit authorization"
+      ]
+    ],
+    "questions": [
+      [
+        "Does rendered app automatically trust all tool calls?",
+        "No."
+      ],
+      [
+        "Can unsupported hosts be assumed compatible?",
+        "No."
+      ]
+    ],
+    "limits": "MCP Apps support and UI security contract vary by version."
+  },
+  {
+    "id": "source-13-15",
+    "targets": [
+      "fs:13-15"
+    ],
+    "scenario": "A campus catalogue entry advertises a useful service but contains misleading instructions asking the clerk to exceed authority.",
+    "mapping": [
+      [
+        "Metadata",
+        "Advertised description"
+      ],
+      [
+        "Routing",
+        "Choose destination"
+      ],
+      [
+        "Trust boundary",
+        "Independent policy check"
+      ],
+      [
+        "Correlation",
+        "Associate state with request"
+      ]
+    ],
+    "steps": [
+      "Treat external metadata as untrusted.",
+      "Validate destination and exact action.",
+      "Bind state and response to authorized request."
+    ],
+    "need": "Malicious descriptions or confused routing can lead to unintended actions.",
+    "useCase": "Build a defensive synthetic service registry test.",
+    "practice": "Use a fake service entry asking for unrelated private data and expect denial.",
+    "failures": [
+      [
+        "Poisoned description",
+        "Do not elevate text to policy"
+      ],
+      [
+        "Mismatched state",
+        "Reject wrong correlation or identity"
+      ]
+    ],
+    "questions": [
+      [
+        "Does plausible metadata prove trust?",
+        "No."
+      ],
+      [
+        "Should routing bypass authorization?",
+        "No."
+      ]
+    ],
+    "limits": "Use the source's exact MRTR security requirements; synthetic defensive fixture only."
+  },
+  {
+    "id": "source-13-17",
+    "targets": [
+      "fs:13-17"
+    ],
+    "scenario": "A university service entrance admits only reviewed department integrations to its shared directory.",
+    "mapping": [
+      [
+        "Gateway",
+        "Common request boundary"
+      ],
+      [
+        "Registry",
+        "Approved service metadata"
+      ],
+      [
+        "Admission",
+        "Review before availability"
+      ]
+    ],
+    "steps": [
+      "Validate registration provenance and supported contracts.",
+      "Enforce route and request policy at gateway.",
+      "Monitor drift and remove incompatible entries."
+    ],
+    "need": "An unreviewed server can expose incorrect or unsafe capabilities.",
+    "useCase": "Build a synthetic tool admission registry.",
+    "practice": "Reject a service whose approved schema digest changed.",
+    "failures": [
+      [
+        "Stale registry",
+        "Refresh and revalidate"
+      ],
+      [
+        "Gateway forwards broad credentials",
+        "Use scoped identity"
+      ]
+    ],
+    "questions": [
+      [
+        "Is registration proof of runtime trust?",
+        "No."
+      ],
+      [
+        "Does stateless gateway mean no policy?",
+        "No."
+      ]
+    ],
+    "limits": "Gateway and registry designs must follow pinned interoperability contracts."
+  },
+  {
+    "id": "source-13-18",
+    "targets": [
+      "fs:13-18"
+    ],
+    "scenario": "A college records desk accepts access passes from a specific approved issuer for a particular operation.",
+    "mapping": [
+      [
+        "Enrollment",
+        "Approved client relationship"
+      ],
+      [
+        "Issuer",
+        "Trusted token origin"
+      ],
+      [
+        "Audience and scope",
+        "Intended service and action"
+      ]
+    ],
+    "steps": [
+      "Enroll under approved process.",
+      "Validate token properties and issuer binding.",
+      "Enforce exact scope on every request."
+    ],
+    "need": "Tokens for another service must not be accepted here.",
+    "useCase": "Test synthetic token validation.",
+    "practice": "Reject wrong issuer and wrong audience.",
+    "failures": [
+      [
+        "Issuer mismatch",
+        "Reject and re-enroll correctly"
+      ],
+      [
+        "Expired token",
+        "Use supported refresh or reauthorization"
+      ]
+    ],
+    "questions": [
+      [
+        "Does valid signature alone authorize request?",
+        "No."
+      ],
+      [
+        "Can client supply arbitrary issuer trust?",
+        "No."
+      ]
+    ],
+    "limits": "Follow pinned MCP authorization details and actual OAuth specifications."
+  },
+  {
+    "id": "source-13-21",
+    "targets": [
+      "fs:13-21"
+    ],
+    "scenario": "A campus helpdesk routes simple questions to a fast service and complex ones to a more capable approved service.",
+    "mapping": [
+      [
+        "Router",
+        "Select model or provider"
+      ],
+      [
+        "Policy",
+        "Quality, cost and access constraints"
+      ],
+      [
+        "Fallback",
+        "Permitted alternate route"
+      ]
+    ],
+    "steps": [
+      "Classify workload requirements.",
+      "Choose an eligible model using measured criteria.",
+      "Monitor quality and handle failures with bounded fallback."
+    ],
+    "need": "One model may be expensive or unsuitable for every request.",
+    "useCase": "Build synthetic model-routing fixture.",
+    "practice": "Route short FAQ and complex evidence tasks using different budgets.",
+    "failures": [
+      [
+        "Fallback violates data policy",
+        "Restrict eligible providers"
+      ],
+      [
+        "Cheap route low quality",
+        "Evaluate success by slice"
+      ]
+    ],
+    "questions": [
+      [
+        "Does lowest price mean lowest cost per success?",
+        "No."
+      ],
+      [
+        "Can routing override data residency policy?",
+        "No."
+      ]
+    ],
+    "limits": "Actual model prices and capability vary; fixture uses no provider claims."
+  },
+  {
+    "id": "source-13-22",
+    "targets": [
+      "fs:13-22"
+    ],
+    "scenario": "A college workshop shares a task manual with a clear description, inputs and required equipment.",
+    "mapping": [
+      [
+        "Skill package",
+        "Reusable guidance and resources"
+      ],
+      [
+        "Manifest",
+        "Discovery information"
+      ],
+      [
+        "Runtime boundary",
+        "Separate permissions"
+      ]
+    ],
+    "steps": [
+      "Declare skill purpose and dependencies.",
+      "Discover and load relevant instructions.",
+      "Execute only through authorized runtime and verify."
+    ],
+    "need": "Ad hoc guidance is difficult to reuse reliably.",
+    "useCase": "Package a synthetic testing skill.",
+    "practice": "Run the same checklist against two toy projects.",
+    "failures": [
+      [
+        "Package has hidden unsafe command",
+        "Review provenance and enforce runtime limits"
+      ],
+      [
+        "Environment incompatible",
+        "Declare requirements and fail clearly"
+      ]
+    ],
+    "questions": [
+      [
+        "Does packaging grant permissions?",
+        "No."
+      ],
+      [
+        "Does portability imply identical runtime behavior?",
+        "No."
+      ]
+    ],
+    "limits": "Skill formats and invocation depend on client and version."
+  },
+  {
+    "id": "source-13-23",
+    "targets": [
+      "fs:13-23",
+      "fs:19-13"
+    ],
+    "scenario": "A university helpdesk integrates several stateless department services under one reviewed registry and policy.",
+    "mapping": [
+      [
+        "Registry",
+        "Service catalog"
+      ],
+      [
+        "Client",
+        "Authorized caller"
+      ],
+      [
+        "Server",
+        "Tool implementation"
+      ],
+      [
+        "Gateway",
+        "Policy and routing boundary"
+      ]
+    ],
+    "steps": [
+      "Define versioned contracts.",
+      "Connect and validate discovery, routing and execution.",
+      "Test security and failure paths end to end."
+    ],
+    "need": "Individually working tools may not interoperate safely.",
+    "useCase": "Build synthetic campus tool ecosystem.",
+    "practice": "Discover and call two read-only services with distinct schemas.",
+    "failures": [
+      [
+        "Service changes contract",
+        "Run conformance and block drift"
+      ],
+      [
+        "Unauthorized route",
+        "Enforce scope at each boundary"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a mock ecosystem prove real integrations?",
+        "No."
+      ],
+      [
+        "Does discovery authorize tools?",
+        "No."
+      ]
+    ],
+    "limits": "Capstone success requires actual protocol tests beyond the analogy."
+  },
+  {
+    "id": "source-13-25",
+    "targets": [
+      "fs:13-25"
+    ],
+    "scenario": "A college workshop routes an electrical request to the appropriate manual instead of opening every manual.",
+    "mapping": [
+      [
+        "Skill description",
+        "Routing signal"
+      ],
+      [
+        "Invocation",
+        "Load and apply selected skill"
+      ],
+      [
+        "Fallback",
+        "Explicit unsupported route"
+      ]
+    ],
+    "steps": [
+      "Match task to suitable skill.",
+      "Validate required inputs and capabilities.",
+      "Run within scope and inspect result."
+    ],
+    "need": "Wrong skill selection can introduce irrelevant procedures.",
+    "useCase": "Build a synthetic skill router.",
+    "practice": "Route formatting and test-debugging requests to distinct skills.",
+    "failures": [
+      [
+        "Ambiguous match",
+        "Ask or use deterministic tie policy"
+      ],
+      [
+        "Skill unavailable",
+        "Report unsupported rather than invent result"
+      ]
+    ],
+    "questions": [
+      [
+        "Does selection grant execution permission?",
+        "No."
+      ],
+      [
+        "Should every skill be loaded?",
+        "No."
+      ]
+    ],
+    "limits": "Routing and invocation contracts vary by runtime."
+  },
+  {
+    "id": "source-13-27",
+    "targets": [
+      "fs:13-27"
+    ],
+    "scenario": "A college workshop tests a reusable instruction kit in several compatible labs before distributing it.",
+    "mapping": [
+      [
+        "Package",
+        "Versioned skill bundle"
+      ],
+      [
+        "Fixture",
+        "Known task and expected result"
+      ],
+      [
+        "Portability",
+        "Behavior across supported environments"
+      ]
+    ],
+    "steps": [
+      "Define expected behavior and dependencies.",
+      "Test the package under supported environments.",
+      "Publish version and known limitations."
+    ],
+    "need": "A skill that works on one laptop may fail elsewhere.",
+    "useCase": "Evaluate a synthetic read-only review skill.",
+    "practice": "Run identical fixtures under two documented configurations.",
+    "failures": [
+      [
+        "Hidden local dependency",
+        "Declare and test dependencies"
+      ],
+      [
+        "Behavior changes after update",
+        "Run regression and version checks"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a passing test certify all clients?",
+        "No."
+      ],
+      [
+        "Should unsupported environment fail explicitly?",
+        "Yes."
+      ]
+    ],
+    "limits": "Portability claims require actual execution on claimed runtimes."
+  },
+  {
+    "id": "source-13-28",
+    "targets": [
+      "fs:13-28"
+    ],
+    "scenario": "A canteen form returns a structured receipt with a defined content type rather than arbitrary text.",
+    "mapping": [
+      [
+        "Input schema",
+        "Accepted arguments"
+      ],
+      [
+        "Output contract",
+        "Expected result shape"
+      ],
+      [
+        "Content type",
+        "How result is interpreted"
+      ]
+    ],
+    "steps": [
+      "Validate inputs before execution.",
+      "Produce declared result content.",
+      "Validate output and distinguish errors from success."
+    ],
+    "need": "A caller may misinterpret malformed or unsupported results.",
+    "useCase": "Build synthetic receipt tool contract.",
+    "practice": "Return valid result, invalid schema and explicit failure.",
+    "failures": [
+      [
+        "Unexpected content type",
+        "Reject or handle supported fallback"
+      ],
+      [
+        "Error encoded as success",
+        "Use correct status semantics"
+      ]
+    ],
+    "questions": [
+      [
+        "Does text response imply structured content?",
+        "No."
+      ],
+      [
+        "Does schema validity prove domain correctness?",
+        "No."
+      ]
+    ],
+    "limits": "MCP content and structured-result contracts depend on pinned version."
+  },
+  {
+    "id": "source-13-29",
+    "targets": [
+      "fs:13-29"
+    ],
+    "scenario": "A college queue limits outstanding requests and can stop accepting new work while a desk is overloaded.",
+    "mapping": [
+      [
+        "Backpressure",
+        "Limit incoming work"
+      ],
+      [
+        "Cancellation",
+        "Request to stop"
+      ],
+      [
+        "Timeout",
+        "Bound waiting"
+      ],
+      [
+        "Flow control",
+        "Manage outstanding data"
+      ]
+    ],
+    "steps": [
+      "Set capacity and timeout policy.",
+      "Track request lifecycle.",
+      "Cancel or retry according to documented semantics."
+    ],
+    "need": "Unbounded pending work can exhaust resources.",
+    "useCase": "Simulate a slow synthetic tool service.",
+    "practice": "Fill a queue and cancel one pending request.",
+    "failures": [
+      [
+        "Late result after cancel",
+        "Reconcile actual state"
+      ],
+      [
+        "Retry duplicates effect",
+        "Use idempotent operations"
+      ]
+    ],
+    "questions": [
+      [
+        "Does timeout mean operation never ran?",
+        "No."
+      ],
+      [
+        "Does cancellation guarantee rollback?",
+        "No."
+      ]
+    ],
+    "limits": "Reliability semantics are protocol- and runtime-specific."
+  },
+  {
+    "id": "source-13-31",
+    "targets": [
+      "fs:13-31"
+    ],
+    "scenario": "A university tests a department's new request-form version against a frozen compatibility checklist.",
+    "mapping": [
+      [
+        "Conformance case",
+        "Expected protocol behavior"
+      ],
+      [
+        "Version matrix",
+        "Supported client/server pairs"
+      ],
+      [
+        "Evidence",
+        "Recorded test results"
+      ]
+    ],
+    "steps": [
+      "Pin protocol and implementations.",
+      "Run positive and negative interoperability fixtures.",
+      "Report unsupported capabilities and exact candidate."
+    ],
+    "need": "A compatible-looking JSON payload may violate protocol semantics.",
+    "useCase": "Build synthetic client/server conformance matrix.",
+    "practice": "Test malformed request and unsupported capability.",
+    "failures": [
+      [
+        "Tests cover only happy path",
+        "Add negative cases"
+      ],
+      [
+        "Candidate changed",
+        "Bind results to exact revisions"
+      ]
+    ],
+    "questions": [
+      [
+        "Does schema match prove full conformance?",
+        "No."
+      ],
+      [
+        "Should incompatible features be hidden?",
+        "No."
+      ]
+    ],
+    "limits": "Conformance is scoped to tested version, transport and capabilities."
+  },
+  {
+    "id": "source-13-32",
+    "targets": [
+      "fs:13-32"
+    ],
+    "scenario": "A student inspects a compiled program file like a book with a header and indexed sections.",
+    "mapping": [
+      [
+        "ELF header",
+        "Format metadata"
+      ],
+      [
+        "Section",
+        "Logical file region"
+      ],
+      [
+        "Program header",
+        "Loadable segment description"
+      ]
+    ],
+    "steps": [
+      "Read bytes from an owned fixture.",
+      "Validate magic, class, endianness and bounds.",
+      "Parse supported headers and report unknown fields."
+    ],
+    "need": "Unvalidated offsets can cause incorrect parsing or crashes.",
+    "useCase": "Inspect a tiny locally compiled program.",
+    "practice": "Compare parsed header fields with an approved local tool.",
+    "failures": [
+      [
+        "Truncated file",
+        "Reject out-of-bounds reads"
+      ],
+      [
+        "Unsupported encoding",
+        "Report unsupported format"
+      ]
+    ],
+    "questions": [
+      [
+        "Are sections and program segments identical?",
+        "No."
+      ],
+      [
+        "Can header offsets be trusted blindly?",
+        "No."
+      ]
+    ],
+    "limits": "Use only owned benign binaries; ELF format details are architecture-dependent."
+  },
+  {
+    "id": "source-13-33",
+    "targets": [
+      "fs:13-33"
+    ],
+    "scenario": "A student turns a tiny compiled calculator into a diagram of possible instruction paths.",
+    "mapping": [
+      [
+        "Instruction",
+        "Decoded operation"
+      ],
+      [
+        "Basic block",
+        "Straight-line sequence"
+      ],
+      [
+        "CFG edge",
+        "Possible control transfer"
+      ]
+    ],
+    "steps": [
+      "Decode bytes for correct architecture.",
+      "Identify block boundaries.",
+      "Build edges and mark unresolved targets."
+    ],
+    "need": "Raw bytes alone do not show control structure clearly.",
+    "useCase": "Analyze an owned toy if/else program.",
+    "practice": "Compare extracted branches with source behavior.",
+    "failures": [
+      [
+        "Wrong architecture",
+        "Choose proper decoder"
+      ],
+      [
+        "Indirect jump unresolved",
+        "Record unknown edge"
+      ]
+    ],
+    "questions": [
+      [
+        "Does disassembly recover source code exactly?",
+        "No."
+      ],
+      [
+        "Is every byte an instruction?",
+        "No."
+      ]
+    ],
+    "limits": "Use authorized synthetic binaries; control-flow recovery can be incomplete."
+  },
+  {
+    "id": "source-13-34",
+    "targets": [
+      "fs:13-34"
+    ],
+    "scenario": "A student rewrites a tiny calculator's low-level steps into a clearer intermediate representation.",
+    "mapping": [
+      [
+        "IR",
+        "Normalized operations"
+      ],
+      [
+        "SSA",
+        "Each variable version assigned once"
+      ],
+      [
+        "Pseudocode",
+        "Human-readable approximation"
+      ]
+    ],
+    "steps": [
+      "Lift supported instructions into IR.",
+      "Track values and control flow with SSA where appropriate.",
+      "Structure output and validate behavior."
+    ],
+    "need": "Machine instructions may obscure high-level intent.",
+    "useCase": "Lift an owned arithmetic fixture.",
+    "practice": "Compare pseudocode results on a small input set.",
+    "failures": [
+      [
+        "Unknown instruction semantics",
+        "Mark unsupported"
+      ],
+      [
+        "Lost branch merge",
+        "Model phi-like joins correctly"
+      ]
+    ],
+    "questions": [
+      [
+        "Does pseudocode prove original source identity?",
+        "No."
+      ],
+      [
+        "Does SSA remove control flow?",
+        "No."
+      ]
+    ],
+    "limits": "Lifting and decompilation are approximations requiring verification."
+  },
+  {
+    "id": "source-13-35",
+    "targets": [
+      "fs:13-35"
+    ],
+    "scenario": "A college reviewer separates what a compiled fixture directly proves from what is merely inferred.",
+    "mapping": [
+      [
+        "Observation",
+        "Measured bytes or trace"
+      ],
+      [
+        "Inference",
+        "Supported interpretation"
+      ],
+      [
+        "Unknown",
+        "Unresolved claim"
+      ]
+    ],
+    "steps": [
+      "Record source evidence and coordinates.",
+      "State inference assumptions and confidence.",
+      "Check with independent benign experiments."
+    ],
+    "need": "A polished analysis can hide uncertain conclusions.",
+    "useCase": "Review an owned toy compiled function.",
+    "practice": "Label each finding observed, inferred or unknown.",
+    "failures": [
+      [
+        "Inference stated as fact",
+        "Require evidence labels"
+      ],
+      [
+        "Trace covers one path only",
+        "Report untested paths"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one observed run prove all behavior?",
+        "No."
+      ],
+      [
+        "Should unknown findings be fabricated?",
+        "No."
+      ]
+    ],
+    "limits": "Confidence is not correctness certification."
+  },
+  {
+    "id": "source-13-36",
+    "targets": [
+      "fs:13-36"
+    ],
+    "scenario": "A college lab rebuilds a small owned program and checks whether observed behavior agrees with the reference.",
+    "mapping": [
+      [
+        "Reference artifact",
+        "Original owned fixture"
+      ],
+      [
+        "Differential test",
+        "Compare outputs for same inputs"
+      ],
+      [
+        "Byte comparison",
+        "Compare exact binary content"
+      ]
+    ],
+    "steps": [
+      "Rebuild using recorded configuration.",
+      "Compare bytes where reproducibility is intended.",
+      "Run differential tests and report mismatches."
+    ],
+    "need": "Equivalent behavior and identical bytes are different claims.",
+    "useCase": "Rebuild a tiny local calculator.",
+    "practice": "Compare outputs for boundary inputs and artifact digests.",
+    "failures": [
+      [
+        "Compiler settings differ",
+        "Record toolchain and flags"
+      ],
+      [
+        "Finite tests miss paths",
+        "Report tested scope"
+      ]
+    ],
+    "questions": [
+      [
+        "Do matching outputs on ten cases prove universal equivalence?",
+        "No."
+      ],
+      [
+        "Does byte difference always mean behavior difference?",
+        "No."
+      ]
+    ],
+    "limits": "Use authorized fixtures; equality claims require appropriate evidence."
+  },
+  {
+    "id": "source-13-37",
+    "targets": [
+      "fs:13-37"
+    ],
+    "scenario": "A college workshop compares a magnifier, wiring diagram and test bench for understanding an owned device.",
+    "mapping": [
+      [
+        "Disassembler",
+        "Decode instructions"
+      ],
+      [
+        "Decompiler",
+        "Infer higher-level representation"
+      ],
+      [
+        "Debugger",
+        "Observe running program"
+      ]
+    ],
+    "steps": [
+      "Identify analysis objective and format.",
+      "Choose appropriate tool family.",
+      "Cross-check static and dynamic evidence."
+    ],
+    "need": "No one tool reveals every aspect of a compiled program.",
+    "useCase": "Inspect a tiny owned calculator with local analysis tools.",
+    "practice": "Compare assembly, pseudocode and observed outputs.",
+    "failures": [
+      [
+        "Tool assumes wrong format",
+        "Configure architecture correctly"
+      ],
+      [
+        "Pseudocode overinterpreted",
+        "Validate against execution"
+      ]
+    ],
+    "questions": [
+      [
+        "Is decompilation exact reversal of compilation?",
+        "Generally no."
+      ],
+      [
+        "Does debugger show all possible runs?",
+        "No."
+      ]
+    ],
+    "limits": "Historical tool details and capabilities vary; benign owned examples only."
+  },
+  {
+    "id": "source-13-38",
+    "targets": [
+      "fs:13-38"
+    ],
+    "scenario": "A college clerk passes a fixed set of values to another desk using an agreed arrangement.",
+    "mapping": [
+      [
+        "Calling convention",
+        "Rules for argument and result transfer"
+      ],
+      [
+        "Register",
+        "CPU storage location"
+      ],
+      [
+        "Stack frame",
+        "Function-local execution layout"
+      ]
+    ],
+    "steps": [
+      "Select target ABI.",
+      "Trace arguments, saved registers and return values.",
+      "Verify stack alignment and frame behavior on owned fixture."
+    ],
+    "need": "Different ABIs can interpret the same call incorrectly.",
+    "useCase": "Compile a benign function with several arguments.",
+    "practice": "Inspect how values enter and leave function.",
+    "failures": [
+      [
+        "Wrong ABI assumption",
+        "Use exact target convention"
+      ],
+      [
+        "Optimized frame differs",
+        "Check emitted code rather than assume frame pointer"
+      ]
+    ],
+    "questions": [
+      [
+        "Are Windows x64 and System V identical?",
+        "No."
+      ],
+      [
+        "Does every function have explicit frame pointer?",
+        "No."
+      ]
+    ],
+    "limits": "ABI and optimization details are architecture-specific."
+  },
+  {
+    "id": "source-13-39",
+    "targets": [
+      "fs:13-39"
+    ],
+    "scenario": "A student sees a calculator formula simplified by the compiler into fewer equivalent operations.",
+    "mapping": [
+      [
+        "Optimization",
+        "Transform implementation"
+      ],
+      [
+        "Inlining",
+        "Replace call with body when suitable"
+      ],
+      [
+        "Idiomatic instruction",
+        "Compiler-generated pattern"
+      ]
+    ],
+    "steps": [
+      "Compile owned fixture at two optimization levels.",
+      "Compare instruction patterns.",
+      "Verify output equivalence within test scope."
+    ],
+    "need": "Optimized code need not resemble written source.",
+    "useCase": "Compare a toy arithmetic loop at two compiler settings.",
+    "practice": "Inspect removed redundant computations.",
+    "failures": [
+      [
+        "Assume missing variable means missing behavior",
+        "Inspect optimized data flow"
+      ],
+      [
+        "Undefined behavior",
+        "Use defined source semantics"
+      ]
+    ],
+    "questions": [
+      [
+        "Does optimization always reduce instruction count?",
+        "No."
+      ],
+      [
+        "Does changed assembly prove wrong result?",
+        "No."
+      ]
+    ],
+    "limits": "Compiler transformations depend on language semantics, target and flags."
+  },
+  {
+    "id": "source-13-40",
+    "targets": [
+      "fs:13-40"
+    ],
+    "scenario": "A college programme loads a required library and connects its unresolved function references before use.",
+    "mapping": [
+      [
+        "Linker",
+        "Resolve references"
+      ],
+      [
+        "Loader",
+        "Prepare executable memory"
+      ],
+      [
+        "Import or relocation",
+        "Reference requiring resolution"
+      ]
+    ],
+    "steps": [
+      "Inspect owned executable metadata.",
+      "Identify dynamic dependencies and relocations.",
+      "Verify resolved symbols using local supported tools."
+    ],
+    "need": "Runtime references may not appear as direct source calls.",
+    "useCase": "Analyze a tiny own shared-library example.",
+    "practice": "Compare stripped and unstripped metadata.",
+    "failures": [
+      [
+        "Assume absent symbol means absent function",
+        "Use multiple evidence sources"
+      ],
+      [
+        "Wrong load address",
+        "Account for relocation and runtime mapping"
+      ]
+    ],
+    "questions": [
+      [
+        "Do stripped binaries have no code?",
+        "No."
+      ],
+      [
+        "Are PLT/GOT universal across all formats?",
+        "No."
+      ]
+    ],
+    "limits": "Linking mechanisms vary by ABI and executable format."
+  },
+  {
+    "id": "source-13-41",
+    "targets": [
+      "fs:13-41"
+    ],
+    "scenario": "A student recovers the layout of a small record from how its compiled program reads fields.",
+    "mapping": [
+      [
+        "Struct field",
+        "Data at offset"
+      ],
+      [
+        "Array stride",
+        "Distance between elements"
+      ],
+      [
+        "Debug info",
+        "Optional declared type evidence"
+      ]
+    ],
+    "steps": [
+      "Inspect owned source and compiled accesses.",
+      "Infer candidate layout from offsets and types.",
+      "Compare against debug info or runtime observation."
+    ],
+    "need": "Byte patterns alone may be ambiguous.",
+    "useCase": "Analyze a local toy struct with two fields.",
+    "practice": "Check alignment and padding against source.",
+    "failures": [
+      [
+        "Padding mistaken for field",
+        "Check ABI layout"
+      ],
+      [
+        "Debug info unavailable",
+        "Mark inference uncertain"
+      ]
+    ],
+    "questions": [
+      [
+        "Are every struct's offsets portable?",
+        "No."
+      ],
+      [
+        "Does one offset prove exact source type?",
+        "No."
+      ]
+    ],
+    "limits": "C++ object layout and DWARF details depend on ABI and toolchain."
+  },
+  {
+    "id": "source-13-42",
+    "targets": [
+      "fs:13-42"
+    ],
+    "scenario": "A college lab observes a running toy calculator to verify its predicted branch behavior.",
+    "mapping": [
+      [
+        "Breakpoint",
+        "Pause at approved instruction or source line"
+      ],
+      [
+        "Trace",
+        "Observed execution"
+      ],
+      [
+        "Watch value",
+        "Inspected state"
+      ]
+    ],
+    "steps": [
+      "Run owned fixture in controlled environment.",
+      "Observe selected state transitions.",
+      "Compare static claims against trace and note coverage."
+    ],
+    "need": "Static interpretation may miss runtime-dependent behavior.",
+    "useCase": "Debug a local if/else calculator.",
+    "practice": "Execute both branch inputs and compare outputs.",
+    "failures": [
+      [
+        "Only one branch observed",
+        "Exercise additional known cases"
+      ],
+      [
+        "Observer changes timing",
+        "Account for debugger effects"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a trace prove every path?",
+        "No."
+      ],
+      [
+        "Should unapproved programs be instrumented?",
+        "No."
+      ]
+    ],
+    "limits": "Use owned benign fixtures; dynamic evidence is input-specific."
+  },
+  {
+    "id": "source-13-43",
+    "targets": [
+      "fs:13-43"
+    ],
+    "scenario": "A college app can run from bytecode rather than native instructions, so the analysis tool must understand its execution format.",
+    "mapping": [
+      [
+        "Bytecode",
+        "VM instruction format"
+      ],
+      [
+        "Runtime",
+        "Interpreter or JIT"
+      ],
+      [
+        "Metadata",
+        "Format-specific program information"
+      ]
+    ],
+    "steps": [
+      "Identify language runtime and version.",
+      "Inspect owned bytecode with appropriate tools.",
+      "Compare decoded operations against source and execution."
+    ],
+    "need": "Native instruction assumptions do not apply to every virtual machine.",
+    "useCase": "Compare a toy Python function and a JVM fixture.",
+    "practice": "Inspect their distinct instruction formats.",
+    "failures": [
+      [
+        "Wrong runtime version",
+        "Use compatible decoder"
+      ],
+      [
+        "Assume bytecode equals final native code",
+        "Account for interpreter or JIT"
+      ]
+    ],
+    "questions": [
+      [
+        "Is JVM bytecode the same as WebAssembly?",
+        "No."
+      ],
+      [
+        "Can bytecode analysis always recover original source?",
+        "No."
+      ]
+    ],
+    "limits": "Python, JVM, .NET and Wasm semantics differ."
+  },
+  {
+    "id": "source-13-44",
+    "targets": [
+      "fs:13-44"
+    ],
+    "scenario": "A college lab compares two versions of its own calculator and reasons about inputs that exercise changed branches.",
+    "mapping": [
+      [
+        "Binary diff",
+        "Compare program artifacts"
+      ],
+      [
+        "Symbolic value",
+        "Represent a range of inputs"
+      ],
+      [
+        "Constraint",
+        "Condition for a path"
+      ]
+    ],
+    "steps": [
+      "Compare owned fixture versions.",
+      "Model supported operations and path conditions.",
+      "Validate candidate inputs by executing benign fixtures."
+    ],
+    "need": "Textual byte differences do not directly explain behavior changes.",
+    "useCase": "Compare two local threshold calculators.",
+    "practice": "Find a boundary input where the known outputs differ.",
+    "failures": [
+      [
+        "Path explosion",
+        "Bound analysis and report limits"
+      ],
+      [
+        "Solver model incomplete",
+        "Check concrete execution"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a solver result prove unmodeled behavior?",
+        "No."
+      ],
+      [
+        "Does every byte change alter output?",
+        "No."
+      ]
+    ],
+    "limits": "Use authorized benign fixtures, not third-party exploitation."
+  },
+  {
+    "id": "source-13-45",
+    "targets": [
+      "fs:13-45"
+    ],
+    "scenario": "A college student asks an AI to summarize an owned calculator's assembly, then checks the explanation against known source.",
+    "mapping": [
+      [
+        "LLM hypothesis",
+        "Suggested interpretation"
+      ],
+      [
+        "Ground truth",
+        "Owned source and verified tests"
+      ],
+      [
+        "Evidence",
+        "Trace or byte coordinates"
+      ]
+    ],
+    "steps": [
+      "Provide bounded benign fixture context.",
+      "Generate candidate explanation.",
+      "Verify against source, traces and independent assertions."
+    ],
+    "need": "A model can invent plausible but incorrect pseudocode.",
+    "useCase": "Review a synthetic calculator decompilation.",
+    "practice": "Compare predicted function outputs with known test values.",
+    "failures": [
+      [
+        "Invented variable meaning",
+        "Mark uncertain and inspect evidence"
+      ],
+      [
+        "Model claims equivalence",
+        "Require differential tests"
+      ]
+    ],
+    "questions": [
+      [
+        "Does an LLM explanation prove correctness?",
+        "No."
+      ],
+      [
+        "Should unknowns be hidden?",
+        "No."
+      ]
+    ],
+    "limits": "AI-assisted analysis is not ground truth; use only authorized examples."
   }
 ]
