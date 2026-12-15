@@ -4234,5 +4234,1185 @@
       ]
     ],
     "limits": "Training scale depends on hardware, optimizer, precision and communication; measure rather than extrapolate blindly."
+  },
+  {
+    "id": "position",
+    "targets": [
+      "stage-4:embeddings",
+      "fs:07-04"
+    ],
+    "scenario": "Two Mumbai local announcements contain the same station names in different travel orders.",
+    "mapping": [
+      [
+        "Embedding",
+        "Numeric token representation"
+      ],
+      [
+        "Position",
+        "Location in the sequence"
+      ],
+      [
+        "Relative position",
+        "Distance or offset between tokens"
+      ]
+    ],
+    "steps": [
+      "Look up token vectors.",
+      "Encode position using the architecture's chosen mechanism.",
+      "Pass the resulting representation or position-aware projections into attention."
+    ],
+    "need": "Order matters even when the same words appear.",
+    "useCase": "Build a toy route-announcement interpreter.",
+    "practice": "Compare 'Pune to Mumbai' and 'Mumbai to Pune' with different position IDs.",
+    "failures": [
+      [
+        "Position exceeds trained range",
+        "Evaluate supported context and extrapolation behavior"
+      ],
+      [
+        "Incorrect cached offset",
+        "Track position consistently across decoding"
+      ]
+    ],
+    "questions": [
+      [
+        "Are token embeddings alone sufficient to distinguish order in standard attention?",
+        "No, positional information is needed."
+      ],
+      [
+        "Is RoPE a word embedding table?",
+        "No, it rotates query/key components using positions."
+      ]
+    ],
+    "limits": "Sinusoidal embeddings, RoPE and ALiBi use different mechanisms; preserve exact original formulas."
+  },
+  {
+    "id": "multihead",
+    "targets": [
+      "stage-4:multihead",
+      "fs:07-03"
+    ],
+    "scenario": "Several placement-cell volunteers examine the same notice for different relationships, then combine their findings.",
+    "mapping": [
+      [
+        "Head",
+        "Separate learned projection and attention"
+      ],
+      [
+        "Concatenation",
+        "Join head outputs"
+      ],
+      [
+        "Output projection",
+        "Mix joined features"
+      ],
+      [
+        "Residual",
+        "Preserve input through a skip connection"
+      ]
+    ],
+    "steps": [
+      "Project input into multiple Q/K/V sets.",
+      "Compute attention separately for each head.",
+      "Concatenate and project outputs, then apply the block's residual, normalization and MLP structure."
+    ],
+    "need": "One representation may not capture every useful relationship.",
+    "useCase": "Build a tiny two-head transformer fixture.",
+    "practice": "Trace head shapes for model width 8 and two equal heads.",
+    "failures": [
+      [
+        "Incompatible head dimensions",
+        "Validate tensor shapes"
+      ],
+      [
+        "One head is redundant",
+        "Inspect ablations rather than assume every head has a distinct role"
+      ]
+    ],
+    "questions": [
+      [
+        "For width 8 and two equal heads, what is each head width?",
+        "4."
+      ],
+      [
+        "Are heads guaranteed to have human-readable roles?",
+        "No."
+      ]
+    ],
+    "limits": "Head layouts vary, especially grouped-query attention; the volunteer roles are illustrative, not learned semantic labels."
+  },
+  {
+    "id": "decoder",
+    "targets": [
+      "stage-4:decoder",
+      "fs:07-07"
+    ],
+    "scenario": "A student completes a sentence one word-piece at a time without looking at the future answer.",
+    "mapping": [
+      [
+        "Prefix",
+        "Already available tokens"
+      ],
+      [
+        "Causal mask",
+        "No access to future positions"
+      ],
+      [
+        "Logits",
+        "Next-token scores"
+      ]
+    ],
+    "steps": [
+      "Train with shifted next-token targets and causal attention.",
+      "At inference compute next-token logits from the prefix.",
+      "Choose a token, append it and repeat until a stop condition."
+    ],
+    "need": "Seeing the future during training would invalidate autoregressive prediction.",
+    "useCase": "Build a tiny next-token model on synthetic campus announcements.",
+    "practice": "Given a prefix and three candidate tokens, inspect next-token probabilities.",
+    "failures": [
+      [
+        "Future tokens leak",
+        "Enforce causal masking"
+      ],
+      [
+        "Generation never stops",
+        "Set EOS and length limits"
+      ]
+    ],
+    "questions": [
+      [
+        "Can training compute multiple positions in parallel?",
+        "Yes, with causal masking."
+      ],
+      [
+        "Can ordinary autoregressive decoding generate all dependent tokens independently?",
+        "No."
+      ]
+    ],
+    "limits": "Decoder-only models may use different attention and sampling implementations; logits are not probabilities until normalized."
+  },
+  {
+    "id": "sampling",
+    "targets": [
+      "stage-4:sampling"
+    ],
+    "scenario": "A chai menu has several possible recommendations; a kiosk can pick the highest-scoring one or sample among plausible choices.",
+    "mapping": [
+      [
+        "Logits",
+        "Unnormalized candidate scores"
+      ],
+      [
+        "Temperature",
+        "Scale controlling distribution sharpness"
+      ],
+      [
+        "Top-k/top-p",
+        "Candidate filtering rules"
+      ]
+    ],
+    "steps": [
+      "Scale logits by a positive temperature.",
+      "Apply the selected filtering rule and normalize retained probabilities.",
+      "Sample or choose greedily and repeat until a stop condition."
+    ],
+    "need": "Always choosing the same output limits diversity; excessive randomness can reduce reliability.",
+    "useCase": "Design a synthetic campus FAQ text generator.",
+    "practice": "Compare greedy decoding with sampling from probabilities [0.6,0.3,0.1].",
+    "failures": [
+      [
+        "Temperature zero in division",
+        "Use explicit greedy handling"
+      ],
+      [
+        "Filtering leaves no valid token",
+        "Define safe fallback and validate parameters"
+      ]
+    ],
+    "questions": [
+      [
+        "Does top-k=1 allow multiple choices?",
+        "No, apart from tie handling."
+      ],
+      [
+        "Does lower temperature guarantee factual accuracy?",
+        "No."
+      ]
+    ],
+    "limits": "Top-p retains a cumulative probability set; implementation order and tie behavior matter."
+  },
+  {
+    "id": "ingestion",
+    "targets": [
+      "stage-5:ingestion"
+    ],
+    "scenario": "A college clerk digitizes fee notices, scanned forms and spreadsheets into a searchable collection.",
+    "mapping": [
+      [
+        "Parser",
+        "Extract text and structure"
+      ],
+      [
+        "OCR",
+        "Recognize text in images"
+      ],
+      [
+        "Metadata",
+        "Source, page and version"
+      ],
+      [
+        "Deduplication",
+        "Avoid redundant records"
+      ]
+    ],
+    "steps": [
+      "Accept only supported, authorized files.",
+      "Parse or OCR and preserve page/location provenance.",
+      "Validate, deduplicate and version the extracted records."
+    ],
+    "need": "An assistant cannot cite a source that was extracted incorrectly or lost.",
+    "useCase": "Build a synthetic college document ingestion pipeline.",
+    "practice": "Ingest one text PDF and one scanned fee notice; compare extracted evidence.",
+    "failures": [
+      [
+        "OCR misreads ₹500 as ₹5000",
+        "Track confidence and review source image"
+      ],
+      [
+        "File contains hostile content",
+        "Treat it as data and isolate parsers"
+      ]
+    ],
+    "questions": [
+      [
+        "Is OCR needed for every PDF?",
+        "No, text PDFs may already contain text."
+      ],
+      [
+        "Should duplicate text erase distinct provenance?",
+        "No, retain source identities."
+      ]
+    ],
+    "limits": "File parsing requires bounded resources and safe handling; OCR is not guaranteed correct."
+  },
+  {
+    "id": "vector-index",
+    "targets": [
+      "stage-5:vector-db"
+    ],
+    "scenario": "A library uses a catalogue of nearby subject representations so it need not compare every book for every question.",
+    "mapping": [
+      [
+        "Vector",
+        "Numeric representation"
+      ],
+      [
+        "Index",
+        "Search structure"
+      ],
+      [
+        "ANN",
+        "Approximate nearest-neighbor search"
+      ],
+      [
+        "Filter",
+        "Restrict eligible records"
+      ]
+    ],
+    "steps": [
+      "Store vectors with compatible dimensions and metadata.",
+      "Search the index with a query vector and required access constraints.",
+      "Measure recall against exact search and tune latency."
+    ],
+    "need": "Exhaustive comparisons can be expensive at large scale.",
+    "useCase": "Design synthetic semantic search for a campus library.",
+    "practice": "Compare exact search with an ANN candidate set on labeled queries.",
+    "failures": [
+      [
+        "Different embedding dimensions",
+        "Reject incompatible vectors or migrate index"
+      ],
+      [
+        "Unauthorized record in candidates",
+        "Enforce access constraints before exposure and ranking"
+      ]
+    ],
+    "questions": [
+      [
+        "Does ANN always return the exact nearest neighbor?",
+        "No."
+      ],
+      [
+        "Does faster search prove better retrieval?",
+        "No, compare recall and latency."
+      ]
+    ],
+    "limits": "HNSW and IVF have different trade-offs; no universal complexity guarantee applies to all ANN indexes."
+  },
+  {
+    "id": "retrieval",
+    "targets": [
+      "stage-5:retrieval",
+      "stage-12:advanced-retrieval",
+      "fs:05-14"
+    ],
+    "scenario": "A librarian searches by exact course code and by meaning, then combines the two candidate lists.",
+    "mapping": [
+      [
+        "Sparse search",
+        "Lexical matching"
+      ],
+      [
+        "Dense search",
+        "Embedding similarity"
+      ],
+      [
+        "Fusion",
+        "Combine ranks"
+      ],
+      [
+        "Reranking",
+        "Rescore candidates"
+      ]
+    ],
+    "steps": [
+      "Apply permission and freshness constraints.",
+      "Retrieve candidates using lexical and semantic strategies.",
+      "Fuse ranks, rerank and evaluate against labels."
+    ],
+    "need": "Exact IDs and paraphrased queries need different matching strengths.",
+    "useCase": "Design a synthetic campus policy search.",
+    "practice": "Compare BM25-style lexical results, dense results and reciprocal-rank fusion.",
+    "failures": [
+      [
+        "Exact course code missed",
+        "Include lexical retrieval"
+      ],
+      [
+        "Stale or forbidden result",
+        "Filter access and version before ranking"
+      ]
+    ],
+    "questions": [
+      [
+        "Can fusion recover a document absent from both lists?",
+        "No."
+      ],
+      [
+        "Does a high similarity score imply authorization?",
+        "No."
+      ]
+    ],
+    "limits": "RRF combines reciprocal ranks, not raw score scales; late interaction, graph expansion and other advanced methods need separate technical study."
+  },
+  {
+    "id": "grounding",
+    "targets": [
+      "stage-5:generation"
+    ],
+    "scenario": "A scholarship desk answers only from current notices and cites the relevant paragraph.",
+    "mapping": [
+      [
+        "Evidence",
+        "Retrieved authorized passages"
+      ],
+      [
+        "Context assembly",
+        "Selected source excerpts"
+      ],
+      [
+        "Citation",
+        "Source location"
+      ],
+      [
+        "Abstention",
+        "Explicitly insufficient evidence"
+      ]
+    ],
+    "steps": [
+      "Select relevant and current passages.",
+      "Generate claims supported by those passages.",
+      "Check citations and abstain if evidence is inadequate."
+    ],
+    "need": "Fluent wording can hide an unsupported deadline or fee.",
+    "useCase": "Design a synthetic scholarship assistant.",
+    "practice": "Provide conflicting old and new notices and require evidence for the chosen answer.",
+    "failures": [
+      [
+        "Citation points to unrelated passage",
+        "Check claim-to-source entailment"
+      ],
+      [
+        "No valid evidence",
+        "Abstain or clarify"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a source link prove a claim?",
+        "No, inspect support."
+      ],
+      [
+        "Should an unsupported answer be invented?",
+        "No."
+      ]
+    ],
+    "limits": "Grounding is an evidence discipline, not a guarantee of model truthfulness."
+  },
+  {
+    "id": "adaptive-rag",
+    "targets": [
+      "stage-5:agentic-rag"
+    ],
+    "scenario": "A campus clerk asks the fee office first, then the scholarship office only when the first answer leaves a gap.",
+    "mapping": [
+      [
+        "Router",
+        "Choose retrieval path"
+      ],
+      [
+        "Decomposition",
+        "Split compound question"
+      ],
+      [
+        "Evaluator",
+        "Check evidence adequacy"
+      ],
+      [
+        "Budget",
+        "Limit follow-up actions"
+      ]
+    ],
+    "steps": [
+      "Classify or decompose the question.",
+      "Retrieve and assess evidence.",
+      "Route to another permitted source if needed, then stop or abstain within a budget."
+    ],
+    "need": "One retrieval pass may miss a required piece of evidence.",
+    "useCase": "Design an adaptive college helpdesk.",
+    "practice": "Answer a question involving both hostel fees and scholarship eligibility.",
+    "failures": [
+      [
+        "Repeated ineffective searches",
+        "Set retry limits and detect progress"
+      ],
+      [
+        "External result tries to issue instructions",
+        "Treat content as untrusted and validate actions"
+      ]
+    ],
+    "questions": [
+      [
+        "Should a compound question always need two searches?",
+        "No, route according to evidence."
+      ],
+      [
+        "What if the budget expires?",
+        "Report insufficient evidence."
+      ]
+    ],
+    "limits": "Adaptive retrieval policies trade quality, cost and latency; agents do not guarantee correct routing."
+  },
+  {
+    "id": "graph",
+    "targets": [
+      "stage-5:graphrag",
+      "fs:05-26"
+    ],
+    "scenario": "A college catalogue connects courses to departments, prerequisites and instructors.",
+    "mapping": [
+      [
+        "Entity",
+        "Course or department"
+      ],
+      [
+        "Edge",
+        "Typed relationship"
+      ],
+      [
+        "Traversal",
+        "Follow relationships"
+      ],
+      [
+        "Provenance",
+        "Source of a relationship"
+      ]
+    ],
+    "steps": [
+      "Extract and normalize entities and relations.",
+      "Store typed edges with evidence.",
+      "Traverse relevant paths and combine with text retrieval when appropriate."
+    ],
+    "need": "A single text match can miss relationships spread across documents.",
+    "useCase": "Design a synthetic prerequisite knowledge graph.",
+    "practice": "Find whether course C depends indirectly on course A via B.",
+    "failures": [
+      [
+        "Duplicate entity names",
+        "Resolve IDs with evidence"
+      ],
+      [
+        "Wrong extracted relation",
+        "Verify and preserve confidence and provenance"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a graph edge prove a real relationship?",
+        "No, check evidence."
+      ],
+      [
+        "Can cycles cause repeated traversal?",
+        "Yes, use visited sets or depth limits."
+      ]
+    ],
+    "limits": "GraphRAG implementations differ; graph traversal is not equivalent to every community-summary approach."
+  },
+  {
+    "id": "visual-rag",
+    "targets": [
+      "stage-5:visual-rag"
+    ],
+    "scenario": "A college accounts clerk reads a scanned fee table and points to its exact row and page.",
+    "mapping": [
+      [
+        "Page image",
+        "Visual document representation"
+      ],
+      [
+        "OCR",
+        "Recognized text"
+      ],
+      [
+        "Layout",
+        "Spatial structure"
+      ],
+      [
+        "Citation",
+        "Page and region reference"
+      ]
+    ],
+    "steps": [
+      "Render authorized pages.",
+      "Extract text, layout and visual features as needed.",
+      "Retrieve relevant regions and verify answers against their source coordinates."
+    ],
+    "need": "Plain text extraction can lose table row and column meaning.",
+    "useCase": "Build a synthetic fee-table question-answer system.",
+    "practice": "Ask for a particular hostel fee in a scanned two-column table.",
+    "failures": [
+      [
+        "OCR swaps columns",
+        "Use layout-aware extraction and inspect source region"
+      ],
+      [
+        "Wrong page cited",
+        "Bind every result to document version and page"
+      ]
+    ],
+    "questions": [
+      [
+        "Is visual retrieval always better than text retrieval?",
+        "No, evaluate the document types."
+      ],
+      [
+        "Does an OCR confidence score prove a value?",
+        "No."
+      ]
+    ],
+    "limits": "Visual RAG may use OCR, image embeddings or multimodal models; retain exact source evidence."
+  },
+  {
+    "id": "media-rag",
+    "targets": [
+      "stage-5:multimodal-rag"
+    ],
+    "scenario": "A student searches a recorded lecture for the moment a professor explains an assignment.",
+    "mapping": [
+      [
+        "Transcript",
+        "Time-aligned recognized speech"
+      ],
+      [
+        "Frame",
+        "Sampled visual evidence"
+      ],
+      [
+        "Timestamp",
+        "Source position"
+      ],
+      [
+        "Cross-modal retrieval",
+        "Search across representations"
+      ]
+    ],
+    "steps": [
+      "Segment audio and video with timestamps.",
+      "Index text and visual features with source identity.",
+      "Retrieve relevant segments and cite their time ranges."
+    ],
+    "need": "A transcript alone may miss information shown only on a board.",
+    "useCase": "Design a synthetic lecture search tool.",
+    "practice": "Retrieve a known assignment explanation and the corresponding slide interval.",
+    "failures": [
+      [
+        "Timestamp drift",
+        "Align and validate segment clocks"
+      ],
+      [
+        "Speech recognition error",
+        "Review audio or use confidence-aware fallback"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a transcript include every visual detail?",
+        "No."
+      ],
+      [
+        "Should a citation identify only the video title?",
+        "Prefer a precise timestamp and version."
+      ]
+    ],
+    "limits": "Speech and visual metrics differ; sampling can miss short events."
+  },
+  {
+    "id": "rag-evaluation",
+    "targets": [
+      "stage-5:rag-eval",
+      "fs:05-27"
+    ],
+    "scenario": "A college librarian has an answer sheet specifying which notices are relevant for each question.",
+    "mapping": [
+      [
+        "Ground truth",
+        "Reviewed relevant documents"
+      ],
+      [
+        "Recall@k",
+        "Fraction of relevant items retrieved"
+      ],
+      [
+        "MRR",
+        "Reciprocal rank of first relevant item"
+      ],
+      [
+        "Faithfulness",
+        "Support of answer claims"
+      ]
+    ],
+    "steps": [
+      "Freeze reviewed queries and labels.",
+      "Measure retrieval and answer quality separately.",
+      "Compare latency and cost, then inspect failures."
+    ],
+    "need": "A convincing demo can conceal poor retrieval or hallucinated answers.",
+    "useCase": "Build a synthetic scholarship retrieval benchmark.",
+    "practice": "For three relevant notices with two retrieved in top five, calculate recall and precision.",
+    "failures": [
+      [
+        "Labels incomplete",
+        "Review relevance judgments"
+      ],
+      [
+        "Evaluation tuned on test set",
+        "Keep a frozen holdout"
+      ]
+    ],
+    "questions": [
+      [
+        "What is Recall@5?",
+        "2/3."
+      ],
+      [
+        "What is Precision@5 with five returned?",
+        "2/5."
+      ]
+    ],
+    "limits": "MRR and NDCG measure ranking differently; automated judges require calibration."
+  },
+  {
+    "id": "planning",
+    "targets": [
+      "stage-6:planning",
+      "fs:14-02"
+    ],
+    "scenario": "A fest coordinator lists tasks and dependencies before booking venue, food and entry equipment.",
+    "mapping": [
+      [
+        "Goal",
+        "Desired outcome"
+      ],
+      [
+        "Task DAG",
+        "Dependencies between tasks"
+      ],
+      [
+        "Executor",
+        "Performs ready steps"
+      ],
+      [
+        "Replanning",
+        "Adjusts plan after evidence"
+      ]
+    ],
+    "steps": [
+      "Break the goal into testable tasks.",
+      "Execute only tasks whose prerequisites are met.",
+      "Inspect observations and revise the plan within constraints."
+    ],
+    "need": "Executing dependent tasks out of order can waste work.",
+    "useCase": "Design a synthetic campus event setup agent.",
+    "practice": "Require confirmed venue before publishing directions.",
+    "failures": [
+      [
+        "Dependency fails",
+        "Block downstream work and replan"
+      ],
+      [
+        "Plan cycles",
+        "Detect cycles before scheduling"
+      ]
+    ],
+    "questions": [
+      [
+        "Can independent tasks run together?",
+        "Yes, subject to resource and ownership limits."
+      ],
+      [
+        "Should a plan be treated as successful execution?",
+        "No."
+      ]
+    ],
+    "limits": "ReAct and plan-and-execute differ in how planning and action are interleaved."
+  },
+  {
+    "id": "hitl",
+    "targets": [
+      "stage-6:human-loop",
+      "fs:15-15"
+    ],
+    "scenario": "A college clerk prepares a refund request, but an authorized accounts officer approves the exact amount before payment.",
+    "mapping": [
+      [
+        "Proposal",
+        "Prepared action"
+      ],
+      [
+        "Approval",
+        "Trusted authorized decision"
+      ],
+      [
+        "Commit",
+        "Effect after validation"
+      ],
+      [
+        "Audit",
+        "Recorded decision and result"
+      ]
+    ],
+    "steps": [
+      "Prepare the action and show its exact scope.",
+      "Obtain authorization bound to the proposed effect.",
+      "Revalidate before executing and record the outcome."
+    ],
+    "need": "Sensitive actions should not happen merely because a model suggested them.",
+    "useCase": "Design a synthetic fee refund workflow.",
+    "practice": "Request approval for ₹500 and reject reuse for ₹800.",
+    "failures": [
+      [
+        "Approval expires",
+        "Require fresh approval"
+      ],
+      [
+        "Payload changes after approval",
+        "Bind approval to exact request"
+      ]
+    ],
+    "questions": [
+      [
+        "Can a model approve itself?",
+        "Not under independent human approval."
+      ],
+      [
+        "Does approval authorize unrelated future writes?",
+        "No."
+      ]
+    ],
+    "limits": "Human approval must be enforced at the action boundary; review UI alone is insufficient."
+  },
+  {
+    "id": "graph-state",
+    "targets": [
+      "stage-6:langgraph",
+      "fs:11-16"
+    ],
+    "scenario": "A college application travels through admission checks, document review and a decision desk.",
+    "mapping": [
+      [
+        "Node",
+        "Processing step"
+      ],
+      [
+        "Edge",
+        "Next allowed transition"
+      ],
+      [
+        "State",
+        "Shared typed application data"
+      ],
+      [
+        "Checkpoint",
+        "Durable progress"
+      ]
+    ],
+    "steps": [
+      "Define state and allowed transitions.",
+      "Run nodes and merge updates using explicit rules.",
+      "Checkpoint and resume or interrupt at controlled boundaries."
+    ],
+    "need": "Hidden state and uncontrolled branching make workflows hard to recover.",
+    "useCase": "Build a synthetic admission graph.",
+    "practice": "Pause at document review and resume after a valid decision.",
+    "failures": [
+      [
+        "Two branches overwrite state",
+        "Use explicit reducer or ownership"
+      ],
+      [
+        "Restart repeats effect",
+        "Persist operation ID and reconcile"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a graph automatically durable?",
+        "No, configure persistence."
+      ],
+      [
+        "Can every node transition anywhere?",
+        "Only permitted edges."
+      ]
+    ],
+    "limits": "LangGraph APIs and checkpoint backends are version-specific; retain the original implementation."
+  },
+  {
+    "id": "frameworks",
+    "targets": [
+      "stage-6:frameworks",
+      "fs:11-17"
+    ],
+    "scenario": "Different college fest organizers use spreadsheets, task boards or workflow apps for the same event.",
+    "mapping": [
+      [
+        "Framework",
+        "Reusable orchestration abstraction"
+      ],
+      [
+        "Adapter",
+        "Connect local tools or models"
+      ],
+      [
+        "Runtime",
+        "Execute and persist work"
+      ]
+    ],
+    "steps": [
+      "Define a common task and acceptance contract.",
+      "Implement it in candidate frameworks.",
+      "Compare state, tooling, failure handling, cost and portability."
+    ],
+    "need": "Choosing a framework by popularity may hide a missing operational requirement.",
+    "useCase": "Compare two agent frameworks on a synthetic read-only task.",
+    "practice": "Require identical tool schema, budget and expected output.",
+    "failures": [
+      [
+        "Framework-specific assumption",
+        "Test the actual supported version"
+      ],
+      [
+        "Unequal benchmark conditions",
+        "Use same fixtures and budgets"
+      ]
+    ],
+    "questions": [
+      [
+        "Does shorter demo code prove production reliability?",
+        "No."
+      ],
+      [
+        "Can a framework replace application policy?",
+        "No."
+      ]
+    ],
+    "limits": "Framework capabilities change; compare actual versions rather than generalizing vendor claims."
+  },
+  {
+    "id": "agent-eval",
+    "targets": [
+      "stage-6:agent-eval",
+      "fs:14-30"
+    ],
+    "scenario": "A college helpdesk is judged by resolved requests and correct actions, not by how friendly its replies sound.",
+    "mapping": [
+      [
+        "Task success",
+        "Verified outcome"
+      ],
+      [
+        "Tool accuracy",
+        "Correct action and arguments"
+      ],
+      [
+        "Trajectory",
+        "Sequence of decisions"
+      ],
+      [
+        "Cost",
+        "Resources consumed"
+      ]
+    ],
+    "steps": [
+      "Freeze representative tasks and expected outcomes.",
+      "Run agents under controlled budgets.",
+      "Inspect traces, success, safety, latency and cost by slice."
+    ],
+    "need": "A polished response may conceal incorrect actions or excessive retries.",
+    "useCase": "Build a synthetic campus agent evaluation harness.",
+    "practice": "Test one successful lookup and one denied unauthorized action.",
+    "failures": [
+      [
+        "Agent judges its own result",
+        "Use independent assertions"
+      ],
+      [
+        "Benchmark leaks into training",
+        "Maintain separate holdout"
+      ]
+    ],
+    "questions": [
+      [
+        "Does one successful task prove general reliability?",
+        "No."
+      ],
+      [
+        "Should denied unsafe action count as failure?",
+        "Not if denial is the expected behavior."
+      ]
+    ],
+    "limits": "Agent evaluation needs task-specific ground truth and explicit uncertainty."
+  },
+  {
+    "id": "mcp-primitives",
+    "targets": [
+      "stage-7:mcp-primitives",
+      "fs:13-10"
+    ],
+    "scenario": "A college department exposes a catalogue, approved service forms and reusable request templates.",
+    "mapping": [
+      [
+        "Tool",
+        "Callable operation"
+      ],
+      [
+        "Resource",
+        "Addressable data"
+      ],
+      [
+        "Prompt",
+        "Reusable interaction template"
+      ]
+    ],
+    "steps": [
+      "Discover the supported primitives.",
+      "Read resources or use prompts as appropriate.",
+      "Invoke tools only with validated inputs and permission."
+    ],
+    "need": "Treating every resource as a writable operation confuses capabilities.",
+    "useCase": "Build a synthetic campus library MCP fixture.",
+    "practice": "Expose a read-only catalogue resource and an allowed lookup tool.",
+    "failures": [
+      [
+        "Wrong primitive requested",
+        "Validate operation type"
+      ],
+      [
+        "Untrusted template contains instructions",
+        "Keep trust boundaries and enforce tool policy"
+      ]
+    ],
+    "questions": [
+      [
+        "Is a resource necessarily a tool?",
+        "No."
+      ],
+      [
+        "Does a prompt grant permission?",
+        "No."
+      ]
+    ],
+    "limits": "Primitive methods and capability semantics depend on the pinned MCP specification."
+  },
+  {
+    "id": "mcp-advanced",
+    "targets": [
+      "stage-7:mcp-advanced",
+      "fs:13-12"
+    ],
+    "scenario": "A service desk requests missing details from a student and reports progress on a longer application.",
+    "mapping": [
+      [
+        "Elicitation",
+        "Request for needed input"
+      ],
+      [
+        "Progress",
+        "Status information"
+      ],
+      [
+        "Cancellation",
+        "Request to stop work"
+      ],
+      [
+        "Scope",
+        "Allowed information and action"
+      ]
+    ],
+    "steps": [
+      "Check negotiated or supported capabilities.",
+      "Request only necessary input with appropriate consent.",
+      "Track progress and handle cancellation under the protocol's semantics."
+    ],
+    "need": "Long-running operations need user input and controlled recovery.",
+    "useCase": "Design a synthetic document-review tool interaction.",
+    "practice": "Ask for a missing application identifier without requesting unrelated personal data.",
+    "failures": [
+      [
+        "Unsupported capability",
+        "Use documented fallback"
+      ],
+      [
+        "Cancellation arrives late",
+        "Reconcile completed effects and report actual state"
+      ]
+    ],
+    "questions": [
+      [
+        "Does cancellation guarantee rollback?",
+        "No."
+      ],
+      [
+        "May a server request arbitrary secrets?",
+        "No, enforce scope and consent."
+      ]
+    ],
+    "limits": "Sampling, elicitation, roots, MRTR and progress semantics vary across protocol versions; this example is a conceptual subset."
+  },
+  {
+    "id": "mcp-transport",
+    "targets": [
+      "stage-7:mcp-transport",
+      "fs:13-09"
+    ],
+    "scenario": "A college clerk speaks to a nearby service through a dedicated counter or to a remote office through a network request.",
+    "mapping": [
+      [
+        "stdio",
+        "Local process input/output channel"
+      ],
+      [
+        "Streamable HTTP",
+        "Network transport"
+      ],
+      [
+        "Message envelope",
+        "Protocol request and response"
+      ]
+    ],
+    "steps": [
+      "Select a transport supported by the client and server.",
+      "Frame messages according to that transport.",
+      "Apply appropriate authentication, lifecycle and failure controls."
+    ],
+    "need": "Incorrect message framing or connection assumptions break interoperability.",
+    "useCase": "Build a local synthetic tool server and compare two supported transports.",
+    "practice": "Send an equivalent read-only request through each configured transport.",
+    "failures": [
+      [
+        "Logs pollute stdio protocol stream",
+        "Send diagnostics through appropriate separate channel"
+      ],
+      [
+        "Network disconnect",
+        "Apply documented retry and reconciliation semantics"
+      ]
+    ],
+    "questions": [
+      [
+        "Is stdio automatically remotely accessible?",
+        "No."
+      ],
+      [
+        "Does HTTP transport itself guarantee authorization?",
+        "No."
+      ]
+    ],
+    "limits": "Transport and session semantics depend on the exact MCP protocol version."
+  },
+  {
+    "id": "mcp-security",
+    "targets": [
+      "stage-7:mcp-security",
+      "fs:13-16"
+    ],
+    "scenario": "A college records desk accepts a verified access pass only for the requested department and operation.",
+    "mapping": [
+      [
+        "OAuth token",
+        "Delegated access credential"
+      ],
+      [
+        "Scope",
+        "Allowed operation"
+      ],
+      [
+        "Issuer binding",
+        "Trusted credential origin"
+      ],
+      [
+        "Audience",
+        "Intended recipient"
+      ]
+    ],
+    "steps": [
+      "Obtain authorization through the supported flow.",
+      "Validate token issuer, audience, expiry and scope.",
+      "Enforce exact operation policy and audit decisions."
+    ],
+    "need": "A token intended for another service must not authorize this one.",
+    "useCase": "Design a synthetic MCP authorization test.",
+    "practice": "Use an otherwise valid test token for the wrong audience and expect rejection.",
+    "failures": [
+      [
+        "Confused deputy",
+        "Bind requests to trusted identity and audience"
+      ],
+      [
+        "Expired or overbroad grant",
+        "Reject or require fresh narrow authorization"
+      ]
+    ],
+    "questions": [
+      [
+        "Does a valid signature alone establish permission?",
+        "No."
+      ],
+      [
+        "Can tool metadata grant scope?",
+        "No."
+      ]
+    ],
+    "limits": "OAuth details, PKCE and issuer enrollment requirements are version-specific; consult the original protocol contract."
   }
 ]
