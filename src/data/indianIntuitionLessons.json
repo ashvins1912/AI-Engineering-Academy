@@ -1162,5 +1162,665 @@
       ]
     ],
     "limits": "Git worktrees isolate working directories, not processes, credentials or network access."
+  },
+  {
+    "id": "probability",
+    "targets": [
+      "stage-1:probability",
+      "fs:01-06"
+    ],
+    "scenario": "Aarav tracks whether his local bus arrives within ten minutes.",
+    "mapping": [
+      [
+        "Trial",
+        "One observed bus trip"
+      ],
+      [
+        "Event",
+        "Arrival within ten minutes"
+      ],
+      [
+        "Probability",
+        "Long-run event frequency under a stable model"
+      ],
+      [
+        "Sample",
+        "Recorded trips"
+      ]
+    ],
+    "steps": [
+      "Define the event before recording data.",
+      "Count successes and total comparable trials.",
+      "Estimate probability and retain uncertainty."
+    ],
+    "need": "Without uncertainty estimates, a commuter may mistake one good day for a reliable schedule.",
+    "useCase": "Design a city bus arrival prediction feature.",
+    "practice": "Of 40 comparable trips, 30 arrive within ten minutes; estimate the event rate.",
+    "failures": [
+      [
+        "Only morning trips were sampled.",
+        "Sample across relevant times or stratify."
+      ],
+      [
+        "The timetable changes.",
+        "Re-estimate under the new conditions; monitor drift."
+      ]
+    ],
+    "questions": [
+      [
+        "What is the observed frequency?",
+        "30/40=75%."
+      ],
+      [
+        "Does this guarantee tomorrow's bus?",
+        "No; the estimate has uncertainty and depends on conditions."
+      ]
+    ],
+    "limits": "Observed frequency estimates a probability; it is not a proof of independent identically distributed trials."
+  },
+  {
+    "id": "linearregression",
+    "targets": [
+      "stage-2:linear-regression",
+      "fs:02-02"
+    ],
+    "scenario": "A local courier estimates delivery fees from distance using a base fee and a per-kilometre charge.",
+    "mapping": [
+      [
+        "Feature x",
+        "Distance in km"
+      ],
+      [
+        "Weight w",
+        "Estimated fee per km"
+      ],
+      [
+        "Bias b",
+        "Base charge"
+      ],
+      [
+        "Residual",
+        "Actual fee minus predicted fee"
+      ]
+    ],
+    "steps": [
+      "Predict ŷ=wx+b.",
+      "Compare predictions to known fees.",
+      "Minimize average squared residuals on training data; evaluate held-out data."
+    ],
+    "need": "Guessing one fixed price ignores how fees vary with distance.",
+    "useCase": "Build a toy delivery-price estimator.",
+    "practice": "With w=₹8/km, b=₹20, predict a 5 km delivery and compare with actual ₹65.",
+    "failures": [
+      [
+        "One unusual order has a huge error.",
+        "Investigate outliers; consider robust loss."
+      ],
+      [
+        "Distance is outside training range.",
+        "Flag extrapolation and collect representative data."
+      ]
+    ],
+    "questions": [
+      [
+        "Predicted fee?",
+        "₹60."
+      ],
+      [
+        "Squared error for actual ₹65?",
+        "25 rupees squared."
+      ]
+    ],
+    "limits": "Linear regression models a conditional relationship; it does not establish causality."
+  },
+  {
+    "id": "metrics",
+    "targets": [
+      "stage-2:metrics"
+    ],
+    "scenario": "A college entry desk flags invalid fest tickets for manual checking.",
+    "mapping": [
+      [
+        "True positive",
+        "Invalid ticket correctly flagged"
+      ],
+      [
+        "False positive",
+        "Valid ticket wrongly flagged"
+      ],
+      [
+        "False negative",
+        "Invalid ticket missed"
+      ],
+      [
+        "True negative",
+        "Valid ticket accepted"
+      ]
+    ],
+    "steps": [
+      "Define which outcome is positive.",
+      "Count the four outcomes on labeled held-out tickets.",
+      "Calculate precision and recall; choose thresholds based on costs."
+    ],
+    "need": "Overall accuracy may hide poor detection when invalid tickets are rare.",
+    "useCase": "Design a synthetic ticket-fraud detector.",
+    "practice": "For TP=8, FP=2, FN=4, calculate precision and recall.",
+    "failures": [
+      [
+        "Most tickets are valid.",
+        "Report class-specific metrics and baseline."
+      ],
+      [
+        "Too many valid tickets get blocked.",
+        "Tune threshold on validation data, not the test set."
+      ]
+    ],
+    "questions": [
+      [
+        "Precision?",
+        "8/10=80%."
+      ],
+      [
+        "Recall?",
+        "8/12≈66.7%."
+      ]
+    ],
+    "limits": "Metric choice depends on the task, class distribution and operating threshold."
+  },
+  {
+    "id": "cnn",
+    "targets": [
+      "stage-3:cnn",
+      "fs:04-02"
+    ],
+    "scenario": "A clerk slides a small transparent pattern over a scanned exam sheet to locate a local shape.",
+    "mapping": [
+      [
+        "Image tensor",
+        "Grid of pixel values"
+      ],
+      [
+        "Kernel",
+        "Small sliding weight pattern"
+      ],
+      [
+        "Stride",
+        "Movement per step"
+      ],
+      [
+        "Padding",
+        "Boundary extension"
+      ],
+      [
+        "Feature map",
+        "Grid of local responses"
+      ]
+    ],
+    "steps": [
+      "Place a kernel on a local pixel patch.",
+      "Multiply corresponding entries and sum.",
+      "Move by the stride and repeat to form the feature map."
+    ],
+    "need": "Without local pattern reuse, a classifier may waste parameters learning the same shape at every location.",
+    "useCase": "Build a synthetic document-image feature extractor.",
+    "practice": "Apply a 2×2 all-ones kernel to a 3×3 all-ones image with stride 1 and no padding.",
+    "failures": [
+      [
+        "Kernel crosses the image edge.",
+        "Choose and document padding policy."
+      ],
+      [
+        "Channel dimensions do not match.",
+        "Validate tensor shapes and kernel channel count."
+      ]
+    ],
+    "questions": [
+      [
+        "Output dimensions?",
+        "2×2 for this valid convolution fixture."
+      ],
+      [
+        "Each output value?",
+        "4."
+      ]
+    ],
+    "limits": "Many deep-learning libraries implement cross-correlation rather than kernel-flipped mathematical convolution; this symmetric example works for both."
+  },
+  {
+    "id": "backprop",
+    "targets": [
+      "stage-3:backprop",
+      "fs:03-03"
+    ],
+    "scenario": "A wedding catering coordinator traces an incorrect total back through the calculations for quantities and rates.",
+    "mapping": [
+      [
+        "Computation graph",
+        "Connected bill calculations"
+      ],
+      [
+        "Loss",
+        "Final numerical error objective"
+      ],
+      [
+        "Gradient",
+        "Sensitivity to a particular input"
+      ],
+      [
+        "Chain rule",
+        "Multiply local sensitivities along a dependency path"
+      ]
+    ],
+    "steps": [
+      "Run the forward computation.",
+      "Differentiate the loss with respect to outputs.",
+      "Propagate derivatives backwards through operations and sum contributions from multiple paths."
+    ],
+    "need": "Without the chain rule, changing an early parameter may have an unknown effect on the final loss.",
+    "useCase": "Implement a scalar model for estimating catering demand.",
+    "practice": "For y=2w and L=(y−6)² at w=2, calculate dL/dw.",
+    "failures": [
+      [
+        "A shared parameter has two paths.",
+        "Add gradient contributions."
+      ],
+      [
+        "Analytical derivative seems incorrect.",
+        "Compare with finite differences on a small fixture."
+      ]
+    ],
+    "questions": [
+      [
+        "What is dL/dy?",
+        "2(4−6)=−4."
+      ],
+      [
+        "What is dL/dw?",
+        "−4×2=−8."
+      ]
+    ],
+    "limits": "Backpropagation computes gradients; an optimizer uses them to update parameters."
+  },
+  {
+    "id": "lora",
+    "targets": [
+      "stage-4:finetuning",
+      "fs:11-08"
+    ],
+    "scenario": "A campus helpdesk keeps a common handbook intact and adds a small reusable department-specific supplement.",
+    "mapping": [
+      [
+        "Frozen weight matrix W",
+        "Common handbook"
+      ],
+      [
+        "Low-rank update BA",
+        "Compact adjustment"
+      ],
+      [
+        "Rank r",
+        "Capacity of the adjustment"
+      ],
+      [
+        "SFT data",
+        "Examples of desired helpdesk answers"
+      ]
+    ],
+    "steps": [
+      "Freeze base weights for the selected adaptation.",
+      "Train low-rank factors A and B on curated data.",
+      "Evaluate held-out behavior and compare with the base model."
+    ],
+    "need": "Full fine-tuning can require far more trainable parameters and memory than a focused adaptation.",
+    "useCase": "Design a multilingual university assistant adaptation.",
+    "practice": "For a 4096×4096 matrix and rank 16, calculate the low-rank factor parameter count.",
+    "failures": [
+      [
+        "The adapter overfits.",
+        "Use held-out evaluation and adjust rank, data or training."
+      ],
+      [
+        "Adapter loaded on wrong base revision.",
+        "Bind adapter metadata to a compatible base model."
+      ]
+    ],
+    "questions": [
+      [
+        "How many factor parameters?",
+        "16×(4096+4096)=131,072, excluding optional additional parameters."
+      ],
+      [
+        "Does LoRA reduce all training memory proportionally?",
+        "No; activations and frozen base storage still matter."
+      ]
+    ],
+    "limits": "QLoRA additionally quantizes the frozen base for training; the supplement is an analogy for the update, not textual prompting."
+  },
+  {
+    "id": "rerank",
+    "targets": [
+      "stage-5:reranking"
+    ],
+    "scenario": "A college librarian finds twenty relevant-looking books, then reads their summaries to choose the best five.",
+    "mapping": [
+      [
+        "First-stage retrieval",
+        "Fast candidate selection"
+      ],
+      [
+        "Reranker",
+        "More expensive candidate comparison"
+      ],
+      [
+        "Top-k",
+        "Final shortlist"
+      ]
+    ],
+    "steps": [
+      "Retrieve a bounded set using a fast index.",
+      "Score the candidates more precisely.",
+      "Sort and evaluate the final ranking against labels."
+    ],
+    "need": "A fast approximate first pass may place weak matches above strong ones.",
+    "useCase": "Design a marketplace product-search service.",
+    "practice": "Retrieve 20 candidates, rerank 5 for display, compare NDCG and latency.",
+    "failures": [
+      [
+        "The correct document never enters candidates.",
+        "Improve first-stage recall or candidate budget."
+      ],
+      [
+        "Reranking is too slow.",
+        "Bound candidate count and profile quality versus latency."
+      ]
+    ],
+    "questions": [
+      [
+        "Can reranking rescue an absent document?",
+        "No, not without additional retrieval."
+      ],
+      [
+        "Should only latency be measured?",
+        "No; measure ranking quality and latency together."
+      ]
+    ],
+    "limits": "Reranking cannot exceed the relevance ceiling of the candidates it receives."
+  },
+  {
+    "id": "cache",
+    "targets": [
+      "fs:11-11"
+    ],
+    "scenario": "At a busy cricket screening, a kiosk reuses recently fetched public score information instead of repeatedly asking the scorer.",
+    "mapping": [
+      [
+        "Cache key",
+        "Identity of requested information"
+      ],
+      [
+        "TTL",
+        "Maximum intended reuse interval"
+      ],
+      [
+        "Rate limiter",
+        "Limit on incoming requests"
+      ],
+      [
+        "Miss",
+        "Information must be fetched again"
+      ]
+    ],
+    "steps": [
+      "Look up a compatible cache key.",
+      "On miss fetch and store the result with suitable expiry.",
+      "Apply request limits and monitor freshness and cost."
+    ],
+    "need": "Repeated identical requests waste resources; unlimited calls can exhaust capacity.",
+    "useCase": "Design a cricket-score explainer app with synthetic public data.",
+    "practice": "Simulate 100 identical questions within one freshness window; count avoided backend calls.",
+    "failures": [
+      [
+        "All cached entries expire together.",
+        "Use jitter and request coalescing."
+      ],
+      [
+        "Private answers leak across users.",
+        "Include authorization scope in keys and avoid unsafe shared caching."
+      ]
+    ],
+    "questions": [
+      [
+        "Is TTL an authorization check?",
+        "No; enforce access separately."
+      ],
+      [
+        "Should a stale last-ball score be reused?",
+        "Only within a freshness policy appropriate to the feature."
+      ]
+    ],
+    "limits": "Exact caching, semantic caching and provider prefix caching have different correctness and reuse conditions."
+  },
+  {
+    "id": "events",
+    "targets": [
+      "stage-8:event-driven",
+      "fs:14-29"
+    ],
+    "scenario": "A college canteen hands each kitchen order a ticket and continues taking orders while cooks work.",
+    "mapping": [
+      [
+        "Producer",
+        "Order counter"
+      ],
+      [
+        "Event",
+        "Order accepted notification"
+      ],
+      [
+        "Queue",
+        "Pending work buffer"
+      ],
+      [
+        "Consumer",
+        "Kitchen worker"
+      ],
+      [
+        "Acknowledgment",
+        "Confirmation of processing"
+      ]
+    ],
+    "steps": [
+      "Publish a durable event after acceptance using a suitable consistency pattern.",
+      "Consumers process events and acknowledge according to the broker contract.",
+      "Handle retries and deduplicate effects."
+    ],
+    "need": "Waiting for every slow kitchen task can delay order intake and make recovery difficult.",
+    "useCase": "Design a college-fest food order notification pipeline.",
+    "practice": "Deliver the same synthetic order event twice; produce one logical receipt.",
+    "failures": [
+      [
+        "Consumer crashes before acknowledgment.",
+        "Retry safely using idempotent processing."
+      ],
+      [
+        "Events arrive out of sequence.",
+        "Use sequence checks or ordering keys where required."
+      ]
+    ],
+    "questions": [
+      [
+        "Does a queue guarantee exactly-once side effects?",
+        "No; coordinate processing and effect deduplication."
+      ],
+      [
+        "What if the queue grows indefinitely?",
+        "Add backpressure, capacity planning and alerting."
+      ]
+    ],
+    "limits": "Delivery and ordering guarantees depend on broker and configuration."
+  },
+  {
+    "id": "rollouts",
+    "targets": [
+      "stage-9:rollouts",
+      "fs:17-20"
+    ],
+    "scenario": "A college introduces a new mess ordering screen to one hostel before enabling it for everyone.",
+    "mapping": [
+      [
+        "Canary",
+        "Small initial audience"
+      ],
+      [
+        "Metric guard",
+        "Error and latency threshold"
+      ],
+      [
+        "Promotion",
+        "Increase exposure"
+      ],
+      [
+        "Rollback",
+        "Return traffic to a known-good version"
+      ]
+    ],
+    "steps": [
+      "Release the candidate to a bounded cohort.",
+      "Compare health and quality against a baseline.",
+      "Promote only when gates pass, otherwise stop or roll back."
+    ],
+    "need": "A defective update released to all students at once increases impact.",
+    "useCase": "Design a staged rollout for a campus chatbot.",
+    "practice": "Send 5% of synthetic traffic to a candidate and compare error rates.",
+    "failures": [
+      [
+        "Small sample hides rare failures.",
+        "Set observation window and sample requirements."
+      ],
+      [
+        "Database migration is irreversible.",
+        "Plan compatible schema changes and recovery before rollout."
+      ]
+    ],
+    "questions": [
+      [
+        "Is shadow traffic the same as canary?",
+        "No; shadow observes mirrored requests without serving its responses to users."
+      ],
+      [
+        "Should promotion proceed on a failed gate?",
+        "No; stop and investigate."
+      ]
+    ],
+    "limits": "A canary reduces blast radius but cannot prove all behavior is correct."
+  },
+  {
+    "id": "tenant",
+    "targets": [
+      "stage-10:tenant-security"
+    ],
+    "scenario": "Two colleges use the same exam portal but must never see each other's student records.",
+    "mapping": [
+      [
+        "Tenant",
+        "College"
+      ],
+      [
+        "Authenticated tenant claim",
+        "Verified college identity"
+      ],
+      [
+        "Row policy",
+        "Records accessible to that identity"
+      ],
+      [
+        "Namespace",
+        "Scoped index or storage boundary"
+      ]
+    ],
+    "steps": [
+      "Derive tenant identity from a trusted session.",
+      "Enforce tenant boundaries before retrieval and mutation.",
+      "Test cross-tenant access and cache isolation."
+    ],
+    "need": "A shared database without isolation can disclose one college's confidential information to another.",
+    "useCase": "Design a multi-college RAG platform with synthetic records.",
+    "practice": "Ask college A's account for college B's known record ID and expect denial.",
+    "failures": [
+      [
+        "Client changes tenant ID in request.",
+        "Derive and validate identity server-side."
+      ],
+      [
+        "Shared cache returns another tenant's result.",
+        "Scope cache keys and enforce authorization on hits."
+      ]
+    ],
+    "questions": [
+      [
+        "Is a UI filter sufficient?",
+        "No; enforce policy on the server and data layer."
+      ],
+      [
+        "Can shared infrastructure be safe?",
+        "Yes, with tested isolation at every relevant boundary."
+      ]
+    ],
+    "limits": "Namespaces alone are not an authorization system; enforce defense in depth."
+  },
+  {
+    "id": "scope",
+    "targets": [
+      "agentic:08",
+      "fs:14-36"
+    ],
+    "scenario": "A campus electrician is assigned one room's faulty light, not permission to rewire the building.",
+    "mapping": [
+      [
+        "Scope contract",
+        "Allowed task and files"
+      ],
+      [
+        "Constraints",
+        "Prohibited changes and required behavior"
+      ],
+      [
+        "Approval",
+        "Trusted authorization for scope expansion"
+      ],
+      [
+        "Acceptance",
+        "Evidence that the scoped work meets criteria"
+      ]
+    ],
+    "steps": [
+      "State what may change and what must remain unchanged.",
+      "Check proposed edits against the scope.",
+      "Stop and ask for authorization if a wider change is needed."
+    ],
+    "need": "Unbounded fixes can introduce unrelated regressions and interfere with other work.",
+    "useCase": "Design a coding-agent task to fix one synthetic API validation defect.",
+    "practice": "Allow only specified files; reject an unrelated database schema change.",
+    "failures": [
+      [
+        "A required fix crosses the boundary.",
+        "Escalate with evidence and obtain revised scope."
+      ],
+      [
+        "A path alias bypasses a string check.",
+        "Normalize paths and enforce containment independently."
+      ]
+    ],
+    "questions": [
+      [
+        "Does writing a rule guarantee compliance?",
+        "No; enforce and review actual changes."
+      ],
+      [
+        "Should an agent silently expand scope?",
+        "No; request approval or report the blocker."
+      ]
+    ],
+    "limits": "Scoped instructions and task contracts guide work; actual authorization and isolation require runtime enforcement."
   }
 ]
