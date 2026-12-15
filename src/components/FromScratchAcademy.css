@@ -51,3 +51,7 @@
 .fs-mode-panel[hidden]{display:none!important}
 .fs-mode-panel{min-width:0;max-width:100%}
 .fs-academy summary{cursor:pointer;min-height:44px;padding:8px 0}
+
+.fs-mode-panel:not([hidden]){display:grid;gap:14px}
+.fs-academy .fs-field small{color:#b8c6df;font-size:13px;line-height:1.5}
+.fs-academy textarea{resize:vertical}
