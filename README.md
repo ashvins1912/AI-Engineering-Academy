@@ -1,6 +1,27 @@
 # AI Engineering Academy
 
+## Start with one question
+
+[Paise kab lautenge?](examples/hinglish/README.md) walks through token IDs, embeddings, retrieval, grounding and attention with a local Python example. In the lesson reader, try the Hinglish question before opening **Check your answer**. Search the glossary by concept or example, such as **QKV**, **LoRA** or **chai**. Core lessons introduce their own topic. From Scratch and agentic coding lessons reuse related concepts for revision.
+
 A standalone, project-first learning platform for AI engineering: foundations, ML, deep learning, transformers, RAG/Visual RAG/GraphRAG, agents, MCP, A2A/ACP, automation, LLMOps, DevOps, security and production deployment.
+
+## Practice a lesson
+
+Every core, From Scratch and agentic coding lesson has a separate **Apply it** question. Choose an answer before reading the explanation. On retry the order changes. This local exercise leaves your completion and assessment records untouched.
+
+For example, if a search returns three relevant documents in its first five results and four relevant documents exist, precision is 3/5 while recall is 3/4. Ask yourself *“Jo mile, unmein kitne sahi the?”* for precision and *“Jo milne chahiye the, unmein kitne mile?”* for recall.
+
+Open **Support agent lab** in the core lesson reader for one experiment per stage. Each stage uses a small independent example from the same support application. Predict a result, change the slider, copy the displayed Python into a local file and run it with Python 3. Compare the result at both limits. The browser runs local arithmetic with fictional data. No live service or payment is involved.
+
+| Stages | What to investigate |
+| --- | --- |
+| 1–3 | Remove duplicate tickets, measure refund recall, then find the learning rate that overshoots. |
+| 4–6 | Change an attention score, include both policy clauses, then reserve calls for verification. |
+| 7–9 | Test an amount boundary, deduplicate deliveries and estimate the release gate. |
+| 10–12 | Spend an error budget, audit citations and find the slowest parallel request step. |
+
+To verify the lesson mappings and compare every slider value with the Python examples, install the project dependencies and run `npx --no-install tsx --tsconfig tsconfig.app.json scripts/test-study-guide.tsx` with Python 3 on your path.
 
 ## Product principles
 - Teach concepts with intuition, numerical walkthroughs, diagrams and runnable labs.
