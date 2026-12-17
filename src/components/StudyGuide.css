@@ -32,3 +32,45 @@
 }
 .study-guide :focus-visible { outline: 2px solid #facc15; outline-offset: -2px; }
 .study-guide .study-results { max-height: min(55vh, 30rem); overflow: auto; }
+.study-guide .lesson-case {
+  border-block-start: 1px solid #39536b;
+  padding-block: 14px;
+  min-width: 0;
+}
+.study-guide .lesson-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 8px;
+}
+.study-guide .lesson-case button {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  text-align: left;
+  color: #edfaff;
+  background: #19354b;
+  border: 1px solid #7699b7;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.study-guide .lesson-case button:hover,
+.study-guide .lesson-case button[aria-pressed="true"] {
+  border-color: #5eead4;
+  background: #125056;
+}
+.study-guide .support-experiment input[type="range"] { accent-color: #5eead4; padding: 0; min-height: 44px; }
+.study-guide .support-experiment output { color: #99f6e4; font-weight: 700; }
+.study-guide .support-experiment pre {
+  padding: 12px;
+  background: #071828;
+  color: #edfaff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: .9rem;
+}

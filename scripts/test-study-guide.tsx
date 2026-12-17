@@ -1,3 +1,7 @@
+import { experiments } from "../src/data/supportExperiments"
+import { execFileSync } from "node:child_process"
+import cases from "../src/data/lessonCases.json"
+import { caseFor, optionsFor } from "../src/components/LessonCase"
 import React from 'react'
 import assert from 'node:assert/strict'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -30,3 +34,50 @@ assert.equal(conceptFor('fs:19-64'), terms.chunking)
 assert.equal(conceptFor('stage-4:embeddings'), terms.embeddings)
 assert.equal(conceptFor('stage-5:rag-embeddings'), terms['rag-embeddings'])
 console.log(core.length + others.length, 'lesson guides rendered;', Object.keys(terms).length, 'concepts')
+
+const allLessons = [
+  ...curriculum.flatMap(s => s.modules.flatMap(m => m.lessons)),
+  ...catalog.phases.flatMap(p => p.lessons.map(l => ({ id: 'fs:' + l.id, title: l.title }))),
+  ...agents.map(l => ({ id: 'agentic:' + l.id, title: l.title }))
+]
+assert.deepEqual(Object.keys(cases).sort(), allLessons.map(l => l.id).sort())
+const questions = new Set<string>()
+for (const {id, title} of allLessons) {
+  const item = caseFor(id)
+  assert.ok(item, id)
+  assert.equal(item.title, title, id)
+  for (const value of Object.values(item)) assert.ok(value.trim(), id)
+  assert.ok(!questions.has(item.question), id)
+  questions.add(item.question)
+  assert.notEqual(item.correct, item.alternative, id)
+  const first = optionsFor(item, 0)
+  assert.deepEqual(first.slice().sort(), [item.correct, item.alternative].sort(), id)
+  assert.deepEqual(first.slice().reverse(), optionsFor(item, 1), id)
+  const markup = renderToStaticMarkup(<StudyGuide lessonId={id} />)
+  assert.ok(markup.includes('aria-label="Lesson practice"'), id)
+  assert.ok(!markup.includes('Retry this case'), id)
+}
+assert.equal(caseFor('fs:07-02')?.correct, '6')
+assert.equal(caseFor('fs:19-68')?.correct, '75%')
+assert.equal(caseFor('stage-4:attention')?.correct, '2')
+console.log(questions.size, 'distinct lesson questions with two choices and explanations')
+
+assert.equal(experiments.length, curriculum.length)
+const expectedStart = [8, 75, 2.56, 6.924, 0, 2, 1, 2, 95, 4, 70, 600]
+let samples = 0
+for (const [i, lab] of experiments.entries()) {
+  const id = curriculum[i].modules[0].lessons[0].id
+  assert.ok(renderToStaticMarkup(<StudyGuide lessonId={id} />).includes(lab.title), id)
+  assert.equal(Number(lab.calculate(lab.start).toFixed(3)), expectedStart[i], id)
+  // Only repository-authored snippets run here. Browser inputs never execute Python.
+  const script = 'for x in range(' + (lab.max + 1) + '):\n    ' +
+    lab.python.replaceAll('\n', '\n    ') + '\n    print(result)'
+  const values = execFileSync('python3', ['-I', '-c', script], { encoding: 'utf8', timeout: 5000 })
+    .trim().split('\n').map(Number)
+  assert.equal(values.length, lab.max + 1)
+  values.forEach((v, x) => {
+    assert.ok(Math.abs(v - lab.calculate(x)) < 1e-9, lab.title + ' x=' + x)
+    samples++
+  })
+}
+console.log(samples, 'slider values agree with the Python examples')

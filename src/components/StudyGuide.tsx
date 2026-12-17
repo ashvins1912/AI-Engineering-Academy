@@ -1,3 +1,5 @@
+import SupportExperiment from './SupportExperiment'
+import LessonCase from './LessonCase'
 import { useState } from 'react'
 import terms from '../data/studyTerms.json'
 import links from '../data/studyLinks.json'
@@ -40,6 +42,8 @@ export default function StudyGuide({ lessonId }: { lessonId?: string }) {
       <small>Simple English · Hinglish practice</small>
       <h3>{concept.term}</h3>
       <Example entry={concept} />
+      <LessonCase key={lessonId} lessonId={lessonId} />
+      <SupportExperiment key={lessonId} lessonId={lessonId} />
     </>}
     <details onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>Search {entries.length} AI concepts</summary>
