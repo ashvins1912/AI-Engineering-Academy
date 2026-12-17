@@ -1,3 +1,5 @@
+import './StudyGuide.css'
+import StudyGuide from './StudyGuide'
 import {useEffect,useState} from 'react'
 import cards from '../data/indianIntuitionLessons.json'
 import {assessReadiness,dimensions,levelLabels,normalizeReadiness,recommendedTrack,type Dimension,type Readiness} from '../data/knowledgeTransfer'
@@ -39,6 +41,7 @@ export default function KnowledgeTransfer({lessonId,title,studio}:{lessonId:stri
  const d=dimensions[step],entry=notes[d]??{level:0,artifact:''}
  const update=(patch:Partial<typeof entry>)=>setNotes(old=>({...old,[d]:{...entry,...patch}}))
  return <section className="kt-shell" aria-label="Beginner to advanced knowledge transfer">
+ {studio&&<StudyGuide key={lessonId}/>}
  <header><h3>Knowledge transfer kit</h3><p>{title||'This lesson'} · Learn → trace → write → debug → build → interview</p><p>These are guided tasks using the selected lesson or studio unit, not six independently authored labs. Read the original technical content and verify your work.</p></header>
  {studio?.prerequisite&&<p><strong>Prerequisites:</strong> {studio.prerequisite}</p>}
  {pathway&&<details className="kt-pathways"><summary>Recommended pathway and prerequisite check</summary><p><strong>{pathway.title}</strong></p><p>{pathway.prerequisites}</p><p>Track exit gate: {pathway.gate}</p><p>Check the original lesson for additional prerequisites; this is a phase-level suggestion.</p></details>}

@@ -1,0 +1,866 @@
+{
+  "vectors": {
+    "term": "Vector and dot product",
+    "english": "A vector lists numbers in a fixed order. A dot product multiplies matching entries and adds them.",
+    "hinglish": "2 chai aur 3 samose ke rates ₹10 aur ₹20 hain. Bill 2×10 + 3×20 = ₹80. Rates ka order badla toh kya hoga?",
+    "answer": "₹70. The arithmetic still works, but each item gets the wrong price."
+  },
+  "probability": {
+    "term": "Conditional probability",
+    "english": "The condition chooses the group you count within.",
+    "hinglish": "100 orders mein 20 rainy day par aaye. Unmein 5 late the. Rain mein late hone ka chance kitna tha?",
+    "answer": "5/20 = 25%. Using 100 would answer a different question."
+  },
+  "calculus": {
+    "term": "Gradient",
+    "english": "Each component tells how fast the loss changes as one weight increases locally.",
+    "hinglish": "Loss w² hai. w = 3 par slope 6 hai. Loss ghatane ke liye chhota step kidhar loge?",
+    "answer": "Decrease w. At 2.9 the loss is 8.41 instead of 9."
+  },
+  "optimization": {
+    "term": "Gradient descent",
+    "english": "Subtract the gradient times a learning rate to update a weight.",
+    "hinglish": "Weight 3, gradient 6 aur rate 0.1 hai. Agla weight kya hoga?",
+    "answer": "3 − 0.1×6 = 2.4. A large step can overshoot the minimum."
+  },
+  "python-core": {
+    "term": "Python function",
+    "english": "A function packages a repeatable calculation with inputs and a result.",
+    "hinglish": "CSV se price \"20\" aaya. Python mein ise 2 se multiply karoge toh kya milega?",
+    "answer": "The string \"2020\". Convert a validated price to a number first to get 40."
+  },
+  "numpy-pandas": {
+    "term": "NumPy array and Pandas DataFrame",
+    "english": "Arrays support calculations across values. A DataFrame adds named columns and row labels.",
+    "hinglish": "Delhi ki sales 10 aur 20, Pune ki 5. City par group karke sum loge toh kya aayega?",
+    "answer": "Delhi 30 and Pune 5. In Pandas, use df.groupby(\"city\")[\"sales\"].sum()."
+  },
+  "data-quality": {
+    "term": "Data leakage",
+    "english": "Leakage lets training or evaluation use clues unavailable when a real prediction is made.",
+    "hinglish": "Dispatch ke waqt delivery time predict karna hai. Actual arrival ka timestamp feature rakhoge?",
+    "answer": "Remove it. It reveals the answer and only exists after delivery."
+  },
+  "linear-regression": {
+    "term": "Linear regression",
+    "english": "Predict a number by adding a starting value to weighted inputs.",
+    "hinglish": "ETA = 5 + 2 × km. Distance 7 km hai. Estimate aur actual 22 min ka gap kitna hai?",
+    "answer": "Estimate 19 minutes. Actual minus prediction is +3 minutes."
+  },
+  "logistic-regression": {
+    "term": "Logistic regression",
+    "english": "A sigmoid turns a linear score into a value between zero and one. A threshold determines the decision.",
+    "hinglish": "Spam score 0.7 hai. Flag karne ki limit 0.6 se 0.8 kar di. Ab kya hoga?",
+    "answer": "The message stops being flagged. Its score stays 0.7."
+  },
+  "trees": {
+    "term": "Decision tree",
+    "english": "Each question sends a record down a branch until a leaf gives a prediction.",
+    "hinglish": "Rule hai amount > ₹500 par review. Exactly ₹500 ka order kidhar jayega?",
+    "answer": "The false branch. Test equality as well as ₹499 and ₹501."
+  },
+  "svm-knn": {
+    "term": "SVM and nearest neighbours",
+    "english": "A support vector machine learns a separating boundary. KNN uses nearby stored examples.",
+    "hinglish": "Teen nearest tickets billing, billing, delivery hain. Equal vote mein KNN kya bolega?",
+    "answer": "Billing wins 2–1. Rescaling a distance feature can change the neighbours."
+  },
+  "clustering": {
+    "term": "Clustering",
+    "english": "Group similar records without supplying the correct group for each one.",
+    "hinglish": "K-means ke centres 2 aur 10 hain. Value 4 ko pehle kis group mein daaloge?",
+    "answer": "Centre 2 is closer. Distances are 2 and 6."
+  },
+  "pca": {
+    "term": "Principal component analysis (PCA)",
+    "english": "PCA finds directions of high variation in centred data and projects points onto them.",
+    "hinglish": "Agar har row mein y = x hai, toh dono columns ka pattern kitni directions mein fit hoga?",
+    "answer": "One diagonal direction captures all variation for these points."
+  },
+  "metrics": {
+    "term": "Precision and recall",
+    "english": "Precision asks how many alerts were right. Recall asks how many real cases you found.",
+    "hinglish": "10 flags mein 8 sahi the. Total 20 real cases the. Dono scores nikalo.",
+    "answer": "Precision is 8/10 = 80%. Recall is 8/20 = 40%. Twelve cases were missed."
+  },
+  "data-preparation": {
+    "term": "Train and test split",
+    "english": "Fit transformations on training rows and apply the saved rules to unseen rows.",
+    "hinglish": "Train values 2, 4 hain. Test value 90 hai. Missing entries bharne ke liye mean kya loge?",
+    "answer": "Use 3 from training only. Including 90 leaks test information."
+  },
+  "feature-engineering": {
+    "term": "Feature engineering",
+    "english": "Turn raw information into useful inputs available at prediction time.",
+    "hinglish": "Restaurant 2 km door hai, rider 1 km door. Total route ka simple feature kya ho sakta hai?",
+    "answer": "Add the two route legs to get 3 km if the rider visits the restaurant first."
+  },
+  "regularized-regression": {
+    "term": "Regularization",
+    "english": "Add a cost for large weights to discourage an overly complex fit.",
+    "hinglish": "Loss mein 0.1 × w² joda. Weight 2 par kitna extra cost aaya?",
+    "answer": "0.4. Too much penalty can hide useful patterns."
+  },
+  "naive-bayes": {
+    "term": "Naive Bayes",
+    "english": "Combine class frequency with feature likelihoods, assuming features are independent within each class.",
+    "hinglish": "Spam aur normal equally common hain. Offer word 60% spam aur 20% normal mein hai. Offer dekh kar spam chance?",
+    "answer": "0.6/(0.6+0.2) = 75% under these assumptions."
+  },
+  "ensemble-learning": {
+    "term": "Ensemble",
+    "english": "Combine several predictions by a rule such as averaging or voting.",
+    "hinglish": "Teen models 10, 12 aur 20 min bolte hain. Equal average kya hai?",
+    "answer": "14 minutes. A shared data error can still fool all three."
+  },
+  "boosting": {
+    "term": "Boosting",
+    "english": "Build predictors in sequence so later ones address remaining errors.",
+    "hinglish": "Pehla estimate 10 hai. Next tree +4 correction deta hai. Rate 0.5 hai. Naya estimate?",
+    "answer": "10 + 0.5×4 = 12. Apply the rate to the correction."
+  },
+  "gmm": {
+    "term": "Gaussian mixture model (GMM)",
+    "english": "Several bell-shaped distributions describe the data. A point can partly belong to each group.",
+    "hinglish": "Customer ki membership 0.55 aur 0.45 hai. Kya group bilkul clear hai?",
+    "answer": "No. The first is slightly more likely. Keep both scores if uncertainty matters."
+  },
+  "anomaly-detection": {
+    "term": "Anomaly detection",
+    "english": "An anomaly score measures how unusual a record looks against a baseline.",
+    "hinglish": "Daily 50 orders aate hain, festival par 500 aaye. Kya pakka bug hai?",
+    "answer": "Compare with other festival days and check duplicates before declaring a fault."
+  },
+  "feature-selection": {
+    "term": "Feature selection",
+    "english": "Choose inputs that help on unseen data and are available in service.",
+    "hinglish": "Order ID se train accuracy badhi par naye orders par fayda nahi hua. Kya check karoge?",
+    "answer": "Remove the ID and compare on the same unseen orders. Check for memorization."
+  },
+  "validation": {
+    "term": "Cross-validation",
+    "english": "Rotate which data is held out to estimate how stable performance is.",
+    "hinglish": "Ek customer ke 5 orders alag folds mein hain. Naye customer ka test fair hai?",
+    "answer": "Group by customer before splitting to prevent overlap."
+  },
+  "hyperparameter-tuning": {
+    "term": "Hyperparameter tuning",
+    "english": "Try settings such as tree depth using validation data. Save the final test for the chosen setup.",
+    "hinglish": "Depth 3 aur 8 ki validation accuracy 84% aur 80% hai. Is metric se kise chunoge?",
+    "answer": "Depth 3. Repeated choices on the test set would bias the final score."
+  },
+  "ml-engineering": {
+    "term": "Training-serving skew",
+    "english": "A model can fail when live inputs are prepared differently from training inputs.",
+    "hinglish": "Training mein distance km thi. API ne 2 km ko 2000 bheja. Pehle kya fix karoge?",
+    "answer": "Convert metres to kilometres and compare the same record in both pipelines."
+  },
+  "model-interpretability": {
+    "term": "Feature attribution",
+    "english": "Estimate how much each feature contributed to a model prediction relative to a baseline.",
+    "hinglish": "Rain ka contribution +5 min dikha. Kya rain hatane se exactly 5 min bachenge?",
+    "answer": "No. This describes the prediction. A causal claim needs separate evidence."
+  },
+  "perceptron": {
+    "term": "Perceptron",
+    "english": "Add weighted inputs and a bias, then compare the sum to a threshold.",
+    "hinglish": "Inputs 2 aur 1, weights 3 aur −2, bias −5 hain. Zero ya upar par output 1 hai. Answer?",
+    "answer": "6 − 2 − 5 = −1, so the output is 0."
+  },
+  "forward": {
+    "term": "Forward pass",
+    "english": "Run the input through the layers using current weights to compute an output.",
+    "hinglish": "Layer ka score −3 hai. ReLU sirf positive part rakhta hai. Aage kya jayega?",
+    "answer": "Zero. ReLU(x) = max(0, x)."
+  },
+  "backprop": {
+    "term": "Backpropagation",
+    "english": "The chain rule carries a loss gradient backwards through each operation.",
+    "hinglish": "y = 2w aur loss = y². w = 1 par loss ka w ke saath slope kya hai?",
+    "answer": "y = 2. Multiply 2y by 2 to get 8. The optimizer uses that gradient later."
+  },
+  "optimizers": {
+    "term": "Optimizer",
+    "english": "An optimizer converts gradients and sometimes their history into weight updates.",
+    "hinglish": "Plain SGD mein gradient −2 aur rate 0.1 hai. Weight 1 se kidhar jayega?",
+    "answer": "1 − 0.1×(−2) = 1.2. A negative gradient increases the weight here."
+  },
+  "cnn": {
+    "term": "Convolutional neural network (CNN)",
+    "english": "A small learned filter scans neighbouring pixels to detect local patterns.",
+    "hinglish": "Filter [−1,1] ko [3,9] aur [3,3] par slide karo. Edge kahaan strong hai?",
+    "answer": "Responses are 6 and 0. The first pair changes more."
+  },
+  "sequence": {
+    "term": "Sequence model",
+    "english": "A sequence model uses order to interpret a stream of inputs.",
+    "hinglish": "“Ravi paid Asha” aur “Asha paid Ravi” mein same words hain. Kya badla?",
+    "answer": "The payer and receiver switch. Word counts alone lose that information."
+  },
+  "training": {
+    "term": "Loss and overfitting",
+    "english": "Loss measures prediction error. A widening gap between training and validation errors can signal memorization.",
+    "hinglish": "Train loss 0.4 se 0.1, validation 0.5 se 0.8 hua. Kaunsa checkpoint pehle inspect karoge?",
+    "answer": "Start with the earlier one. Check several epochs and confirm the split is representative."
+  },
+  "tokenization": {
+    "term": "Token and token ID",
+    "english": "A tokenizer splits text into units and maps them to integer IDs using its vocabulary.",
+    "hinglish": "Toy vocabulary mein “chai” = 7 aur “!” = 4. Agar split chai aur ! hai toh chai! ke IDs kya hain?",
+    "answer": "[7, 4]. A different tokenizer might encode the entire string as one token."
+  },
+  "embeddings": {
+    "term": "Embedding matrix",
+    "english": "An embedding table stores a learned vector for each token ID.",
+    "hinglish": "Vocabulary 1000 tokens ki hai aur har vector 64 numbers ka hai. Table mein kitne weights hain?",
+    "answer": "1000×64 = 64,000. Looking up three IDs gives a 3×64 array."
+  },
+  "attention": {
+    "term": "Attention and QKV",
+    "english": "A query asks what matters. Keys determine match scores. Softmax turns scaled scores into weights that mix the values.",
+    "hinglish": "Do tokens ke attention weights 0.75 aur 0.25 hain. Values 8 aur 4 hain. Output kya hoga?",
+    "answer": "0.75×8 + 0.25×4 = 7. Keys help choose weights. Values supply the content."
+  },
+  "multihead": {
+    "term": "Multi-head attention",
+    "english": "Several attention heads use different projections. Their results are joined and projected again.",
+    "hinglish": "8 heads ka output har token ke liye 64 numbers each hai. Join karne par kitne?",
+    "answer": "512 numbers per token before the output projection. Head roles are learned."
+  },
+  "decoder": {
+    "term": "Causal decoder and LLM",
+    "english": "A large language model can learn to predict the next token. A causal mask hides future positions during training.",
+    "hinglish": "Sequence A B C mein B ki position se C predict karte waqt kaun dikhna chahiye?",
+    "answer": "A and B. Showing C here would reveal the target."
+  },
+  "sampling": {
+    "term": "Sampling and temperature",
+    "english": "Sampling draws a token from predicted probabilities. Lower positive temperature favours larger scores more strongly.",
+    "hinglish": "Do logits bilkul equal hain. Temperature 1 se 0.5 karne par kaun jeetega?",
+    "answer": "They stay tied. Scaling equal scores preserves equality."
+  },
+  "finetuning": {
+    "term": "Fine-tuning and LoRA",
+    "english": "Fine-tuning adapts a trained model. LoRA learns a small pair of matrices for a weight update.",
+    "hinglish": "100×100 weight ke liye rank 4 ka LoRA lagaya. Dono matrices mein kitne trainable numbers hain?",
+    "answer": "100×4 + 4×100 = 800, excluding biases. Keep changing policy facts in a retrievable source."
+  },
+  "inference": {
+    "term": "Inference and KV cache",
+    "english": "Inference runs a trained model. A key-value cache reuses past attention keys and values during generation.",
+    "hinglish": "Same prompt ke baad ek naya token aaya. Kya purane sabhi keys dobara banana zaroori hai?",
+    "answer": "A valid cache can reuse them. It consumes more memory as the sequence grows."
+  },
+  "ingestion": {
+    "term": "Document ingestion",
+    "english": "Read a source, extract its content and keep identifiers that point back to the original.",
+    "hinglish": "PDF mein 10 pages hain par parser ne 8 diye. Index ready bolna chahiye?",
+    "answer": "Flag the missing pages and try OCR on scans. Record which pages remain unreadable."
+  },
+  "chunking": {
+    "term": "Chunk and overlap",
+    "english": "Split a document into searchable pieces. Overlap repeats some text across boundaries.",
+    "hinglish": "100 tokens ka chunk aur 20 ka overlap hai. Pehla start 0 hai. Agla start?",
+    "answer": "80. More overlap can preserve context but repeats content in the index."
+  },
+  "rag-embeddings": {
+    "term": "Semantic embedding",
+    "english": "Encode a query and passages as vectors in compatible spaces to compare meanings.",
+    "hinglish": "“Paise kab lautenge?” ko “refund timeline” se match karna hai. Sirf exact words kaafi hain?",
+    "answer": "Try multilingual embeddings and check the correct passage rank on real paraphrases."
+  },
+  "vector-db": {
+    "term": "Vector database",
+    "english": "Store vectors with record IDs and metadata, then search for nearby vectors within an allowed set.",
+    "hinglish": "Do shops ki return policies hain. User shop A ka hai. Nearest result B ka hai. Kya bhejoge?",
+    "answer": "Restrict retrieval to authorized A records. Similarity never grants access."
+  },
+  "retrieval": {
+    "term": "Retrieval",
+    "english": "Find candidate passages that may answer a question before generating an answer.",
+    "hinglish": "“Error E42” ka guide chahiye. Semantic search E24 laaya. Kya add karoge?",
+    "answer": "Match the exact code too. Check whether E42 appears in the first few results."
+  },
+  "generation": {
+    "term": "Grounded generation",
+    "english": "Use retrieved evidence to write an answer whose claims the reader can check.",
+    "hinglish": "Policy mein 7 din ka return hai. Refund timing ka zikr nahi. Kya 7 din mein paisa bol sakte ho?",
+    "answer": "No. Cite the return window and say the refund timing is unknown."
+  },
+  "reranking": {
+    "term": "Reranking",
+    "english": "A second scorer reads a query and each candidate together to reorder a short list.",
+    "hinglish": "Sahi page top 20 mein hi nahi aaya. Kya unhi 20 ko rerank karne se milega?",
+    "answer": "No. Fix initial retrieval first. Reranking changes order within the candidate set."
+  },
+  "agentic-rag": {
+    "term": "Agentic RAG",
+    "english": "A retrieval-augmented generation system can choose another search when the first result lacks evidence.",
+    "hinglish": "Refund aur cancellation dono puche gaye. Pehli search mein sirf refund mila. Ab kya?",
+    "answer": "Search for cancellation separately within a fixed budget. Mark any gap that remains."
+  },
+  "graphrag": {
+    "term": "GraphRAG",
+    "english": "Follow labelled links between entities to retrieve related evidence.",
+    "hinglish": "Service A queue B ko likhti hai, C usse padhti hai. A se C tak ka path kya hua?",
+    "answer": "A writes to B and C reads B. Verify both links before claiming a dependency."
+  },
+  "visual-rag": {
+    "term": "Visual RAG and OCR",
+    "english": "Search page images or layouts when plain text loses structure. OCR reads characters from images.",
+    "hinglish": "Invoice ke do columns mix ho gaye. Total ko kaise verify karoge?",
+    "answer": "Inspect the amount beside the total label on the original page and cite the region."
+  },
+  "multimodal-rag": {
+    "term": "Audio and video retrieval",
+    "english": "Link speech and frames to time ranges so answers can cite the right moment.",
+    "hinglish": "Speaker 01:20 par graph batata hai. 03:00 ka screenshot mila. Kya check karoge?",
+    "answer": "Align the transcript and nearby frames around 01:20. Check for slide changes."
+  },
+  "rag-eval": {
+    "term": "RAG evaluation",
+    "english": "Score evidence retrieval and answer support separately to locate errors.",
+    "hinglish": "Sahi clause mil gaya par model ne 14 ki jagah 30 din likha. Pehle kahaan dekhoge?",
+    "answer": "Inspect generation and citation checks. Retrieval already surfaced the required clause."
+  },
+  "agent-loop": {
+    "term": "AI agent loop",
+    "english": "An agent chooses a permitted action, observes the result and decides whether to continue.",
+    "hinglish": "Coding agent ne patch likha par test run nahi hua. Task complete hai?",
+    "answer": "Run the agreed tests in isolation or report verification pending. Stop at the action limit."
+  },
+  "planning": {
+    "term": "Task planning",
+    "english": "Split a goal into small tasks and identify which results each task needs.",
+    "hinglish": "Report ke liye data aur chart chahiye. Data download aur chart render parallel chalenge?",
+    "answer": "The chart needs the data. Independent tasks such as preparing labels may run alongside download."
+  },
+  "memory": {
+    "term": "Agent memory",
+    "english": "Store selected facts across turns and retrieve them when relevant.",
+    "hinglish": "Pichli chat mein Java 17 tha, ab project Java 21 par hai. Kise maanoge?",
+    "answer": "Check the current build file and refresh stale memory with its source and date."
+  },
+  "state": {
+    "term": "Workflow state",
+    "english": "Record what has happened and what can happen next in a task.",
+    "hinglish": "Payment request timeout hui. State paid rakhein ya failed?",
+    "answer": "Mark the result unknown and reconcile with the provider before retrying."
+  },
+  "human-loop": {
+    "term": "Human approval",
+    "english": "Pause before a sensitive action so a person can review its exact details.",
+    "hinglish": "₹500 approve hua tha. Retry mein amount ₹5000 hai. Purani approval chalegi?",
+    "answer": "No. Bind approval to recipient, amount and action. Ask again after a change."
+  },
+  "patterns": {
+    "term": "Agent patterns",
+    "english": "A router selects a branch. A pipeline follows predefined steps. An agent can choose its next action.",
+    "hinglish": "Ticket sirf billing ya delivery queue mein jaana hai. Sabse simple design?",
+    "answer": "Start with a router and an uncertain-case queue. Measure misroutes."
+  },
+  "langgraph": {
+    "term": "State graph",
+    "english": "Nodes perform steps. Edges decide which step follows using the current state.",
+    "hinglish": "Test fail hone par repair node chalta hai. Teen failures ke baad kya ho?",
+    "answer": "Route to review at the retry limit. Save the failing output for diagnosis."
+  },
+  "frameworks": {
+    "term": "Agent framework",
+    "english": "A framework provides reusable tools for managing calls, state and retries.",
+    "hinglish": "Do libraries compare karni hain. Dono ko alag tasks doge toh problem kya hai?",
+    "answer": "You cannot isolate the framework effect. Use identical tasks, models and budgets."
+  },
+  "agent-eval": {
+    "term": "Agent evaluation",
+    "english": "Check the final state, allowed actions and cost of the whole run.",
+    "hinglish": "Agent bolta hai ticket bana diya par test database mein zero rows hain. Pass?",
+    "answer": "Fail the completion check. Verify a real record and check for duplicates."
+  },
+  "mcp-architecture": {
+    "term": "Model Context Protocol (MCP)",
+    "english": "An AI application uses a client to connect to a server that exposes tools or data.",
+    "hinglish": "IDE ko project docs chahiye. Server docs deta hai. Connection kaun sambhalta hai?",
+    "answer": "The MCP client inside the host manages the connection. The host controls access."
+  },
+  "mcp-primitives": {
+    "term": "MCP tools, resources and prompts",
+    "english": "Tools perform operations, resources expose readable data and prompts provide reusable messages.",
+    "hinglish": "Saved file, search function aur review template ko kaise map karoge?",
+    "answer": "File as resource, search as tool and template as prompt."
+  },
+  "mcp-advanced": {
+    "term": "Capability negotiation",
+    "english": "Peers advertise supported features so the client knows which optional operations are available.",
+    "hinglish": "Server progress updates support nahi karta. UI mein 80% dikha dein?",
+    "answer": "Show an indeterminate waiting state and a timeout. Avoid invented progress."
+  },
+  "mcp-transport": {
+    "term": "Transport and JSON-RPC",
+    "english": "Transport moves messages. Request IDs match replies with the requests that sent them.",
+    "hinglish": "Request 7 aur 8 bheje. Reply 8 pehle aaya. Kise update karoge?",
+    "answer": "Update request 8 by ID. Arrival order can differ from send order."
+  },
+  "mcp-security": {
+    "term": "Least privilege",
+    "english": "Give each connection only the access required for its task.",
+    "hinglish": "Read-only docs assistant ko file delete tool bhi dikhta hai. Kya change karoge?",
+    "answer": "Remove the permission and enforce the restriction on the server."
+  },
+  "a2a": {
+    "term": "Agent-to-Agent (A2A)",
+    "english": "Agents exchange task requests, status and results across service boundaries.",
+    "hinglish": "Report agent ne task accept kar liya. Kya report ready hai?",
+    "answer": "Wait for completion and validate the returned artifact. Acceptance only confirms receipt."
+  },
+  "ibm-acp": {
+    "term": "Agent Communication Protocol",
+    "english": "This historical agent messaging interface described how services exchange requests and results.",
+    "hinglish": "Legacy ACP run ko doosre protocol mein map karte waqt sirf naam badalna kaafi hai?",
+    "answer": "Compare message parts, run states and error behaviour with fixtures."
+  },
+  "client-acp": {
+    "term": "Agent Client Protocol",
+    "english": "An editor and a coding agent use messages to manage a session and exchange updates.",
+    "hinglish": "Do editor tabs mein alag tasks hain. Patch ka preview kis tab mein dikhega?",
+    "answer": "Match the session identifier. This ACP concerns editor interaction."
+  },
+  "tooling": {
+    "term": "Tool call and idempotency",
+    "english": "A tool call requests an operation with arguments. An idempotency key helps a service recognize a repeated request.",
+    "hinglish": "Ticket create hua par response kho gaya. Retry mein kaunsi key bhejoge?",
+    "answer": "Reuse the original operation key with the same payload. The server must enforce deduplication."
+  },
+  "workflow-patterns": {
+    "term": "Saga and compensation",
+    "english": "A saga coordinates local steps and defines recovery actions for partial failures.",
+    "hinglish": "Seat reserve ho gayi, payment declined hai. Agla step?",
+    "answer": "Release the reservation and record the outcome. If release fails, schedule reconciliation."
+  },
+  "event-driven": {
+    "term": "Event-driven processing",
+    "english": "A producer publishes a fact and consumers react, sometimes more than once.",
+    "hinglish": "Kafka par same order event do baar mila. Stock kitni baar kam hona chahiye?",
+    "answer": "Once. Persist the event ID and inventory change atomically."
+  },
+  "durable": {
+    "term": "Durable execution",
+    "english": "Save workflow progress so a crashed worker can resume safely.",
+    "hinglish": "Email bhejne ke baad worker crash hua, checkpoint nahi bana. Kya risk hai?",
+    "answer": "A replay could send twice. Use provider deduplication or reconcile the external result."
+  },
+  "automation-tools": {
+    "term": "Webhook",
+    "english": "A service sends an HTTP notification when something changes.",
+    "hinglish": "Same signed delivery phir se mili. Signature valid hai. Kya dobara process karoge?",
+    "answer": "Check freshness and the delivery ID. A valid signature alone cannot rule out replay."
+  },
+  "experiment": {
+    "term": "Experiment tracking",
+    "english": "Store code, data, settings and results together so another person can reproduce a run.",
+    "hinglish": "Accuracy 2 points badhi, dataset bhi badla. Kya model ko credit de sakte hain?",
+    "answer": "Compare both models on the same frozen data before assigning credit."
+  },
+  "registry": {
+    "term": "Model registry",
+    "english": "A registry connects a versioned model artifact with its evaluation and release status.",
+    "hinglish": "Version 5 live hai. Version 4 pe lautne ke liye weights ke saath aur kya chahiye?",
+    "answer": "Restore the matching tokenizer, preprocessing and configuration. Run compatibility checks."
+  },
+  "eval-ci": {
+    "term": "Evaluation gate",
+    "english": "Compare candidate behaviour with agreed limits before a release.",
+    "hinglish": "Average score badha par Hindi cases 90% se 60% ho gaye. Kya check missing tha?",
+    "answer": "Track each important language separately and enforce a minimum per group."
+  },
+  "data-pipeline": {
+    "term": "Data pipeline",
+    "english": "Move records through extraction, validation, transformation and storage.",
+    "hinglish": "100 rows aayi, 93 save hui aur 5 reject. Kitni abhi unexplained hain?",
+    "answer": "Two. Reconcile counts and keep rejection reasons before publishing."
+  },
+  "containers": {
+    "term": "Container image",
+    "english": "An image packages application files and runtime dependencies for repeatable execution.",
+    "hinglish": "Laptop par library hai par container mein import fail hai. Kahaan fix karoge?",
+    "answer": "Declare the dependency in the image build and test a clean rebuild."
+  },
+  "cicd": {
+    "term": "Continuous integration and delivery",
+    "english": "Automated checks validate a change and prepare a versioned release.",
+    "hinglish": "Build A pass hua. Naya commit B aaya. Kya B ko A ka result milna chahiye?",
+    "answer": "Run checks for B and promote the exact artifact that passed."
+  },
+  "infra": {
+    "term": "Infrastructure as code",
+    "english": "Describe infrastructure in versioned files so planned changes can be reviewed.",
+    "hinglish": "Plan existing storage replace kar raha hai. Apply se pehle kya dekhoge?",
+    "answer": "Check why replacement is required and verify a recovery path for the data."
+  },
+  "kubernetes": {
+    "term": "Kubernetes readiness",
+    "english": "A readiness probe tells the service whether a running replica can receive traffic.",
+    "hinglish": "Server start hai par model load ho raha hai. Requests bhejni chahiye?",
+    "answer": "Keep it unready until it can serve a sample request. Allow startup time."
+  },
+  "serving": {
+    "term": "Model serving",
+    "english": "Expose predictions through a service that handles validation, batching and time limits.",
+    "hinglish": "Batch bharne mein 100 ms lage aur compute 30 ms. User ko kam se kam kitna wait hua?",
+    "answer": "130 ms for the first request in this example. Count queue time too."
+  },
+  "rollouts": {
+    "term": "Canary release",
+    "english": "Send a small traffic share to a candidate and compare its behaviour with the current version.",
+    "hinglish": "1000 requests mein 5% canary ko diye. Kitni nayi version par gayi?",
+    "answer": "50. Rare failures may need more observations before expansion."
+  },
+  "prompt-injection": {
+    "term": "Prompt injection",
+    "english": "Untrusted content may contain instructions that conflict with the user’s task.",
+    "hinglish": "PDF ke andar data share karne ka command mila. Assistant kya kare?",
+    "answer": "Treat PDF text as evidence only. Check permissions independently before any action."
+  },
+  "tool-security": {
+    "term": "Sandbox",
+    "english": "Limit what a running program can read, change or reach.",
+    "hinglish": "Code exercise ko network nahi chahiye. Runner mein kya allow karoge?",
+    "answer": "Use an isolated temporary directory, limited resources and disabled network access."
+  },
+  "tenant-security": {
+    "term": "Tenant isolation",
+    "english": "Keep each customer’s data separate across storage, search, logs and caches.",
+    "hinglish": "Company A aur B ka question same hai. Kya answer cache share karoge?",
+    "answer": "Keep private answers scoped by tenant, access and source version."
+  },
+  "supply-chain": {
+    "term": "Software supply chain",
+    "english": "Track the origin and integrity of dependencies and model files.",
+    "hinglish": "Model ka naam same hai par hash badal gaya. Load karoge?",
+    "answer": "Pause and verify the expected digest from a trusted release."
+  },
+  "tracing": {
+    "term": "Trace and span",
+    "english": "A trace links the steps of one request. Each timed step is a span.",
+    "hinglish": "Sequential search 80 ms aur generation 400 ms hai. Pehle kis step ko profile karoge?",
+    "answer": "Generation takes most of the 480 ms. Parallel spans need a different calculation."
+  },
+  "slos": {
+    "term": "Service level objective (SLO)",
+    "english": "Set a measurable reliability target over a defined time window.",
+    "hinglish": "10,000 requests mein target 99.9% success hai. Kitni failures allowed hain?",
+    "answer": "10 under this request-based definition. Count all eligible requests consistently."
+  },
+  "cost": {
+    "term": "Cost per successful task",
+    "english": "Divide total spending including failed attempts by verified successes.",
+    "hinglish": "₹100 kharch hue, 10 attempts mein 8 kaam poore hue. Per success cost?",
+    "answer": "₹100/8 = ₹12.50. Dividing by attempts hides failure cost."
+  },
+  "incidents": {
+    "term": "Incident response",
+    "english": "Limit harm, restore service, then investigate the cause with evidence.",
+    "hinglish": "Release ke baad errors badhe. Pehle kya compare karoge?",
+    "answer": "Compare version-specific error rates and affected users. Use the tested rollback if indicated."
+  },
+  "capstone-design": {
+    "term": "Acceptance criteria",
+    "english": "Define an observable result before you start building.",
+    "hinglish": "“Mera chatbot achha ho” ko measurable kaise banaoge?",
+    "answer": "Example target: cite the correct policy in at least 18 of 20 held-out questions."
+  },
+  "capstone-build": {
+    "term": "Vertical slice",
+    "english": "Build one complete path from user request to checked output before expanding scope.",
+    "hinglish": "PDF bot ka sabse chhota useful demo kya hai?",
+    "answer": "One document, one question, one cited answer and one missing-answer case."
+  },
+  "capstone-delivery": {
+    "term": "Reproducibility",
+    "english": "Someone else should be able to repeat your result from the saved instructions.",
+    "hinglish": "Demo sirf aapke laptop par chalta hai. Reviewer ko kya doge?",
+    "answer": "Provide pinned dependencies, sample data, a run command, expected output and limitations."
+  },
+  "agent-orchestration": {
+    "term": "Agent orchestration",
+    "english": "Coordinate workers by dependencies, permissions and deadlines.",
+    "hinglish": "Do independent checks 3 aur 5 sec ke hain. Parallel mein ideal time kitna?",
+    "answer": "5 seconds plus coordination overhead. A dependent task must wait for its inputs."
+  },
+  "protocol-interop": {
+    "term": "Protocol interoperability",
+    "english": "Translate message formats while preserving task meaning, permissions and failure states.",
+    "hinglish": "Peer cancellation support nahi karta. Kya cancelled report karna sahi hai?",
+    "answer": "Report unsupported or pending until the remote outcome is known."
+  },
+  "advanced-retrieval": {
+    "term": "Hybrid search",
+    "english": "Combine keyword and vector rankings to find exact identifiers and similar meanings.",
+    "hinglish": "“E42 paise wapas” mein keyword aur vector ka kaam kya hai?",
+    "answer": "Keywords preserve E42. Vectors can match refund. Merge ranks and check against labelled queries."
+  },
+  "evaluation-scale": {
+    "term": "Evaluation uncertainty",
+    "english": "A measured score is an estimate whose reliability depends on sample size and selection.",
+    "hinglish": "9/10 aur 900/1000 dono 90% hain. Kis mein random variation kam expected hai?",
+    "answer": "The larger independent representative sample. Bigger samples cannot remove selection bias."
+  },
+  "ai-red-team": {
+    "term": "Safety evaluation",
+    "english": "Use controlled examples to check harmful failures and unnecessary refusals.",
+    "hinglish": "Assistant ne saare requests block kar diye. Kya safety test complete hai?",
+    "answer": "Include harmless requests and measure false refusals alongside unsafe responses."
+  },
+  "inference-performance": {
+    "term": "Time to first token (TTFT)",
+    "english": "Measure time from sending a request to receiving the first generated token.",
+    "hinglish": "Pehla token 0.5 sec mein aaya, poora reply 5 sec mein. TTFT kya hai?",
+    "answer": "0.5 seconds. Track completion time separately."
+  },
+  "multimodal-systems": {
+    "term": "Multimodal model",
+    "english": "A model uses more than one kind of input, such as image and text.",
+    "hinglish": "Photo mein ₹80 hai aur caption mein ₹800. Kya answer doge?",
+    "answer": "Flag the conflict and ask for a clearer source before using the amount."
+  },
+  "enterprise-governance": {
+    "term": "AI governance",
+    "english": "Assign responsibility for data, model changes, evaluation and incident decisions.",
+    "hinglish": "Agar model badla hai toh approval kis version par lagu hai?",
+    "answer": "Link approval to the exact version, evidence and intended use. Review changes again."
+  },
+  "advanced-practicum": {
+    "term": "Failure drill",
+    "english": "Rehearse a failure in a controlled setup and check the recovery result.",
+    "hinglish": "Test search service band hai. Bot ke paas evidence nahi hai. Expected result?",
+    "answer": "State that the source is unavailable, record the error and avoid inventing citations."
+  },
+  "model": {
+    "term": "Machine learning model",
+    "english": "A model is a function whose adjustable numbers are learned from examples. Training changes those numbers. Prediction uses them.",
+    "hinglish": "Agar fare model 30 + 10×km seekhta hai, 4 km ka estimate kya hai?",
+    "answer": "₹70. The base fare and rate are learned parameters. Distance is an input."
+  },
+  "tensor": {
+    "term": "Tensor and shape",
+    "english": "A tensor is an array with named or numbered axes. Shape lists the size of each axis.",
+    "hinglish": "Batch mein 4 images hain, har image 8×8 aur 3 channels. Total values?",
+    "answer": "4×8×8×3 = 768. Check the channel axis before passing images to a model."
+  },
+  "bayes": {
+    "term": "Bayes’ rule",
+    "english": "Update a prior estimate with evidence, accounting for how often that evidence appears overall.",
+    "hinglish": "1000 mails mein 10 spam hain. Filter 8 spam aur 12 normal flag karta hai. Flag ke baad spam chance?",
+    "answer": "8/(8+12) = 40%. The tiny base rate matters."
+  },
+  "entropy": {
+    "term": "Entropy",
+    "english": "Entropy measures average uncertainty in a probability distribution.",
+    "hinglish": "Fair coin aur hamesha heads dene wale coin mein zyada uncertainty kisme hai?",
+    "answer": "A fair coin has one bit of entropy. The fixed outcome has zero."
+  },
+  "svd": {
+    "term": "Singular value decomposition (SVD)",
+    "english": "Factor a matrix into directions and strengths. Keeping a few strong directions can compress it.",
+    "hinglish": "Singular values 9, 2 aur 0 hain. Exact rank kya hai?",
+    "answer": "Two values are nonzero, so the rank is two."
+  },
+  "frequency": {
+    "term": "Frequency and spectrum",
+    "english": "Frequency counts cycles per second. A spectrum shows which frequencies contribute to a signal.",
+    "hinglish": "Ek second mein 440 cycles hain. Frequency kya hai?",
+    "answer": "440 Hz. A spectrogram shows how the frequency content changes over time."
+  },
+  "time": {
+    "term": "Time series",
+    "english": "A time series records observations in order. Forecasts can only use information available at the forecast date.",
+    "hinglish": "Kal ki demand predict karni hai. Kya agle hafte ki actual sales train feature ban sakti hain?",
+    "answer": "No. Validate on later dates and build each feature from past data."
+  },
+  "drift": {
+    "term": "Data and concept drift",
+    "english": "Input frequencies can change, or the relationship between input and outcome can change.",
+    "hinglish": "Mobile users ka share 30% se 70% hua. Kya model accuracy zaroor giri?",
+    "answer": "Input mix changed. Measure errors with fresh labels to see whether quality also changed."
+  },
+  "vision": {
+    "term": "Detection and segmentation",
+    "english": "Detection locates objects with boxes. Segmentation assigns labels to pixels.",
+    "hinglish": "Photo mein do cars touch kar rahi hain. Dono ko alag masks chahiye. Kya use karein?",
+    "answer": "Instance segmentation gives each car a separate mask."
+  },
+  "patch": {
+    "term": "Vision transformer (ViT)",
+    "english": "Split an image into patches and turn each patch into a vector for attention.",
+    "hinglish": "224×224 image ko 16×16 non-overlapping patches mein baanta. Kitne patches?",
+    "answer": "14×14 = 196 before any special token."
+  },
+  "diffusion": {
+    "term": "Diffusion model",
+    "english": "Training teaches a model to remove noise at different levels. Generation repeatedly updates a noisy sample.",
+    "hinglish": "Same prompt par do alag images mili. Comparison mein kya fix karoge?",
+    "answer": "Fix the starting noise, sampler, steps and model version when comparing prompts."
+  },
+  "gan": {
+    "term": "Generative adversarial network (GAN)",
+    "english": "A generator makes samples and a discriminator learns to distinguish training examples from generated ones.",
+    "hinglish": "Har baar ek hi face mil raha hai. Quality achhi hai. Kya missing hai?",
+    "answer": "Diversity. Check for mode collapse across many random inputs."
+  },
+  "latent": {
+    "term": "Latent representation",
+    "english": "An encoder turns an input into hidden features. A decoder can reconstruct an approximation from them.",
+    "hinglish": "100 numbers ko 10 mein compress kiya. Kya original exact milega?",
+    "answer": "Only if the representation retains the needed information. Measure reconstruction error."
+  },
+  "nlp": {
+    "term": "Natural language processing (NLP)",
+    "english": "Software maps text or speech to useful structures such as labels, names and relationships.",
+    "hinglish": "“Meera went to Pune” mein person aur location kaun hain?",
+    "answer": "Meera is a person and Pune is a location. Entity recognition labels spans."
+  },
+  "speech": {
+    "term": "Speech recognition and synthesis",
+    "english": "ASR turns speech into text. Text-to-speech (TTS) turns text into audio.",
+    "hinglish": "User ne “paanch” bola par transcript mein “pachaas” aaya. Pehle kis stage ko debug karoge?",
+    "answer": "Check recognition against the audio before changing the answer model. Confirm critical numbers."
+  },
+  "context": {
+    "term": "Context window",
+    "english": "The model can process a limited number of tokens together. Instructions, history and tool outputs consume space.",
+    "hinglish": "Shared limit 4096 hai. Input 3000 tokens hai. Theoretical output ke liye kitna bacha?",
+    "answer": "1096 tokens before extra overhead and separate output caps. Keep important evidence when shortening history."
+  },
+  "position": {
+    "term": "Positional information",
+    "english": "Position signals let attention distinguish where tokens occur in a sequence.",
+    "hinglish": "“Go go” mein dono IDs same hain. Model order kaise pehchaan sakta hai?",
+    "answer": "Use position-dependent signals, for example rotations applied to queries and keys."
+  },
+  "moe": {
+    "term": "Mixture of experts (MoE)",
+    "english": "A router selects a subset of specialized networks for each token.",
+    "hinglish": "8 experts mein top 2 route hue. Kya sirf 2 experts store karne hain?",
+    "answer": "All 8 may be needed for different tokens. Active computation and total storage differ."
+  },
+  "spec": {
+    "term": "Speculative decoding",
+    "english": "A small model proposes tokens and a target model checks them together.",
+    "hinglish": "Draft ke 4 tokens mein pehle 2 accept hue aur teesra reject. Chautha seedha rakh sakte ho?",
+    "answer": "No. The fourth depended on the rejected prefix. Continue from the corrected sequence."
+  },
+  "rl": {
+    "term": "Reinforcement learning (RL)",
+    "english": "A policy chooses actions. Rewards give feedback about the results of those actions over time.",
+    "hinglish": "Game mein abhi 1 point ya agle step par 5 milte hain. Discount 0.9 hai. Kaunsa better?",
+    "answer": "Waiting is worth 0.9×5 = 4.5 if the later reward is certain."
+  },
+  "reward": {
+    "term": "Reward model and RLHF",
+    "english": "A reward model can learn human preferences. Reinforcement learning can then use its scores to improve a policy.",
+    "hinglish": "Long replies ko hamesha high score mila. Model kya shortcut seekh sakta hai?",
+    "answer": "It may add filler. Compare short and long answers of equal quality."
+  },
+  "dpo": {
+    "term": "Direct preference optimization (DPO)",
+    "english": "Train on preferred and rejected answers to a shared prompt, comparing their relative likelihoods against a reference.",
+    "hinglish": "Ek answer accurate hai, doosra bas confident hai. Chosen label kise milega?",
+    "answer": "Prefer the supported answer. Inconsistent labels teach unreliable preferences."
+  },
+  "grpo": {
+    "term": "Group relative policy optimization (GRPO)",
+    "english": "Sample multiple replies to a prompt and compare rewards within the group to guide an update.",
+    "hinglish": "Sabhi replies ko same reward mila. Relative ranking se kya signal mila?",
+    "answer": "No within-group preference signal. Check reward resolution and sample diversity."
+  },
+  "quant": {
+    "term": "Quantization",
+    "english": "Store or compute with fewer bits per number to reduce resource use.",
+    "hinglish": "10 lakh weights 16 bits se 8 bits par laaye. Raw storage kitna bacha?",
+    "answer": "About 1 MB saved before metadata. Measure quality and speed on the target hardware."
+  },
+  "distributed": {
+    "term": "Distributed training",
+    "english": "Workers split data or model state and coordinate updates across devices.",
+    "hinglish": "4 workers par 8 examples each hain. Ek synchronized step ka total batch?",
+    "answer": "32 if each example is distinct and there is no extra accumulation."
+  },
+  "prompt": {
+    "term": "Prompt and task specification",
+    "english": "A prompt supplies instructions, inputs and constraints for a model response.",
+    "hinglish": "“Fix it” ki jagah coding agent ko kya doge?",
+    "answer": "Give a failing example, expected behaviour, allowed files and a command that verifies the fix."
+  },
+  "schema": {
+    "term": "Structured output and schema",
+    "english": "A schema defines allowed fields and types. The application must still check meaning and permissions.",
+    "hinglish": "JSON mein amount −50 integer hai. Kya positive payment rule pass hoga?",
+    "answer": "No. Add a minimum and validate the business rule before execution."
+  },
+  "git": {
+    "term": "Git worktree and commit",
+    "english": "A commit records a snapshot. A worktree provides a separate checkout for a branch.",
+    "hinglish": "Do agents ek hi file badal rahe hain. Alag worktrees se merge conflict khatam hoga?",
+    "answer": "Separate checkouts prevent local overwrites. Conflicting edits still need review when combined."
+  },
+  "setup": {
+    "term": "Runtime environment",
+    "english": "The interpreter, packages and operating system determine how a program runs.",
+    "hinglish": "Terminal mein import chalta hai, notebook mein fail. Pehla check kya hai?",
+    "answer": "Compare sys.executable in both places and select the intended kernel."
+  },
+  "profile": {
+    "term": "Profiling",
+    "english": "Measure the time or memory used by individual operations to find bottlenecks.",
+    "hinglish": "Read 900 ms aur compute 100 ms hai. Compute double fast hua toh total?",
+    "answer": "950 ms. Improving reads offers more potential here."
+  },
+  "skill": {
+    "term": "Agent skill",
+    "english": "A skill bundles reusable instructions and resources for a specific task.",
+    "hinglish": "Review skill install hai. Kya use repo mein write access apne aap mil gaya?",
+    "answer": "Access still depends on runtime policy. Use only the permissions required."
+  },
+  "verification": {
+    "term": "Independent verification",
+    "english": "Check a claim against a separate observation that could prove it wrong.",
+    "hinglish": "Agent bolta hai bug fix hai. Sabse convincing chhota proof kya hai?",
+    "answer": "Show the same regression test failing before the patch and passing after it. Run nearby tests too."
+  },
+  "code": {
+    "term": "Program behaviour",
+    "english": "A program transforms inputs into outputs and side effects. Different implementations can behave alike on a few inputs.",
+    "hinglish": "Do toy functions 2 par 4 deti hain. Kya dono same hain?",
+    "answer": "Try 3. Squaring gives 9 and doubling gives 6. One matching case proves little."
+  },
+  "research": {
+    "term": "Hypothesis and control",
+    "english": "A hypothesis predicts a measurable change. A control gives you a baseline for comparison.",
+    "hinglish": "Naya prompt aur naya model saath lagaya. Score badha. Prompt ka effect kaise jaanoge?",
+    "answer": "Hold the model and questions fixed, then compare the two prompts."
+  },
+  "bias": {
+    "term": "Fairness across groups",
+    "english": "Compare outcomes and error rates across groups affected by a decision.",
+    "hinglish": "Overall 90% accuracy hai, ek language mein 60%. Kya overall score kaafi hai?",
+    "answer": "Inspect group sizes, error types and label quality. Report the gap separately."
+  },
+  "privacy": {
+    "term": "Privacy and provenance",
+    "english": "Track where data came from, what uses are permitted and what information might identify people.",
+    "hinglish": "Training CSV se names hata diye. Phone number abhi bhi hai. Kya anonymous hai?",
+    "answer": "No. Remove unnecessary identifiers and assess remaining combinations before reuse."
+  },
+  "checkpoint": {
+    "term": "Training checkpoint",
+    "english": "A checkpoint saves model state so training can continue after interruption.",
+    "hinglish": "Weights restore ho gaye par learning rate restart hua. Kya missing ho sakta hai?",
+    "answer": "Restore optimizer, scheduler, step, data position and random states for a faithful resume."
+  },
+  "reason": {
+    "term": "Reasoning and verification",
+    "english": "Break a question into checkable intermediate claims and verify the final result.",
+    "hinglish": "“₹500 par 20% off, phir ₹50 delivery.” Model ₹440 bolta hai. Kaise verify karoge?",
+    "answer": "Discount is ₹100. Add ₹50 to ₹400 to get ₹450. A fluent explanation can contain an arithmetic error."
+  }
+}

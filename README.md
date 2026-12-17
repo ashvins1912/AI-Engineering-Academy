@@ -1,5 +1,9 @@
 # AI Engineering Academy
 
+## Start with one question
+
+[Paise kab lautenge?](examples/hinglish/README.md) walks through token IDs, embeddings, retrieval, grounding and attention with a local Python example. In the lesson reader, try the Hinglish question before opening **Check your answer**. Search the glossary by concept or example, such as **QKV**, **LoRA** or **chai**. Core lessons introduce their own topic. From Scratch and agentic coding lessons reuse related concepts for revision.
+
 A standalone, project-first learning platform for AI engineering: foundations, ML, deep learning, transformers, RAG/Visual RAG/GraphRAG, agents, MCP, A2A/ACP, automation, LLMOps, DevOps, security and production deployment.
 
 ## Product principles
