@@ -4,9 +4,10 @@ const record = (x:unknown): x is Record<string,unknown> => typeof x==='object' &
 const nonempty = (x:unknown): x is string => typeof x==='string' && x.trim().length>0
 export function parseQuiz(text:string):Question[] {
  const raw:unknown=JSON.parse(text)
- if(!record(raw)||!Array.isArray(raw.questions)||raw.questions.length===0||raw.questions.length>100)throw new Error('Unsupported quiz structure')
- return raw.questions.map((q:unknown)=>{
-  if(!record(q)||!nonempty(q.question)||!Array.isArray(q.options)||q.options.length<2||q.options.length>20||!q.options.every(nonempty)||typeof q.correct!=='number'||!Number.isInteger(q.correct)||q.correct<0||q.correct>=q.options.length||!nonempty(q.explanation))throw new Error('Unsupported question or answer key')
+ const items = Array.isArray(raw) ? raw : record(raw) ? raw.questions : undefined
+ if(!Array.isArray(items)||items.length===0||items.length>100)throw new Error('Unsupported quiz structure')
+ return items.map((q:unknown)=>{
+  if(!record(q)||!nonempty(q.question)||!Array.isArray(q.options)||q.options.length<2||q.options.length>20||!q.options.every(nonempty)||typeof q.correct!=='number'||!Number.isInteger(q.correct)||q.correct<0||q.correct>=q.options.length||typeof q.explanation!=='string')throw new Error('Unsupported question or answer key')
   return {stage:nonempty(q.stage)?q.stage:'unspecified',question:q.question,options:q.options,correct:q.correct,explanation:q.explanation}
  })
 }

@@ -1,3 +1,5 @@
+import PatternLab, { rotateOptions } from './PatternLab'
+import {Paragraphs} from './ParagraphHelp'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Code2, ExternalLink, RotateCcw } from 'lucide-react'
 import MermaidDiagram from './MermaidDiagram'
@@ -91,7 +93,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
 
   const stages = lesson.visual.animation.stages
   const current = stages[Math.min(activeStep, stages.length - 1)]
-  const quiz = lesson.practice.scenarioQuiz
+  const quiz = lesson.practice.scenarioQuiz.map(q => rotateOptions(q, topicId + q.question))
   const score = quiz.filter((question, index) => answers[index] === question.correctIndex).length
 
   const saveProgress = (next: CanonicalProgress) => {
@@ -110,33 +112,33 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
         <div>
           <span className="canonical-kicker">CANONICAL LESSON · STAGE {String(lesson.topic.stage).padStart(2, '0')} · {lesson.topic.estimatedMinutes} MIN</span>
           <h3 id="canonical-topic-title">{lesson.topic.title}</h3>
-          <p>{lesson.explanation.problem}</p>
+          <Paragraphs text={lesson.explanation.problem}/>
         </div>
         <span className="canonical-state">{lesson.state}</span>
       </header>
 
       <section className="canonical-section">
         <h4><BookOpen size={16}/> First principles</h4>
-        <p>{lesson.explanation.plainLanguage}</p>
-        <div className="canonical-callout"><strong>Mental model</strong><p>{lesson.explanation.mentalModel}</p></div>
-        {lesson.explanation.everydayAnalogy && <div className="canonical-callout"><strong>Everyday analogy</strong><p>{lesson.explanation.everydayAnalogy}</p></div>}
+        <Paragraphs text={lesson.explanation.plainLanguage}/>
+        <div className="canonical-callout"><strong>Mental model</strong><Paragraphs text={lesson.explanation.mentalModel}/></div>
+        {lesson.explanation.everydayAnalogy && <div className="canonical-callout"><strong>Everyday analogy</strong><Paragraphs text={lesson.explanation.everydayAnalogy}/></div>}
         <div className="canonical-two-col">
-          {lesson.explanation.mathMadeSimple && <article><strong>Math made simple</strong><p>{lesson.explanation.mathMadeSimple}</p></article>}
-          {lesson.explanation.productionImpact && <article><strong>Production impact</strong><p>{lesson.explanation.productionImpact}</p></article>}
+          {lesson.explanation.mathMadeSimple && <article><strong>Math made simple</strong><Paragraphs text={lesson.explanation.mathMadeSimple}/></article>}
+          {lesson.explanation.productionImpact && <article><strong>Production impact</strong><Paragraphs text={lesson.explanation.productionImpact}/></article>}
         </div>
         <h5>What you will be able to do</h5><List items={lesson.learning.outcomes}/>
         <h5>Prerequisites</h5><List items={lesson.learning.prerequisites}/>
-        <div className="canonical-glossary">{lesson.learning.glossary.map(item => <article key={item.term}><strong>{item.term}</strong><p>{item.definition}</p></article>)}</div>
+        <div className="canonical-glossary">{lesson.learning.glossary.map(item => <article key={item.term}><strong>{item.term}</strong><Paragraphs text={item.definition}/></article>)}</div>
         {lesson.explanation.limitations.length > 0 && <><h5>Important limitations</h5><List items={lesson.explanation.limitations}/></>}
       </section>
 
       <section className="canonical-section">
         <h4>Real engineering use case</h4>
-        <p>{lesson.useCase.scenario}</p>
+        <Paragraphs text={lesson.useCase.scenario}/>
         <div className="canonical-two-col"><article><strong>Inputs</strong><List items={lesson.useCase.inputs}/></article><article><strong>Constraints</strong><List items={lesson.useCase.constraints}/></article></div>
         <h5>System actors</h5><List items={lesson.useCase.actors}/>
         <h5>Expected outputs</h5><List items={lesson.useCase.outputs}/>
-        <div className="canonical-callout"><strong>Success metric</strong><p>{lesson.useCase.successMetric}</p></div>
+        <div className="canonical-callout"><strong>Success metric</strong><Paragraphs text={lesson.useCase.successMetric}/></div>
       </section>
 
       <section className="canonical-section">
@@ -156,7 +158,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
 
       <section className="canonical-section">
         <h4>Visual walkthrough</h4>
-        <p>{lesson.visual.animation.objective}</p>
+        <Paragraphs text={lesson.visual.animation.objective}/>
         <div className="canonical-step-track" role="group" aria-label="Animation storyboard steps">
           {stages.map((item, index) => <button type="button" key={item.step} className={index === activeStep ? 'active' : index < activeStep ? 'visited' : ''} onClick={() => { setActiveStep(index); if (index === stages.length - 1) saveProgress({ ...progress, walkthroughCompleted: true }) }} aria-current={index === activeStep ? 'step' : undefined}>Step {item.step}<span>{item.title}</span></button>)}
         </div>
@@ -186,16 +188,19 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
 
       <section className="canonical-section">
         <h4>Progressive practice</h4>
-        {(['guided', 'independent', 'realWorld', 'expertExtension'] as const).map(key => <article className="canonical-practice-level" key={key}><strong>{({guided:'Guided practice',independent:'Independent practice',realWorld:'Real-world transfer',expertExtension:'Expert extension'})[key]}</strong><p>{lesson.practice[key]}</p></article>)}
-        <article className="canonical-implementation"><strong>{lesson.practice.guidedExercise.title}</strong><p>{lesson.practice.guidedExercise.instructions}</p><small>STARTER CODE</small><pre>{lesson.practice.guidedExercise.starterCode}</pre><small>REFERENCE SOLUTION</small><pre>{lesson.practice.guidedExercise.solutionCode}</pre><small>UNIT TESTS</small><pre>{lesson.practice.guidedExercise.unitTests}</pre></article>
+        {(['guided', 'independent', 'realWorld', 'expertExtension'] as const).map(key => <article className="canonical-practice-level" key={key}><strong>{({guided:'Guided practice',independent:'Independent practice',realWorld:'Real-world transfer',expertExtension:'Expert extension'})[key]}</strong><Paragraphs text={lesson.practice[key]}/></article>)}
+        <PatternLab key={topicId} topic={topicId}/>
+        <details><summary>Project exercise · requires repository files and helpers</summary>
+        <article className="canonical-implementation"><strong>{lesson.practice.guidedExercise.title}</strong><Paragraphs text={lesson.practice.guidedExercise.instructions}/><small>STARTER CODE</small><pre>{lesson.practice.guidedExercise.starterCode}</pre><small>REFERENCE OR PROJECT POINTER</small><pre>{lesson.practice.guidedExercise.solutionCode}</pre><small>TEST NOTES OR ASSERTIONS</small><pre>{lesson.practice.guidedExercise.unitTests}</pre></article>
+        </details>
         <h5>Mini-project integration: {lesson.practice.miniAppIntegration.projectGoal}</h5><List items={lesson.practice.miniAppIntegration.steps}/>
       </section>
 
       <section className="canonical-section">
         <h4>Scenario-based knowledge check</h4>
-        {quiz.map((question, index) => <fieldset className="canonical-question" key={index}><legend>{index + 1}. {question.question}</legend>{question.options.map((option, optionIndex) => <label key={optionIndex}><input type="radio" name={topicId + '-quiz-' + index} checked={answers[index] === optionIndex} onChange={() => {setAnswers(previous => ({...previous, [index]: optionIndex}));setQuizChecked(false)}}/><span>{option}</span></label>)}{quizChecked && <p className={answers[index] === question.correctIndex ? 'correct' : 'incorrect'}>{answers[index] === question.correctIndex ? 'Correct. ' : 'Review. '}{question.explanation}</p>}</fieldset>)}
-        <div className="canonical-controls"><button type="button" onClick={() => { setQuizChecked(true); saveProgress({ ...progress, lastScore: score, quizTotal: quiz.length, quizCompleted: true }) }} disabled={!quiz.length || Object.keys(answers).length !== quiz.length}>Check answers &amp; save</button><button type="button" onClick={() => {setAnswers({});setQuizChecked(false)}}><RotateCcw size={14}/> Retry quiz</button>{quizChecked && <strong aria-live="polite">Score: ${score}/${quiz.length}</strong>}</div>
-        {progress.quizCompleted && <p className="canonical-progress-note" role="status">Last saved quiz: ${progress.lastScore}/${progress.quizTotal} · {progress.updatedAt ? new Date(progress.updatedAt).toLocaleString() : 'Saved on this device'}</p>}
+        {quiz.map((question, index) => <fieldset className="canonical-question" key={index}><legend>{index + 1}. {question.question}</legend>{question.options.map((option, optionIndex) => <label key={optionIndex}><input type="radio" name={topicId + '-quiz-' + index} checked={answers[index] === optionIndex} onChange={() => {setAnswers(previous => ({...previous, [index]: optionIndex}));setQuizChecked(false)}}/><span>{option}</span></label>)}{quizChecked && <p className={answers[index] === question.correctIndex ? 'correct' : 'incorrect'}>{answers[index] === question.correctIndex ? 'Correct. ' : 'Review. Correct answer · ' + question.options[question.correctIndex] + '. '}{question.explanation}</p>}</fieldset>)}
+        <div className="canonical-controls"><button type="button" onClick={() => { setQuizChecked(true); saveProgress({ ...progress, lastScore: score, quizTotal: quiz.length, quizCompleted: true }) }} disabled={!quiz.length || Object.keys(answers).length !== quiz.length}>Check answers &amp; save</button><button type="button" onClick={() => {setAnswers({});setQuizChecked(false)}}><RotateCcw size={14}/> Retry quiz</button>{quizChecked && <strong aria-live="polite">Score: {score}/{quiz.length}</strong>}</div>
+        {progress.quizCompleted && <p className="canonical-progress-note" role="status">Last saved quiz: {progress.lastScore}/{progress.quizTotal} · {progress.updatedAt ? new Date(progress.updatedAt).toLocaleString() : 'Saved on this device'}</p>}
       </section>
 
       <section className="canonical-section">
@@ -216,7 +221,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
         <h4>References and further reading</h4>
         <ul className="canonical-references">{lesson.references.map(item => <li key={item.url}><a href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalLink size={12}/></a><span>{item.sourceType} · checked {item.checkedOn}</span></li>)}</ul>
         <h5>Code walkthrough</h5>
-        {lesson.codeWalkthrough.map((item, index) => <article className="canonical-code-walk" key={index}><code>{item.lines}</code><p>{item.explanation}</p></article>)}
+        {lesson.codeWalkthrough.map((item, index) => <article className="canonical-code-walk" key={index}><code>{item.lines}</code><Paragraphs text={item.explanation}/></article>)}
       </section>
     </section>
   )

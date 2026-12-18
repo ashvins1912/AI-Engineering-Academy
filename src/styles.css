@@ -12043,3 +12043,6 @@ h1,h2,h3,h4{
   }
 }
 
+
+.paragraph-help { margin: 6px 0 14px; padding-inline-start: 10px; border-inline-start: 3px solid #42baa6; overflow-wrap: anywhere; }
+.paragraph-help summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

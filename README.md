@@ -1,5 +1,34 @@
 # AI Engineering Academy
 
+## Predict, implement and verify
+
+[Read the learning review](docs/Learning-Review.md) and [inspect lesson evidence](docs/learning-evidence.csv). Open a lesson and expand **Python lab**. Predict the result, trace the rule, change the input and compare your reasoning with two executable checks.
+
+## AI System Design Lab
+
+[Study the 30 Mermaid designs](docs/AI-System-Design.md) or choose **Open system design lab** on the home screen. Inside **Frontier & Ops → AI System Design**, select a case, play a request, inspect the failed step and replay the repair. The interactive path explains the payload, storage, component responsibilities, operational metrics and recovery test. The linked postmortems document real incidents. All simulator timings and failure drills are teaching examples.
+
+Try the interview question aloud before revealing the worked answer. Then solve **Independent design challenge** with a different workload and utilization budget. Download the resulting JSON for a colleague to review. Only the numerical answers are scored. A learner who can reproduce a test, explain a counterexample and defend a design change demonstrates more than a checklist score.
+
+[Train and serve the support classifier](examples/support-training/README.md) to practice CPU or CUDA training, independent HTTP serving and a container smoke test. Run `node --import tsx scripts/design-study.ts` to verify the handbook and scenarios. After editing the catalog, regenerate the handbook using `node --import tsx scripts/design-study.ts --write`.
+
+## Optional local paragraph translation
+
+The Academy includes English technical material, shared Hinglish study cards, individual practice questions and selected hand-written translations. The original paragraphs remain visible. On a local installation, the reading panels can request a machine draft for additional passages from the core explanation, From Scratch reader and coding-agent lessons. Fenced code and formula blocks in the source reader are excluded. A machine draft can be wrong, especially with technical negations and equations.
+
+Use a trusted local GGUF instruction model with its expected digest. The tested example is [Qwen3-4B-Instruct-2507 Q4_K_M](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf). Keep the weights outside the repository. The commands below assume Node 24, npm and a supported prebuilt CPU backend.
+
+```sh
+npm install
+npm install --prefix server/translator --ignore-scripts
+npm run build
+export ACADEMY_GGUF="$HOME/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+export ACADEMY_GGUF_SHA256=3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597
+node server.ts --host 127.0.0.1 --port 3000
+```
+
+Open http://127.0.0.1:3000 and expand **Hinglish · local model** below a supported passage. Only use public lesson text. The server checks the digest before loading weights, handles one inference at a time and caches up to 512 recent translations in memory until restart. The first request can take longer. Hosted deployments and static preview do not enable local inference.
+
 ## Start with one question
 
 [Paise kab lautenge?](examples/hinglish/README.md) walks through token IDs, embeddings, retrieval, grounding and attention with a local Python example. In the lesson reader, try the Hinglish question before opening **Check your answer**. Search the glossary by concept or example, such as **QKV**, **LoRA** or **chai**. Core lessons introduce their own topic. From Scratch and agentic coding lessons reuse related concepts for revision.

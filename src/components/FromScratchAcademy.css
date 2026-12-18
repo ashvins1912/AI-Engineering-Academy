@@ -57,3 +57,10 @@
 .fs-academy textarea{resize:vertical}
 
 .fs-rich-reader{display:grid;gap:12px;min-width:0;max-width:78ch;font-size:clamp(15px,1.4vw,18px);line-height:1.7;overflow-wrap:anywhere}.fs-rich-reader p{white-space:pre-wrap;margin:0}.fs-rich-reader h6{font-size:1.08em;margin:8px 0 0}.fs-rich-reader pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-width:0;padding:12px;border:1px solid #425775;border-radius:8px}.fs-rich-reader ul,.fs-rich-reader ol{padding-inline-start:1.4rem;margin:0}.fs-rich-reader code{overflow-wrap:anywhere;white-space:pre-wrap}
+.lesson-practice {overflow-wrap:anywhere;min-width:0;line-height:1.6}
+.lesson-practice fieldset {margin:1rem 0;min-width:0;padding:12px;border:1px solid #506887;border-radius:10px}
+.lesson-practice legend {max-width:100%;font-weight:600;white-space:normal}
+.lesson-practice label {display:block;padding:9px 0;cursor:pointer}
+.lesson-practice button {white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;height:auto}
+.lesson-practice button[aria-pressed=true] {outline:2px solid #5eead4;outline-offset:2px}
+.lesson-practice progress {width:100%;accent-color:#5eead4}

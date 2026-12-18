@@ -1,0 +1,27 @@
+.design-studio{background:#0a1626;color:#e1edf9;padding:clamp(12px,2vw,24px);border-radius:16px;display:grid;gap:16px;overflow-wrap:anywhere;line-height:1.6}
+.design-studio *{min-width:0;box-sizing:border-box}
+.design-studio h2,.design-studio h3,.design-studio p,.design-studio dl{margin:0 0 10px;color:inherit}
+.design-studio label,.design-studio dt,.design-studio strong,.design-studio summary,.design-studio a,.design-studio small{color:#89edda;font-weight:600}
+.design-studio article,.design-studio .design-map{padding:16px;background:#102338;border:1px solid #365170;border-radius:12px;overflow:auto}
+.design-studio select,.design-studio textarea,.design-studio button{background:#152e49;color:#f2f7ff;border:1px solid #557490;border-radius:8px;padding:10px;min-height:44px;font:inherit;white-space:normal}
+.design-studio input,.design-studio select,.design-studio textarea,.design-studio progress{display:block;width:100%;margin:8px 0;accent-color:#63efd1}
+.design-studio input{min-height:36px}
+.design-studio summary,.design-studio button{cursor:pointer}
+.design-studio summary{padding:10px 0}
+.design-studio button:disabled{opacity:.5;cursor:default}
+.design-studio button[aria-pressed=true],.design-studio button[aria-current=step]{background:#126358;border-color:#6cfde2}
+.design-studio dd{margin:0 0 10px}
+.design-studio .design-controls{display:flex;flex-wrap:wrap;gap:8px}
+.design-studio .design-path{display:grid;gap:6px;margin-top:10px}
+.design-studio .design-path button{text-align:left}
+.design-studio .design-columns{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr))}
+.design-studio pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.design-studio output{display:block;font-weight:600;margin-bottom:8px}
+.design-studio :focus-visible{outline:2px solid #fcd34d;outline-offset:1px}
+.design-studio .design-assessment input { background: #091727; border: 1px solid #557490; color: white; font-size: 1rem; padding: 12px; border-radius: 6px; }
+.design-studio .design-packet { height: 8px; background: #28435d; border-radius: 8px; overflow: hidden; margin-block: 8px; }
+.design-studio .design-packet span { display: block; width: 12%; height: 100%; background: #78f4d7; border-radius: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .design-studio .design-packet span { animation: design-travel 1.9s ease-in-out forwards; }
+}
+@keyframes design-travel { to { transform: translateX(733%); } }

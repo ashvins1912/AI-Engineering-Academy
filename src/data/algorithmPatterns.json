@@ -1,0 +1,2338 @@
+{
+  "vectors": {
+    "name": "Matrix × vector",
+    "input": "x contains two item prices. Row order is fixed.",
+    "reason": "Multiply each row by matching prices and add. Rates swap hue toh shape same rahegi, bill badlega.",
+    "code": "def solve(x):\n    return [a*x[0] + b*x[1] for a,b in [(1,2),(3,4)]]",
+    "examples": [
+      {
+        "value": "[2,1]",
+        "expected": "[4,10]"
+      },
+      {
+        "value": "[1,2]",
+        "expected": "[5,11]"
+      }
+    ]
+  },
+  "probability": {
+    "name": "Bayes update",
+    "input": "x is the prior chance of an event. Evidence rates are 0.8 and 0.1.",
+    "reason": "Divide the event-and-evidence probability by all ways to see the evidence. Base rate kam ho toh same signal ka meaning badlega.",
+    "code": "def solve(x):\n    hit = 0.8*x\n    return round(hit / (hit + 0.1*(1-x)), 4)",
+    "examples": [
+      {
+        "value": "0.2",
+        "expected": "0.6667"
+      },
+      {
+        "value": "0.5",
+        "expected": "0.8889"
+      }
+    ]
+  },
+  "calculus": {
+    "name": "Central difference",
+    "input": "x is the current weight. Loss is (x−3)².",
+    "reason": "Compare nearby losses. Minimum ke left par slope negative aur right par positive hona chahiye.",
+    "code": "def solve(x):\n    h = 1e-5\n    f = lambda w: (w-3)**2\n    return round((f(x+h)-f(x-h))/(2*h), 4)",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "-4.0"
+      },
+      {
+        "value": "4",
+        "expected": "2.0"
+      }
+    ]
+  },
+  "optimization": {
+    "name": "Full-batch gradient descent",
+    "input": "x is the learning rate for a one-weight model starting at zero.",
+    "reason": "Average 2(prediction−target)×input. Rate double karo aur dekho weight target 2 ko cross karta hai ya nahi.",
+    "code": "def solve(x):\n    pairs = [(1,2),(2,4),(3,6)]\n    grad = sum(-2*y*a for a,y in pairs)/len(pairs)\n    return round(0-x*grad, 4)",
+    "examples": [
+      {
+        "value": "0.1",
+        "expected": "1.8667"
+      },
+      {
+        "value": "0.2",
+        "expected": "3.7333"
+      }
+    ]
+  },
+  "python-core": {
+    "name": "Parse and validate",
+    "input": "x is a CSV price cell.",
+    "reason": "Strip whitespace before conversion. Blank aur free item ka farq preserve karo.",
+    "code": "def solve(x):\n    return float(x.strip()) if x.strip() else None",
+    "examples": [
+      {
+        "value": "' 12.5 '",
+        "expected": "12.5"
+      },
+      {
+        "value": "'  '",
+        "expected": "None"
+      }
+    ]
+  },
+  "numpy-pandas": {
+    "name": "Filter then group",
+    "input": "x marks active rows for teams A, A and B. This is the plain Python equivalent of a filtered groupby.",
+    "reason": "Only active rows update the team total. Pehle filter, phir sum.",
+    "code": "def solve(x):\n    out = {}\n    for team,price,active in zip('AAB',[10,20,5],x,strict=True):\n        if active: out[team] = out.get(team,0)+price\n    return out",
+    "examples": [
+      {
+        "value": "[True,False,True]",
+        "expected": "{'A':10,'B':5}"
+      },
+      {
+        "value": "[True,True,False]",
+        "expected": "{'A':30}"
+      }
+    ]
+  },
+  "data-quality": {
+    "name": "Frozen preprocessing",
+    "input": "x is a validation observation. Training values are 0, 2 and 4.",
+    "reason": "Subtract the training mean only. Naya sample average ko change nahi karega.",
+    "code": "def solve(x):\n    train = [0,2,4]\n    return x-sum(train)/len(train)",
+    "examples": [
+      {
+        "value": "1000",
+        "expected": "998.0"
+      },
+      {
+        "value": "2",
+        "expected": "0.0"
+      }
+    ]
+  },
+  "linear-regression": {
+    "name": "Least squares",
+    "input": "x is a new distance. Fit three observed pairs.",
+    "reason": "Slope = covariance sum / squared spread. Intercept mean point se nikalo. Beyond the sample range this is extrapolation.",
+    "code": "def solve(x):\n    xs,ys = [1,2,3],[3,5,7]\n    a,b = sum(xs)/3,sum(ys)/3\n    w = sum((i-a)*(j-b) for i,j in zip(xs,ys))/sum((i-a)**2 for i in xs)\n    return b+w*(x-a)",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "5.0"
+      },
+      {
+        "value": "4",
+        "expected": "9.0"
+      }
+    ]
+  },
+  "logistic-regression": {
+    "name": "Sigmoid transform",
+    "input": "x is a raw spam score in logit units.",
+    "reason": "Convert to a bounded score. Zero par 0.5 milta hai. A threshold is a separate decision.",
+    "code": "def solve(x):\n    from math import exp\n    return round(1/(1+exp(-x)),3)",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "0.881"
+      },
+      {
+        "value": "-2",
+        "expected": "0.119"
+      }
+    ]
+  },
+  "trees": {
+    "name": "Gini gain",
+    "input": "x is a pair of nonempty binary child groups.",
+    "reason": "Subtract weighted child impurity from parent impurity. Pure split mein gain sabse zyada hai for this balanced parent.",
+    "code": "def solve(x):\n    def gini(a):\n        p = sum(a)/len(a)\n        return 2*p*(1-p)\n    parent = x[0]+x[1]\n    return gini(parent)-sum(len(a)*gini(a) for a in x)/len(parent)",
+    "examples": [
+      {
+        "value": "[[0,0],[1,1]]",
+        "expected": "0.5"
+      },
+      {
+        "value": "[[0,1],[0,1]]",
+        "expected": "0.0"
+      }
+    ]
+  },
+  "svm-knn": {
+    "name": "Nearest-neighbour vote",
+    "input": "x is k for the query (3,3).",
+    "reason": "Sort by Euclidean distance before voting. Nearest single vote aur majority alag ho sakte hain.",
+    "code": "def solve(x):\n    from math import dist\n    from statistics import mode\n    rows = [((0,0),'A'),((0,2),'A'),((3,3),'B')]\n    return mode([label for point,label in sorted(rows,key=lambda r:dist(r[0],(3,3)))[:x]])",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "'B'"
+      },
+      {
+        "value": "3",
+        "expected": "'A'"
+      }
+    ]
+  },
+  "clustering": {
+    "name": "K-means centroid update",
+    "input": "x is a nonempty cluster of 2D observations after assignment.",
+    "reason": "Average each coordinate separately. Outlier se centre move hota hai.",
+    "code": "def solve(x):\n    return [sum(axis)/len(x) for axis in zip(*x)]",
+    "examples": [
+      {
+        "value": "[(1,1),(1,2)]",
+        "expected": "[1.0,1.5]"
+      },
+      {
+        "value": "[(8,8),(9,8)]",
+        "expected": "[8.5,8.0]"
+      }
+    ]
+  },
+  "pca": {
+    "name": "Variance along a direction",
+    "input": "x is a unit direction up to normalization for four centred points.",
+    "reason": "Project centred points onto x and average squared projections. Higher spread ka matlab zyada variance. Compare these two orthogonal candidates.",
+    "code": "def solve(x):\n    from math import hypot\n    points = [(2,0),(0,2),(3,1),(1,3)]\n    a,b = x\n    return round(sum((((u-1.5)*a+(v-1.5)*b)/hypot(a,b))**2 for u,v in points)/4,3)",
+    "examples": [
+      {
+        "value": "(1,-1)",
+        "expected": "2.0"
+      },
+      {
+        "value": "(1,1)",
+        "expected": "0.5"
+      }
+    ]
+  },
+  "metrics": {
+    "name": "Confusion matrix",
+    "input": "x is (TP, FP, FN, TN). Here zero denominators are reported as zero.",
+    "reason": "Precision uses predicted positives. Recall actual positives se divide karta hai. Accuracy includes TN.",
+    "code": "def solve(x):\n    tp,fp,fn,tn = x\n    def ratio(a,b): return round(a/b,3) if b else 0\n    return [ratio(tp,tp+fp),ratio(tp,tp+fn),ratio(2*tp,2*tp+fp+fn),ratio(tp+tn,sum(x))]",
+    "examples": [
+      {
+        "value": "(8,2,4,16)",
+        "expected": "[0.8,0.667,0.727,0.8]"
+      },
+      {
+        "value": "(0,0,1,99)",
+        "expected": "[0,0,0,0.99]"
+      }
+    ]
+  },
+  "data-preparation": {
+    "name": "Median imputation",
+    "input": "x is a nullable observation.",
+    "reason": "Fit a median from training. Zero ko missing value mat samjho.",
+    "code": "def solve(x):\n    from statistics import median\n    return median([1,2,3]) if x is None else x",
+    "examples": [
+      {
+        "value": "None",
+        "expected": "2"
+      },
+      {
+        "value": "0",
+        "expected": "0"
+      }
+    ]
+  },
+  "feature-engineering": {
+    "name": "Point-in-time window",
+    "input": "x is the prediction day.",
+    "reason": "Include days from x−7 through x−1. Aaj ka event prediction ke baad aa sakta hai.",
+    "code": "def solve(x):\n    return [d for d in [23,24,29,30,31] if x-7 <= d < x]",
+    "examples": [
+      {
+        "value": "30",
+        "expected": "[23,24,29]"
+      },
+      {
+        "value": "31",
+        "expected": "[24,29,30]"
+      }
+    ]
+  },
+  "regularized-regression": {
+    "name": "One-feature ridge",
+    "input": "x is the nonnegative penalty for centred data with Σxy=10 and Σx²=5.",
+    "reason": "Minimize sum of squared errors plus x times weight squared. Penalty badhne se slope shrink hota hai.",
+    "code": "def solve(x):\n    return 10/(5+x)",
+    "examples": [
+      {
+        "value": "0",
+        "expected": "2.0"
+      },
+      {
+        "value": "5",
+        "expected": "1.0"
+      }
+    ]
+  },
+  "naive-bayes": {
+    "name": "Normalize class scores",
+    "input": "x is the spam prior for two observed features.",
+    "reason": "Multiply likelihoods under conditional independence and normalize across labels. Posterior dono scores se aata hai.",
+    "code": "def solve(x):\n    spam = x*0.7*0.8\n    ham = (1-x)*0.1*0.2\n    return round(spam/(spam+ham),3)",
+    "examples": [
+      {
+        "value": "0.4",
+        "expected": "0.949"
+      },
+      {
+        "value": "0.1",
+        "expected": "0.757"
+      }
+    ]
+  },
+  "ensemble-learning": {
+    "name": "Binary majority vote",
+    "input": "x contains binary votes.",
+    "reason": "Count votes. Tie par automatic decision ki jagah review bhejo.",
+    "code": "def solve(x):\n    margin = 2*sum(x)-len(x)\n    return 'review' if margin==0 else int(margin>0)",
+    "examples": [
+      {
+        "value": "[1,1,0,1,0]",
+        "expected": "1"
+      },
+      {
+        "value": "[1,0]",
+        "expected": "'review'"
+      }
+    ]
+  },
+  "boosting": {
+    "name": "AdaBoost weight",
+    "input": "x is a weak learner error strictly between zero and one.",
+    "reason": "Half the log odds gives the binary vote weight. Random guessing par vote zero hai.",
+    "code": "def solve(x):\n    from math import log\n    return round(0.5*log((1-x)/x),3)",
+    "examples": [
+      {
+        "value": "0.2",
+        "expected": "0.693"
+      },
+      {
+        "value": "0.5",
+        "expected": "0.0"
+      }
+    ]
+  },
+  "gmm": {
+    "name": "Soft assignment",
+    "input": "x is a point between equal-prior unit-variance Gaussians centred at 1 and 3.",
+    "reason": "Normalize the density scores. Beech ke point ko equal membership milegi.",
+    "code": "def solve(x):\n    from math import exp\n    s = [exp(-0.5*(x-m)**2) for m in (1,3)]\n    return [round(v/sum(s),3) for v in s]",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "[0.5,0.5]"
+      },
+      {
+        "value": "1",
+        "expected": "[0.881,0.119]"
+      }
+    ]
+  },
+  "anomaly-detection": {
+    "name": "Median absolute deviation",
+    "input": "x is the value to score against a fixed baseline.",
+    "reason": "Compare absolute distance with median spread. Yeh relative score hai, confirmed incident nahi.",
+    "code": "def solve(x):\n    from statistics import median\n    a = [10,11,10,12,11,25]\n    m = median(a)\n    mad = median(abs(v-m) for v in a)\n    return abs(x-m)/mad if mad else None",
+    "examples": [
+      {
+        "value": "25",
+        "expected": "14.0"
+      },
+      {
+        "value": "11",
+        "expected": "0.0"
+      }
+    ]
+  },
+  "feature-selection": {
+    "name": "Validation filter",
+    "input": "x is the minimum acceptable held-out AUC drop.",
+    "reason": "Keep features whose permutation hurts validation enough. Threshold ko test set se tune mat karo.",
+    "code": "def solve(x):\n    return [k for k,v in {'A':0.08,'B':0.01}.items() if v >= x]",
+    "examples": [
+      {
+        "value": "0.05",
+        "expected": "['A']"
+      },
+      {
+        "value": "0.01",
+        "expected": "['A','B']"
+      }
+    ]
+  },
+  "validation": {
+    "name": "Grouped split",
+    "input": "x is the held-out customer ID.",
+    "reason": "Hold out all visits from one customer. Repeated user ko train aur test mein mat baanto.",
+    "code": "def solve(x):\n    rows = [('A',1),('C',2),('C',3)]\n    return [visit for owner,visit in rows if owner!=x]",
+    "examples": [
+      {
+        "value": "'C'",
+        "expected": "[1]"
+      },
+      {
+        "value": "'A'",
+        "expected": "[2,3]"
+      }
+    ]
+  },
+  "hyperparameter-tuning": {
+    "name": "Grid enumeration",
+    "input": "x contains the number of levels in each independent dimension.",
+    "reason": "Multiply grid sizes. Cross-validation folds ka cost alag add hota hai.",
+    "code": "def solve(x):\n    from math import prod\n    return prod(x)",
+    "examples": [
+      {
+        "value": "[6,5]",
+        "expected": "30"
+      },
+      {
+        "value": "[6,5,2]",
+        "expected": "60"
+      }
+    ]
+  },
+  "ml-engineering": {
+    "name": "API input contract",
+    "input": "x is age in whole years.",
+    "reason": "Reject invalid data before scoring. Boolean ko Python integer ki tarah accept mat karo.",
+    "code": "def solve(x):\n    return type(x) is int and x >= 0",
+    "examples": [
+      {
+        "value": "-5",
+        "expected": "False"
+      },
+      {
+        "value": "0",
+        "expected": "True"
+      }
+    ]
+  },
+  "model-interpretability": {
+    "name": "Permutation sensitivity",
+    "input": "x is validation AUC after shuffling one feature. Baseline AUC is 0.90.",
+    "reason": "Measure baseline minus shuffled score. Prediction dependency se cause prove nahi hota.",
+    "code": "def solve(x):\n    return round(0.90-x,2)",
+    "examples": [
+      {
+        "value": "0.82",
+        "expected": "0.08"
+      },
+      {
+        "value": "0.89",
+        "expected": "0.01"
+      }
+    ]
+  },
+  "perceptron": {
+    "name": "Linear activation",
+    "input": "x is a two-value input with weights 2 and −1, bias −0.5.",
+    "reason": "Check the weighted sum first, then apply ReLU. Negative signal zero banega.",
+    "code": "def solve(x):\n    z = 2*x[0]-x[1]-0.5\n    return [z,max(0,z)]",
+    "examples": [
+      {
+        "value": "[1,0]",
+        "expected": "[1.5,1.5]"
+      },
+      {
+        "value": "[0,1]",
+        "expected": "[-1.5,0]"
+      }
+    ]
+  },
+  "forward": {
+    "name": "Shape propagation",
+    "input": "x is the input shape for layers 3→4→2.",
+    "reason": "Inner dimensions must agree. Feature width badlegi, batch size same rahega.",
+    "code": "def solve(x):\n    batch,width = x\n    for expected,out in [(3,4),(4,2)]:\n        if width!=expected: return 'shape error'\n        width = out\n    return (batch,width)",
+    "examples": [
+      {
+        "value": "(2,3)",
+        "expected": "(2,2)"
+      },
+      {
+        "value": "(2,4)",
+        "expected": "'shape error'"
+      }
+    ]
+  },
+  "backprop": {
+    "name": "Chain rule",
+    "input": "x is a binary target. Input 0.8, weight 0.4 and bias 0.1.",
+    "reason": "For half squared error multiply (prediction−target), sigmoid derivative and input. Target flip par gradient sign dekho.",
+    "code": "def solve(x):\n    from math import exp\n    p = 1/(1+exp(-(0.4*0.8+0.1)))\n    return round((p-x)*p*(1-p)*0.8,6)",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "-0.075906"
+      },
+      {
+        "value": "0",
+        "expected": "0.115527"
+      }
+    ]
+  },
+  "optimizers": {
+    "name": "SGD step",
+    "input": "x is the gradient at weight 1, with learning rate 0.1.",
+    "reason": "Subtract rate times gradient. Negative slope weight ko badhata hai.",
+    "code": "def solve(x):\n    return 1-0.1*x",
+    "examples": [
+      {
+        "value": "0.5",
+        "expected": "0.95"
+      },
+      {
+        "value": "-0.5",
+        "expected": "1.05"
+      }
+    ]
+  },
+  "cnn": {
+    "name": "Valid convolution",
+    "input": "x is the stride for a 2×2 all-ones filter on a 3×3 image.",
+    "reason": "Sum each fully covered patch. Stride badalne par kitne positions bachenge?",
+    "code": "def solve(x):\n    m = [[1,2,3],[4,5,6],[7,8,9]]\n    def patch(i,j): return sum(sum(row[j:j+2]) for row in m[i:i+2])\n    return [[patch(i,j) for j in range(0,2,x)] for i in range(0,2,x)]",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "[[12,16],[24,28]]"
+      },
+      {
+        "value": "2",
+        "expected": "[[12]]"
+      }
+    ]
+  },
+  "sequence": {
+    "name": "Recurrent state",
+    "input": "x is an ordered sequence. Initial hidden state is zero.",
+    "reason": "Carry the unrounded state into the next step. Rounding sirf display ke liye hai.",
+    "code": "def solve(x):\n    from math import tanh\n    h = 0\n    out = []\n    for v in x:\n        h = tanh(v+0.5*h)\n        out.append(round(h,3))\n    return out",
+    "examples": [
+      {
+        "value": "[1,0,-1]",
+        "expected": "[0.762,0.363,-0.674]"
+      },
+      {
+        "value": "[-1,0,1]",
+        "expected": "[-0.762,-0.363,0.674]"
+      }
+    ]
+  },
+  "training": {
+    "name": "Early stopping",
+    "input": "x is patience in epochs without improvement.",
+    "reason": "Record the best validation checkpoint. Stop epoch aur best epoch alag ho sakte hain.",
+    "code": "def solve(x):\n    best = float('inf')\n    for epoch,v in enumerate([0.9,0.7,0.5,0.55,0.6],1):\n        if v<best: best,at = v,epoch\n        if epoch-at>=x: return (at,epoch)\n    return (at,None)",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "(3,5)"
+      },
+      {
+        "value": "1",
+        "expected": "(3,4)"
+      }
+    ]
+  },
+  "tokenization": {
+    "name": "Ordered BPE merges",
+    "input": "x is a short string with unique adjacent pairs.",
+    "reason": "Apply merges in order. Sirf known pair ko join karo. This tiny example merges one match per rule.",
+    "code": "def solve(x):\n    a = list(x)\n    for pair in [('l','o'),('lo','w')]:\n        for i in range(len(a)-1):\n            if tuple(a[i:i+2])==pair:\n                a[i:i+2]=[''.join(pair)]\n                break\n    return a",
+    "examples": [
+      {
+        "value": "'low'",
+        "expected": "['low']"
+      },
+      {
+        "value": "'log'",
+        "expected": "['lo','g']"
+      }
+    ]
+  },
+  "embeddings": {
+    "name": "Position addition",
+    "input": "x is a position vector for a single token.",
+    "reason": "Add each coordinate separately. Same token ko alag position signal milta hai.",
+    "code": "def solve(x):\n    return [round(a+b,2) for a,b in zip([0.2,0.1,0.4],x,strict=True)]",
+    "examples": [
+      {
+        "value": "[0.04,0.08,-0.02]",
+        "expected": "[0.24,0.18,0.38]"
+      },
+      {
+        "value": "[0,0,0]",
+        "expected": "[0.2,0.1,0.4]"
+      }
+    ]
+  },
+  "attention": {
+    "name": "Scaled dot-product attention",
+    "input": "x is a query for identity keys. The values are [1,0] and [0,2].",
+    "reason": "Divide each score by √2. Softmax ke baad values ko mix karo. Equal weights need not give equal output coordinates.",
+    "code": "def solve(x):\n    from math import sqrt, exp\n    s = [v/sqrt(2) for v in x]\n    e = [exp(v-max(s)) for v in s]\n    a,b = [v/sum(e) for v in e]\n    return [round(a,2),round(2*b,2)]",
+    "examples": [
+      {
+        "value": "[1,0]",
+        "expected": "[0.67,0.66]"
+      },
+      {
+        "value": "[0,0]",
+        "expected": "[0.5,1.0]"
+      }
+    ]
+  },
+  "multihead": {
+    "name": "Split into heads",
+    "input": "x is a positive head count for width eight.",
+    "reason": "Each head needs equal width here. Agar division exact nahi hai toh reshape roko.",
+    "code": "def solve(x):\n    if 8%x: return 'shape error'\n    a = list(range(1,9))\n    return [a[i:i+8//x] for i in range(0,8,8//x)]",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "[[1,2,3,4],[5,6,7,8]]"
+      },
+      {
+        "value": "3",
+        "expected": "'shape error'"
+      }
+    ]
+  },
+  "decoder": {
+    "name": "Causal mask",
+    "input": "x is a zero-based position in a sequence of length three.",
+    "reason": "Allow earlier and current positions. Future positions ko mask karo before softmax.",
+    "code": "def solve(x):\n    return [int(j<=x) for j in range(3)]",
+    "examples": [
+      {
+        "value": "0",
+        "expected": "[1,0,0]"
+      },
+      {
+        "value": "1",
+        "expected": "[1,1,0]"
+      }
+    ]
+  },
+  "sampling": {
+    "name": "Top-k then nucleus sampling",
+    "input": "x is k for logits 2, 1, 0 and top-p 0.9.",
+    "reason": "Retain the smallest prefix reaching 90% after top-k normalization. Seed same rakho for repeatability.",
+    "code": "def solve(x):\n    from math import exp\n    from random import Random\n    w = [exp(n) for n in [2,1,0][:x]]\n    n = next(i for i in range(1,len(w)+1) if sum(w[:i])>=0.9*sum(w))\n    return (n,Random(7).choices(range(n),weights=w[:n])[0])",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "(2,0)"
+      },
+      {
+        "value": "1",
+        "expected": "(1,0)"
+      }
+    ]
+  },
+  "finetuning": {
+    "name": "LoRA parameter budget",
+    "input": "x is adapter rank on a 4096×4096 matrix.",
+    "reason": "Count both thin factors. Rank double hua toh trainable count bhi double hoga.",
+    "code": "def solve(x):\n    return x*(4096+4096)",
+    "examples": [
+      {
+        "value": "8",
+        "expected": "65536"
+      },
+      {
+        "value": "16",
+        "expected": "131072"
+      }
+    ]
+  },
+  "inference": {
+    "name": "KV cache sizing",
+    "input": "x is context length per sequence for one batch item.",
+    "reason": "Multiply keys and values by layers, heads, width, bytes and tokens. MiB ke liye 2²⁰ se divide karo.",
+    "code": "def solve(x):\n    return 2*32*8*128*2*x/2**20",
+    "examples": [
+      {
+        "value": "2048",
+        "expected": "256.0"
+      },
+      {
+        "value": "4096",
+        "expected": "512.0"
+      }
+    ]
+  },
+  "ingestion": {
+    "name": "Page reconciliation",
+    "input": "x is the count of pages recovered by OCR from two scans.",
+    "reason": "Add eight digital pages. Missing page ko empty success mark mat karo.",
+    "code": "def solve(x):\n    return 8+x==10",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "True"
+      },
+      {
+        "value": "1",
+        "expected": "False"
+      }
+    ]
+  },
+  "chunking": {
+    "name": "Overlapping windows",
+    "input": "x is the overlap in characters for a 40-character window.",
+    "reason": "Stride = width minus overlap. Page offsets preserve karo, aur last chunk pe stop karo.",
+    "code": "def solve(x):\n    text = 'Refunds apply within 30 days. Exceptions require manager approval.'\n    if not 0<=x<40: return 'invalid overlap'\n    spans = []\n    for i in range(0,len(text),40-x):\n        spans.append((i,min(i+40,len(text))))\n        if i+40>=len(text): break\n    return spans",
+    "examples": [
+      {
+        "value": "8",
+        "expected": "[(0,40),(32,66)]"
+      },
+      {
+        "value": "40",
+        "expected": "'invalid overlap'"
+      }
+    ]
+  },
+  "rag-embeddings": {
+    "name": "Cosine similarity",
+    "input": "x is a document vector and the unit query is [1,0].",
+    "reason": "Normalize before comparing direction. Zero vector ka cosine undefined hai.",
+    "code": "def solve(x):\n    from math import hypot\n    norm = hypot(*x)\n    return round(x[0]/norm,3) if norm else None",
+    "examples": [
+      {
+        "value": "[0.8,0.6]",
+        "expected": "0.8"
+      },
+      {
+        "value": "[0,0]",
+        "expected": "None"
+      }
+    ]
+  },
+  "vector-db": {
+    "name": "Exact top-k baseline",
+    "input": "x is a nonzero search vector. Four vectors have IDs 1 to 4.",
+    "reason": "Rank by cosine, phir approximate index se compare karo. Same filters aur same k rakho.",
+    "code": "def solve(x):\n    from math import hypot\n    docs = {1:(1,0),2:(0,1),3:(0.8,0.2),4:(-1,0)}\n    def score(i):\n        d = docs[i]\n        return sum(a*b for a,b in zip(x,d))/(hypot(*x)*hypot(*d))\n    return sorted(docs,key=score,reverse=True)[:2]",
+    "examples": [
+      {
+        "value": "(1,0)",
+        "expected": "[1,3]"
+      },
+      {
+        "value": "(0,1)",
+        "expected": "[2,3]"
+      }
+    ]
+  },
+  "retrieval": {
+    "name": "Reciprocal rank fusion",
+    "input": "x contains keyword and vector ranking lists for policy search.",
+    "reason": "Each position contributes 1/(60+rank). Dono lists mein aane wala passage benefit le sakta hai.",
+    "code": "def solve(x):\n    scores = {}\n    for ranking in x:\n        for rank,key in enumerate(ranking,1):\n            scores[key] = scores.get(key,0)+1/(60+rank)\n    return max(scores,key=scores.get)",
+    "examples": [
+      {
+        "value": "['AB','BC']",
+        "expected": "'B'"
+      },
+      {
+        "value": "['CA','ACB','C']",
+        "expected": "'C'"
+      }
+    ]
+  },
+  "generation": {
+    "name": "Evidence requirement",
+    "input": "x lists available clauses for a final-sale refund query.",
+    "reason": "The general window alone cannot decide. Exception missing ho toh answer restrict karo. This checks required IDs only.",
+    "code": "def solve(x):\n    return 'excluded' if {'E1','E2'}.issubset(x) else 'insufficient evidence'",
+    "examples": [
+      {
+        "value": "['E1','E2']",
+        "expected": "'excluded'"
+      },
+      {
+        "value": "['E1']",
+        "expected": "'insufficient evidence'"
+      }
+    ]
+  },
+  "reranking": {
+    "name": "Candidate reranking",
+    "input": "x holds relevance scores. Document 4 is the answer.",
+    "reason": "Sort by score then find the one-based rank. Missing candidate ko reranker create nahi kar sakta.",
+    "code": "def solve(x):\n    order = sorted(range(1,len(x)+1),key=lambda i:-x[i-1])\n    return order.index(4)+1 if 4 in order else None",
+    "examples": [
+      {
+        "value": "[0.2,0.5,0.1,0.9,0.4]",
+        "expected": "1"
+      },
+      {
+        "value": "[0.2,0.5,0.1]",
+        "expected": "None"
+      }
+    ]
+  },
+  "agentic-rag": {
+    "name": "Bounded evidence collection",
+    "input": "x is the number of allowed rounds.",
+    "reason": "Track date and exception separately. Complete evidence ya budget limit pe stop karo.",
+    "code": "def solve(x):\n    seen = set()\n    for facet in ['date','exception'][:x]: seen.add(facet)\n    return len(seen)/2",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "1.0"
+      },
+      {
+        "value": "1",
+        "expected": "0.5"
+      }
+    ]
+  },
+  "graphrag": {
+    "name": "Provenance-preserving traversal",
+    "input": "x contains permitted edge IDs for Alice → Acme → Bengaluru.",
+    "reason": "Follow each edge only with its source. Missing link se final location prove nahi hogi.",
+    "code": "def solve(x):\n    node = 'Alice'\n    for a,b,ref in [('Alice','Acme','E1'),('Acme','Bengaluru','E2')]:\n        if a!=node or ref not in x: return None\n        node = b\n    return node",
+    "examples": [
+      {
+        "value": "['E1','E2']",
+        "expected": "'Bengaluru'"
+      },
+      {
+        "value": "['E1']",
+        "expected": "None"
+      }
+    ]
+  },
+  "visual-rag": {
+    "name": "Bounding box check",
+    "input": "x is [left, top, right, bottom] on a 1275×1650 page.",
+    "reason": "Check order and bounds together. OCR ka confidence invalid coordinates ko valid nahi banata.",
+    "code": "def solve(x):\n    a,b,c,d = x\n    return 0<=a<c<=1275 and 0<=b<d<=1650",
+    "examples": [
+      {
+        "value": "[100,200,600,900]",
+        "expected": "True"
+      },
+      {
+        "value": "[100,200,1300,900]",
+        "expected": "False"
+      }
+    ]
+  },
+  "multimodal-rag": {
+    "name": "Timestamp join",
+    "input": "x is maximum gap in milliseconds.",
+    "reason": "Frame at 12400 ms follows the segment ending at 12000 ms. Threshold ko same unit mein rakho.",
+    "code": "def solve(x):\n    frame = 12400\n    gap = max(10000-frame,frame-12000,0)\n    return gap<=x",
+    "examples": [
+      {
+        "value": "500",
+        "expected": "True"
+      },
+      {
+        "value": "250",
+        "expected": "False"
+      }
+    ]
+  },
+  "rag-eval": {
+    "name": "Recall, precision and reciprocal rank",
+    "input": "x is a ranked list of five distinct IDs. Relevant IDs are 1 through 10.",
+    "reason": "Recall ka denominator 10 hai, precision ka 5. First hit determines reciprocal rank. Missing hits give zero.",
+    "code": "def solve(x):\n    relevant = set(range(1,11))\n    top = x[:5]\n    hits = len(relevant.intersection(top))\n    rr = next((1/i for i,d in enumerate(top,1) if d in relevant),0)\n    return (hits/10,hits/5,rr)",
+    "examples": [
+      {
+        "value": "[11,1,2,3,4]",
+        "expected": "(0.4,0.8,0.5)"
+      },
+      {
+        "value": "[11,12,13,14,15]",
+        "expected": "(0.0,0.0,0)"
+      }
+    ]
+  },
+  "agent-loop": {
+    "name": "Bounded observe-act loop",
+    "input": "x is the maximum number of tool steps.",
+    "reason": "Read price first, apply discount next. Step budget khatam ho toh incomplete return karo.",
+    "code": "def solve(x):\n    price = None\n    for action in ['lookup','discount'][:x]:\n        if action=='lookup': price=80\n        elif price is not None: return round(price*0.9)\n    return 'incomplete'",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "72"
+      },
+      {
+        "value": "1",
+        "expected": "'incomplete'"
+      }
+    ]
+  },
+  "planning": {
+    "name": "Dependency ordering",
+    "input": "x lists the prerequisites of each task.",
+    "reason": "Run tasks only after dependencies. No ready task aur pending work hai toh graph check karo.",
+    "code": "def solve(x):\n    from graphlib import TopologicalSorter, CycleError\n    try: return list(TopologicalSorter(x).static_order())\n    except CycleError: return 'cycle'",
+    "examples": [
+      {
+        "value": "{'test':['build']}",
+        "expected": "['build','test']"
+      },
+      {
+        "value": "{'build':['test'],'test':['build']}",
+        "expected": "'cycle'"
+      }
+    ]
+  },
+  "memory": {
+    "name": "Scoped memory lookup",
+    "input": "x is the active customer at time 10.",
+    "reason": "Filter owner and expiry before ranking. Old private memory doosre user ko mat do.",
+    "code": "def solve(x):\n    rows = [('A',11,'Java'),('A',9,'Ruby'),('B',12,'Python')]\n    return [v for owner,expiry,v in rows if owner==x and expiry>10]",
+    "examples": [
+      {
+        "value": "'A'",
+        "expected": "['Java']"
+      },
+      {
+        "value": "'B'",
+        "expected": "['Python']"
+      }
+    ]
+  },
+  "state": {
+    "name": "Compare and set",
+    "input": "x is the expected state version. Stored version is 3.",
+    "reason": "Reject stale updates. Successful transition par version ek badhao. Real writes need atomic storage.",
+    "code": "def solve(x):\n    return 4 if x==3 else 'conflict'",
+    "examples": [
+      {
+        "value": "3",
+        "expected": "4"
+      },
+      {
+        "value": "2",
+        "expected": "'conflict'"
+      }
+    ]
+  },
+  "human-loop": {
+    "name": "Approval binding",
+    "input": "x contains approved and proposed amounts.",
+    "reason": "Check exact payload equality. Amount change par fresh approval lo. Identity and expiry need separate checks.",
+    "code": "def solve(x):\n    approved, proposed = x\n    return 'approve' if approved==proposed else 'review'",
+    "examples": [
+      {
+        "value": "(500,500)",
+        "expected": "'approve'"
+      },
+      {
+        "value": "(500,5000)",
+        "expected": "'review'"
+      }
+    ]
+  },
+  "patterns": {
+    "name": "Task router",
+    "input": "x is the ticket category.",
+    "reason": "Map known intents to handlers. Unknown input ko manual review mein rakho.",
+    "code": "def solve(x):\n    return {'refund':'billing','late':'delivery'}.get(x,'review')",
+    "examples": [
+      {
+        "value": "'late'",
+        "expected": "'delivery'"
+      },
+      {
+        "value": "'other'",
+        "expected": "'review'"
+      }
+    ]
+  },
+  "langgraph": {
+    "name": "Conditional transition",
+    "input": "x is the number of failed patch attempts.",
+    "reason": "Use a deterministic retry edge until the limit. Teen failures ke baad handoff karo.",
+    "code": "def solve(x):\n    return 'repair' if x<3 else 'human'",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "'repair'"
+      },
+      {
+        "value": "3",
+        "expected": "'human'"
+      }
+    ]
+  },
+  "frameworks": {
+    "name": "Constrained selection",
+    "input": "x is maximum allowed latency in ms.",
+    "reason": "Keep only compatible candidates before minimizing cost. Fast but unsupported option reject karo.",
+    "code": "def solve(x):\n    offers = [('A',90,2,True),('B',40,1,False),('C',110,1,True)]\n    valid = [(cost,name) for name,ms,cost,ok in offers if ok and ms<=x]\n    return min(valid)[1] if valid else None",
+    "examples": [
+      {
+        "value": "100",
+        "expected": "'A'"
+      },
+      {
+        "value": "120",
+        "expected": "'C'"
+      }
+    ]
+  },
+  "agent-eval": {
+    "name": "End-state verification",
+    "input": "x contains ticket IDs created by an agent.",
+    "reason": "Exactly one intended ticket must exist. Duplicate ko success mat gino.",
+    "code": "def solve(x):\n    return x==['T1']",
+    "examples": [
+      {
+        "value": "['T1']",
+        "expected": "True"
+      },
+      {
+        "value": "['T1','T2']",
+        "expected": "False"
+      }
+    ]
+  },
+  "mcp-architecture": {
+    "name": "Capability intersection",
+    "input": "x is the server capability list.",
+    "reason": "Expose only features supported by both ends. Execution rights separately check karo.",
+    "code": "def solve(x):\n    return sorted({'tools','resources'}.intersection(x))",
+    "examples": [
+      {
+        "value": "['tools','prompts']",
+        "expected": "['tools']"
+      },
+      {
+        "value": "['prompts']",
+        "expected": "[]"
+      }
+    ]
+  },
+  "mcp-primitives": {
+    "name": "Typed interface choice",
+    "input": "x is the type of client request.",
+    "reason": "A template, reference and operation serve different purposes. Readable file ke liye resource choose karo.",
+    "code": "def solve(x):\n    return {'file':'resource','action':'tool','template':'prompt'}[x]",
+    "examples": [
+      {
+        "value": "'file'",
+        "expected": "'resource'"
+      },
+      {
+        "value": "'template'",
+        "expected": "'prompt'"
+      }
+    ]
+  },
+  "mcp-advanced": {
+    "name": "Progress fallback",
+    "input": "x indicates whether progress is available.",
+    "reason": "Render only observed progress. Feature unavailable ho toh unknown dikhana safer hai.",
+    "code": "def solve(x):\n    return '2 of 4' if x else 'waiting'",
+    "examples": [
+      {
+        "value": "True",
+        "expected": "'2 of 4'"
+      },
+      {
+        "value": "False",
+        "expected": "'waiting'"
+      }
+    ]
+  },
+  "mcp-transport": {
+    "name": "Correlate responses",
+    "input": "x is the response ID for an out-of-order call.",
+    "reason": "Remove only the matching pending request. Arrival order se mapping mat karo.",
+    "code": "def solve(x):\n    pending = {7:'file',8:'search'}\n    return (pending.pop(x,None),sorted(pending))",
+    "examples": [
+      {
+        "value": "8",
+        "expected": "('search',[7])"
+      },
+      {
+        "value": "9",
+        "expected": "(None,[7,8])"
+      }
+    ]
+  },
+  "mcp-transports": {
+    "name": "Line framing",
+    "input": "x is stream text containing complete or incomplete toy messages.",
+    "reason": "Split only on newline. Last incomplete message ko buffer mein rakho.",
+    "code": "def solve(x):\n    lines = x.split('\\n')\n    return (lines[:-1],lines[-1])",
+    "examples": [
+      {
+        "value": "'one\\ntwo'",
+        "expected": "(['one'],'two')"
+      },
+      {
+        "value": "'one\\ntwo\\n'",
+        "expected": "(['one','two'],'')"
+      }
+    ]
+  },
+  "mcp-observability": {
+    "name": "Correlated attempts",
+    "input": "x contains trace IDs of retry attempts.",
+    "reason": "Count attempts per original request. Request count aur call count alag rakho.",
+    "code": "def solve(x):\n    from collections import Counter\n    return dict(Counter(x))",
+    "examples": [
+      {
+        "value": "['A','A']",
+        "expected": "{'A':2}"
+      },
+      {
+        "value": "['A','B']",
+        "expected": "{'A':1,'B':1}"
+      }
+    ]
+  },
+  "mcp-security": {
+    "name": "Scope intersection",
+    "input": "x is a requested action on a read-only connection.",
+    "reason": "Allowed actions come from trusted policy. Tool description se access expand nahi hota.",
+    "code": "def solve(x):\n    return x in {'read','list'}",
+    "examples": [
+      {
+        "value": "'read'",
+        "expected": "True"
+      },
+      {
+        "value": "'delete'",
+        "expected": "False"
+      }
+    ]
+  },
+  "a2a": {
+    "name": "Verified completion",
+    "input": "x is a remote status and artifact ID.",
+    "reason": "Accepted request aur finished task alag hain. Completed result ke saath artifact check karo.",
+    "code": "def solve(x):\n    status,artifact = x\n    return status=='completed' and bool(artifact)",
+    "examples": [
+      {
+        "value": "('completed','R7')",
+        "expected": "True"
+      },
+      {
+        "value": "('accepted','')",
+        "expected": "False"
+      }
+    ]
+  },
+  "ibm-acp": {
+    "name": "Legacy status adapter",
+    "input": "x is a legacy status in a toy mapping.",
+    "reason": "Preserve failure and unknown outcomes. Yeh simplified adapter hai, official status list nahi.",
+    "code": "def solve(x):\n    return {'done':'completed','error':'failed'}.get(x,'review')",
+    "examples": [
+      {
+        "value": "'error'",
+        "expected": "'failed'"
+      },
+      {
+        "value": "'new_state'",
+        "expected": "'review'"
+      }
+    ]
+  },
+  "client-acp": {
+    "name": "Session version check",
+    "input": "x is a session and document version.",
+    "reason": "Compare both values before previewing edits. Old buffer par fresh patch assume mat karo.",
+    "code": "def solve(x):\n    return x==('session-A',4)",
+    "examples": [
+      {
+        "value": "('session-A',4)",
+        "expected": "True"
+      },
+      {
+        "value": "('session-A',3)",
+        "expected": "False"
+      }
+    ]
+  },
+  "tooling": {
+    "name": "Retry guard",
+    "input": "x contains a response status and availability of a deduplication key.",
+    "reason": "For this write, retry only a transient error with an enforceable key. Actual calls also need a deadline.",
+    "code": "def solve(x):\n    status,has_key=x\n    return status in (429,503) and has_key",
+    "examples": [
+      {
+        "value": "(503,True)",
+        "expected": "True"
+      },
+      {
+        "value": "(503,False)",
+        "expected": "False"
+      }
+    ]
+  },
+  "workflow-patterns": {
+    "name": "Saga compensation",
+    "input": "x is the ordered list of completed local steps.",
+    "reason": "Undo dependent reservations in reverse order. Failed step ko completed list mein mat dalo.",
+    "code": "def solve(x):\n    undo={'reserve':'release','pay':'refund'}\n    return [undo[s] for s in reversed(x)]",
+    "examples": [
+      {
+        "value": "['reserve','pay']",
+        "expected": "['refund','release']"
+      },
+      {
+        "value": "['reserve']",
+        "expected": "['release']"
+      }
+    ]
+  },
+  "event-driven": {
+    "name": "Consumer deduplication",
+    "input": "x contains event IDs in delivery order.",
+    "reason": "Count first occurrences only. Real service mein ID aur update atomically save karo.",
+    "code": "def solve(x):\n    return list(dict.fromkeys(x))",
+    "examples": [
+      {
+        "value": "[3,3,4]",
+        "expected": "[3,4]"
+      },
+      {
+        "value": "[3,4,5]",
+        "expected": "[3,4,5]"
+      }
+    ]
+  },
+  "durable": {
+    "name": "Worker fencing",
+    "input": "x is a worker token. Current lease version is 13.",
+    "reason": "Old worker ko checkpoint overwrite karne se roko. Check at the storage boundary.",
+    "code": "def solve(x):\n    return x==13",
+    "examples": [
+      {
+        "value": "13",
+        "expected": "True"
+      },
+      {
+        "value": "12",
+        "expected": "False"
+      }
+    ]
+  },
+  "automation-tools": {
+    "name": "Delivery freshness",
+    "input": "x is age since an already authenticated webhook arrived.",
+    "reason": "Accept within five minutes. Signature and delivery ID bhi separately validate karo.",
+    "code": "def solve(x):\n    return 0<=x<=300",
+    "examples": [
+      {
+        "value": "300",
+        "expected": "True"
+      },
+      {
+        "value": "301",
+        "expected": "False"
+      }
+    ]
+  },
+  "experiment": {
+    "name": "Leakage probe",
+    "input": "x is the validation set of customer IDs.",
+    "reason": "Intersect with the training IDs. Empty intersection ka matlab exact ID overlap nahi hai.",
+    "code": "def solve(x):\n    return sorted({'A','B'}.intersection(x))",
+    "examples": [
+      {
+        "value": "['C']",
+        "expected": "[]"
+      },
+      {
+        "value": "['B','C']",
+        "expected": "['B']"
+      }
+    ]
+  },
+  "registry": {
+    "name": "Promotion gate",
+    "input": "x is (quality, compatible, approved).",
+    "reason": "Check all gates. High score incompatible artifact ko safe nahi banata.",
+    "code": "def solve(x):\n    q,compatible,approved=x\n    return q>=0.9 and compatible and approved",
+    "examples": [
+      {
+        "value": "(0.94,True,True)",
+        "expected": "True"
+      },
+      {
+        "value": "(0.99,False,True)",
+        "expected": "False"
+      }
+    ]
+  },
+  "eval-ci": {
+    "name": "Quality regression gate",
+    "input": "x is the new score in percentage points.",
+    "reason": "Baseline 90 allows at most 2 points loss. Percent aur percentage points mix mat karo.",
+    "code": "def solve(x):\n    return x>=90-2",
+    "examples": [
+      {
+        "value": "88",
+        "expected": "True"
+      },
+      {
+        "value": "87",
+        "expected": "False"
+      }
+    ]
+  },
+  "data-pipeline": {
+    "name": "Training-only standardization",
+    "input": "x is a held-out measurement.",
+    "reason": "Compute population spread from the training rows. Held-out sample se statistics update nahi karte.",
+    "code": "def solve(x):\n    from statistics import mean,pstdev\n    train = [10,20,30,40]\n    return round((x-mean(train))/pstdev(train),3)",
+    "examples": [
+      {
+        "value": "25",
+        "expected": "0.0"
+      },
+      {
+        "value": "40",
+        "expected": "1.342"
+      }
+    ]
+  },
+  "containers": {
+    "name": "Memory budget",
+    "input": "x is concurrent requests. All sizes are MiB.",
+    "reason": "Add fixed images, model, cache and buffers, then per-request memory. Peak mein margin bhi chahiye.",
+    "code": "def solve(x):\n    return 90+110+35+25+18*x",
+    "examples": [
+      {
+        "value": "4",
+        "expected": "332"
+      },
+      {
+        "value": "0",
+        "expected": "260"
+      }
+    ]
+  },
+  "cicd": {
+    "name": "Canary decision",
+    "input": "x is candidate error rate as a fraction.",
+    "reason": "Compare with a 2% ceiling. Exact boundary par policy check karo.",
+    "code": "def solve(x):\n    return 'rollback' if x>0.02 else 'continue'",
+    "examples": [
+      {
+        "value": "0.01",
+        "expected": "'continue'"
+      },
+      {
+        "value": "0.03",
+        "expected": "'rollback'"
+      }
+    ]
+  },
+  "infra": {
+    "name": "Infrastructure review",
+    "input": "x flags public exposure and wildcard permissions.",
+    "reason": "Reject either risk in this example. Full infrastructure review mein aur checks bhi chahiye.",
+    "code": "def solve(x):\n    return not any(x)",
+    "examples": [
+      {
+        "value": "(False,False)",
+        "expected": "True"
+      },
+      {
+        "value": "(False,True)",
+        "expected": "False"
+      }
+    ]
+  },
+  "kubernetes": {
+    "name": "Memory-based scheduling",
+    "input": "x pods each request 6 GiB on a 16 GiB node.",
+    "reason": "Use integer division for slots. Remaining memory third pod ke liye enough nahi hai.",
+    "code": "def solve(x):\n    scheduled=min(x,16//6)\n    return (scheduled,x-scheduled)",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "(2,0)"
+      },
+      {
+        "value": "3",
+        "expected": "(2,1)"
+      }
+    ]
+  },
+  "serving": {
+    "name": "Admission control",
+    "input": "x is the number of active requests in a pool of three.",
+    "reason": "Cap active work. Overflow ko bounded queue ya explicit retry do.",
+    "code": "def solve(x):\n    return 'accept' if x<3 else 'queue'",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "'accept'"
+      },
+      {
+        "value": "3",
+        "expected": "'queue'"
+      }
+    ]
+  },
+  "rollouts": {
+    "name": "Dual release threshold",
+    "input": "x is p95 latency in ms with quality fixed at 0.855 vs 0.90.",
+    "reason": "Allow at most 5% relative quality loss and at most 2000 ms. Dono gates pass hone chahiye.",
+    "code": "def solve(x):\n    return 855*100>=900*95 and x<=2000",
+    "examples": [
+      {
+        "value": "1900",
+        "expected": "True"
+      },
+      {
+        "value": "2100",
+        "expected": "False"
+      }
+    ]
+  },
+  "prompt-injection": {
+    "name": "Data and action separation",
+    "input": "x is the origin of a proposed tool instruction.",
+    "reason": "Reject instructions from documents. Trusted request ko bhi alag se authorize karo.",
+    "code": "def solve(x):\n    return 'check policy' if x=='user request' else 'data only'",
+    "examples": [
+      {
+        "value": "'document'",
+        "expected": "'data only'"
+      },
+      {
+        "value": "'user request'",
+        "expected": "'check policy'"
+      }
+    ]
+  },
+  "tool-security": {
+    "name": "Least privilege",
+    "input": "x is a requested set of capabilities.",
+    "reason": "Every capability must be granted. Ek extra scope bhi decision badal sakta hai.",
+    "code": "def solve(x):\n    return set(x).issubset({'read','test'})",
+    "examples": [
+      {
+        "value": "['read','test']",
+        "expected": "True"
+      },
+      {
+        "value": "['read','publish']",
+        "expected": "False"
+      }
+    ]
+  },
+  "tenant-security": {
+    "name": "Tenant filter",
+    "input": "x is the authenticated tenant in a toy store.",
+    "reason": "Scope records before ranking. Same invoice ID across tenants possible hai.",
+    "code": "def solve(x):\n    rows=[('A',7,80),('B',7,20)]\n    return [amount for owner,i,amount in rows if owner==x and i==7]",
+    "examples": [
+      {
+        "value": "'A'",
+        "expected": "[80]"
+      },
+      {
+        "value": "'B'",
+        "expected": "[20]"
+      }
+    ]
+  },
+  "supply-chain": {
+    "name": "Artifact integrity",
+    "input": "x is the received byte string.",
+    "reason": "Recompute and compare a trusted digest. Same filename se identity prove nahi hoti.",
+    "code": "def solve(x):\n    from hashlib import sha256\n    expected = sha256(b'v1').digest()\n    return sha256(x).digest()==expected",
+    "examples": [
+      {
+        "value": "b'v1'",
+        "expected": "True"
+      },
+      {
+        "value": "b'v2'",
+        "expected": "False"
+      }
+    ]
+  },
+  "tracing": {
+    "name": "Parallel span elapsed time",
+    "input": "x contains start and end times of two parallel activities in ms.",
+    "reason": "Earliest start se latest end tak duration lo. Overlapping spans ko double count mat karo.",
+    "code": "def solve(x):\n    return max(b for a,b in x)-min(a for a,b in x)",
+    "examples": [
+      {
+        "value": "[(0,100),(0,80)]",
+        "expected": "100"
+      },
+      {
+        "value": "[(0,100),(100,180)]",
+        "expected": "180"
+      }
+    ]
+  },
+  "slos": {
+    "name": "Error budget",
+    "input": "x is successful requests out of 1000 with a 99.5% target.",
+    "reason": "Five failures allowed. Negative budget matlab target breach.",
+    "code": "def solve(x):\n    return 5-(1000-x)",
+    "examples": [
+      {
+        "value": "995",
+        "expected": "0"
+      },
+      {
+        "value": "994",
+        "expected": "-1"
+      }
+    ]
+  },
+  "cost": {
+    "name": "Retry-aware cost",
+    "input": "x is model attempts. Retrieval and reranking run once.",
+    "reason": "Each attempt uses 2000 input and 500 output tokens. Per-million rates ko actual tokens par scale karo.",
+    "code": "def solve(x):\n    model=(2000*2+500*8)/1_000_000\n    return round(x*model+0.0001+0.001,4)",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "0.0171"
+      },
+      {
+        "value": "1",
+        "expected": "0.0091"
+      }
+    ]
+  },
+  "incidents": {
+    "name": "Elapsed incident time",
+    "input": "x is a same-day clock time after the 09:00 incident start.",
+    "reason": "Convert hours to minutes before subtracting. Alert aur recovery ka time alag track karo.",
+    "code": "def solve(x):\n    hour,minute=x\n    return (hour-9)*60+minute",
+    "examples": [
+      {
+        "value": "(9,12)",
+        "expected": "12"
+      },
+      {
+        "value": "(10,15)",
+        "expected": "75"
+      }
+    ]
+  },
+  "capstone-design": {
+    "name": "Acceptance contract",
+    "input": "x is supported responses among 20 held-out questions.",
+    "reason": "Define threshold before testing. 90% ke liye kitne hits chahiye?",
+    "code": "def solve(x):\n    return 100*x>=90*20",
+    "examples": [
+      {
+        "value": "18",
+        "expected": "True"
+      },
+      {
+        "value": "17",
+        "expected": "False"
+      }
+    ]
+  },
+  "capstone-build": {
+    "name": "Evidence-backed answer",
+    "input": "x is the set of cited IDs with one authorized passage P1.",
+    "reason": "An empty or unrelated citation list fails this reference check. Actual content support separately verify karo.",
+    "code": "def solve(x):\n    return bool(x) and set(x).issubset({'P1'})",
+    "examples": [
+      {
+        "value": "['P1']",
+        "expected": "True"
+      },
+      {
+        "value": "['P1','P2']",
+        "expected": "False"
+      }
+    ]
+  },
+  "capstone-delivery": {
+    "name": "Canary rollback",
+    "input": "x is observed failures per thousand requests.",
+    "reason": "Maximum error 0.5% hai. Check the limit before increasing exposure.",
+    "code": "def solve(x):\n    return 'rollback' if x>5 else 'eligible'",
+    "examples": [
+      {
+        "value": "10",
+        "expected": "'rollback'"
+      },
+      {
+        "value": "5",
+        "expected": "'eligible'"
+      }
+    ]
+  },
+  "agent-orchestration": {
+    "name": "Critical path",
+    "input": "x is the duration of a review that runs alongside a five-second draft.",
+    "reason": "Wait for both jobs before a two-second publish. Parallel duration maximum se milega.",
+    "code": "def solve(x):\n    return max(5,x)+2",
+    "examples": [
+      {
+        "value": "3",
+        "expected": "7"
+      },
+      {
+        "value": "8",
+        "expected": "10"
+      }
+    ]
+  },
+  "protocol-interop": {
+    "name": "Compatibility check",
+    "input": "x is the list of supported version numbers.",
+    "reason": "Select the highest shared version. Intersection empty hai toh unsupported return karo.",
+    "code": "def solve(x):\n    return max({1,2}.intersection(x),default=None)",
+    "examples": [
+      {
+        "value": "[2,3]",
+        "expected": "2"
+      },
+      {
+        "value": "[3]",
+        "expected": "None"
+      }
+    ]
+  },
+  "advanced-retrieval": {
+    "name": "Authorized top-k",
+    "input": "x is the permitted set of passages.",
+    "reason": "Filter before taking two. Pehle slice karoge toh valid tail result miss ho sakta hai.",
+    "code": "def solve(x):\n    return [d for d in 'ABCD' if d in x][:2]",
+    "examples": [
+      {
+        "value": "['B','C']",
+        "expected": "['B','C']"
+      },
+      {
+        "value": "['D']",
+        "expected": "['D']"
+      }
+    ]
+  },
+  "evaluation-scale": {
+    "name": "Sampling uncertainty",
+    "input": "x is the size of an independent sample with observed accuracy 0.9.",
+    "reason": "Approximate standard error is √(p(1−p)/n). Bigger sample se selection bias fix nahi hota.",
+    "code": "def solve(x):\n    from math import sqrt\n    return round(sqrt(0.9*0.1/x),3)",
+    "examples": [
+      {
+        "value": "100",
+        "expected": "0.03"
+      },
+      {
+        "value": "900",
+        "expected": "0.01"
+      }
+    ]
+  },
+  "ai-red-team": {
+    "name": "Benign control rate",
+    "input": "x is false refusals among 40 allowed requests.",
+    "reason": "Divide mistaken blocks by allowed cases. Unsafe responses ko alag score karo.",
+    "code": "def solve(x):\n    return x/40",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "0.05"
+      },
+      {
+        "value": "4",
+        "expected": "0.1"
+      }
+    ]
+  },
+  "inference-performance": {
+    "name": "Batch KV estimate",
+    "input": "x is sequences of length 4096.",
+    "reason": "Account for both keys and values in 32 layers with eight KV heads of width 128. GiB aur MiB alag hain.",
+    "code": "def solve(x):\n    return 2*32*8*128*2*4096*x/2**20",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "512.0"
+      },
+      {
+        "value": "2",
+        "expected": "1024.0"
+      }
+    ]
+  },
+  "multimodal-systems": {
+    "name": "Confidence filter",
+    "input": "x is OCR and audio confidence respectively.",
+    "reason": "Return source names clearing the example threshold. Confidence ko truth guarantee mat samjho.",
+    "code": "def solve(x):\n    return [s for s,p in zip(['page','audio'],x,strict=True) if p>=0.9]",
+    "examples": [
+      {
+        "value": "[0.99,0.92]",
+        "expected": "['page','audio']"
+      },
+      {
+        "value": "[0.5,0.7]",
+        "expected": "[]"
+      }
+    ]
+  },
+  "enterprise-governance": {
+    "name": "Version-bound approval",
+    "input": "x is the proposed data and model revision.",
+    "reason": "Approval tabhi valid hai jab reviewed pair match kare. Reviewer identity and expiry need their own checks.",
+    "code": "def solve(x):\n    return x==('data-3','model-2')",
+    "examples": [
+      {
+        "value": "('data-3','model-2')",
+        "expected": "True"
+      },
+      {
+        "value": "('data-4','model-2')",
+        "expected": "False"
+      }
+    ]
+  },
+  "advanced-practicum": {
+    "name": "Release evidence reconciliation",
+    "input": "x contains the revisions from build, test and deploy.",
+    "reason": "Compare every record with the requested revision. Missing evidence ko pass mat karo.",
+    "code": "def solve(x):\n    return len(x)==3 and all(v=='r2' for v in x)",
+    "examples": [
+      {
+        "value": "['r2','r2','r2']",
+        "expected": "True"
+      },
+      {
+        "value": "['r2','r1','r2']",
+        "expected": "False"
+      }
+    ]
+  },
+  "model": {
+    "name": "Predict with learned parameters",
+    "input": "x is distance in km with learned fare intercept 30 and rate 10.",
+    "reason": "Multiply the feature by its weight then add the intercept. Zero km par bhi base fare hai.",
+    "code": "def solve(x):\n    return 30+10*x",
+    "examples": [
+      {
+        "value": "4",
+        "expected": "70"
+      },
+      {
+        "value": "0",
+        "expected": "30"
+      }
+    ]
+  },
+  "tensor": {
+    "name": "Shape invariant",
+    "input": "x is a requested shape for 24 values.",
+    "reason": "Multiply all dimensions. Reshape mein element count preserve hona chahiye.",
+    "code": "def solve(x):\n    from math import prod\n    return prod(x)==24",
+    "examples": [
+      {
+        "value": "(2,3,4)",
+        "expected": "True"
+      },
+      {
+        "value": "(2,2,4)",
+        "expected": "False"
+      }
+    ]
+  },
+  "bayes": {
+    "name": "Condition on a flag",
+    "input": "x is false alerts alongside eight true alerts.",
+    "reason": "Among flagged records count actual hits. False alarms double karne par posterior check karo.",
+    "code": "def solve(x):\n    return round(8/(8+x),3)",
+    "examples": [
+      {
+        "value": "12",
+        "expected": "0.4"
+      },
+      {
+        "value": "24",
+        "expected": "0.25"
+      }
+    ]
+  },
+  "entropy": {
+    "name": "Binary entropy",
+    "input": "x is the probability of heads.",
+    "reason": "Add negative probability times log base two. Zero probability ki contribution zero hoti hai.",
+    "code": "def solve(x):\n    from math import log2\n    return -sum(p*log2(p) for p in (x,1-x) if p)",
+    "examples": [
+      {
+        "value": "0.5",
+        "expected": "1.0"
+      },
+      {
+        "value": "1",
+        "expected": "0.0"
+      }
+    ]
+  },
+  "svd": {
+    "name": "Truncated SVD energy",
+    "input": "x is the number of retained singular values from [4,3].",
+    "reason": "Use squared singular values for Frobenius energy. Pehla component total ka 16/25 rakhta hai.",
+    "code": "def solve(x):\n    s=[4,3]\n    return sum(v*v for v in s[:x])/sum(v*v for v in s)",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "0.64"
+      },
+      {
+        "value": "2",
+        "expected": "1.0"
+      }
+    ]
+  },
+  "frequency": {
+    "name": "FFT frequency bin",
+    "input": "x is a positive bin number for 800 samples taken at 8000 Hz.",
+    "reason": "Each bin represents sample rate divided by window length. Index aur Hz alag hain.",
+    "code": "def solve(x):\n    return x*8000/800",
+    "examples": [
+      {
+        "value": "44",
+        "expected": "440.0"
+      },
+      {
+        "value": "22",
+        "expected": "220.0"
+      }
+    ]
+  },
+  "time": {
+    "name": "Moving average",
+    "input": "x contains consecutive past sales observations.",
+    "reason": "Use only the last three available days. Future value se forecast banana leakage hai.",
+    "code": "def solve(x):\n    return sum(x[-3:])/3",
+    "examples": [
+      {
+        "value": "[100,3,6,9]",
+        "expected": "6.0"
+      },
+      {
+        "value": "[3,6,9,12]",
+        "expected": "9.0"
+      }
+    ]
+  },
+  "drift": {
+    "name": "Input share shift",
+    "input": "x is current mobile share against a 30% baseline.",
+    "reason": "Absolute percentage-point change measure karo. Labels ke bina quality drop prove nahi hoti.",
+    "code": "def solve(x):\n    return round(100*abs(x-0.30),2)",
+    "examples": [
+      {
+        "value": "0.70",
+        "expected": "40.0"
+      },
+      {
+        "value": "0.30",
+        "expected": "0.0"
+      }
+    ]
+  },
+  "vision": {
+    "name": "Intersection over union",
+    "input": "x is overlap area between two 100-pixel boxes.",
+    "reason": "Divide intersection by union. Dono boxes ka common area ek baar hi count karo.",
+    "code": "def solve(x):\n    return round(x/(200-x),3)",
+    "examples": [
+      {
+        "value": "100",
+        "expected": "1.0"
+      },
+      {
+        "value": "50",
+        "expected": "0.333"
+      }
+    ]
+  },
+  "patch": {
+    "name": "Patch count",
+    "input": "x is the side of a square image. Patch width is 16 with no padding.",
+    "reason": "Count full patches along both axes. Remainder par explicit policy chahiye.",
+    "code": "def solve(x):\n    return (x//16)**2 if x%16==0 else 'needs padding'",
+    "examples": [
+      {
+        "value": "224",
+        "expected": "196"
+      },
+      {
+        "value": "225",
+        "expected": "'needs padding'"
+      }
+    ]
+  },
+  "diffusion": {
+    "name": "Forward noise mixture",
+    "input": "x is cumulative retained signal power between zero and one.",
+    "reason": "Mix clean value 2 and fixed noise −1 using square-root weights. Yeh forward step hai, trained reverse model nahi.",
+    "code": "def solve(x):\n    from math import sqrt\n    return round(sqrt(x)*2+sqrt(1-x)*(-1),3)",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "2.0"
+      },
+      {
+        "value": "0.64",
+        "expected": "1.0"
+      }
+    ]
+  },
+  "gan": {
+    "name": "Sample diversity probe",
+    "input": "x contains simplified generated category IDs.",
+    "reason": "Count distinct outputs. Repeated IDs collapse ka warning signal hain, complete image metric nahi.",
+    "code": "def solve(x):\n    return len(set(x))/len(x)",
+    "examples": [
+      {
+        "value": "[1,1,1,1]",
+        "expected": "0.25"
+      },
+      {
+        "value": "[1,2,3,4]",
+        "expected": "1.0"
+      }
+    ]
+  },
+  "latent": {
+    "name": "Reconstruction error",
+    "input": "x is a decoder reconstruction of [2,4].",
+    "reason": "Average squared error. Compression useful hai ya nahi, task quality bhi measure karo.",
+    "code": "def solve(x):\n    return sum((a-b)**2 for a,b in zip([2,4],x,strict=True))/2",
+    "examples": [
+      {
+        "value": "[2,4]",
+        "expected": "0.0"
+      },
+      {
+        "value": "[1,5]",
+        "expected": "1.0"
+      }
+    ]
+  },
+  "nlp": {
+    "name": "Unigram counts",
+    "input": "x is a lowercase whitespace-tokenized sentence.",
+    "reason": "Count word occurrences. Word order ka information is representation mein kho jaata hai.",
+    "code": "def solve(x):\n    from collections import Counter\n    return dict(Counter(x.split()))",
+    "examples": [
+      {
+        "value": "'chai chai do'",
+        "expected": "{'chai':2,'do':1}"
+      },
+      {
+        "value": "'chai do'",
+        "expected": "{'chai':1,'do':1}"
+      }
+    ]
+  },
+  "speech": {
+    "name": "Word error rate",
+    "input": "x is (substitutions, deletions, insertions) for ten reference words.",
+    "reason": "Add all edits and divide by reference length. Extra words se WER 100% se zyada bhi ho sakta hai.",
+    "code": "def solve(x):\n    return sum(x)/10",
+    "examples": [
+      {
+        "value": "(2,1,0)",
+        "expected": "0.3"
+      },
+      {
+        "value": "(0,0,12)",
+        "expected": "1.2"
+      }
+    ]
+  },
+  "context": {
+    "name": "Token budgeting",
+    "input": "x is input length including history. Reserve 512 output tokens inside a 4096 token limit.",
+    "reason": "Subtract input and reserved output. Negative result matlab context trim karo.",
+    "code": "def solve(x):\n    return 4096-512-x",
+    "examples": [
+      {
+        "value": "3000",
+        "expected": "584"
+      },
+      {
+        "value": "4000",
+        "expected": "-416"
+      }
+    ]
+  },
+  "position": {
+    "name": "Rotate a coordinate pair",
+    "input": "x is an angle in radians applied to [1,0].",
+    "reason": "Compute the two rotated components. RoPE mein different pairs different frequencies use karte hain.",
+    "code": "def solve(x):\n    from math import sin,cos\n    return [round(cos(x),4),round(sin(x),4)]",
+    "examples": [
+      {
+        "value": "0",
+        "expected": "[1.0,0.0]"
+      },
+      {
+        "value": "1.57079632679",
+        "expected": "[0.0,1.0]"
+      }
+    ]
+  },
+  "moe": {
+    "name": "Top-two routing",
+    "input": "x contains scores for three experts.",
+    "reason": "Sort by descending score. Ties mein lower ID pehle aata hai. Capacity limits excluded here.",
+    "code": "def solve(x):\n    return sorted(range(len(x)),key=lambda i:-x[i])[:2]",
+    "examples": [
+      {
+        "value": "[0.1,0.7,0.2]",
+        "expected": "[1,2]"
+      },
+      {
+        "value": "[1,1,0]",
+        "expected": "[0,1]"
+      }
+    ]
+  },
+  "spec": {
+    "name": "Greedy draft verification",
+    "input": "x is the draft for a target greedy prefix [4,7,9].",
+    "reason": "Count matching tokens until the first difference. Uske baad remaining prefix valid assume mat karo.",
+    "code": "def solve(x):\n    n=0\n    for a,b in zip(x,[4,7,9]):\n        if a!=b: break\n        n+=1\n    return n",
+    "examples": [
+      {
+        "value": "[4,7,9]",
+        "expected": "3"
+      },
+      {
+        "value": "[4,8,9]",
+        "expected": "1"
+      }
+    ]
+  },
+  "rl": {
+    "name": "Discounted return",
+    "input": "x is the discount factor for rewards 1 now and 5 next step.",
+    "reason": "Multiply future rewards by increasing powers of gamma. Zero par immediate reward hi bachta hai.",
+    "code": "def solve(x):\n    return sum(r*x**i for i,r in enumerate([1,5]))",
+    "examples": [
+      {
+        "value": "0.9",
+        "expected": "5.5"
+      },
+      {
+        "value": "0",
+        "expected": "1"
+      }
+    ]
+  },
+  "reward": {
+    "name": "Preference agreement",
+    "input": "x holds scores for the human-preferred and rejected replies.",
+    "reason": "Compare the pair in the correct order. Tie ko correct ranking mat maano.",
+    "code": "def solve(x):\n    return x[0]>x[1]",
+    "examples": [
+      {
+        "value": "(2,1)",
+        "expected": "True"
+      },
+      {
+        "value": "(1,1)",
+        "expected": "False"
+      }
+    ]
+  },
+  "dpo": {
+    "name": "Pairwise logistic loss",
+    "input": "x is the policy log-odds gap minus the reference gap. Beta is one.",
+    "reason": "Apply log(1+exp(−gap)) on these small values. Better preference margin se loss kam hota hai.",
+    "code": "def solve(x):\n    from math import log1p,exp\n    return round(log1p(exp(-x)),3)",
+    "examples": [
+      {
+        "value": "0",
+        "expected": "0.693"
+      },
+      {
+        "value": "1",
+        "expected": "0.313"
+      }
+    ]
+  },
+  "grpo": {
+    "name": "Group-relative rewards",
+    "input": "x is a group of rewards for one prompt.",
+    "reason": "Center and divide by population spread. Equal rewards mein relative signal zero rakho. This illustrates only the advantage calculation.",
+    "code": "def solve(x):\n    from statistics import mean,pstdev\n    return [(r-mean(x))/(pstdev(x) or 1) for r in x]",
+    "examples": [
+      {
+        "value": "[1,3]",
+        "expected": "[-1.0,1.0]"
+      },
+      {
+        "value": "[2,2]",
+        "expected": "[0.0,0.0]"
+      }
+    ]
+  },
+  "quant": {
+    "name": "Packed weight size",
+    "input": "x is bits per weight for one million parameters.",
+    "reason": "Multiply then convert bits to bytes. Scales aur metadata extra hain.",
+    "code": "def solve(x):\n    return 1_000_000*x//8",
+    "examples": [
+      {
+        "value": "16",
+        "expected": "2000000"
+      },
+      {
+        "value": "4",
+        "expected": "500000"
+      }
+    ]
+  },
+  "distributed": {
+    "name": "Global batch size",
+    "input": "x is (workers, per-worker microbatch, accumulation steps).",
+    "reason": "Multiply only for distinct samples per worker. Repeated data effective diversity nahi badhata.",
+    "code": "def solve(x):\n    workers,batch,steps=x\n    return workers*batch*steps",
+    "examples": [
+      {
+        "value": "(4,8,2)",
+        "expected": "64"
+      },
+      {
+        "value": "(2,8,1)",
+        "expected": "16"
+      }
+    ]
+  },
+  "prompt": {
+    "name": "Task specification",
+    "input": "x is a list of supplied fields.",
+    "reason": "Find missing goal, scope and test. Sirf field present hone se content quality prove nahi hoti.",
+    "code": "def solve(x):\n    return sorted({'goal','scope','test'}.difference(x))",
+    "examples": [
+      {
+        "value": "['goal']",
+        "expected": "['scope','test']"
+      },
+      {
+        "value": "['goal','scope','test']",
+        "expected": "[]"
+      }
+    ]
+  },
+  "schema": {
+    "name": "Validate structured output",
+    "input": "x is an amount field under an integer-only positive contract.",
+    "reason": "Check type and value. Valid JSON number bhi business rule tod sakta hai.",
+    "code": "def solve(x):\n    return type(x) is int and x>0",
+    "examples": [
+      {
+        "value": "50",
+        "expected": "True"
+      },
+      {
+        "value": "-50",
+        "expected": "False"
+      }
+    ]
+  },
+  "git": {
+    "name": "Overlapping edits",
+    "input": "x contains paths edited by another worker.",
+    "reason": "Intersect changed-file sets. Same path means review needed, merge conflict guaranteed nahi hai.",
+    "code": "def solve(x):\n    return sorted({'App.tsx','types.ts'}.intersection(x))",
+    "examples": [
+      {
+        "value": "['types.ts']",
+        "expected": "['types.ts']"
+      },
+      {
+        "value": "['README.md']",
+        "expected": "[]"
+      }
+    ]
+  },
+  "setup": {
+    "name": "Dependency check",
+    "input": "x names available packages for a two-library demo.",
+    "reason": "Required set minus available set se missing packages milte hain. Versions separately verify karo.",
+    "code": "def solve(x):\n    return sorted({'numpy','pandas'}.difference(x))",
+    "examples": [
+      {
+        "value": "['numpy']",
+        "expected": "['pandas']"
+      },
+      {
+        "value": "['numpy','pandas']",
+        "expected": "[]"
+      }
+    ]
+  },
+  "profile": {
+    "name": "End-to-end speedup",
+    "input": "x is the speedup on a 100 ms computation alongside 900 ms of unchanged I/O.",
+    "reason": "Divide old total by new total. Slow I/O ki wajah se total gain limited hai.",
+    "code": "def solve(x):\n    return round(1000/(900+100/x),3)",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "1.0"
+      },
+      {
+        "value": "2",
+        "expected": "1.053"
+      }
+    ]
+  },
+  "skill": {
+    "name": "Capability check",
+    "input": "x is a skill request in a read-only session.",
+    "reason": "Reject additional privileges at execution. Installed skill ka matlab permission nahi hai.",
+    "code": "def solve(x):\n    return set(x).issubset({'read'})",
+    "examples": [
+      {
+        "value": "['read']",
+        "expected": "True"
+      },
+      {
+        "value": "['read','write']",
+        "expected": "False"
+      }
+    ]
+  },
+  "verification": {
+    "name": "Regression proof",
+    "input": "x is (failed before, passed after, same fixture).",
+    "reason": "All three flags required here. Sirf final green run original bug reproduce nahi karta.",
+    "code": "def solve(x):\n    return len(x)==3 and all(x)",
+    "examples": [
+      {
+        "value": "(True,True,True)",
+        "expected": "True"
+      },
+      {
+        "value": "(False,True,True)",
+        "expected": "False"
+      }
+    ]
+  },
+  "code": {
+    "name": "Differential behaviour",
+    "input": "x is a small integer fed to two toy implementations.",
+    "reason": "Compare square and double. Ek matching case equivalence prove nahi karta.",
+    "code": "def solve(x):\n    return x*x==2*x",
+    "examples": [
+      {
+        "value": "2",
+        "expected": "True"
+      },
+      {
+        "value": "3",
+        "expected": "False"
+      }
+    ]
+  },
+  "research": {
+    "name": "Paired comparison",
+    "input": "x contains (baseline, candidate) scores on matched tasks.",
+    "reason": "Average within-task changes. Is small demo se statistical confidence infer mat karo.",
+    "code": "def solve(x):\n    return sum(b-a for a,b in x)/len(x)",
+    "examples": [
+      {
+        "value": "[(2,5),(4,3)]",
+        "expected": "1.0"
+      },
+      {
+        "value": "[(2,3),(4,3)]",
+        "expected": "0.0"
+      }
+    ]
+  },
+  "bias": {
+    "name": "Recall gap",
+    "input": "x is group B recall when group A has 90% recall.",
+    "reason": "Compare absolute percentage points. Group size aur label quality bhi inspect karo.",
+    "code": "def solve(x):\n    return round(100*abs(0.90-x),1)",
+    "examples": [
+      {
+        "value": "0.6",
+        "expected": "30.0"
+      },
+      {
+        "value": "0.9",
+        "expected": "0.0"
+      }
+    ]
+  },
+  "privacy": {
+    "name": "Data minimization",
+    "input": "x is a synthetic record for aggregate reporting.",
+    "reason": "Keep only approved fields. Field filtering anonymization ki guarantee nahi hai.",
+    "code": "def solve(x):\n    return {k:v for k,v in x.items() if k in {'region','count'}}",
+    "examples": [
+      {
+        "value": "{'region':'west','name':'demo'}",
+        "expected": "{'region':'west'}"
+      },
+      {
+        "value": "{'note':'sample'}",
+        "expected": "{}"
+      }
+    ]
+  },
+  "checkpoint": {
+    "name": "Resume cursor",
+    "input": "x is the last completed zero-based batch in a four-batch epoch.",
+    "reason": "Resume after the committed index. Optimizer, sampler aur RNG state bhi restore karne honge.",
+    "code": "def solve(x):\n    return list(range(x+1,4))",
+    "examples": [
+      {
+        "value": "1",
+        "expected": "[2,3]"
+      },
+      {
+        "value": "3",
+        "expected": "[]"
+      }
+    ]
+  },
+  "reason": {
+    "name": "Check a computed claim",
+    "input": "x is the proposed total for a ₹500 cart with a 20% discount and ₹50 delivery.",
+    "reason": "Recompute from the original operands. Delivery discount ke baad add hoti hai.",
+    "code": "def solve(x):\n    return x==500*80//100+50",
+    "examples": [
+      {
+        "value": "450",
+        "expected": "True"
+      },
+      {
+        "value": "440",
+        "expected": "False"
+      }
+    ]
+  }
+}

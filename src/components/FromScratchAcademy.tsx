@@ -1,3 +1,5 @@
+import {AcademyQuiz,LessonReplay} from './AcademyPractice'
+import academyOnly from '../data/academyQuizOnly.json'
 import { useEffect, useMemo, useState } from 'react'
 import catalog from '../data/fromScratchCatalog.json'
 import guides from '../data/fromScratchPhaseGuide.json'
@@ -28,6 +30,7 @@ export default function FromScratchAcademy() {
   const [phaseId,setPhaseId] = useState(0)
   const [query,setQuery] = useState('')
   const [selected,setSelected] = useState<Lesson>(catalog.phases[0].lessons[0])
+  const [academyQuiz,setAcademyQuiz]=useState(false)
   const [reading,setReading] = useState<Reading|null>(null)
   const [status,setStatus] = useState('')
   const [request,setRequest] = useState<{id:string;path:string;kind:'docs'|'quiz';seq:number}|null>(null)
@@ -72,9 +75,9 @@ export default function FromScratchAcademy() {
     return()=>{active=false;controller.abort()}
   },[request])
   const choose=(lesson:Lesson)=>{
-    setSelected(lesson);setPhaseId(Number(lesson.id.slice(0,2)));setReading(null);setRequest(null);setStatus('');setStep(0);setPlaying(false);setMode('study')
+    setAcademyQuiz(false);setSelected(lesson);setPhaseId(Number(lesson.id.slice(0,2)));setReading(null);setRequest(null);setStatus('');setStep(0);setPlaying(false);setMode('study')
   }
-  const load=(kind:'docs'|'quiz')=>{setReading(null);setStatus('Loading source…');setRequest(prev=>({id:selected.id,path:selected.path,kind,seq:(prev?.seq??0)+1}))}
+  const load=(kind:'docs'|'quiz')=>{setAcademyQuiz(false);setReading(null);setStatus('Loading source…');setRequest(prev=>({id:selected.id,path:selected.path,kind,seq:(prev?.seq??0)+1}))}
   return <section className="dsde-shell fs-academy" aria-label="AI engineering from scratch curriculum">
     <header className="dsde-header"><div><span className="dsde-kicker">Pinned source curriculum · 20 phases · 542 lesson entries</span><h2>AI Engineering from Scratch — Complete Source Pathway</h2>
       <p>Study the original lesson text and exercises alongside Academy phase guides. Every indexed lesson has a pinned source directory. Index coverage is not evidence of local implementation or mastery.</p>
@@ -95,6 +98,7 @@ export default function FromScratchAcademy() {
       <nav className="fs-modes" aria-label="Lesson learning modes">{(['study','visualize','practice','evidence'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setMode(m);if(m!=='visualize')setPlaying(false)}}>{{study:'Study & quiz',visualize:'Visualize',practice:'Playground',evidence:'Evidence'}[m]}</button>)}</nav>
       </article>
       <div className="fs-mode-panel" hidden={mode!=='visualize'}>
+      <LessonReplay key={selected.id} id={'fs:'+selected.id}/>
       <article className="dsde-card"><h3>{phase.title}: teacher-guided phase study</h3><p>{guide.goal}</p><p>Phase-level conceptual flow; not a lesson-specific execution simulation.</p>
       <ol className="ac-flow">{flow.map((node,i)=><li key={i}><button type="button" className={'ac-node '+(i===step?'ac-active':'')} aria-current={i===step?'step':undefined} onClick={()=>{setPlaying(false);setStep(i)}}>{node}</button></li>)}</ol>
       <p role="status">Step {step+1} of {flow.length}: {flow[step]}</p>
@@ -108,7 +112,10 @@ export default function FromScratchAcademy() {
       <article className="dsde-card"><h3>{selected.id} · {selected.title}</h3><p>Source track: {selected.kind} · Languages: {selected.languages}</p>
         <p><a href={source+'/tree/'+catalog.commit+'/'+selected.path} target="_blank" rel="noreferrer">Open pinned lesson folder (documentation, code, tests and other available artifacts)</a></p>
         <p>Read the source lesson before running examples in your own disposable environment. Source files are untrusted; no code, plugins or commands are executed by this reader.</p>
-        <div className="ac-controls"><button type="button" className="bc-btn-primary" onClick={()=>load('docs')}>Read original lesson</button><button type="button" className="bc-btn-secondary" onClick={()=>load('quiz')}>Read source quiz (if available)</button></div>
+        <div className="ac-controls"><button type="button" className="bc-btn-primary" onClick={()=>load('docs')}>Read original lesson</button>{!academyOnly.includes(selected.id)&&<button type="button" className="bc-btn-secondary" onClick={()=>load('quiz')}>Read source quiz (if available)</button>}
+        <button type="button" className="bc-btn-secondary" onClick={()=>{setReading(null);setRequest(null);setStatus('');setAcademyQuiz(true)}}>Open Academy quiz</button></div>
+        {academyOnly.includes(selected.id)&&<p>This snapshot has no source quiz. Use the four Academy questions for this lesson.</p>}
+        {academyQuiz&&<AcademyQuiz key={selected.id} id={'fs:'+selected.id}/>}
         {status&&<p className="fs-status" role="status">{status}</p>}{reading?.id===selected.id&&<><p>{reading.origin} · displayed as inert plain text</p><FromScratchStudyReader key={reading.id+':'+reading.kind+':'+request?.seq} text={reading.text} kind={reading.kind} lessonId={'fs:'+selected.id}/></>}
         <h4>Study and implementation checklist</h4>{checklist.map(c=><label key={c} className="fs-check"><input type="checkbox" checked={checked.includes(c)} onChange={e=>{const value=e.target.checked;setProgress(old=>({...old,[selected.id]:value?[...new Set([...(old[selected.id]||[]),c])]:(old[selected.id]||[]).filter(x=>x!==c)}))}}/> {c}</label>)}
         <p>Checklist completion is not objective mastery or tested implementation. Save actual outputs and code separately.</p>

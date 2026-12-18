@@ -74,3 +74,12 @@
   overflow-wrap: anywhere;
   font-size: .9rem;
 }
+
+.pattern-lab { min-width:0; overflow-wrap:anywhere; padding-block:8px; }
+.pattern-lab summary { cursor:pointer; font-weight:650; }
+.pattern-lab pre { white-space:pre; max-width:100%; overflow:auto; padding:12px; border-radius:8px; box-sizing:border-box; background:#091827; color:#dbf4ff; line-height:1.6; }
+.pattern-flow, .pattern-options { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+.pattern-lab button { flex:1 1 64px; min-width:0; min-height:44px; background:#17364d; color:white; border:1px solid #6791ae; border-radius:8px; cursor:pointer; white-space:normal; overflow-wrap:anywhere; padding:8px; }
+.pattern-lab button[aria-pressed=true] { background:#99f6e4; color:#07293b; }
+.pattern-lab code { white-space:pre-wrap; color:inherit; overflow-wrap:anywhere; }
+.pattern-note { border-inline-start:3px solid #5eead4; padding:12px; background:#162f45; color:white; line-height:1.65; }

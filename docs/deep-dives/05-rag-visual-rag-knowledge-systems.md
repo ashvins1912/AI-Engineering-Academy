@@ -193,7 +193,7 @@ Audio/video retrieval uses timestamped transcript segments, speaker metadata, sa
 
 Evaluation needs a versioned golden set containing query, expected answer facts, relevant evidence IDs, ACL context and no-answer cases. Retrieval metrics include Recall@K, Precision@K, MRR and nDCG. Generation metrics include correctness, faithfulness, citation precision/recall, abstention quality and contradiction handling. Operational metrics include p50/p95 latency, tokens, cost, ingestion delay, error rates and index freshness. Slice results by language, tenant, document type and query difficulty.
 
-**Worked calculation:** if 8 of 10 relevant evidence IDs appear in top-5, Recall@5=0.8. If the first relevant result is rank 2, reciprocal rank is 0.5. Retrieval recall and answer faithfulness measure different failure points.
+**Worked calculation:** with relevant IDs 1 through 10 and results [11, 1, 2, 3, 4], Recall@5 = 4/10 = 0.4 and Precision@5 = 4/5 = 0.8. If the first relevant result is rank 2, reciprocal rank is 0.5. Retrieval recall and answer faithfulness measure different failure points.
 
 **Numerical animation storyboard:** run a fixed golden set through dense, sparse, hybrid and reranked pipelines; show metric deltas and flag a critical ACL/citation regression even if average relevance improves.
 

@@ -82,8 +82,8 @@
     },
     "rag-eval": {
       "title": "RAG evaluation and optimization",
-      "input": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
-      "expected": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.",
+      "input": "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2.",
+      "expected": "Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements.",
       "reference": "examples/stage-05/rag_algorithms.py",
       "tests": "examples/stage-05/test_rag_algorithms.py"
     }

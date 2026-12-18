@@ -1,0 +1,6 @@
+{
+  "name": "academy-local-translation",
+  "private": true,
+  "type": "module",
+  "dependencies": { "node-llama-cpp": "3.14.4" }
+}

@@ -23,6 +23,7 @@ for (const id of [...core, ...others]) {
   const entry = conceptFor(id)
   assert.ok(entry, id)
   const html = renderToStaticMarkup(<StudyGuide lessonId={id} />)
+  assert.ok(html.includes("Python lab") && html.includes("assert solve("), id)
   assert.ok(html.includes('Check your answer') && html.includes('hi-Latn'), id)
 }
 for (const item of Object.values(terms)) {
@@ -81,3 +82,14 @@ for (const [i, lab] of experiments.entries()) {
   })
 }
 console.log(samples, 'slider values agree with the Python examples')
+
+import { rotateOptions } from '../src/components/PatternLab'
+import patterns from '../src/data/algorithmPatterns.json'
+const positions = new Set<number>()
+for (const [id,lab] of Object.entries(patterns)) {
+  const options = lab.examples.map(e=>e.expected)
+  const quiz = rotateOptions({options,correctIndex:1},id)
+  assert.equal(quiz.options[quiz.correctIndex],options[1])
+  positions.add(quiz.correctIndex)
+}
+assert.equal(positions.size,2)

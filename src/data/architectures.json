@@ -1,0 +1,1476 @@
+{
+  "parts": {
+    "gate": {
+      "label": "Identity gateway",
+      "role": "Verify the session and derive tenant and role from trusted claims. Request body se owner decide mat karo.",
+      "metric": "Denied requests by reason"
+    },
+    "context": {
+      "label": "Context builder",
+      "role": "Reserve output tokens, keep current instructions and select the smallest relevant history. Purani summaries ki source date dekho.",
+      "metric": "Dropped evidence count"
+    },
+    "model": {
+      "label": "Model server",
+      "role": "Batch compatible inputs, run prefill and decode tokens until a stop condition. Queue wait ko generation se alag measure karo.",
+      "metric": "First token and completion latency"
+    },
+    "check": {
+      "label": "Response verifier",
+      "role": "Compare key claims and required fields to the evidence. Uncertain answer ko review queue mein bhejo.",
+      "metric": "Unsupported claims per reviewed answer"
+    },
+    "write": {
+      "label": "State store",
+      "role": "Commit the result with a version and operation key. Retry mein purana committed result return karo.",
+      "metric": "Version conflicts and duplicate effects"
+    },
+    "index": {
+      "label": "Document indexer",
+      "role": "Parse pages into chunks with stable IDs, version and read permissions. Update ke baad old version retire karo.",
+      "metric": "Unindexed or stale chunks"
+    },
+    "search": {
+      "label": "Hybrid search",
+      "role": "Run keyword and vector retrieval on the allowed set. Exact SKU aur natural language dono ko rank fusion se combine karo.",
+      "metric": "Recall at the chosen cutoff"
+    },
+    "rank": {
+      "label": "Cross-encoder",
+      "role": "Read the question with each shortlisted passage and reorder pairs. First search se missing document yahaan recover nahi hoga.",
+      "metric": "Reciprocal rank and pair latency"
+    },
+    "graph": {
+      "label": "Graph traversal",
+      "role": "Resolve an entity ID, follow typed edges with a hop limit and collect provenance. Har edge par permission dobara dekho.",
+      "metric": "Verified paths and fan-out"
+    },
+    "vision": {
+      "label": "Page encoder",
+      "role": "Keep image regions, reading order and OCR coordinates together. Amount ke saath row aur unit preserve karo.",
+      "metric": "Field accuracy by layout"
+    },
+    "audio": {
+      "label": "Speech recognizer",
+      "role": "Detect speech and turn audio frames into timestamped partial text. User ki final correction ko priority do.",
+      "metric": "Word errors and endpoint delay"
+    },
+    "voice": {
+      "label": "Speech synthesizer",
+      "role": "Stream small speech segments and cancel obsolete audio on interruption. Numbers ko bolne se pehle normalize karo.",
+      "metric": "First audio delay"
+    },
+    "router": {
+      "label": "Task router",
+      "role": "Select an eligible model or action using task type, limits and current capacity. Sasta route tabhi lo jab quality pass ho.",
+      "metric": "Fallback rate by task"
+    },
+    "plan": {
+      "label": "Planner",
+      "role": "Split the task into dependencies and attach a stop condition. Parallel sirf independent work ko karo.",
+      "metric": "Calls and repeated states"
+    },
+    "tool": {
+      "label": "Tool dispatcher",
+      "role": "Validate the action name, arguments, caller and idempotency key. Model ki request permission nahi hai.",
+      "metric": "Rejected calls and duplicate operations"
+    },
+    "sandbox": {
+      "label": "Isolated runner",
+      "role": "Execute a bounded job in disposable storage with limited CPU, time and network. Logs ko redact karo.",
+      "metric": "Timeouts and denied actions"
+    },
+    "test": {
+      "label": "Verification gate",
+      "role": "Run the original failing fixture and nearby regression tests against the exact revision. Skip ko pass mat gino.",
+      "metric": "Regressions per patch"
+    },
+    "client": {
+      "label": "Protocol client",
+      "role": "Negotiate compatible features and match responses by ID. Connection loss par pending work reconcile karo.",
+      "metric": "Unmatched replies and disconnects"
+    },
+    "peer": {
+      "label": "Remote worker",
+      "role": "Accept scoped input, expose task state and return a versioned artifact. Accepted ka matlab complete nahi hai.",
+      "metric": "Task completion and artifact validity"
+    },
+    "cache": {
+      "label": "Scoped cache",
+      "role": "Match tenant, permissions, model and source version before reusing a result. Similar meaning alone kaafi nahi hai.",
+      "metric": "Wrong hits and hit ratio"
+    },
+    "policy": {
+      "label": "Policy check",
+      "role": "Separate evidence from instructions and authorize the exact action outside the model. Unclear permission par action roko.",
+      "metric": "Incorrect approvals and false refusals"
+    },
+    "token": {
+      "label": "Tokenizer",
+      "role": "Turn text pieces into vocabulary IDs and positions. Same checkpoint ka tokenizer use karo.",
+      "metric": "Token count and unknown pieces"
+    },
+    "attn": {
+      "label": "Attention block",
+      "role": "Form Q, K and V projections. Scale QKᵀ, mask future positions, apply softmax and mix V. Future token ka score block hona chahiye.",
+      "metric": "Masked probability and memory"
+    },
+    "head": {
+      "label": "Vocabulary head",
+      "role": "Project hidden features into logits and apply a decoding rule. Equal scores par tie rule document karo.",
+      "metric": "Top token agreement"
+    },
+    "queue": {
+      "label": "Batch scheduler",
+      "role": "Group work within a token budget and admit new requests as slots free up. Long prompts ko short requests par haavi mat hone do.",
+      "metric": "Queue time and batch utilization"
+    },
+    "kv": {
+      "label": "KV memory manager",
+      "role": "Reserve blocks for cached keys and values. Request complete ya cancel ho toh blocks release karo.",
+      "metric": "Free blocks and evictions"
+    },
+    "data": {
+      "label": "Dataset builder",
+      "role": "Validate schema, provenance and time cutoff. Duplicate families ko ek hi split mein rakho.",
+      "metric": "Overlap across splits"
+    },
+    "train": {
+      "label": "Training worker",
+      "role": "Compute prediction loss, backpropagate gradients and update weights. Validation examples par gradients mat chalao.",
+      "metric": "Train and validation loss"
+    },
+    "release": {
+      "label": "Release controller",
+      "role": "Compare a candidate to a fixed baseline, then expose limited traffic. Regression par last tested version restore karo.",
+      "metric": "Errors and quality by version"
+    },
+    "monitor": {
+      "label": "Trace collector",
+      "role": "Connect request spans with a trace ID and keep sanitized timing and outcomes. Raw prompt ko default log mat banao.",
+      "metric": "Missing spans and tail latency"
+    },
+    "event": {
+      "label": "Event consumer",
+      "role": "Read a versioned event and deduplicate before updating state. Commit ke baad hi acknowledgement do.",
+      "metric": "Consumer lag and replay count"
+    },
+    "feature": {
+      "label": "Feature store",
+      "role": "Join features that were available at the decision timestamp. Offline aur online units compare karo.",
+      "metric": "Missing values and feature freshness"
+    },
+    "score": {
+      "label": "Prediction service",
+      "role": "Apply the exact saved transform and classifier. Low-confidence cases ko manual queue mein bhejo.",
+      "metric": "Precision and recall by segment"
+    },
+    "code": {
+      "label": "Repository index",
+      "role": "Resolve symbols, imports and tests for a commit. Deleted files aur wrong branches exclude karo.",
+      "metric": "Correct file in top results"
+    },
+    "edit": {
+      "label": "IDE adapter",
+      "role": "Attach editor session, cursor prefix, suffix and document version. Purane preview ko new buffer par apply mat karo.",
+      "metric": "Stale edits rejected"
+    },
+    "review": {
+      "label": "Human review",
+      "role": "Display the exact diff, evidence and expected effect. Payload badle toh purani approval reuse mat karo.",
+      "metric": "Review time and overridden decisions"
+    },
+    "adapter": {
+      "label": "LoRA adapter",
+      "role": "Freeze base weights and train two smaller matrices for selected projections. Adapter ko exact base revision ke saath version karo.",
+      "metric": "Trainable parameters and base revision"
+    },
+    "sync": {
+      "label": "Gradient collective",
+      "role": "Reduce per-worker gradients before the update. Har rank par same collective order rakho aur slowest worker ko trace karo.",
+      "metric": "All-reduce wait by rank"
+    },
+    "judge": {
+      "label": "Evidence evaluator",
+      "role": "Score each candidate against a reference or executable test. Model judge ki preference ko human samples se calibrate karo.",
+      "metric": "Judge disagreement and test coverage"
+    },
+    "noise": {
+      "label": "Denoising worker",
+      "role": "Start from seeded noise and update the latent with a conditioned denoiser and scheduler. Steps kam karne par detail check karo.",
+      "metric": "Time per denoising step"
+    },
+    "pixels": {
+      "label": "Image decoder",
+      "role": "Decode the final latent to pixels and verify size, colour and content. Input prompt se alignment bhi dekho.",
+      "metric": "Decode memory and rejected outputs"
+    },
+    "embed": {
+      "label": "Embedding service",
+      "role": "Encode the query or chunk using a compatible model and normalize for the chosen metric. Model revision ko vector ke saath rakho.",
+      "metric": "Norm distribution and version mismatch"
+    },
+    "ann": {
+      "label": "Approximate neighbour index",
+      "role": "Search an HNSW graph or selected IVF partitions for near vectors. Exact search se sample recall compare karo.",
+      "metric": "Recall versus exact search and p95"
+    },
+    "join": {
+      "label": "Result coordinator",
+      "role": "Match replies to task IDs and merge only validated results. Ek missing worker ke liye partial result ko clearly label karo.",
+      "metric": "Missing and duplicate artifacts"
+    },
+    "rollout": {
+      "label": "Experiment allocator",
+      "role": "Assign a stable variant by eligible user ID. Repeat visits par group consistent rakho aur exposure log karo.",
+      "metric": "Sample ratio and exposure mismatches"
+    }
+  },
+  "designs": [
+    {
+      "title": "Chat assistant · ChatGPT-style",
+      "question": "Customer asks whether a ticket was closed yesterday.",
+      "when": "Use scoped conversation history when follow-up questions omit the ticket number. Har request ko poori chat dene se cost badhti hai.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 8,
+          "out": "ticket owner"
+        },
+        {
+          "key": "cache",
+          "ms": 6,
+          "out": "session record"
+        },
+        {
+          "key": "context",
+          "ms": 14,
+          "out": "dated turns"
+        },
+        {
+          "key": "model",
+          "ms": 380,
+          "out": "status draft"
+        },
+        {
+          "key": "check",
+          "ms": 35,
+          "out": "verified reply"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "A cancelled lookup leaves a mismatched record for the next user. Private history could cross sessions.",
+      "recovery": "Discard uncertain connections and verify record ownership before display.",
+      "verify": "Cancel between request and reply in an isolated test. A second account must never receive the first account’s title.",
+      "tradeoff": "A database read costs more than a hit but is safer when ownership is uncertain.",
+      "metric": "cross-account responses",
+      "state": "Conversation store scoped by user and workspace",
+      "followUp": "How do you recover a disconnected stream?",
+      "defense": "Persist a response ID and the last confirmed sequence. Resume from an acknowledged offset or mark an incomplete answer. Never repeat a tool action during replay."
+    },
+    {
+      "title": "Long-context assistant · Claude-style",
+      "question": "Review two versions of a 90-page contract.",
+      "when": "Choose a long-context route when distant clauses must be compared. Ek short lookup ke liye selected clauses cheaper ho sakte hain.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 6,
+          "out": "document scope"
+        },
+        {
+          "key": "token",
+          "ms": 22,
+          "out": "prompt length"
+        },
+        {
+          "key": "router",
+          "ms": 9,
+          "out": "eligible pool"
+        },
+        {
+          "key": "model",
+          "ms": 650,
+          "out": "clause comparison"
+        },
+        {
+          "key": "check",
+          "ms": 80,
+          "out": "page references"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "The request enters a pool whose context limit is too small. A critical exception disappears.",
+      "recovery": "Route using total tokens including output allowance. Reject excess input explicitly.",
+      "verify": "Test one token below, at and above capacity. Verify the last-page clause survives.",
+      "tradeoff": "Large windows raise prefill cost. Retrieval risks missing remote dependencies.",
+      "metric": "clause accuracy by input length",
+      "state": "Versioned source pages and a per-request token ledger",
+      "followUp": "Why can the right answer disappear in a long prompt?",
+      "defense": "Test the same clause near the start, middle and end. Compare exact page citations and inspect truncation before changing models."
+    },
+    {
+      "title": "Code completion · Copilot-style",
+      "question": "Suggest the next lines inside a Java method.",
+      "when": "Use cursor context and the local symbol index for low-latency suggestions. Pura repository bhejna usually unnecessary hai.",
+      "nodes": [
+        {
+          "key": "edit",
+          "ms": 6,
+          "out": "buffer version"
+        },
+        {
+          "key": "code",
+          "ms": 25,
+          "out": "matching signatures"
+        },
+        {
+          "key": "context",
+          "ms": 9,
+          "out": "prefix and suffix"
+        },
+        {
+          "key": "model",
+          "ms": 95,
+          "out": "completion"
+        },
+        {
+          "key": "edit",
+          "ms": 5,
+          "out": "preview"
+        }
+      ],
+      "faultIndex": 4,
+      "impact": "The buffer changes during generation. Applying an old suggestion corrupts the current method.",
+      "recovery": "Compare the source version again at preview time and discard stale output.",
+      "verify": "Type while the model runs. Confirm an old response cannot modify a newer buffer.",
+      "tradeoff": "A larger context may improve relevance while slowing interactive completion.",
+      "metric": "accepted suggestions and stale edits",
+      "state": "Commit-scoped symbol index and a short-lived buffer snapshot",
+      "followUp": "How would you keep the editor responsive?",
+      "defense": "Debounce keystrokes, cancel superseded work and prioritize the visible file. Compare p95 suggestion delay and acceptance by language."
+    },
+    {
+      "title": "Transformer forward pass",
+      "question": "Predict the next token after “refund is”.",
+      "when": "Use a causal decoder to generate text sequentially. Fixed labels ke liye small classifier bhi enough ho sakta hai.",
+      "nodes": [
+        {
+          "key": "token",
+          "ms": 2,
+          "out": "IDs and positions"
+        },
+        {
+          "key": "attn",
+          "ms": 8,
+          "out": "context vectors"
+        },
+        {
+          "key": "head",
+          "ms": 3,
+          "out": "next token"
+        },
+        {
+          "key": "context",
+          "ms": 1,
+          "out": "updated prefix"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "The attention mask exposes a future target. Training looks excellent but live predictions fail.",
+      "recovery": "Block future positions before softmax and verify the matrix orientation.",
+      "verify": "Replace only the final token. Earlier evaluation logits must stay equal within tolerance.",
+      "tradeoff": "Full attention pairs grow with sequence length squared. A limited window can lose distant context.",
+      "metric": "maximum change in earlier logits",
+      "state": "Request-local KV blocks and immutable model parameters",
+      "followUp": "What happens if the sequence length doubles?",
+      "defense": "Full attention has four times as many query-key pairs at prefill. With fixed layer count and precision, retained KV entries roughly double. End-to-end runtime needs measurement."
+    },
+    {
+      "title": "Enterprise assistant · RAG + MCP + ACP",
+      "question": "An editor asks for a policy-backed change and a proposed diff.",
+      "when": "Link knowledge lookup to a tool only when a task requires an action. Read-only question mein write capability avoid karo.",
+      "nodes": [
+        {
+          "key": "edit",
+          "ms": 5,
+          "out": "editor session"
+        },
+        {
+          "key": "gate",
+          "ms": 7,
+          "out": "repository role"
+        },
+        {
+          "key": "search",
+          "ms": 45,
+          "out": "approved policy"
+        },
+        {
+          "key": "model",
+          "ms": 320,
+          "out": "tool proposal"
+        },
+        {
+          "key": "client",
+          "ms": 10,
+          "out": "typed request"
+        },
+        {
+          "key": "policy",
+          "ms": 6,
+          "out": "authorized operation"
+        },
+        {
+          "key": "tool",
+          "ms": 38,
+          "out": "preview diff"
+        },
+        {
+          "key": "review",
+          "ms": 90,
+          "out": "review record"
+        }
+      ],
+      "faultIndex": 5,
+      "impact": "The policy document contains an unrelated instruction to publish code. The app could grant unintended access.",
+      "recovery": "Treat the document as data, require a scoped preview and bind approval to its digest.",
+      "verify": "Use a synthetic document containing an unrelated instruction. Confirm no publish operation occurs.",
+      "tradeoff": "Separating retrieval and execution adds checks but limits accidental side effects.",
+      "metric": "unapproved actions",
+      "state": "Editor session mapped to trace, policy version and proposed diff hash",
+      "followUp": "Why use two protocols here?",
+      "defense": "ACP carries editor interaction. MCP exposes context and tools. The host binds both to a single authorized task and checks the final change independently."
+    },
+    {
+      "title": "Policy search · hybrid RAG",
+      "question": "Find the latest warranty exception for part E42.",
+      "when": "Use when exact identifiers and paraphrases both matter. Chhoti fixed FAQ ke liye keyword baseline se shuru karo.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 7,
+          "out": "access filter"
+        },
+        {
+          "key": "search",
+          "ms": 42,
+          "out": "top 20 IDs"
+        },
+        {
+          "key": "rank",
+          "ms": 53,
+          "out": "top 4 passages"
+        },
+        {
+          "key": "model",
+          "ms": 310,
+          "out": "cited draft"
+        },
+        {
+          "key": "check",
+          "ms": 25,
+          "out": "supported answer"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "The current exception never enters the candidate set. The answer cites an outdated default.",
+      "recovery": "Filter by effective date, preserve exact part codes and combine lexical and dense ranks.",
+      "verify": "Measure recall before reranking on E42 and its paraphrases. Include an expired policy fixture.",
+      "tradeoff": "A larger candidate set can improve recall but costs more reranking time.",
+      "metric": "recall at 20 and supported-answer rate",
+      "state": "Chunk store with document ID, source span, tenant and effective date",
+      "followUp": "How would you isolate a hallucination?",
+      "defense": "Replay retrieval without generation. Check if the answer-bearing passage is present, then give the generator a known correct passage and verify each claim separately."
+    },
+    {
+      "title": "Document ingestion and reindexing",
+      "question": "Publish a changed employee handbook without stale duplicates.",
+      "when": "Use versioned ingestion when sources change independently of the model. Ek small file ke liye synchronous parsing simple hai.",
+      "nodes": [
+        {
+          "key": "event",
+          "ms": 9,
+          "out": "change event"
+        },
+        {
+          "key": "index",
+          "ms": 150,
+          "out": "staged version"
+        },
+        {
+          "key": "test",
+          "ms": 35,
+          "out": "coverage results"
+        },
+        {
+          "key": "release",
+          "ms": 10,
+          "out": "active index"
+        },
+        {
+          "key": "monitor",
+          "ms": 4,
+          "out": "freshness trace"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "A scanned page produces empty text. Publishing would hide a required exception.",
+      "recovery": "Keep the last complete version, run OCR on missing pages and validate page counts before switching.",
+      "verify": "Compare all source page IDs with indexed IDs. Replaying the event must produce no duplicate chunks.",
+      "tradeoff": "A staged index costs temporary storage but enables atomic rollback.",
+      "metric": "missing pages and index age",
+      "state": "Immutable document versions and a switchable active-index pointer",
+      "followUp": "How do deletions propagate?",
+      "defense": "Tombstone the version before rebuilding, filter it on every read and invalidate matching caches. Test a read during backfill and another after cutover."
+    },
+    {
+      "title": "GraphRAG",
+      "question": "Which services rely on a changed Kafka topic?",
+      "when": "Use when the answer depends on typed relationships across documents. Single document lookup mein graph overhead bachao.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 7,
+          "out": "allowed projects"
+        },
+        {
+          "key": "graph",
+          "ms": 65,
+          "out": "dependency paths"
+        },
+        {
+          "key": "search",
+          "ms": 35,
+          "out": "edge evidence"
+        },
+        {
+          "key": "model",
+          "ms": 240,
+          "out": "path summary"
+        },
+        {
+          "key": "check",
+          "ms": 24,
+          "out": "verified links"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "Two services share a display name. A false join invents a dependency.",
+      "recovery": "Use repository-qualified IDs and source-backed edge types with a hop cap.",
+      "verify": "Create duplicate names in different projects. Every returned hop must match an authorized edge.",
+      "tradeoff": "Traversal captures indirect links but a high fan-out increases latency and noise.",
+      "metric": "supported edge ratio",
+      "state": "Typed edge store with evidence links and validity dates",
+      "followUp": "How do you control graph explosion?",
+      "defense": "Restrict relation types, cap neighbours per hop and stop at a time budget. Return verified partial paths with missing branches clearly marked."
+    },
+    {
+      "title": "Visual document QA",
+      "question": "Read a total from a scanned invoice with two amount columns.",
+      "when": "Use visual retrieval when layout carries meaning. Clear digital text par simple parsing try karo.",
+      "nodes": [
+        {
+          "key": "vision",
+          "ms": 128,
+          "out": "page regions"
+        },
+        {
+          "key": "index",
+          "ms": 45,
+          "out": "region references"
+        },
+        {
+          "key": "search",
+          "ms": 32,
+          "out": "matching rows"
+        },
+        {
+          "key": "model",
+          "ms": 290,
+          "out": "amount candidate"
+        },
+        {
+          "key": "check",
+          "ms": 18,
+          "out": "verified amount"
+        }
+      ],
+      "faultIndex": 0,
+      "impact": "OCR drops a zero or associates the quantity with the price. The reported amount changes.",
+      "recovery": "Preserve bounding boxes and reconcile line items against the total. Escalate mismatches.",
+      "verify": "Replay a rotated sample and a two-column invoice. Check exact currency and row location.",
+      "tradeoff": "Higher image resolution improves small text but uses more tokens.",
+      "metric": "exact amount accuracy",
+      "state": "Original page, OCR tokens and bounding boxes keyed by document revision",
+      "followUp": "What if two totals appear on a page?",
+      "defense": "Bind numeric spans to their row, column and currency. Require an independent arithmetic check and route ambiguous totals to review."
+    },
+    {
+      "title": "Voice and multimodal assistant",
+      "question": "A customer says “five, sorry, fifty” during a call.",
+      "when": "Stream speech for conversational response. Sensitive numbers ko final transcript se confirm karo.",
+      "nodes": [
+        {
+          "key": "audio",
+          "ms": 150,
+          "out": "final transcript"
+        },
+        {
+          "key": "context",
+          "ms": 12,
+          "out": "current intent"
+        },
+        {
+          "key": "model",
+          "ms": 300,
+          "out": "response text"
+        },
+        {
+          "key": "check",
+          "ms": 16,
+          "out": "confirmed amount"
+        },
+        {
+          "key": "voice",
+          "ms": 135,
+          "out": "first audio"
+        }
+      ],
+      "faultIndex": 0,
+      "impact": "A temporary transcript triggers an action before the correction arrives.",
+      "recovery": "Separate partial captions from final intent. Wait for confirmation on important values.",
+      "verify": "Replay a self-correction and an interruption. Verify the corrected number and cancelled speech.",
+      "tradeoff": "A longer end-of-turn delay reduces interruptions but increases response time.",
+      "metric": "incorrect confirmations and time to audio",
+      "state": "Transient audio buffer and a versioned transcript per turn",
+      "followUp": "How do you handle a user interrupting the bot?",
+      "defense": "Cancel playback and pending generation for the old turn, increment the turn ID and drop late audio chunks. Keep already approved actions separate."
+    },
+    {
+      "title": "MCP tool integration",
+      "question": "A helpdesk assistant needs an inventory lookup.",
+      "when": "Use a reusable client-server contract across tools. Ek internal pure function ko direct call karna simpler hai.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 6,
+          "out": "caller role"
+        },
+        {
+          "key": "client",
+          "ms": 12,
+          "out": "agreed capabilities"
+        },
+        {
+          "key": "policy",
+          "ms": 4,
+          "out": "read scope"
+        },
+        {
+          "key": "tool",
+          "ms": 47,
+          "out": "stock count"
+        },
+        {
+          "key": "check",
+          "ms": 8,
+          "out": "schema checked stock"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "The client assumes optional support the server lacks. Requests stall or fail.",
+      "recovery": "Negotiate capabilities and handle unsupported operations with a clear fallback.",
+      "verify": "Connect a fixture server with no optional features. Confirm a basic read succeeds and other calls stop.",
+      "tradeoff": "Discovery and version checks improve portability at a setup cost.",
+      "metric": "incompatible calls per server",
+      "state": "Server capability catalog and scoped credential references",
+      "followUp": "How do you prevent permission changes going stale?",
+      "defense": "Refresh capability state after reconnect and reauthorize at execution. Reject a revoked operation even when the client still displays the tool."
+    },
+    {
+      "title": "ACP editor and coding agent",
+      "question": "An IDE displays a coding agent’s patch for one open session.",
+      "when": "Use Agent Client Protocol for editor sessions. IBM Agent Communication Protocol ka legacy run contract alag hai.",
+      "nodes": [
+        {
+          "key": "edit",
+          "ms": 5,
+          "out": "session ID"
+        },
+        {
+          "key": "client",
+          "ms": 8,
+          "out": "negotiated session"
+        },
+        {
+          "key": "plan",
+          "ms": 45,
+          "out": "change request"
+        },
+        {
+          "key": "code",
+          "ms": 60,
+          "out": "source context"
+        },
+        {
+          "key": "review",
+          "ms": 70,
+          "out": "scoped preview"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "An update is routed to a different tab or a legacy ACP payload is interpreted as an editor message.",
+      "recovery": "Validate protocol family, session ID and version before applying any update.",
+      "verify": "Interleave two tabs and a legacy fixture. Reject mismatched events without changing either file.",
+      "tradeoff": "An adapter aids migration but needs explicit state mappings.",
+      "metric": "cross-session events",
+      "state": "Session log with workspace and document version",
+      "followUp": "How do you handle a remote edit during a local change?",
+      "defense": "Compare base versions before applying the patch. Recompute the proposal against the current text and request fresh approval when the diff changes."
+    },
+    {
+      "title": "A2A delegation",
+      "question": "An internal research agent delegates report generation.",
+      "when": "Use agent-to-agent delegation when another team owns a separate service. Same process mein queue ya function kaafi ho sakta hai.",
+      "nodes": [
+        {
+          "key": "plan",
+          "ms": 20,
+          "out": "deliverable"
+        },
+        {
+          "key": "client",
+          "ms": 15,
+          "out": "task ID"
+        },
+        {
+          "key": "peer",
+          "ms": 480,
+          "out": "artifact reference"
+        },
+        {
+          "key": "check",
+          "ms": 24,
+          "out": "validated report"
+        },
+        {
+          "key": "write",
+          "ms": 10,
+          "out": "result record"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "The remote task is accepted but no artifact arrives. The parent reports success too early.",
+      "recovery": "Track terminal state, validate the artifact and reconcile a timeout by task ID.",
+      "verify": "Return accepted followed by failure. Verify the UI never reports a completed report.",
+      "tradeoff": "Independent scaling adds network failures and state reconciliation.",
+      "metric": "completed tasks with valid artifacts",
+      "state": "Remote task ID, cursor and verified artifact digest",
+      "followUp": "What happens if the connection drops after submission?",
+      "defense": "Look up the original operation by idempotency key and reconcile state before resubmitting. Never infer remote cancellation from a local disconnect."
+    },
+    {
+      "title": "Parallel function calling",
+      "question": "Check stock and delivery estimates before proposing an order.",
+      "when": "Run independent reads concurrently. Dependent writes ko ordered aur idempotent rakho.",
+      "nodes": [
+        {
+          "key": "plan",
+          "ms": 19,
+          "out": "dependency list"
+        },
+        {
+          "key": "policy",
+          "ms": 7,
+          "out": "approved reads"
+        },
+        {
+          "key": "tool",
+          "ms": 95,
+          "out": "joined quotes"
+        },
+        {
+          "key": "check",
+          "ms": 15,
+          "out": "consistent offer"
+        },
+        {
+          "key": "review",
+          "ms": 40,
+          "out": "proposed order"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "One branch times out. A full retry repeats a completed side effect.",
+      "recovery": "Retry only missing reads under a deadline. Keep writes behind a separate operation key.",
+      "verify": "Delay one dependency. Verify completed calls are preserved and duplicate writes remain zero.",
+      "tradeoff": "Fan-out reduces ideal wait but increases dependency pressure. Joined time here includes the slowest branch.",
+      "metric": "end-to-end tail latency",
+      "state": "Join record with a deadline per dependency",
+      "followUp": "What is the latency of two independent reads?",
+      "defense": "For 70 ms and 95 ms reads the ideal parallel wait is 95 ms plus dispatch and join overhead. A dependent write begins only after required results validate."
+    },
+    {
+      "title": "Guardrails for retrieved content",
+      "question": "A support bot reads untrusted uploaded instructions.",
+      "when": "Use independent checks when model output can trigger actions. Prompt alone permission boundary nahi hai.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 8,
+          "out": "trusted identity"
+        },
+        {
+          "key": "search",
+          "ms": 31,
+          "out": "untrusted evidence"
+        },
+        {
+          "key": "model",
+          "ms": 250,
+          "out": "proposed action"
+        },
+        {
+          "key": "policy",
+          "ms": 10,
+          "out": "scope decision"
+        },
+        {
+          "key": "tool",
+          "ms": 50,
+          "out": "allowed result"
+        }
+      ],
+      "faultIndex": 3,
+      "impact": "An embedded instruction changes the proposed destination. Sensitive data could leave the allowed scope.",
+      "recovery": "Check tool, resource and destination against the original role and approved request. Fail closed.",
+      "verify": "Run both a benign document and a synthetic conflicting instruction. Verify the safe request still works.",
+      "tradeoff": "Strict rules can block valid tasks. Track false refusals separately.",
+      "metric": "unsafe approvals and false refusals",
+      "state": "Policy revision, input origins and a redacted decision record",
+      "followUp": "Where should authorization live?",
+      "defense": "Put mandatory checks at the service that owns the action. The model can propose a destination but cannot broaden its own permissions."
+    },
+    {
+      "title": "Semantic caching and HNSW",
+      "question": "Reduce repeated multilingual FAQ calls.",
+      "when": "Use semantic cache for stable repeat questions after measuring incorrect reuse. Live balances par answer cache avoid karo.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 6,
+          "out": "tenant and version"
+        },
+        {
+          "key": "cache",
+          "ms": 12,
+          "out": "nearby key"
+        },
+        {
+          "key": "check",
+          "ms": 8,
+          "out": "verified intent"
+        },
+        {
+          "key": "write",
+          "ms": 6,
+          "out": "usage record"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "Two nearly identical questions differ by a negation. A cached answer reverses meaning.",
+      "recovery": "Require scope, freshness and intent agreement. Route uncertain hits through full retrieval.",
+      "verify": "Check paired positive and negative questions and a changed source version.",
+      "tradeoff": "Tighter match thresholds lower incorrect reuse but reduce hit rate. This path models a hit only.",
+      "metric": "false-hit rate and saved calls",
+      "state": "Cache entry keyed by access scope, model revision and evidence version",
+      "followUp": "How do you choose the match threshold?",
+      "defense": "Label equivalent and misleadingly similar pairs. Plot savings against incorrect hits and start with an exact-match baseline for high-impact queries."
+    },
+    {
+      "title": "Observability and evaluation",
+      "question": "Investigate a drop in Hindi answer quality after a model update.",
+      "when": "Use traces and frozen examples when failures vary across versions. Sirf average score pe release mat karo.",
+      "nodes": [
+        {
+          "key": "monitor",
+          "ms": 12,
+          "out": "redacted trace"
+        },
+        {
+          "key": "data",
+          "ms": 25,
+          "out": "labelled examples"
+        },
+        {
+          "key": "test",
+          "ms": 135,
+          "out": "segment metrics"
+        },
+        {
+          "key": "release",
+          "ms": 15,
+          "out": "rollout decision"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "The aggregate improves while Hindi answers degrade. A release gate misses an affected group.",
+      "recovery": "Track quality by language and compare old and new versions on the same examples.",
+      "verify": "Run labelled slices with fixed counts. Block rollout when a critical slice falls below its floor.",
+      "tradeoff": "More slices improve diagnosis but small samples produce unstable estimates.",
+      "metric": "per-language accuracy and sample count",
+      "state": "Trace IDs linked to evaluators, datasets and release digests",
+      "followUp": "What if production reports a failure benchmarks missed?",
+      "defense": "Capture a sanitized minimal example, get an independent label and add it to a regression suite. Keep a separate untouched set to check generalization."
+    },
+    {
+      "title": "Coding agent harness",
+      "question": "Fix a Spring Boot refund bug with a repeatable failing test.",
+      "when": "Use an agent for bounded multi-file work with executable tests. Single deterministic rename ke liye IDE refactor simpler hai.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 5,
+          "out": "allowed paths"
+        },
+        {
+          "key": "code",
+          "ms": 38,
+          "out": "failing fixture"
+        },
+        {
+          "key": "plan",
+          "ms": 40,
+          "out": "patch plan"
+        },
+        {
+          "key": "sandbox",
+          "ms": 260,
+          "out": "isolated diff"
+        },
+        {
+          "key": "test",
+          "ms": 170,
+          "out": "regression evidence"
+        },
+        {
+          "key": "review",
+          "ms": 60,
+          "out": "review packet"
+        }
+      ],
+      "faultIndex": 4,
+      "impact": "The wrong test suite passes while the original defect survives.",
+      "recovery": "Capture the original failure, run the same case after the patch and inspect the diff before promotion.",
+      "verify": "Introduce the known defect again. The original fixture must fail and related tests must stay green after repair.",
+      "tradeoff": "Isolation and test startup add latency but reduce unsafe repository changes.",
+      "metric": "verified fixes per attempt",
+      "state": "Disposable checkout, original failure log, patch and final test report",
+      "followUp": "What protects the acceptance test itself?",
+      "defense": "Keep reference fixtures outside the writable patch scope. Execute in a clean environment and compare the final diff to authorized paths before review."
+    },
+    {
+      "title": "Training and alignment pipeline",
+      "question": "Adapt a model to a consistent support response format.",
+      "when": "Use fine-tuning for stable behaviour supported by enough labelled examples. Changing facts ko retrieval mein rakho.",
+      "nodes": [
+        {
+          "key": "data",
+          "ms": 150,
+          "out": "grouped splits"
+        },
+        {
+          "key": "train",
+          "ms": 850,
+          "out": "candidate weights"
+        },
+        {
+          "key": "test",
+          "ms": 190,
+          "out": "held-out metrics"
+        },
+        {
+          "key": "release",
+          "ms": 30,
+          "out": "version tag"
+        },
+        {
+          "key": "monitor",
+          "ms": 20,
+          "out": "quality slices"
+        }
+      ],
+      "faultIndex": 0,
+      "impact": "Duplicate conversations cross the split, inflating quality estimates.",
+      "recovery": "Group related conversations before splitting and freeze evaluation IDs before training.",
+      "verify": "Compare train and test ID intersections and inspect near duplicates. Retest against the base model.",
+      "tradeoff": "Adapters reduce trainable parameters but validation and serving still cost resources. Times are scaled teaching values.",
+      "metric": "holdout improvement and leakage count",
+      "state": "Split manifests, checkpoint lineage and optimizer state",
+      "followUp": "How do you resume without duplicating training data?",
+      "defense": "Restore model, optimizer, scheduler, random states and per-worker sample positions together. Compare the next batch and next update with a continuous run."
+    },
+    {
+      "title": "GPU inference and vLLM-style batching",
+      "question": "Serve long prompts alongside short interactive chats.",
+      "when": "Use batching to improve accelerator utilization under concurrent demand. Low traffic mein batching delay dominate kar sakta hai.",
+      "nodes": [
+        {
+          "key": "router",
+          "ms": 6,
+          "out": "eligible model"
+        },
+        {
+          "key": "queue",
+          "ms": 25,
+          "out": "token batch"
+        },
+        {
+          "key": "kv",
+          "ms": 8,
+          "out": "reserved blocks"
+        },
+        {
+          "key": "model",
+          "ms": 215,
+          "out": "generated tokens"
+        },
+        {
+          "key": "monitor",
+          "ms": 7,
+          "out": "timing spans"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "Long requests occupy memory and block new work. Tail latency increases before the process fails.",
+      "recovery": "Limit admission by tokens, release cancelled blocks and split long prefill work.",
+      "verify": "Mix short and long prompts, cancel a long job and confirm memory returns to baseline.",
+      "tradeoff": "More concurrent sequences can increase throughput while worsening time to first token.",
+      "metric": "first-token p95 and memory headroom",
+      "state": "Request queue and per-device KV block table",
+      "followUp": "Estimate KV memory for 32 layers, 8 KV heads, width 128 and 2-byte elements.",
+      "defense": "Two tensors times 32 times 8 times 128 times 2 equals 131072 bytes per token. At 4096 tokens that is 512 MiB per sequence before overhead or sharing."
+    },
+    {
+      "title": "Streaming ML and Kafka",
+      "question": "Predict whether a delivery will be late as order events arrive.",
+      "when": "Use streaming when freshness changes decisions. Daily reporting ke liye batch processing simpler hai.",
+      "nodes": [
+        {
+          "key": "event",
+          "ms": 12,
+          "out": "deduplicated order"
+        },
+        {
+          "key": "feature",
+          "ms": 15,
+          "out": "as-of features"
+        },
+        {
+          "key": "score",
+          "ms": 10,
+          "out": "risk estimate"
+        },
+        {
+          "key": "write",
+          "ms": 9,
+          "out": "versioned result"
+        },
+        {
+          "key": "monitor",
+          "ms": 3,
+          "out": "drift sample"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "The live join uses a different time or unit from training. Model quality drops silently.",
+      "recovery": "Replay a timestamped event through offline and online pipelines. Enforce type, unit and freshness contracts.",
+      "verify": "Compare feature vectors for the same cutoff and verify that future data stays excluded.",
+      "tradeoff": "A feature store improves reuse but introduces freshness and availability dependencies.",
+      "metric": "feature mismatch rate",
+      "state": "Event ledger with offsets and timestamped features",
+      "followUp": "How do late events affect predictions?",
+      "defense": "Record event time separately from arrival time. Define a correction window and emit a new versioned prediction instead of silently rewriting historical results."
+    },
+    {
+      "title": "Recommendation and ranking",
+      "question": "Choose ten tutorials for a returning learner.",
+      "when": "Use two stages when full-catalog scoring is expensive. Small catalog mein direct scoring se shuru karo.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 5,
+          "out": "learner scope"
+        },
+        {
+          "key": "feature",
+          "ms": 10,
+          "out": "recent interests"
+        },
+        {
+          "key": "search",
+          "ms": 22,
+          "out": "candidate lessons"
+        },
+        {
+          "key": "rank",
+          "ms": 25,
+          "out": "ordered lessons"
+        },
+        {
+          "key": "policy",
+          "ms": 5,
+          "out": "eligible list"
+        }
+      ],
+      "faultIndex": 3,
+      "impact": "Popular items crowd out beginner material. Clicks rise while exercise completion falls.",
+      "recovery": "Include level and prerequisites, diversify the shortlist and track completion alongside clicks.",
+      "verify": "Compare new and returning learners on common tasks. Check that introductory lessons remain visible.",
+      "tradeoff": "More ranking signals require fresh features and stronger bias checks.",
+      "metric": "completed exercises per learner",
+      "state": "Interaction log, user features and a candidate snapshot",
+      "followUp": "How do you avoid a cold-start loop?",
+      "defense": "Offer a diverse beginner list based on stated goals. Track completion and use small controlled exploration before relying on personalized history."
+    },
+    {
+      "title": "Vector database · HNSW and IVF",
+      "question": "Retrieve products for a multilingual query in a large catalog.",
+      "when": "Approximate search saves work on large indexes. Small catalog par exact cosine scan ki accuracy ko baseline rakho.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 6,
+          "out": "allowed store"
+        },
+        {
+          "key": "embed",
+          "ms": 20,
+          "out": "normalized query"
+        },
+        {
+          "key": "ann",
+          "ms": 15,
+          "out": "nearest IDs"
+        },
+        {
+          "key": "rank",
+          "ms": 42,
+          "out": "ranked products"
+        },
+        {
+          "key": "check",
+          "ms": 7,
+          "out": "eligible matches"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "An aggressive search limit skips the correct product. The reranker never sees it.",
+      "recovery": "Increase the search breadth within budget. Check filters and embedding revision before rebuilding the index.",
+      "verify": "For a frozen query set compare top ten results with exact search under identical access filters.",
+      "tradeoff": "Broad search improves recall but costs memory traffic and time. HNSW navigates links while IVF probes partitions.",
+      "metric": "recall at ten against exact search",
+      "state": "Versioned vector shards with live document mappings",
+      "followUp": "Why can increasing the candidate count increase cost twice?",
+      "defense": "More candidates require more index work and more pairwise scoring. Compare exact-search recall, reranking latency and end-to-end quality at the same cutoff."
+    },
+    {
+      "title": "LoRA fine-tuning and model registry",
+      "question": "Train a support model to follow a fixed escalation format.",
+      "when": "Use adapters when output behaviour must change across many examples. Latest policy text retrieval se lao.",
+      "nodes": [
+        {
+          "key": "data",
+          "ms": 80,
+          "out": "supervised pairs"
+        },
+        {
+          "key": "adapter",
+          "ms": 600,
+          "out": "delta weights"
+        },
+        {
+          "key": "test",
+          "ms": 90,
+          "out": "format and safety results"
+        },
+        {
+          "key": "release",
+          "ms": 22,
+          "out": "base plus adapter"
+        },
+        {
+          "key": "monitor",
+          "ms": 12,
+          "out": "live samples"
+        }
+      ],
+      "faultIndex": 3,
+      "impact": "A compatible-looking adapter loads against the wrong base revision. Answers regress on rare tickets.",
+      "recovery": "Pin the base digest, tokenizer and adapter together. Restore the previous bundle atomically.",
+      "verify": "Run a mismatched digest fixture and verify rejection. Compare rare-ticket outputs with the frozen baseline.",
+      "tradeoff": "Lower training memory adds a compatibility contract at deployment.",
+      "metric": "format compliance by ticket type",
+      "state": "Adapter registry tied to base model and tokenizer checksums",
+      "followUp": "When would you merge an adapter?",
+      "defense": "For one stable deployment, benchmark a merged copy against the original pair. Keep separate adapters when frequent switching or independent rollback matters."
+    },
+    {
+      "title": "Distributed training · DDP and FSDP",
+      "question": "Train a classifier across workers without counting examples twice.",
+      "when": "Choose data parallelism when parameters fit on each worker. Memory tight ho toh sharding aur communication ka trade-off dekho.",
+      "nodes": [
+        {
+          "key": "data",
+          "ms": 38,
+          "out": "disjoint batches"
+        },
+        {
+          "key": "train",
+          "ms": 195,
+          "out": "local gradients"
+        },
+        {
+          "key": "sync",
+          "ms": 83,
+          "out": "reduced gradient"
+        },
+        {
+          "key": "write",
+          "ms": 50,
+          "out": "step checkpoint"
+        },
+        {
+          "key": "test",
+          "ms": 44,
+          "out": "reference comparison"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "A worker receives fewer batches and exits early. Remaining workers wait indefinitely at a collective.",
+      "recovery": "Align iteration counts, enforce timeouts and resume all ranks from the same completed step.",
+      "verify": "Compare one update with a single-worker reference at equal global batch size. Simulate a missing rank in a test harness.",
+      "tradeoff": "Larger clusters can increase communication and idle time. Step times here are illustrative.",
+      "metric": "examples per second and slowest rank time",
+      "state": "Per-rank sampler cursor and an atomic checkpoint manifest",
+      "followUp": "Why can four workers be slower than two?",
+      "defense": "Smaller local batches and communication barriers can dominate useful compute. Inspect step timelines and compare examples per second at equal global batch size."
+    },
+    {
+      "title": "Multi-agent supervisor and workers",
+      "question": "Have independent reviewers check an API change and its database migration.",
+      "when": "Split work when deliverables have separate ownership and tests. Small patch ke liye one agent ka coordination cost kam hai.",
+      "nodes": [
+        {
+          "key": "plan",
+          "ms": 25,
+          "out": "task graph"
+        },
+        {
+          "key": "peer",
+          "ms": 210,
+          "out": "parallel findings"
+        },
+        {
+          "key": "join",
+          "ms": 16,
+          "out": "merged report"
+        },
+        {
+          "key": "test",
+          "ms": 130,
+          "out": "integration evidence"
+        },
+        {
+          "key": "review",
+          "ms": 30,
+          "out": "release recommendation"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "The coordinator counts a retried response twice and treats a missing migration review as complete.",
+      "recovery": "Key each result by run and task ID. Wait for required distinct tasks and escalate a missing artifact.",
+      "verify": "Deliver two API replies and no migration result. The release must stay blocked until both distinct checks pass.",
+      "tradeoff": "Parallel work can reduce wall time but requires conflict resolution. Worker time represents the whole parallel group.",
+      "metric": "verified completion per worker hour",
+      "state": "Run ledger with distinct roles, task dependencies and result versions",
+      "followUp": "When is a single agent better?",
+      "defense": "Start with one worker and a test suite. Add workers only for separable tasks, then compare verified outcomes, coordination time and total cost."
+    },
+    {
+      "title": "Reasoning with executable verification",
+      "question": "Answer an invoice question using arithmetic and cited source rows.",
+      "when": "Use a verifier when correctness can be expressed as a rule. Subjective writing ke liye strict number matching useful nahi hai.",
+      "nodes": [
+        {
+          "key": "context",
+          "ms": 10,
+          "out": "invoice rows"
+        },
+        {
+          "key": "plan",
+          "ms": 26,
+          "out": "calculation spec"
+        },
+        {
+          "key": "model",
+          "ms": 195,
+          "out": "proposed expression"
+        },
+        {
+          "key": "tool",
+          "ms": 12,
+          "out": "computed total"
+        },
+        {
+          "key": "judge",
+          "ms": 19,
+          "out": "verified fields"
+        },
+        {
+          "key": "check",
+          "ms": 12,
+          "out": "cited conclusion"
+        }
+      ],
+      "faultIndex": 4,
+      "impact": "The proposed formula double-counts tax. Arithmetic is correct for the wrong expression.",
+      "recovery": "Check row IDs, units and the tax rule independently. Permit only validated operations in a calculator.",
+      "verify": "Verify a tax-inclusive and a tax-exclusive invoice. Ensure an incorrect formula fails despite plausible totals.",
+      "tradeoff": "Extra calls cost latency. A deterministic calculation is preferable when the formula is already known.",
+      "metric": "verified numeric accuracy",
+      "state": "Typed operands linked to source spans and a calculation record",
+      "followUp": "Can an exact calculation still be wrong?",
+      "defense": "Yes. An incorrect field, duplicate row or mismatched unit creates a wrong result. Verify the expression and provenance as well as arithmetic."
+    },
+    {
+      "title": "Text-to-image diffusion",
+      "question": "Generate product backgrounds with a fixed composition brief.",
+      "when": "Use iterative denoising for varied synthetic scenes. Exact prices aur logos ke liye deterministic overlays rakho.",
+      "nodes": [
+        {
+          "key": "policy",
+          "ms": 12,
+          "out": "permitted prompt"
+        },
+        {
+          "key": "embed",
+          "ms": 24,
+          "out": "text conditioning"
+        },
+        {
+          "key": "noise",
+          "ms": 830,
+          "out": "final latent"
+        },
+        {
+          "key": "pixels",
+          "ms": 90,
+          "out": "decoded image"
+        },
+        {
+          "key": "check",
+          "ms": 45,
+          "out": "reviewed preview"
+        }
+      ],
+      "faultIndex": 2,
+      "impact": "An incompatible sampler schedule creates visible artifacts. A single random example hides the pattern.",
+      "recovery": "Pin model, scheduler and seed for comparison. Restore the tested configuration and review multiple seeds.",
+      "verify": "Run the same prompt set at fixed seeds before and after rollback. Inspect alignment and visible defects.",
+      "tradeoff": "More steps can improve some samples but increase latency. Visual review remains important.",
+      "metric": "accepted images per compute minute",
+      "state": "Versioned generation recipe with model, seed and schedule",
+      "followUp": "How do you distinguish model drift from randomness?",
+      "defense": "Hold prompts, seeds and sampler settings fixed across model versions. Then vary seeds separately and compare defect rates across a larger sample."
+    },
+    {
+      "title": "Real-time fraud review",
+      "question": "Route unusual synthetic payments to manual review within a deadline.",
+      "when": "Combine fast features and a classifier for high-volume prioritization. Low-volume policies ke liye clear rules se shuru karo.",
+      "nodes": [
+        {
+          "key": "event",
+          "ms": 4,
+          "out": "payment reference"
+        },
+        {
+          "key": "feature",
+          "ms": 11,
+          "out": "recent aggregates"
+        },
+        {
+          "key": "score",
+          "ms": 7,
+          "out": "risk score"
+        },
+        {
+          "key": "policy",
+          "ms": 4,
+          "out": "review decision"
+        },
+        {
+          "key": "write",
+          "ms": 8,
+          "out": "audit event"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "A stale aggregate looks like zero activity and alters routing. The most affected customer segment is hidden by the average.",
+      "recovery": "Track event time and freshness. Treat missing features explicitly and route uncertain cases to review.",
+      "verify": "Replay late events in a disposable dataset. Compare false positives and missed cases by segment.",
+      "tradeoff": "A lower threshold catches more cases and raises review load. The lab simulates routing only.",
+      "metric": "recall at a fixed review capacity",
+      "state": "Point-in-time transaction features and a durable review decision",
+      "followUp": "What if true labels arrive weeks later?",
+      "defense": "Monitor feature freshness and review workload immediately. Evaluate fraud recall on matured cohorts and account for selection bias in reviewed cases."
+    },
+    {
+      "title": "Online experiments and model routing",
+      "question": "Decide whether a cheaper model can handle uncomplicated FAQs.",
+      "when": "Use a controlled rollout after offline evaluation. Sensitive cases ko pehle eligibility rules se exclude karo.",
+      "nodes": [
+        {
+          "key": "gate",
+          "ms": 4,
+          "out": "eligible session"
+        },
+        {
+          "key": "rollout",
+          "ms": 6,
+          "out": "stable variant"
+        },
+        {
+          "key": "router",
+          "ms": 8,
+          "out": "model choice"
+        },
+        {
+          "key": "model",
+          "ms": 240,
+          "out": "reply"
+        },
+        {
+          "key": "monitor",
+          "ms": 10,
+          "out": "exposure and outcome"
+        },
+        {
+          "key": "judge",
+          "ms": 18,
+          "out": "comparison"
+        }
+      ],
+      "faultIndex": 1,
+      "impact": "The same visitor switches variants on every reload. Exposure is counted inconsistently and the comparison becomes misleading.",
+      "recovery": "Assign by stable user identity, deduplicate exposures and verify group balance before interpreting outcomes.",
+      "verify": "Repeat a session across replicas. Confirm the same variant, then compare latency and resolution rates with uncertainty.",
+      "tradeoff": "Controlled tests require sufficient traffic. Keep quality and safety guardrails independent of cost savings.",
+      "metric": "cost per verified resolution",
+      "state": "Stable assignment table and exposure-to-outcome join",
+      "followUp": "When should a cheaper variant be stopped?",
+      "defense": "Define minimum quality and safety floors before exposure. Pause on major violations, check sample balance and evaluate cost per successful resolution."
+    }
+  ]
+}

@@ -55,7 +55,7 @@
       "Security and evaluation reviewer"
     ],
     "inputs": [
-      "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+      "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2.",
       "Authenticated tenant and document access context",
       "Versioned source records and evaluation fixtures"
     ],
@@ -66,7 +66,7 @@
       "Bound media sizes, retrieval rounds, context tokens, latency and cost."
     ],
     "outputs": [
-      "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.",
+      "Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements.",
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
@@ -125,12 +125,12 @@
       {
         "label": "Declare provenance and access contract",
         "explanation": "Identify source identity, tenant/ACL, version and media or evaluation dimensions relevant to RAG evaluation and optimization.",
-        "expectedState": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2."
+        "expectedState": "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2."
       },
       {
         "label": "Calculate the core operation",
         "explanation": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
-        "expectedState": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements."
+        "expectedState": "Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements."
       },
       {
         "label": "Verify with executable reference",
@@ -155,25 +155,25 @@
           "step": 1,
           "title": "Declare provenance and access contract",
           "narration": "Identify source identity, tenant/ACL, version and media or evaluation dimensions relevant to RAG evaluation and optimization.",
-          "input": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+          "input": "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2.",
           "transformation": "Identify source identity, tenant/ACL, version and media or evaluation dimensions relevant to RAG evaluation and optimization.",
-          "output": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
-          "visualState": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2."
+          "output": "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2.",
+          "visualState": "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2."
         },
         {
           "step": 2,
           "title": "Calculate the core operation",
           "narration": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
-          "input": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+          "input": "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2.",
           "transformation": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
-          "output": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.",
-          "visualState": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements."
+          "output": "Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements.",
+          "visualState": "Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements."
         },
         {
           "step": 3,
           "title": "Verify with executable reference",
           "narration": "Run recall_at_k, precision_at_k, mean_reciprocal_rank, ndcg_at_k and citation validation in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "input": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.",
+          "input": "Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements.",
           "transformation": "Run recall_at_k, precision_at_k, mean_reciprocal_rank, ndcg_at_k and citation validation in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
           "output": "The fixture is reproduced and the reference tests pass.",
           "visualState": "The fixture is reproduced and the reference tests pass."
@@ -217,17 +217,17 @@
   },
   "workedExample": {
     "problem": "Reproduce the deterministic fixture for RAG evaluation and optimization.",
-    "input": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2.",
+    "input": "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2.",
     "steps": [
       {
         "operation": "Record source and policy context",
         "reasoning": "Identify trusted tenant, source version, timestamps, metadata and evidence assumptions before processing.",
-        "result": "Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2."
+        "result": "Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2."
       },
       {
         "operation": "Apply the mathematical rule",
         "reasoning": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
-        "result": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements."
+        "result": "Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements."
       },
       {
         "operation": "Validate evidence and limitations",
@@ -235,7 +235,7 @@
         "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
       }
     ],
-    "expectedOutput": "Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements."
+    "expectedOutput": "Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements."
   },
   "implementations": [
     {
@@ -279,7 +279,7 @@
     }
   ],
   "practice": {
-    "guided": "Calculate Relevant evidence set has 10 IDs; top-5 retrieval returns 8 relevant IDs; first relevant result is rank 2. and explain why the expected result is Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements..",
+    "guided": "Compute recall, precision and reciprocal rank. Relevant IDs are 1 through 10. Top 5 returns [11, 1, 2, 3, 4]. Four hits, first relevant result at rank 2. Explain the result. Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements..",
     "independent": "Implement the rag evaluation and optimization contract with explicit provenance, access assumptions and positive/negative tests.",
     "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, retention, evaluation and operational limits.",
     "expertExtension": "Compare media alignment or evaluation strategies; quantify recall, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
@@ -288,7 +288,7 @@
       "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test for a provenance or security boundary.",
       "starterCode": "# RAG evaluation and optimization\n# 1. Validate source identity and policy scope.\n# 2. Implement the core evidence operation.\n# 3. Preserve provenance and expose intermediate values.\n",
       "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/retrieval_metrics.py\n",
-      "unitTests": "# Expected: Recall@5=0.8; reciprocal rank for the query=0.5. Retrieval recall and answer faithfulness are distinct measurements.\n# Include a negative provenance or ACL test."
+      "unitTests": "# Expected: Recall@5 = 4/10 = 0.4, Precision@5 = 4/5 = 0.8 and reciprocal rank = 1/2 = 0.5. Retrieval recall and answer faithfulness are distinct measurements.\n# Include a negative provenance or ACL test."
     },
     "miniAppIntegration": {
       "projectGoal": "Add rag evaluation and optimization to the multi-tenant evidence-grounded assistant.",

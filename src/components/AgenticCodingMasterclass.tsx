@@ -1,3 +1,4 @@
+import {Paragraphs} from './ParagraphHelp'
 import { useState } from 'react'
 import lessons from '../data/agenticCodingLessons.json'
 import IndianIntuition from './IndianIntuition'
@@ -48,9 +49,9 @@ export default function AgenticCodingMasterclass() {
           <span className="dsde-kicker">{lesson.phase} · Lesson {lesson.id}</span>
           <h3>{lesson.title}</h3>
           <h4>1. Why and how it works</h4>
-          <p>{lesson.why}</p>
+          <Paragraphs text={lesson.why}/>
           <h4>2. Prerequisites and setup</h4>
-          <p>{lesson.setup}</p>
+          <Paragraphs text={lesson.setup}/>
           <h4>3. Command, configuration or worked fixture</h4>
           <p>Read the setup before using this example. Not every example is a shell command; configuration and design fixtures must be saved or interpreted as described.</p>
           <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{lesson.example}</pre>
@@ -79,9 +80,9 @@ export default function AgenticCodingMasterclass() {
         <article className="dsde-card">
           <h4>5. Failure injection and recovery</h4>
           <button type="button" className="bc-btn-secondary" aria-expanded={showFailure} onClick={() => setShowFailure(v => !v)}>{showFailure ? 'Hide failure guide' : 'Show failure and recovery guide'}</button>
-          {showFailure && <p>{lesson.failure}</p>}
-          <h4>6. Independent assignment</h4><p>{lesson.exercise}</p>
-          <h4>7. Mastery evidence</h4><p>{lesson.evidence}</p>
+          {showFailure && <Paragraphs text={lesson.failure}/>}
+          <h4>6. Independent assignment</h4><Paragraphs text={lesson.exercise}/>
+          <h4>7. Mastery evidence</h4><Paragraphs text={lesson.evidence}/>
           <p>Self-assess out of 100: explanation 20, trace/prediction 20, implementation and evidence 30, failure recovery 20, limitations 10. Target 80, with no missing safety or verification evidence. This rubric is self-practice, not automatic certification.</p>
           <h4>8. Primary reference and local practice</h4>
           <a href={lesson.reference} target="_blank" rel="noreferrer">Read technical reference</a>
