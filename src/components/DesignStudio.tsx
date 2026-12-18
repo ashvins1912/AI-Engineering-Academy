@@ -1,3 +1,4 @@
+import LiveRanking from './LiveRanking'
 import DesignAssessment from './DesignAssessment'
 import {useEffect, useMemo, useState} from 'react'
 import { designs, diagram, estimate, trace, type Mode } from '../data/designFlow'
@@ -16,6 +17,7 @@ export default function DesignStudio() {
       </select>
     </label>
     <Walkthrough key={index} index={index}/>
+    <LiveRanking key={"ranking"+index} example={designs[index].question}/>
     <Incidents/>
   </section>
 }

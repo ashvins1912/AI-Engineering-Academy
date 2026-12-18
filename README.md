@@ -1,5 +1,9 @@
 # AI Engineering Academy
 
+## Live model lab
+
+[Train, test and inspect the lesson ranker](docs/Live-Ranking.md). Open **Live model** from the home screen or a lesson. Compare equal and learned weights, remove title matches and inspect the resulting top three.
+
 ## Predict, implement and verify
 
 [Read the learning review](docs/Learning-Review.md) and [inspect lesson evidence](docs/learning-evidence.csv). Open a lesson and expand **Python lab**. Predict the result, trace the rule, change the input and compare your reasoning with two executable checks.

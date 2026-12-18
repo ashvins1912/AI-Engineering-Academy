@@ -1,0 +1,12 @@
+.live-ranking {background:#0d2233;color:#ebf6fc;border:1px solid #45647c;border-radius:12px;margin:14px 0;padding:14px;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;text-align:left;line-height:1.55}
+.live-ranking summary {color:#8ff2d7;font-weight:650;cursor:pointer;padding:7px 0}
+.live-ranking p,.live-ranking label,.live-ranking h4 {display:block;color:#ebf6fc;font-size:1rem;line-height:1.55;margin:10px 0}
+.live-ranking textarea {display:block;width:100%;box-sizing:border-box;padding:10px;color:white;background:#091824;font:inherit;resize:vertical;border:1px solid #7793a8;border-radius:8px}
+.live-ranking button {border:1px solid #6791ae;background:#193952;color:white;border-radius:8px;white-space:normal;min-width:0;max-width:100%;height:auto;min-height:44px;padding:9px;margin:3px;cursor:pointer;overflow-wrap:anywhere}
+.live-ranking button[aria-pressed=true] {background:#95efdc;color:#0b2333}
+.live-ranking .lr-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));margin:10px 0}
+.live-ranking .lr-pair b {display:block}
+.live-ranking .lr-row {display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0}
+.live-ranking meter {width:100%;height:13px}
+.live-ranking input[type=checkbox] {width:auto;display:inline;margin-right:5px;min-width:0}
+.live-ranking ol {padding-left:20px}

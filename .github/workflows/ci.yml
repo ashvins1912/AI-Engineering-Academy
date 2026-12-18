@@ -71,6 +71,7 @@ jobs:
       - run: npx --no-install tsx --tsconfig tsconfig.app.json scripts/test-academy-practice.tsx
       - run: python3 scripts/verify-patterns.py
       - run: python3 scripts/check-case-math.py
+      - run: node --import tsx scripts/train-ranker.ts --check
       - run: node --import tsx scripts/test-from-scratch-learning.ts
       - run: node --import tsx scripts/design-study.ts
       - run: python3 -m unittest discover -s examples/hinglish

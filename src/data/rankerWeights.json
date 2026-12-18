@@ -1,0 +1,26 @@
+{
+  "corpus": "dfe76e87935cbed3572345bdaa382af931fd329ed7f1e295c37e66c60015af02",
+  "weights": [
+    3.69630985,
+    3.49012757,
+    1.9984816,
+    2.72157066,
+    2.53582985,
+    2.18158168
+  ],
+  "train": 531,
+  "test": 147,
+  "groups": 490,
+  "initial": 3.459171,
+  "final": 2.51461,
+  "baseline": {
+    "top1": 52,
+    "top3": 82,
+    "noCandidate": 8
+  },
+  "trained": {
+    "top1": 51,
+    "top3": 76,
+    "noCandidate": 8
+  }
+}

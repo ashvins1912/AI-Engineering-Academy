@@ -1,3 +1,4 @@
+import LiveRanking from './LiveRanking'
 import {useEffect,useState} from 'react'
 import {ArrowLeft,ArrowRight,Pause,Play,RotateCcw,Network,ShieldCheck,Server,Terminal} from 'lucide-react'
 import lesson from '../../content/topics/mcp-transport/lesson.json'
@@ -14,6 +15,7 @@ export default function MCPTransportsVisualizer(){
  const current=stages[step]
  const checks=[{name:'Host allow-list',pass:host},{name:'Origin allow-list',pass:origin},{name:'Body size limit',pass:body}]
  return <section className="agent-loop-lab mcp-transports-lab">
+  <LiveRanking example="MCP transport and connection lifecycle"/>
   <header className="agent-loop-head"><div><span className="agent-loop-kicker"><Network size={14}/> STAGE 07 · MCP TRANSPORT LAB</span><h3>Choose the transport and harden the edge.</h3><p>Compare local STDIO with remote Streamable HTTP and inspect stateless replica routing.</p></div><span className="agent-loop-count">STEP {step+1} / {stages.length}</span></header>
   <div className="agent-loop-progress">{stages.map((s,i)=><button key={s.step} className={i===step?'active':i<step?'visited':''} onClick={()=>{setPlaying(false);setStep(i)}} aria-label={'Go to '+s.title}/>)}</div>
   <article className="agent-loop-stage" aria-live="polite"><div className="agent-loop-stage-title"><span>{String(step+1).padStart(2,'0')}</span><div><h4>{current.title}</h4><p>{current.narration}</p></div></div><div className="agent-loop-values"><div><small>INPUT</small><code>{current.input}</code></div><div><small>EDGE / ROUTING</small><code>{current.transformation}</code></div><div><small>RESULT</small><code>{step===1?status:step===3?'replicas='+replicas+'; sticky_sessions=false':current.output}</code></div></div><div className="agent-loop-state"><span className="state-pulse"/>{step===1&&!edgeOk?'Request rejected before JSON-RPC dispatch.':current.visualState}</div></article>
