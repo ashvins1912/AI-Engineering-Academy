@@ -14,3 +14,9 @@ assert.ok(s[1].body.includes('## not a heading'))
 assert.ok(s[2].body.includes('## still not heading'))
 assert.equal(splitLesson('plain text')[0].body,'plain text')
 console.log('Source quiz scoring and safe section parsing passed')
+
+assert.deepEqual(parseQuiz(JSON.stringify(input.questions)), q)
+assert.equal(parseQuiz(JSON.stringify([{...input.questions[0], explanation:''}]))[0].explanation,'')
+for (const bad of [[],[{...input.questions[0], explanation:null}],[{...input.questions[0], correct:3}]]) {
+  assert.throws(()=>parseQuiz(JSON.stringify(bad)))
+}

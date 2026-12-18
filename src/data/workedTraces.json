@@ -1,0 +1,23 @@
+{
+  "vectors": "Basket 1 costs 1×2 + 2×1 = 4. Basket 2 costs 3×2 + 4×1 = 10. Two rows give two bills. Swapping prices changes both bills, even when dimensions match.",
+  "probability": "Imagine 100 cases. Of 20 positives, 16 get flagged. Of 80 negatives, 8 get flagged. Among 24 flags, 16 are real. 16/24 ≈ 0.6667.",
+  "calculus": "Differentiate (x−3)² by hand. At 1 the slope is 2(1−3) = −4. The code estimates that slope from nearby losses. Try the minimum at 3 and expect zero.",
+  "optimization": "At zero weight the three gradient contributions are −4, −16 and −36. Divide their sum by 3, then subtract 0.1 times that mean. The new weight is 1.8667. A larger step can overshoot 2.",
+  "linear-regression": "The mean point is (2,5). The covariance sum is 4 and squared spread is 2. The fitted line has slope 2 and intercept 1. At the mean the fitted value must be 5.",
+  "logistic-regression": "At logit 2, exp(−2) ≈ 0.1353 so 1/1.1353 ≈ 0.881. Check symmetry by adding the scores for opposite logits. They should sum to 1.",
+  "naive-bayes": "The two scores are 0.4×0.7×0.8 = 0.224 and 0.6×0.1×0.2 = 0.012. Divide 0.224 by 0.236. When the prior falls to 0.1 both class scores change.",
+  "clustering": "Average the two first coordinates to get 1. Average 1 and 2 in the second column to get 1.5. This is the update step. Assignment to the nearest centre happens separately.",
+  "pca": "Subtract the mean (1.5,1.5). Along (1,−1)/√2 the four projections have magnitude √2. Their squared mean magnitude is 2. This uses population variance with divisor 4.",
+  "metrics": "There are 10 predicted positives, 12 actual positives and 30 cases. Precision is 8/10 and recall is 8/12. F1 is 16/22. Accuracy is 24/30. A classifier missing every positive can still look accurate.",
+  "backprop": "The logit is 0.42, so p ≈ 0.60348. Chain the three local derivatives (p−1) × p(1−p) × 0.8. Keep full precision until the end. A negative gradient means descent increases this weight.",
+  "sequence": "Start at zero. tanh(1) ≈ 0.761594. Half that state enters the second tanh, giving 0.363399. The last input is −1 so the final state becomes negative.",
+  "tokenization": "Start with l, o, w. Merge l and o into lo. Now lo and w can merge into low. In the second word g blocks the last merge. A real tokenizer also maps pieces to vocabulary IDs.",
+  "attention": "Dot products against the two keys give [1,0]. Scale to [0.7071,0]. Softmax weights are about [0.6698,0.3302]. The second value carries a 2, hence the second output is about 0.6605. Only the weights must sum to 1.",
+  "embeddings": "The first coordinate is 0.2 + 0.04 = 0.24. The third is 0.4 − 0.02 = 0.38. Addition keeps width 3. Other architectures may encode position through rotations instead.",
+  "finetuning": "For rank 8, one 4096×8 factor holds 32,768 parameters. The other holds the same number. Total 65,536 versus 16,777,216 in the frozen matrix. This excludes other layers, gradients and optimiser memory.",
+  "inference": "Per token, two tensors × 32 layers × 8 KV heads × 128 values × 2 bytes = 131,072 bytes. At 2,048 tokens that is 256 MiB. This excludes weights, allocator overhead and workspaces.",
+  "rag-embeddings": "The vector length is √(0.64+0.36) = 1. Its dot product with the unit query is 0.8. With a zero vector, division by its length is undefined. Route that input for re-embedding.",
+  "vector-db": "For (1,0), document 1 scores 1 and document 3 scores 0.8/√0.68 ≈ 0.970. Documents 2 and 4 score 0 and −1. If an approximate search returns [1,2], its top-two overlap with exact search is 1/2.",
+  "chunking": "A width of 40 minus overlap 8 gives stride 32. First span [0,40) and second [32,66) cover 40+34−8 = 66 characters. A stride of zero would never advance.",
+  "rag-eval": "ID 11 misses. IDs 1 through 4 hit. Divide 4 by 10 for recall and by 5 for precision. First hit at rank 2 gives 1/2. A top-five list cannot retrieve eight distinct relevant items."
+}

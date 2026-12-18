@@ -1,3 +1,4 @@
+import PatternLab, { rotateOptions } from './PatternLab'
 import {Paragraphs} from './ParagraphHelp'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Code2, ExternalLink, RotateCcw } from 'lucide-react'
@@ -92,7 +93,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
 
   const stages = lesson.visual.animation.stages
   const current = stages[Math.min(activeStep, stages.length - 1)]
-  const quiz = lesson.practice.scenarioQuiz
+  const quiz = lesson.practice.scenarioQuiz.map(q => rotateOptions(q, topicId + q.question))
   const score = quiz.filter((question, index) => answers[index] === question.correctIndex).length
 
   const saveProgress = (next: CanonicalProgress) => {
@@ -188,15 +189,18 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
       <section className="canonical-section">
         <h4>Progressive practice</h4>
         {(['guided', 'independent', 'realWorld', 'expertExtension'] as const).map(key => <article className="canonical-practice-level" key={key}><strong>{({guided:'Guided practice',independent:'Independent practice',realWorld:'Real-world transfer',expertExtension:'Expert extension'})[key]}</strong><Paragraphs text={lesson.practice[key]}/></article>)}
-        <article className="canonical-implementation"><strong>{lesson.practice.guidedExercise.title}</strong><Paragraphs text={lesson.practice.guidedExercise.instructions}/><small>STARTER CODE</small><pre>{lesson.practice.guidedExercise.starterCode}</pre><small>REFERENCE SOLUTION</small><pre>{lesson.practice.guidedExercise.solutionCode}</pre><small>UNIT TESTS</small><pre>{lesson.practice.guidedExercise.unitTests}</pre></article>
+        <PatternLab key={topicId} topic={topicId}/>
+        <details><summary>Project exercise · requires repository files and helpers</summary>
+        <article className="canonical-implementation"><strong>{lesson.practice.guidedExercise.title}</strong><Paragraphs text={lesson.practice.guidedExercise.instructions}/><small>STARTER CODE</small><pre>{lesson.practice.guidedExercise.starterCode}</pre><small>REFERENCE OR PROJECT POINTER</small><pre>{lesson.practice.guidedExercise.solutionCode}</pre><small>TEST NOTES OR ASSERTIONS</small><pre>{lesson.practice.guidedExercise.unitTests}</pre></article>
+        </details>
         <h5>Mini-project integration: {lesson.practice.miniAppIntegration.projectGoal}</h5><List items={lesson.practice.miniAppIntegration.steps}/>
       </section>
 
       <section className="canonical-section">
         <h4>Scenario-based knowledge check</h4>
-        {quiz.map((question, index) => <fieldset className="canonical-question" key={index}><legend>{index + 1}. {question.question}</legend>{question.options.map((option, optionIndex) => <label key={optionIndex}><input type="radio" name={topicId + '-quiz-' + index} checked={answers[index] === optionIndex} onChange={() => {setAnswers(previous => ({...previous, [index]: optionIndex}));setQuizChecked(false)}}/><span>{option}</span></label>)}{quizChecked && <p className={answers[index] === question.correctIndex ? 'correct' : 'incorrect'}>{answers[index] === question.correctIndex ? 'Correct. ' : 'Review. '}{question.explanation}</p>}</fieldset>)}
-        <div className="canonical-controls"><button type="button" onClick={() => { setQuizChecked(true); saveProgress({ ...progress, lastScore: score, quizTotal: quiz.length, quizCompleted: true }) }} disabled={!quiz.length || Object.keys(answers).length !== quiz.length}>Check answers &amp; save</button><button type="button" onClick={() => {setAnswers({});setQuizChecked(false)}}><RotateCcw size={14}/> Retry quiz</button>{quizChecked && <strong aria-live="polite">Score: ${score}/${quiz.length}</strong>}</div>
-        {progress.quizCompleted && <p className="canonical-progress-note" role="status">Last saved quiz: ${progress.lastScore}/${progress.quizTotal} · {progress.updatedAt ? new Date(progress.updatedAt).toLocaleString() : 'Saved on this device'}</p>}
+        {quiz.map((question, index) => <fieldset className="canonical-question" key={index}><legend>{index + 1}. {question.question}</legend>{question.options.map((option, optionIndex) => <label key={optionIndex}><input type="radio" name={topicId + '-quiz-' + index} checked={answers[index] === optionIndex} onChange={() => {setAnswers(previous => ({...previous, [index]: optionIndex}));setQuizChecked(false)}}/><span>{option}</span></label>)}{quizChecked && <p className={answers[index] === question.correctIndex ? 'correct' : 'incorrect'}>{answers[index] === question.correctIndex ? 'Correct. ' : 'Review. Correct answer · ' + question.options[question.correctIndex] + '. '}{question.explanation}</p>}</fieldset>)}
+        <div className="canonical-controls"><button type="button" onClick={() => { setQuizChecked(true); saveProgress({ ...progress, lastScore: score, quizTotal: quiz.length, quizCompleted: true }) }} disabled={!quiz.length || Object.keys(answers).length !== quiz.length}>Check answers &amp; save</button><button type="button" onClick={() => {setAnswers({});setQuizChecked(false)}}><RotateCcw size={14}/> Retry quiz</button>{quizChecked && <strong aria-live="polite">Score: {score}/{quiz.length}</strong>}</div>
+        {progress.quizCompleted && <p className="canonical-progress-note" role="status">Last saved quiz: {progress.lastScore}/{progress.quizTotal} · {progress.updatedAt ? new Date(progress.updatedAt).toLocaleString() : 'Saved on this device'}</p>}
       </section>
 
       <section className="canonical-section">

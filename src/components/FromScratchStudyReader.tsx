@@ -17,7 +17,7 @@ export default function FromScratchStudyReader({ text, kind, lessonId }: {text:s
    <p>{score.answered}/{score.total} answered</p>
    {quiz.map((q,i)=><fieldset key={i} style={{margin:'1rem 0',minWidth:0}}><legend>{i+1}. {q.question}</legend><small>Stage: {q.stage}</small>
     {q.options.map((option,j)=><label key={j} style={{display:'block',margin:'.4rem 0'}}><input type="radio" name={'source-question-'+i} checked={answers[i]===j} disabled={submitted} onChange={()=>setAnswers(old=>({...old,[i]:j}))}/> {option}</label>)}
-    {submitted&&<p><strong>{answers[i]===q.correct?'Correct':'Review required'}.</strong> Source answer: {q.options[q.correct]}. {q.explanation}</p>}
+    {submitted&&<p><strong>{answers[i]===q.correct?'Correct':'Review required'}.</strong> Source answer: {q.options[q.correct]}. {q.explanation.trim() || 'Source explanation missing. Find the supporting step in the lesson and explain why another option fails. Check time-sensitive claims against current documentation.'}</p>}
    </fieldset>)}
    <div className="fs-reading-actions"><button type="button" className="bc-btn-primary" disabled={!score.complete||submitted} onClick={()=>{setSubmitted(true);recordCheckpoint(lessonId,'source-key',score.correct,score.total)}}>Check answers</button>
    <button type="button" className="bc-btn-secondary" onClick={()=>{setAnswers({});setSubmitted(false)}}>Reset quiz</button></div>

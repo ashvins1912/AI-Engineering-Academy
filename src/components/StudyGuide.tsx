@@ -1,3 +1,4 @@
+import PatternLab from './PatternLab'
 import SupportExperiment from './SupportExperiment'
 import LessonCase from './LessonCase'
 import { useState } from 'react'
@@ -11,9 +12,12 @@ const entries = Object.entries(terms).sort(([, a], [, b]) => a.term.localeCompar
 const normalize = (text: string) => text.toLowerCase().replace(/[-_/]/g, ' ').trim()
 
 // Core lessons use stage-qualified IDs. The other courses link to a shared prerequisite.
+function patternKey(id: string) {
+  return id.startsWith('stage-') ? id.split(':')[1] : associations[id]
+}
+
 export function conceptFor(id: string) {
-  const key = id.startsWith('stage-') ? id.split(':')[1] : associations[id]
-  return dictionary[key]
+  return dictionary[patternKey(id)]
 }
 
 function Example({ entry }: { entry: Entry }) {
@@ -43,6 +47,7 @@ export default function StudyGuide({ lessonId }: { lessonId?: string }) {
       <h3>{concept.term}</h3>
       <Example entry={concept} />
       <LessonCase key={lessonId} lessonId={lessonId} />
+      <PatternLab key={lessonId + "-lab"} topic={patternKey(lessonId)} shared={!lessonId.startsWith("stage-")} />
       <SupportExperiment key={lessonId} lessonId={lessonId} />
     </>}
     <details onToggle={event => setOpen(event.currentTarget.open)}>

@@ -68,6 +68,8 @@ jobs:
       - run: npx --no-install tsx scripts/test-agentic-coding-simulator.ts
       - run: npm run validate:curriculum
       - run: npx --no-install tsx --tsconfig tsconfig.app.json scripts/test-study-guide.tsx
+      - run: python3 scripts/verify-patterns.py
+      - run: node --import tsx scripts/test-from-scratch-learning.ts
       - run: node --import tsx scripts/design-study.ts
       - run: python3 -m unittest discover -s examples/hinglish
       - run: npm run validate:topic-contract
@@ -98,6 +100,7 @@ jobs:
       - name: Verify responsive learning flows
         run: node scripts/test-from-scratch-browser.mjs
       - run: node scripts/test-design-browser.mjs
+      - run: node scripts/test-pattern-browser.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -185,12 +188,14 @@ jobs:
       - name: Assess actual source and verify content hashes
         if: ${{ !cancelled() && (steps.source_import.outcome == 'success' || steps.source_import.outcome == 'failure') }}
         run: python scripts/assess-from-scratch.py
+      - run: python scripts/audit-learning.py --check
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Build offline learning distribution
         run: |
           npm install
+          node --import tsx scripts/test-imported-quizzes.ts
           npm run build
           python scripts/verify-from-scratch-dist.py
       - name: Preserve source coverage evidence

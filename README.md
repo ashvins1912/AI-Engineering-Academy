@@ -1,5 +1,9 @@
 # AI Engineering Academy
 
+## Predict, implement and verify
+
+[Read the learning review](docs/Learning-Review.md) and [inspect lesson evidence](docs/learning-evidence.csv). Open a lesson and expand **Python lab**. Predict the result, trace the rule, change the input and compare your reasoning with two executable checks.
+
 ## AI System Design Lab
 
 [Study the 30 Mermaid designs](docs/AI-System-Design.md) or choose **Open system design lab** on the home screen. Inside **Frontier & Ops → AI System Design**, select a case, play a request, inspect the failed step and replay the repair. The interactive path explains the payload, storage, component responsibilities, operational metrics and recovery test. The linked postmortems document real incidents. All simulator timings and failure drills are teaching examples.
