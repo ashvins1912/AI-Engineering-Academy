@@ -1,3 +1,4 @@
+import { enableTranslation } from './server/translator/index.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import express from 'express'
@@ -96,6 +97,7 @@ async function startServer() {
 
   const trackLimiter = createRateLimiter(120, 15 * 60 * 1000)
   const statsLimiter = createRateLimiter(240, 15 * 60 * 1000)
+  enableTranslation(app, HOST, createRateLimiter(40, 60000))
 
   app.use('/api/visitors', applyVisitorCors)
 

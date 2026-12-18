@@ -1,3 +1,4 @@
+import {Paragraphs} from './ParagraphHelp'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Code2, ExternalLink, RotateCcw } from 'lucide-react'
 import MermaidDiagram from './MermaidDiagram'
@@ -110,33 +111,33 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
         <div>
           <span className="canonical-kicker">CANONICAL LESSON · STAGE {String(lesson.topic.stage).padStart(2, '0')} · {lesson.topic.estimatedMinutes} MIN</span>
           <h3 id="canonical-topic-title">{lesson.topic.title}</h3>
-          <p>{lesson.explanation.problem}</p>
+          <Paragraphs text={lesson.explanation.problem}/>
         </div>
         <span className="canonical-state">{lesson.state}</span>
       </header>
 
       <section className="canonical-section">
         <h4><BookOpen size={16}/> First principles</h4>
-        <p>{lesson.explanation.plainLanguage}</p>
-        <div className="canonical-callout"><strong>Mental model</strong><p>{lesson.explanation.mentalModel}</p></div>
-        {lesson.explanation.everydayAnalogy && <div className="canonical-callout"><strong>Everyday analogy</strong><p>{lesson.explanation.everydayAnalogy}</p></div>}
+        <Paragraphs text={lesson.explanation.plainLanguage}/>
+        <div className="canonical-callout"><strong>Mental model</strong><Paragraphs text={lesson.explanation.mentalModel}/></div>
+        {lesson.explanation.everydayAnalogy && <div className="canonical-callout"><strong>Everyday analogy</strong><Paragraphs text={lesson.explanation.everydayAnalogy}/></div>}
         <div className="canonical-two-col">
-          {lesson.explanation.mathMadeSimple && <article><strong>Math made simple</strong><p>{lesson.explanation.mathMadeSimple}</p></article>}
-          {lesson.explanation.productionImpact && <article><strong>Production impact</strong><p>{lesson.explanation.productionImpact}</p></article>}
+          {lesson.explanation.mathMadeSimple && <article><strong>Math made simple</strong><Paragraphs text={lesson.explanation.mathMadeSimple}/></article>}
+          {lesson.explanation.productionImpact && <article><strong>Production impact</strong><Paragraphs text={lesson.explanation.productionImpact}/></article>}
         </div>
         <h5>What you will be able to do</h5><List items={lesson.learning.outcomes}/>
         <h5>Prerequisites</h5><List items={lesson.learning.prerequisites}/>
-        <div className="canonical-glossary">{lesson.learning.glossary.map(item => <article key={item.term}><strong>{item.term}</strong><p>{item.definition}</p></article>)}</div>
+        <div className="canonical-glossary">{lesson.learning.glossary.map(item => <article key={item.term}><strong>{item.term}</strong><Paragraphs text={item.definition}/></article>)}</div>
         {lesson.explanation.limitations.length > 0 && <><h5>Important limitations</h5><List items={lesson.explanation.limitations}/></>}
       </section>
 
       <section className="canonical-section">
         <h4>Real engineering use case</h4>
-        <p>{lesson.useCase.scenario}</p>
+        <Paragraphs text={lesson.useCase.scenario}/>
         <div className="canonical-two-col"><article><strong>Inputs</strong><List items={lesson.useCase.inputs}/></article><article><strong>Constraints</strong><List items={lesson.useCase.constraints}/></article></div>
         <h5>System actors</h5><List items={lesson.useCase.actors}/>
         <h5>Expected outputs</h5><List items={lesson.useCase.outputs}/>
-        <div className="canonical-callout"><strong>Success metric</strong><p>{lesson.useCase.successMetric}</p></div>
+        <div className="canonical-callout"><strong>Success metric</strong><Paragraphs text={lesson.useCase.successMetric}/></div>
       </section>
 
       <section className="canonical-section">
@@ -156,7 +157,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
 
       <section className="canonical-section">
         <h4>Visual walkthrough</h4>
-        <p>{lesson.visual.animation.objective}</p>
+        <Paragraphs text={lesson.visual.animation.objective}/>
         <div className="canonical-step-track" role="group" aria-label="Animation storyboard steps">
           {stages.map((item, index) => <button type="button" key={item.step} className={index === activeStep ? 'active' : index < activeStep ? 'visited' : ''} onClick={() => { setActiveStep(index); if (index === stages.length - 1) saveProgress({ ...progress, walkthroughCompleted: true }) }} aria-current={index === activeStep ? 'step' : undefined}>Step {item.step}<span>{item.title}</span></button>)}
         </div>
@@ -186,8 +187,8 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
 
       <section className="canonical-section">
         <h4>Progressive practice</h4>
-        {(['guided', 'independent', 'realWorld', 'expertExtension'] as const).map(key => <article className="canonical-practice-level" key={key}><strong>{({guided:'Guided practice',independent:'Independent practice',realWorld:'Real-world transfer',expertExtension:'Expert extension'})[key]}</strong><p>{lesson.practice[key]}</p></article>)}
-        <article className="canonical-implementation"><strong>{lesson.practice.guidedExercise.title}</strong><p>{lesson.practice.guidedExercise.instructions}</p><small>STARTER CODE</small><pre>{lesson.practice.guidedExercise.starterCode}</pre><small>REFERENCE SOLUTION</small><pre>{lesson.practice.guidedExercise.solutionCode}</pre><small>UNIT TESTS</small><pre>{lesson.practice.guidedExercise.unitTests}</pre></article>
+        {(['guided', 'independent', 'realWorld', 'expertExtension'] as const).map(key => <article className="canonical-practice-level" key={key}><strong>{({guided:'Guided practice',independent:'Independent practice',realWorld:'Real-world transfer',expertExtension:'Expert extension'})[key]}</strong><Paragraphs text={lesson.practice[key]}/></article>)}
+        <article className="canonical-implementation"><strong>{lesson.practice.guidedExercise.title}</strong><Paragraphs text={lesson.practice.guidedExercise.instructions}/><small>STARTER CODE</small><pre>{lesson.practice.guidedExercise.starterCode}</pre><small>REFERENCE SOLUTION</small><pre>{lesson.practice.guidedExercise.solutionCode}</pre><small>UNIT TESTS</small><pre>{lesson.practice.guidedExercise.unitTests}</pre></article>
         <h5>Mini-project integration: {lesson.practice.miniAppIntegration.projectGoal}</h5><List items={lesson.practice.miniAppIntegration.steps}/>
       </section>
 
@@ -216,7 +217,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
         <h4>References and further reading</h4>
         <ul className="canonical-references">{lesson.references.map(item => <li key={item.url}><a href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalLink size={12}/></a><span>{item.sourceType} · checked {item.checkedOn}</span></li>)}</ul>
         <h5>Code walkthrough</h5>
-        {lesson.codeWalkthrough.map((item, index) => <article className="canonical-code-walk" key={index}><code>{item.lines}</code><p>{item.explanation}</p></article>)}
+        {lesson.codeWalkthrough.map((item, index) => <article className="canonical-code-walk" key={index}><code>{item.lines}</code><Paragraphs text={item.explanation}/></article>)}
       </section>
     </section>
   )

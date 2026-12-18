@@ -5,6 +5,38 @@ on:
   pull_request:
     branches: [main]
 jobs:
+  training-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: examples/support-training
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU training environment
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify learning, reload and HTTP behaviour
+        run: |
+          python -m unittest -v
+          python train.py --device cpu > metrics.json
+          cat metrics.json
+      - name: Start and probe the isolated serving image
+        run: |
+          export MODEL_SHA256=$(python -c 'import json; print(json.load(open("metrics.json"))["sha256"])')
+          docker build -t academy-router:lab .
+          container=$(docker run -d --read-only --cap-drop ALL --security-opt no-new-privileges -e MODEL_SHA256 -p 127.0.0.1:18080:8000 academy-router:lab)
+          trap 'docker logs "$container"; docker rm -f "$container"' EXIT
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:18080/ready | jq -e --arg sha "$MODEL_SHA256" '.model == $sha'
+          curl -fsS -H 'Content-Type: application/json' -d '{"message":"refund kab"}' http://127.0.0.1:18080/predict | jq -e '.route == "refund"'
   web:
     # Playwright 1.56.1 supports Ubuntu 24.04; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04
@@ -36,6 +68,7 @@ jobs:
       - run: npx --no-install tsx scripts/test-agentic-coding-simulator.ts
       - run: npm run validate:curriculum
       - run: npx --no-install tsx --tsconfig tsconfig.app.json scripts/test-study-guide.tsx
+      - run: node --import tsx scripts/design-study.ts
       - run: python3 -m unittest discover -s examples/hinglish
       - run: npm run validate:topic-contract
       - run: npm run validate:canonical-topic-ui
@@ -64,6 +97,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify responsive learning flows
         run: node scripts/test-from-scratch-browser.mjs
+      - run: node scripts/test-design-browser.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

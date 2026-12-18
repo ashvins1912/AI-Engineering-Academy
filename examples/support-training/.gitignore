@@ -1,0 +1,5 @@
+model.json
+model.tmp
+metrics.json
+__pycache__/
+.venv/

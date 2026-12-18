@@ -1,3 +1,4 @@
+import DesignStudio from './components/DesignStudio'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -49,7 +50,7 @@ import { useSiteVisitors } from './hooks/useSiteVisitors'
 
 type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops' | 'progress'
 type StudioTrack = 'ai-stack-5step' | 'plain-english' | 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
-type FrontierOpsTab = 'from-scratch' | 'agentic-coding' | 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
+type FrontierOpsTab = 'design' | 'from-scratch' | 'agentic-coding' | 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 type ModalTab = 'learn' | 'practice' | 'assess'
 
@@ -482,6 +483,7 @@ export default function App() {
                     <span>Build ChatGPT, Claude &amp; Copilot · Transformers · RAG · MCP · ACP</span>
                   </div>
                   <h3>Build ChatGPT, Claude &amp; Copilot + Frontier AI Architecture</h3>
+                  <button type="button" className="ux-track-cta" onClick={() => { setFrontierOpsTab('design'); navigateWorkspace('frontier-ops') }}>Open system design lab</button>
                   <p>
                     Complete Python/TypeScript code, simple-English Transformer deep dives, animated
                     Model + RAG + MCP + ACP data-flow diagrams, unified virtual architect playground,
@@ -503,7 +505,7 @@ export default function App() {
                 <article className="ux-track-card">
                   <div className="ux-track-meta">
                     <span className="bc-tabular">04</span>
-                    <span>Complete blueprint · 12 stages · 93 lessons</span>
+                    <span>Complete blueprint · 12 stages · 106 lessons</span>
                   </div>
                   <h3>12-Stage Production Curriculum</h3>
                   <p>
@@ -760,6 +762,7 @@ export default function App() {
                 <h2>Frontier LLMs, Production Failure Labs &amp; Senior Interviews</h2>
               </div>
               <div className="bc-segmented" role="tablist" aria-label="Frontier and operations mode">
+                <button type="button" role="tab" aria-selected={frontierOpsTab === 'design'} className={frontierOpsTab === 'design' ? 'active' : ''} onClick={() => setFrontierOpsTab('design')}>AI System Design (30)</button>
                 <button type="button" role="tab" aria-selected={frontierOpsTab === 'from-scratch'} className={frontierOpsTab === 'from-scratch' ? 'active' : ''} onClick={() => setFrontierOpsTab('from-scratch')}>From Scratch (542)</button>
                 <button type="button" role="tab" aria-selected={frontierOpsTab === 'agentic-coding'} className={frontierOpsTab === 'agentic-coding' ? 'active' : ''} onClick={() => setFrontierOpsTab('agentic-coding')}>Agentic Coding (30)</button>
                 <button
@@ -828,6 +831,7 @@ export default function App() {
               </div>
             </div>
 
+            {frontierOpsTab === 'design' && <DesignStudio/>}
             {frontierOpsTab === 'from-scratch' && <FromScratchAcademy />}
             {frontierOpsTab === 'agentic-coding' && <AgenticCodingMasterclass />}
             {frontierOpsTab === 'ai-tools' && (
