@@ -24,6 +24,7 @@ for (const id of [...core, ...others]) {
   assert.ok(entry, id)
   const html = renderToStaticMarkup(<StudyGuide lessonId={id} />)
   assert.ok(html.includes("Python lab") && html.includes("assert solve("), id)
+  assert.ok(html.includes("Live model · rank lessons"),id)
   assert.ok(html.includes('Check your answer') && html.includes('hi-Latn'), id)
 }
 for (const item of Object.values(terms)) {

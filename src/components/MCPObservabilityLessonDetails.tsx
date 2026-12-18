@@ -1,3 +1,4 @@
+import LiveRanking from './LiveRanking'
 import {useState} from 'react'
 import {BookOpen,Bug,Code2,Lightbulb,Target,Activity} from 'lucide-react'
 import lesson from '../../content/topics/mcp-observability/lesson.json'
@@ -7,6 +8,7 @@ export default function MCPObservabilityLessonDetails(){
  const quiz=lesson.practice.scenarioQuiz
  const score=quiz.filter((q,i)=>answers[i]===q.correctIndex).length
  return <section className="agent-topic-content">
+  <LiveRanking example="MCP observability tracing and error recovery"/>
   <div className="agent-topic-section"><span className="agent-topic-kicker"><BookOpen size={13}/> FIRST PRINCIPLES</span><h3>Make failures visible and recovery safe</h3>{lesson.explanation.plainLanguage.split('\\n\\n').map((p,i)=><p key={i}>{p}</p>)}<div className="agent-topic-callout"><strong>Everyday analogy</strong><p>{lesson.explanation.everydayAnalogy}</p></div><div className="agent-topic-grid"><article><h4><Lightbulb size={14}/> Reliability math</h4><p>{lesson.explanation.mathMadeSimple}</p></article><article><h4><Target size={14}/> Production impact</h4><p>{lesson.explanation.productionImpact}</p></article></div><div className="memory-type-table">{lesson.learning.glossary.map(x=><article key={x.term}><strong>{x.term}</strong><p>{x.definition}</p></article>)}</div></div>
   <div className="agent-topic-section"><span className="agent-topic-kicker"><Activity size={13}/> WORKED RECOVERY TRACE</span><h3>{lesson.workedExample.problem}</h3><p className="agent-topic-input">{lesson.workedExample.input}</p><ol className="agent-topic-steps">{lesson.workedExample.steps.map((x,i)=><li key={i}><strong>{x.operation}</strong><p>{x.reasoning}</p><code>{x.result}</code></li>)}</ol><div className="agent-topic-result"><small>EXPECTED OUTPUT</small><p>{lesson.workedExample.expectedOutput}</p></div></div>
   <div className="agent-topic-section"><span className="agent-topic-kicker"><Bug size={13}/> FAILURE INJECTION LABS</span><h3>Break and recover the MCP service</h3><div className="agent-topic-failures">{lesson.failures.map((x,i)=><article key={x.name}><h4>{i+1}. {x.name}</h4><p><b>Symptom:</b> {x.symptom}</p><p><b>Root cause:</b> {x.rootCause}</p><p><b>Recovery:</b> {x.recovery}</p><p><b>Regression:</b> {x.regressionTest}</p></article>)}</div></div>

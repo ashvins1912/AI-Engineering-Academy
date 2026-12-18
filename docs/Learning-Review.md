@@ -1,5 +1,7 @@
 # Can I explain, implement and check this lesson?
 
+[Explore live lesson ranking](Live-Ranking.md) · The same trained model runs locally across the lesson guides. Independent subject review and student comprehension testing remain pending.
+
 Open **Open Next Lesson → Simple English · Hinglish practice → Python lab**. Start with a bill, then move to a model. A programmer who can reproduce one output may still have misunderstood the rule. Change the input and predict what must stay the same.
 
 [Browse all 710 records](learning-evidence.csv) · [Python examples](../src/data/algorithmPatterns.json) · [System designs](AI-System-Design.md)

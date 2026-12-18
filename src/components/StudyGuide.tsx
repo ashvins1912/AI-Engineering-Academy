@@ -1,3 +1,4 @@
+import LiveRanking from './LiveRanking'
 import PatternLab from './PatternLab'
 import SupportExperiment from './SupportExperiment'
 import LessonCase from './LessonCase'
@@ -49,6 +50,7 @@ export default function StudyGuide({ lessonId }: { lessonId?: string }) {
       <LessonCase key={lessonId} lessonId={lessonId} />
       <PatternLab key={lessonId + "-lab"} topic={patternKey(lessonId)} shared={!lessonId.startsWith("stage-")} />
       <SupportExperiment key={lessonId} lessonId={lessonId} />
+      <LiveRanking key={lessonId + "-ranking"} id={lessonId}/>
     </>}
     <details onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>Search {entries.length} AI concepts</summary>
