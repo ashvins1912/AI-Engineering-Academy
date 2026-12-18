@@ -1,12 +1,12 @@
 import {assessReadiness,dimensions,normalizeReadiness,type Readiness} from './knowledgeTransfer'
 export const practicePrefix='academy.knowledge-transfer.v1.'
 export const checkpointPrefix='academy.competency.checkpoint.v1.'
-export type Checkpoint={version:1;unit:string;kind:'source-key'|'phase-fixture'|'self-review';correct:number;total:number;at:string}
+export type Checkpoint={version:1;unit:string;kind:'source-key'|'academy-quiz'|'phase-fixture'|'self-review';correct:number;total:number;at:string}
 export type PracticeUnit={id:string;practice:Readiness;checkpoint:Checkpoint|null}
 export function parseCheckpoint(raw:unknown,id:string):Checkpoint|null{
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null
  const x=raw as Partial<Checkpoint>
- if(x.version!==1||x.unit!==id||!['source-key','phase-fixture','self-review'].includes(x.kind??'')||!Number.isInteger(x.correct)||!Number.isInteger(x.total)||typeof x.total!=='number'||x.total<1||x.total>100||typeof x.correct!=='number'||x.correct<0||x.correct>x.total||typeof x.at!=='string'||!Number.isFinite(Date.parse(x.at)))return null
+ if(x.version!==1||x.unit!==id||!['source-key','academy-quiz','phase-fixture','self-review'].includes(x.kind??'')||!Number.isInteger(x.correct)||!Number.isInteger(x.total)||typeof x.total!=='number'||x.total<1||x.total>100||typeof x.correct!=='number'||x.correct<0||x.correct>x.total||typeof x.at!=='string'||!Number.isFinite(Date.parse(x.at)))return null
  return x as Checkpoint
 }
 export function readUnits(storage:Pick<Storage,'length'|'key'|'getItem'>):PracticeUnit[]{

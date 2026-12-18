@@ -33,6 +33,8 @@ agents = {'agentic:' + a['id']: a for a in data('agenticCodingLessons')}
 rows = []
 questions = Counter()
 source_count = 0
+notes = data('quizReasons')
+academy_only = set(data('academyQuizOnly'))
 for path in sorted(Path('content/topics').glob('*/lesson.json')):
     a = read(path)
     k = path.parent.name
@@ -59,7 +61,15 @@ for uid, k in links.items():
         assert not meta['quiz'] or (1 <= len(quiz) <= 100 and all(valid(q,'correct') for q in quiz)), uid
         source_count += len(quiz)
         gaps = sum(not q['explanation'].strip() for q in quiz)
-        rows.append([uid,meta['title'],'English text' + (f' ({gaps} explanations missing)' if gaps else ''),'shared phase lab',len(quiz),meta['codeFiles'],meta['testFiles'],k,'prerequisite'])
+        reasons = [v for key,v in notes.items() if key.startswith(sid+':')]
+        assert len(reasons) == gaps and (sid in academy_only) == (not quiz)
+        review = sum(bool(v.get('review')) for v in reasons)
+        evidence = 'Text + 4 Academy questions'
+        if gaps:
+            evidence += f' + {gaps} Academy notes'
+        if review:
+            evidence += f' ({review} ungraded)'
+        rows.append([uid,meta['title'],evidence,'decision + phase lab',len(quiz),meta['codeFiles'],meta['testFiles'],k,'prerequisite'])
     else:
         a = agents[uid]
         assert a['why'] and a['example'] and a['steps'] and a['evidence'] and a['failure']

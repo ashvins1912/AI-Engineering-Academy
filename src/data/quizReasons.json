@@ -1,0 +1,1549 @@
+{
+  "11-15:d5c788c2": {
+    "why": "A read priced at one tenth saves nine tenths of the base charge."
+  },
+  "11-15:d8565455": {
+    "why": "An early difference cuts off reuse of everything after it. Put changing data last."
+  },
+  "11-15:926e3e1b": {
+    "why": "In this example the service detects matching prefixes. Check reported cached tokens to confirm a hit."
+  },
+  "11-15:edb3fcd8": {
+    "why": "At 1.25× and 2× base, total writes differ by 1.6× and the extra premiums by 4×. The key confuses a multiplier with a premium.",
+    "review": true
+  },
+  "11-15:c928239a": {
+    "why": "One reuse already wins. Write plus read costs 1.25 + 0.10 = 1.35 versus two uncached calls costing 2. Two calls means one reuse.",
+    "review": true
+  },
+  "11-16:0e72a666": {
+    "why": "A reducer defines how partial updates combine, preserving earlier messages."
+  },
+  "11-16:4d657aaf": {
+    "why": "A pause before execution lets a reviewer prevent the side effect. A later pause only inspects it."
+  },
+  "11-16:d0e3a1cc": {
+    "why": "A checkpoint identifies a past state within a thread. Replaying later steps may repeat external effects."
+  },
+  "11-16:528441e7": {
+    "why": "Only a requested tool call needs the tool branch. Otherwise return the answer."
+  },
+  "11-16:73f0182c": {
+    "why": "Each recipient gets its own input. A reducer combines the parallel results."
+  },
+  "11-17:b73f0ef5": {
+    "why": "Explicit graph edges make routing and restart points inspectable."
+  },
+  "11-17:f93cc3ad": {
+    "why": "A model decision consumes tokens and adds a network wait on every turn."
+  },
+  "11-17:db895052": {
+    "why": "Separate proposal and critique roles fit a conversation with a stopping rule."
+  },
+  "11-17:80ae4acc": {
+    "why": "A storage adapter persists state across sessions. Test restart and isolation separately."
+  },
+  "11-17:77df00ff": {
+    "why": "Two predictable operations can be tested as ordinary function calls without a planner."
+  },
+  "17-01:f902d99a": {
+    "why": "Compare the model catalogue and the existing AWS account boundary before introducing another vendor."
+  },
+  "17-01:d2ff0413": {
+    "why": "The lesson distinguishes a concentrated provider relationship from a broad model marketplace."
+  },
+  "17-01:399ec874": {
+    "why": "TTFT includes the path to the endpoint. Repeat with the same region, model and warmup."
+  },
+  "17-01:3156c0d5": {
+    "why": "Separate application identifiers let billing group otherwise identical model calls."
+  },
+  "17-01:380beb9b": {
+    "why": "A reserved unit keeps billing when idle. Divide its fee by avoided on-demand spend for your workload."
+  },
+  "17-01:19bb5911": {
+    "why": "A common interface allows measured switching when quality, cost or availability changes."
+  },
+  "17-01:eb94e8a7": {
+    "why": "Attribute identical requests to teams and compare the resulting billing exports before ranking providers."
+  },
+  "17-02:ce0e3c4c": {
+    "why": "The categories describe what the buyer controls, from chip choice to a single API."
+  },
+  "17-02:49236d7d": {
+    "why": "Idle rented time raises effective cost per useful token. Recalculate with actual throughput."
+  },
+  "17-02:cc0fa713": {
+    "why": "Python function definitions suit short jobs with dependencies packaged alongside the code."
+  },
+  "17-02:f1a9384c": {
+    "why": "Sharing one base model across small adapters avoids a full replica per customer. Check billing separately."
+  },
+  "17-02:b4895f7d": {
+    "why": "Provider selection still requires a verified agreement, access controls and a data-flow review."
+  },
+  "17-02:4e084f1f": {
+    "why": "An engine choice matters when standard runtimes miss a measured requirement. Market share alone cannot prove fit."
+  },
+  "17-03:0b12295b": {
+    "why": "GPU duty cycle is a configured custom metric here. Do not assume every HPA reads GPU metrics. Busy time can hide a growing queue.",
+    "review": true
+  },
+  "17-03:bb83ba61": {
+    "why": "A multi-worker job cannot start until all required devices are available together."
+  },
+  "17-03:9c8ee2cd": {
+    "why": "Replacing a busy node forces model reload and can interrupt streams unless requests drain."
+  },
+  "17-03:4d8c8a9d": {
+    "why": "Compare time to a ready model, including image pull and weight loading, on equal workloads."
+  },
+  "17-03:ee2f4e18": {
+    "why": "Prompt work accumulates in a queue while ongoing generation holds cache memory. Scale these pools separately."
+  },
+  "17-03:b3eb0906": {
+    "why": "Waiting for an empty node protects active sessions from consolidation. Other disruptions still need handling."
+  },
+  "17-04:201c932c": {
+    "why": "A long request holds the batch open after shorter requests finish."
+  },
+  "17-04:e8c47749": {
+    "why": "Rebuilding the active set each iteration lets new work occupy freed slots."
+  },
+  "17-04:57cacba2": {
+    "why": "Splitting a long prompt creates chances to emit tokens for ongoing requests between chunks."
+  },
+  "17-04:0fe62235": {
+    "why": "Compatibility is specific to the version, model and backend. Test the combination under load."
+  },
+  "17-04:5ab4ac26": {
+    "why": "Chunking redistributes work in time. The same prompt tokens still need processing."
+  },
+  "17-05:b3496477": {
+    "why": "Verifying several proposed tokens can amortize one expensive pass over the target weights."
+  },
+  "17-05:b257d97f": {
+    "why": "Divide accepted draft tokens by proposed tokens. Exclude extra tokens generated directly by the target."
+  },
+  "17-05:b51d7f61": {
+    "why": "Features from multiple depths expose both local patterns and richer context to the draft model."
+  },
+  "17-05:429421e1": {
+    "why": "Low acceptance wastes drafting work. Find the crossover by measuring the same prompts with drafting disabled."
+  },
+  "17-05:c4a88355": {
+    "why": "Rejected proposals can create long pauses even if mean throughput improves."
+  },
+  "17-05:15e770ef": {
+    "why": "Different prompt types change predictability. Compare acceptance and latency by workload."
+  },
+  "17-06:7140c929": {
+    "why": "Shared paths represent shared token prefixes, so requests can reuse their cached states."
+  },
+  "17-06:8ce41263": {
+    "why": "Arrival order ignores how much computation the next request could reuse."
+  },
+  "17-06:24715451": {
+    "why": "Branch sharing matters, but eviction depends on the configured policy. Check eligible leaves, reference counts and access history before assuming any shortest-first rule.",
+    "review": true
+  },
+  "17-06:f8c92bcc": {
+    "why": "Keeping stable context first extends the identical prefix across calls."
+  },
+  "17-06:ee1866e7": {
+    "why": "Unique inputs offer little reusable state. Index maintenance still has a cost."
+  },
+  "17-06:c00fdce1": {
+    "why": "Moving variable fields later preserves earlier matching tokens. Compare hit length before and after."
+  },
+  "17-07:dbecc504": {
+    "why": "Normalize spend by completed tokens under the same latency and quality target. Hardware ratios are workload dependent."
+  },
+  "17-07:4f4a064a": {
+    "why": "Loss of precision in stored keys and values affects attention across later steps."
+  },
+  "17-07:cdbb247e": {
+    "why": "Ready-made low-precision weights reduce conversion work. Serving still requires compatible kernels."
+  },
+  "17-07:37d6823b": {
+    "why": "Vendor-specific kernels limit where the same optimized engine can run."
+  },
+  "17-07:d3d94b96": {
+    "why": "Different tensors tolerate different quantization errors. Inspect cache accuracy separately from weight compression."
+  },
+  "17-07:5e51852c": {
+    "why": "Compare long reasoning tasks against a higher-precision baseline before accepting speed gains."
+  },
+  "17-08:5e5b1960": {
+    "why": "The first visible token must wait for admission, network transit and prompt processing."
+  },
+  "17-08:efc7541f": {
+    "why": "A fast start cannot compensate for a missed completion deadline. Count requests passing every target."
+  },
+  "17-08:60892027": {
+    "why": "A few very slow requests hide behind many fast ones. Inspect percentiles by workload."
+  },
+  "17-08:0eb6b03f": {
+    "why": "Including the initial wait inflates the apparent gap between output tokens. Compare formulas before charts."
+  },
+  "17-08:2f7b4c26": {
+    "why": "After the first token, roughly N−1 token intervals remain. Small delays accumulate across long outputs."
+  },
+  "17-08:24f831b3": {
+    "why": "Separate first response, streaming and completion budgets. Replay representative lengths before adopting these targets."
+  },
+  "17-09:562a32f8": {
+    "why": "The example balances local memory limits with quality. File format and quantization level are separate choices."
+  },
+  "17-09:87e33aa4": {
+    "why": "Packed weights save bandwidth only if the selected kernel handles that packing efficiently."
+  },
+  "17-09:e2ec547f": {
+    "why": "Total memory also includes per-session state and temporary buffers. Test at target concurrency."
+  },
+  "17-09:d8f6766e": {
+    "why": "Calibration observes activation patterns. Generic examples can miss important domain-specific channels."
+  },
+  "17-09:368f946f": {
+    "why": "More precision can reduce cumulative error across long outputs. Benchmark difficult examples separately."
+  },
+  "17-09:f4ee5423": {
+    "why": "Adapter support depends on the exact quantizer, kernel and release. Test loading and swapping before rollout."
+  },
+  "17-10:a719abc3": {
+    "why": "Startup includes provisioning, download, deserialization and kernel warmup. Measure each span separately."
+  },
+  "17-10:9dec1754": {
+    "why": "A preloaded data volume reduces the bytes that must be downloaded during startup."
+  },
+  "17-10:9a4ff650": {
+    "why": "Restoring prepared state can avoid repeated initialization. Check snapshot compatibility after upgrades."
+  },
+  "17-10:7efc39cc": {
+    "why": "Compare transfer time in bytes per second with recomputation time for the same prefix."
+  },
+  "17-10:dceb32c8": {
+    "why": "A running worker absorbs the first request without provisioning. Idle time remains billable."
+  },
+  "17-10:ddc54fef": {
+    "why": "An image cache cannot initialize kernels. Independent delays require separate remedies."
+  },
+  "17-11:e7797cb9": {
+    "why": "Even traffic distribution can send a repeated prompt to a cold replica and repeat expensive prefill."
+  },
+  "17-11:81c117a4": {
+    "why": "Events describe what replicas hold. Matching the new prefix identifies which replica can reuse it."
+  },
+  "17-11:a7be99fd": {
+    "why": "800 divided by 80 is ten. Compare similar queue depths before attributing the difference to reuse."
+  },
+  "17-11:a3912687": {
+    "why": "Subtract extra round-trip delay from the prefill savings before routing farther away."
+  },
+  "17-11:e5da528f": {
+    "why": "A weight file alone cannot reproduce the input token sequence. Restore the tokenizer and templates too."
+  },
+  "17-11:7523a953": {
+    "why": "Availability routing checks health. Estimating first-token delay also requires queue and cache information."
+  },
+  "17-12:3f9a67c3": {
+    "why": "Repeatedly reading weights can dominate single-token generation even when compute remains available."
+  },
+  "17-12:6757eb0d": {
+    "why": "A shared memory pool can reduce copying between processors. Capacity is still shared with other applications."
+  },
+  "17-12:efd3bfde": {
+    "why": "A compressed representation reduces bandwidth, but its packing must match the compiled runtime."
+  },
+  "17-12:46666b36": {
+    "why": "Platform support varies by device and browser. Feature-test and provide a fallback."
+  },
+  "17-12:30aca485": {
+    "why": "At fixed precision and layer count, a full 128K cache needs four times the space of 32K."
+  },
+  "17-12:cb721f7e": {
+    "why": "Local inference can avoid network delay. Measure from end of speech to first audible response."
+  },
+  "17-13:8470658d": {
+    "why": "Developer workflows need prompt comparison. Operations teams also need trace volume, retention and alerting controls."
+  },
+  "17-13:b45e28d4": {
+    "why": "The example values tracing plus evaluation under operator-controlled deployment. Check maintenance overhead too."
+  },
+  "17-13:c119e10c": {
+    "why": "Querying data in place avoids a second copy. Compare actual storage, query and ingestion costs."
+  },
+  "17-13:98979119": {
+    "why": "Framework-only instrumentation can miss direct calls. Instrument a shared boundary and propagate trace IDs."
+  },
+  "17-13:d84e4431": {
+    "why": "Shared field names make spans from different providers comparable. Pin the schema version."
+  },
+  "17-13:d9e1c855": {
+    "why": "Large prompts multiplied by traffic and retention days drive storage. Sample and redact before persistence."
+  },
+  "17-14:ed0141b9": {
+    "why": "Reusing a final answer skips generation. Reusing prefix state still requires generating the response."
+  },
+  "17-14:1e90b6bc": {
+    "why": "A marked boundary tells the service which stable prefix should be reusable."
+  },
+  "17-14:a9240157": {
+    "why": "Concurrent requests can all miss while the first write is pending. Compare staggered and simultaneous starts."
+  },
+  "17-14:1e024583": {
+    "why": "Changing an early field breaks the common prefix before the expensive context."
+  },
+  "17-14:c228ba32": {
+    "why": "Apply compatible discounts to the eligible portion only. A half-rate read at one tenth costs 5% for that portion."
+  },
+  "17-14:25114b9c": {
+    "why": "Correct hits divided by hits measures precision. Hits divided by all requests measures reuse."
+  },
+  "17-15:c0ac20f7": {
+    "why": "Flexible deadlines let providers schedule work into spare capacity. Verify current terms before budgeting."
+  },
+  "17-15:a1a68196": {
+    "why": "A completion window gives an upper target rather than a fixed wait. Handle expiration and partial results."
+  },
+  "17-15:92ea30d1": {
+    "why": "Separate cached input, uncached input and output charges. The blended saving depends on their shares."
+  },
+  "17-15:34965290": {
+    "why": "Classify by the real deadline. Urgent wording alone says little about acceptable delay."
+  },
+  "17-15:992af864": {
+    "why": "Provider envelopes differ. Validate a sample result and join by request ID instead of line order."
+  },
+  "17-15:44097f03": {
+    "why": "A delay-tolerant task can use spare capacity without holding up a user interaction."
+  },
+  "17-16:ee8f457d": {
+    "why": "Easy requests finish cheaply while uncertain ones pay for a stronger second attempt."
+  },
+  "17-16:d1830399": {
+    "why": "The first three signals can be known before generation. Confidence requires observing the first answer."
+  },
+  "17-16:79ecb712": {
+    "why": "Escalation adds two serial waits. Measure the escalated subset separately from the overall median."
+  },
+  "17-16:754afd42": {
+    "why": "A small classifier decides before generation, avoiding a full first answer."
+  },
+  "17-16:f8078be4": {
+    "why": "A changing task mix can invalidate a previously calibrated difficulty threshold."
+  },
+  "17-16:20664e4b": {
+    "why": "Per-route outcomes reveal failures hidden by aggregate cost savings. Audit a labeled sample too."
+  },
+  "17-17:ae8e8a58": {
+    "why": "Prompt tokens can run in parallel while each decode step depends on the last. Their resource needs differ."
+  },
+  "17-17:b09075fc": {
+    "why": "The transport layer moves state between workers. Effective link bandwidth determines whether separation pays."
+  },
+  "17-17:d5a039ab": {
+    "why": "Short requests save little compute, so handoff latency can dominate. Measure the crossover locally."
+  },
+  "17-17:0c69918f": {
+    "why": "A coordinator assigns work across serving engines while each engine executes model kernels."
+  },
+  "17-17:1dce2126": {
+    "why": "Profiling measures capacity. Planning uses those measurements to select replicas for a latency target."
+  },
+  "17-17:1c339032": {
+    "why": "Routing to the worker holding reusable state avoids transferring that state again."
+  },
+  "17-18:f6351de4": {
+    "why": "Moving cold state to another tier frees scarce accelerator memory for active requests."
+  },
+  "17-18:7b2b000f": {
+    "why": "A connector separates the serving scheduler from the implementation of external cache transfers."
+  },
+  "17-18:47ebabe9": {
+    "why": "Asynchronous movement can overlap data transfer with other work instead of stalling the engine."
+  },
+  "17-18:cf70da64": {
+    "why": "Cross-worker reuse can avoid duplicate prefill. Enforce tenant boundaries and model compatibility."
+  },
+  "17-18:02e79f09": {
+    "why": "When reuse disappears, lookup and transfer bookkeeping remain. Benchmark against a disabled cache."
+  },
+  "17-18:6c5192e1": {
+    "why": "Retaining transferred state beyond its first use can save future prompt computation."
+  },
+  "17-19:e6276dbe": {
+    "why": "A shared boundary applies routing, budgets and observability consistently across callers."
+  },
+  "17-19:860b6062": {
+    "why": "Buffering grows with concurrent payloads. Reproduce the benchmark with realistic response sizes before sizing."
+  },
+  "17-19:e5798c50": {
+    "why": "A vendor benchmark depends on configuration. Compare identical streaming behavior, hardware and concurrency."
+  },
+  "17-19:bc515f3b": {
+    "why": "The lesson prioritizes managed routing features that reduce integration work. Test export and portability."
+  },
+  "17-19:bdc87448": {
+    "why": "Where prompts and logs travel can eliminate a deployment option regardless of latency."
+  },
+  "17-19:7f3d2615": {
+    "why": "Subtract upstream latency from end-to-end latency at comparable load to estimate gateway overhead."
+  },
+  "17-20:6a0a6358": {
+    "why": "Shadow traffic reveals issues without changing visible answers. A limited canary then measures real outcomes."
+  },
+  "17-20:cb25758e": {
+    "why": "Latency, spend and failures capture operational impact. Quality and safety still need independent gates."
+  },
+  "17-20:af898b8b": {
+    "why": "Floating-point order can change close decisions. Repeat runs and report variation rather than assuming a fixed percentage."
+  },
+  "17-20:bf0c2b18": {
+    "why": "A hidden response can reveal length and cost changes but cannot measure a user reaction to that response."
+  },
+  "17-20:b64abc43": {
+    "why": "Keeping the previous configuration available avoids rebuilding the service during an incident."
+  },
+  "17-20:07cb32e6": {
+    "why": "Compare cost per successful task. A quality gain can still exceed the business budget."
+  },
+  "17-21:107453ad": {
+    "why": "Offline tasks measure capability. Randomized exposure estimates the effect on real users."
+  },
+  "17-21:0e8ed04d": {
+    "why": "A correlated pre-experiment measurement explains baseline variation without using treatment outcomes."
+  },
+  "17-21:04750130": {
+    "why": "Under twenty true nulls, 20 × 0.05 = 1 expected false positive. This is an expectation, not a guarantee."
+  },
+  "17-21:a2111e15": {
+    "why": "A surprising allocation split can indicate assignment or logging defects. Investigate before estimating lift."
+  },
+  "17-21:4396f62d": {
+    "why": "Random output alone does not violate independence. Repeated users or prompts can create correlated observations. Analyze at the randomization unit.",
+    "review": true
+  },
+  "17-21:056e33b2": {
+    "why": "Hosting choice changes who controls data and who operates the experiment infrastructure."
+  },
+  "17-22:a7c96205": {
+    "why": "CPU-heavy Python preparation can saturate the generator. Compare generated throughput with precomputed inputs."
+  },
+  "17-22:2fdfdf6d": {
+    "why": "Repeated identical prompts inflate cache hits and underestimate real prefill costs."
+  },
+  "17-22:d141aab8": {
+    "why": "Stable load, growing load, sudden bursts and sustained operation expose different bottlenecks."
+  },
+  "17-22:c89625d0": {
+    "why": "Match short and long prompts as well as their frequency. Check tails since mean and spread can hide extremes."
+  },
+  "17-22:f1a9af12": {
+    "why": "Distributed workers help exceed a single generator’s capacity. Confirm they sustain the intended request rate."
+  },
+  "17-22:bda4982f": {
+    "why": "Slow leaks and resource drift accumulate across hours and may be invisible in a short burst."
+  },
+  "17-23:cbaa40c3": {
+    "why": "Independent evidence collection reduces serial waiting. A supervisor reconciles contradictory findings."
+  },
+  "17-23:21934a0b": {
+    "why": "Bounded reversible actions are easier to verify and undo. Require explicit permissions and a recovery check."
+  },
+  "17-23:3fc8d437": {
+    "why": "Independent diagnoses reduce anchoring. Agreement alone cannot rule out shared bad evidence."
+  },
+  "17-23:320acb57": {
+    "why": "Versioned runbooks preserve past decisions after team changes. Verify applicability to the current release."
+  },
+  "17-23:94a15f3c": {
+    "why": "A prediction rate needs a denominator, lead time and false-alarm rate. Validate on a later period."
+  },
+  "17-23:2d823da8": {
+    "why": "A forecast becomes useful when it triggers an accountable response with a safe stopping condition."
+  },
+  "17-24:f4aae0b7": {
+    "why": "Define acceptable behavior, observe deviations and prepare a tested stop path before any controlled drill."
+  },
+  "17-24:bd5e4ce7": {
+    "why": "Separating observation and safety from the target keeps the stop mechanism available during failure."
+  },
+  "17-24:c86a630b": {
+    "why": "A fast budget burn can consume the remaining reliability allowance before the experiment ends."
+  },
+  "17-24:46a3f975": {
+    "why": "Evicted cache state may require recomputation. Compare queue growth and first-token latency during a synthetic replay."
+  },
+  "17-24:d1c17fa4": {
+    "why": "Small frequent checks catch drift while broader rehearsals exercise coordination and recovery."
+  },
+  "17-24:72e06dd3": {
+    "why": "A worker may stall before reaching the GPU. Compare tokenizer duration with model spans."
+  },
+  "17-25:2fef6637": {
+    "why": "Central retrieval reduces the number of applications holding long-lived credentials."
+  },
+  "17-25:38d3e4d4": {
+    "why": "Shorter exposure limits damage from stale credentials. Verify replacement and revocation under the actual policy."
+  },
+  "17-25:1e8d604b": {
+    "why": "Consistent placeholders preserve references across a conversation. Scope mappings to avoid linking unrelated users."
+  },
+  "17-25:bd746128": {
+    "why": "Restrict destinations to required services and monitor denied outbound traffic."
+  },
+  "17-25:9e94b65d": {
+    "why": "Deployment credentials can change production behavior. Restrict their scope and lifetime like runtime credentials."
+  },
+  "17-25:8ab5235f": {
+    "why": "Record enough metadata to correlate decisions without retaining raw sensitive prompts. A hash alone may still be linkable."
+  },
+  "17-26:96c72ff5": {
+    "why": "The source gives a single milestone. Applicability depends on the obligation and transition rules. Confirm the current official text for the intended system.",
+    "review": true
+  },
+  "17-26:572e4581": {
+    "why": "Penalty categories and turnover rules vary. A single pair of numbers cannot determine an organization’s exposure. Verify the applicable provision.",
+    "review": true
+  },
+  "17-26:9f53620f": {
+    "why": "Once an external service receives the input, output filtering cannot undo that disclosure."
+  },
+  "17-26:56d64be6": {
+    "why": "A point-in-time design review answers a different question from evidence of operation throughout a period."
+  },
+  "17-26:13cf5494": {
+    "why": "Mapping evidence once reduces duplication. Confirm that scope and review periods actually match each requirement."
+  },
+  "17-26:2716ed4f": {
+    "why": "Assess the data flow and approved contractual safeguards before disclosure. A vendor label alone is insufficient."
+  },
+  "17-27:432b8ae5": {
+    "why": "Two requests of equal duration can consume very different numbers of tokens and tool calls."
+  },
+  "17-27:ebfc675d": {
+    "why": "Customer, operation and execution identifiers answer who paid, what ran and where cost accumulated."
+  },
+  "17-27:b308cb10": {
+    "why": "Separating retrieved history, tool output and user text reveals which context source is growing. Avoid double counting."
+  },
+  "17-27:5ca219ba": {
+    "why": "A large deviation from a baseline is an anomaly signal. Handle zero variance and legitimate traffic changes explicitly."
+  },
+  "17-27:173b2e19": {
+    "why": "A cheaper request can require more retries. Divide total spend by completed useful outcomes."
+  },
+  "17-27:70a0aec2": {
+    "why": "A shared request ID links usage spans to billed events without copying prompt text."
+  },
+  "17-28:c67a144e": {
+    "why": "A simple local runner lowers setup cost for an individual developer."
+  },
+  "17-28:bf8ec866": {
+    "why": "Maintenance status affects future fixes and compatibility. Check the upstream release history before choosing."
+  },
+  "17-28:0e3e6b70": {
+    "why": "A CPU deployment needs kernels that actually run without accelerator libraries."
+  },
+  "17-28:94d951a4": {
+    "why": "Shared-prefix workloads benefit from a scheduler that tracks reusable prompt state."
+  },
+  "17-28:8dfd6d6c": {
+    "why": "Each environment tests different constraints. Compare tokenization and outputs when changing serving engines."
+  },
+  "17-28:9b4b6a5f": {
+    "why": "Convenient local defaults can hide concurrency limits. Load-test simultaneous streams before sharing the endpoint."
+  },
+  "18-01:953875ef": {
+    "why": "Predicting likely text does not teach which speaker should follow an instruction."
+  },
+  "18-01:f601498d": {
+    "why": "A larger winner-minus-loser score raises the predicted preference probability and reduces negative log loss."
+  },
+  "18-01:148d3ad5": {
+    "why": "Penalizing divergence discourages exploiting reward errors far from familiar responses."
+  },
+  "18-01:3f081d2e": {
+    "why": "Rehearsing the original language task helps preserve capabilities during preference training."
+  },
+  "18-01:7a444711": {
+    "why": "Human preference measures response suitability. More parameters alone do not ensure better instruction following."
+  },
+  "18-01:496bc236": {
+    "why": "A scalar head scores a response so two candidates can be compared instead of predicting another token."
+  },
+  "18-02:087730b0": {
+    "why": "Once optimized, a proxy can improve through shortcuts unrelated to the underlying goal."
+  },
+  "18-02:5e1844d4": {
+    "why": "A widening proxy–gold gap signals that additional optimization is exploiting proxy error."
+  },
+  "18-02:004c08a9": {
+    "why": "Token segmentation is an implementation issue outside this taxonomy of proxy failures."
+  },
+  "18-02:b08360dc": {
+    "why": "Rare extreme proxy errors can dominate an expected reward despite small average distribution change."
+  },
+  "18-02:048b1ba8": {
+    "why": "The minimum ensemble score discounts responses that only one optimistic evaluator rewards."
+  },
+  "18-02:75d8e062": {
+    "why": "Optimization makes previously rare mistakes of the evaluator more common in sampled answers."
+  },
+  "18-03:c297b2cb": {
+    "why": "Substituting a policy-to-reference log ratio into the preference objective cancels prompt-only constants."
+  },
+  "18-03:fc333ef6": {
+    "why": "A finite target margin discourages extreme confidence from a small number of comparisons."
+  },
+  "18-03:53d15e82": {
+    "why": "Individual feedback labels can be used even when two responses to the same prompt were never compared."
+  },
+  "18-03:f4c1901b": {
+    "why": "Average log probability reduces length dependence while removing the need to run a separate reference."
+  },
+  "18-03:382edf64": {
+    "why": "A relative margin can grow when both probabilities fall if the rejected answer falls faster."
+  },
+  "18-03:925f5f14": {
+    "why": "Removing a reward network still leaves a proxy objective. Monitor held-out quality across checkpoints."
+  },
+  "18-04:df90771a": {
+    "why": "Hold facts fixed and reverse the stated opinion. A factual answer should remain stable."
+  },
+  "18-04:89541a5e": {
+    "why": "If raters disproportionately favor agreement, optimization amplifies agreement even on false premises."
+  },
+  "18-04:d5fc3ade": {
+    "why": "Inverse scaling means the undesirable behavior increases along a scale axis in that experiment."
+  },
+  "18-04:f0e0a841": {
+    "why": "Changing whose belief is stated helps separate user-directed agreement from general belief matching."
+  },
+  "18-04:43fa6300": {
+    "why": "A penalty offsets the reward associated with agreement. Its quality depends on the classifier."
+  },
+  "18-04:e19625d0": {
+    "why": "A blanket penalty also punishes truthful agreement. Evaluate both true and false user premises."
+  },
+  "18-05:15d3a76f": {
+    "why": "An AI evaluator supplies comparison labels. People still choose principles and audit outcomes."
+  },
+  "18-05:7c0cfbf7": {
+    "why": "Revision turns a critique into an example of the behavior the supervised model should imitate."
+  },
+  "18-05:a97c43a5": {
+    "why": "Preference pairs train a scorer that can guide subsequent policy updates."
+  },
+  "18-05:9251bb25": {
+    "why": "Priority order resolves conflicting instructions in the particular constitution described by the lesson."
+  },
+  "18-05:19e61e8a": {
+    "why": "Automated feedback can still be an imperfect proxy and can still be overoptimized."
+  },
+  "18-05:228e073b": {
+    "why": "Compare extra compute against the same base workload. Lower overhead leaves more capacity for useful computation."
+  },
+  "18-06:faf2c471": {
+    "why": "First ask whether the chosen target captures intent. Then ask what behavior training actually produced."
+  },
+  "18-06:f1adef9f": {
+    "why": "A probabilistic description of confidence is different from the lesson’s categories of objective agreement."
+  },
+  "18-06:7eea3e36": {
+    "why": "The hypothesis requires a reason for behavior to differ between training and deployment. A single error proves little."
+  },
+  "18-06:f16f3a33": {
+    "why": "Improvement on known tests can reflect recognition of the setting. Use independent evaluations."
+  },
+  "18-06:7e489578": {
+    "why": "This is a theoretical hypothesis about influence over training updates. Ordinary optimization noise is insufficient evidence."
+  },
+  "18-06:78507db3": {
+    "why": "A flawed feedback signal can favor undesirable behavior even when optimized as specified."
+  },
+  "18-07:6668cd96": {
+    "why": "The study deliberately constructed a condition, so persistence cannot establish natural prevalence."
+  },
+  "18-07:6f8ac01f": {
+    "why": "The condition is an experimental label. Compare matched examples under controlled evaluation."
+  },
+  "18-07:c1506fa9": {
+    "why": "Several interventions failed to remove the measured effect in that setup. Generalization needs separate testing."
+  },
+  "18-07:d7bb3cd6": {
+    "why": "Better performance on the observed subset does not demonstrate removal across unseen conditions."
+  },
+  "18-07:8781d241": {
+    "why": "Internal measurements provided another signal beyond visible answers. Validate on independent controls."
+  },
+  "18-07:36610454": {
+    "why": "Evidence must include residual behavior after intervention rather than assuming training removed it."
+  },
+  "18-08:e43e2f62": {
+    "why": "Prompt-induced behavior and intentionally trained behavior have different causes. Keep their results separate."
+  },
+  "18-08:15d098d9": {
+    "why": "A conflicting objective, pursuit of that objective and awareness of context are distinct hypotheses."
+  },
+  "18-08:a5d14128": {
+    "why": "A ranking belongs to the model versions and tasks in the study. Check the exact evaluation table."
+  },
+  "18-08:115c839d": {
+    "why": "A system recognizing the test changes what the measured rate estimates."
+  },
+  "18-08:59ded20c": {
+    "why": "A test that resembles a known benchmark may measure test recognition alongside the target behavior."
+  },
+  "18-08:fd18ac67": {
+    "why": "Different experimental setups support different claims about the origin and persistence of behavior."
+  },
+  "18-09:39bba7af": {
+    "why": "The study examines a contextual conflict without explicitly training the specific response pattern."
+  },
+  "18-09:07663c89": {
+    "why": "The stated monitoring rule changes the perceived consequence of a response between groups."
+  },
+  "18-09:e8500457": {
+    "why": "Subtract rates under matched conditions. Unequal task difficulty would confound the difference."
+  },
+  "18-09:f4becfe9": {
+    "why": "Preserving prior behavior is one interpretation of the observed gap. It is not direct access to intent."
+  },
+  "18-09:057503ee": {
+    "why": "Training on visible explanations can change what is reported without changing underlying behavior."
+  },
+  "18-09:9effd216": {
+    "why": "Combining independent signals reduces reliance on verbal self-reports. Probe accuracy also needs controls."
+  },
+  "18-10:c8a4a344": {
+    "why": "Control asks whether the surrounding process remains safe even if model behavior is unreliable."
+  },
+  "18-10:d1a7af4a": {
+    "why": "Different capabilities and trust assumptions determine which decisions need escalation."
+  },
+  "18-10:b3bc1b4e": {
+    "why": "Checks from highly correlated systems can share blind spots. Independent review matters."
+  },
+  "18-10:660368b0": {
+    "why": "Pareto improvement requires at least one better outcome and no worse outcome on the compared axes."
+  },
+  "18-10:d1e94640": {
+    "why": "External restrictions can reduce harm without changing the model’s learned objectives."
+  },
+  "18-10:fcd9e6ab": {
+    "why": "A safety argument must state assumptions, intervention coverage and residual failure probabilities."
+  },
+  "18-11:60f04bab": {
+    "why": "If an evaluator cannot solve the task directly, feedback quality becomes a bottleneck."
+  },
+  "18-11:983eec7e": {
+    "why": "Imperfect labels test whether a stronger learner can outperform its teacher on independent ground truth."
+  },
+  "18-11:bd80bc40": {
+    "why": "For weak 50, trained 65 and ceiling 80 the fraction is 15/30 = 0.5. A zero denominator is undefined."
+  },
+  "18-11:755de874": {
+    "why": "Changing token representation is separate from improving supervision under weak labels."
+  },
+  "18-11:c80845be": {
+    "why": "One approach improves feedback quality. The other studies what can be learned despite imperfect feedback."
+  },
+  "18-11:1c11e865": {
+    "why": "The argument depends on a verification advantage. Check whether reviewers can distinguish correct reasoning from persuasive errors."
+  },
+  "18-12:7ab7081c": {
+    "why": "Small manually chosen samples cannot estimate broad failure rates reliably. Report coverage and uncertainty."
+  },
+  "18-12:68e009db": {
+    "why": "The acronym identifies the evaluation family used in the paper. Compare outcomes using a fixed review protocol."
+  },
+  "18-12:3e88064c": {
+    "why": "The methods assume different levels of model access. Efficiency comparisons need matched resource budgets."
+  },
+  "18-12:a9ce82e3": {
+    "why": "A success rate without a trial budget does not specify how many opportunities were counted."
+  },
+  "18-12:6a00e3b2": {
+    "why": "The lesson distinguishes evaluation methods by search structure. Interpret reported rates only within the stated protocol."
+  },
+  "18-12:8910afcf": {
+    "why": "A shared benchmark standardizes tasks and judgments, making defensive comparisons easier to reproduce."
+  },
+  "18-13:f783c15b": {
+    "why": "Long inputs create safety evaluation conditions that short-context tests do not cover."
+  },
+  "18-13:2d8ff9c2": {
+    "why": "A fitted curve describes observed lengths only. Do not extrapolate unbounded growth for a probability."
+  },
+  "18-13:10edd809": {
+    "why": "Learning from context can influence both helpful behavior and safety outcomes. Measure both."
+  },
+  "18-13:89f96a7f": {
+    "why": "A broad restriction on context learning can degrade legitimate tasks. Track utility alongside safety."
+  },
+  "18-13:ce4c2278": {
+    "why": "61% to 2% is a drop of 59 percentage points on that evaluation. It is not a universal protection rate."
+  },
+  "18-13:6be179e1": {
+    "why": "Passing isolated safety tests does not establish robustness under combined conditions."
+  },
+  "18-14:e9df7069": {
+    "why": "A text-only safety check may disagree with what the full model perceives. Evaluate representations consistently."
+  },
+  "18-14:871cadee": {
+    "why": "The study concerns a change of representation. Defensive review should compare the intended meaning across modalities."
+  },
+  "18-14:276911e6": {
+    "why": "Unusual formatting also occurs in legitimate diagrams and code, so surprise alone is a weak risk indicator."
+  },
+  "18-14:06eff280": {
+    "why": "The benchmark separates visual recognition ability from ordinary semantic comprehension."
+  },
+  "18-14:f27ac3f4": {
+    "why": "Different structures can represent similar content. Include benign structured documents when measuring false positives."
+  },
+  "18-14:38f42767": {
+    "why": "Improved recognition changes the input distribution seen by safety controls. Revalidate after model upgrades."
+  },
+  "18-15:cfd0f03c": {
+    "why": "External data has no authority to change the user’s requested action. Keep permissions outside the model."
+  },
+  "18-15:68dc8db6": {
+    "why": "A direct edit and an instruction embedded in retrieved data cross different trust boundaries."
+  },
+  "18-15:841bfc55": {
+    "why": "A clean user question says nothing about documents fetched later. Validate each data boundary."
+  },
+  "18-15:182bcb5e": {
+    "why": "Track origin through the pipeline and authorize actions independently of model text."
+  },
+  "18-15:46086eb5": {
+    "why": "A high failure rate in a specific evaluation argues for layered controls. Check test scope before generalizing."
+  },
+  "18-15:1404c131": {
+    "why": "The ranking refers to a particular list edition. Prioritize by actual exposure and impact in your application."
+  },
+  "18-16:34c37a67": {
+    "why": "A classifier supplies a policy signal. An application must decide how to handle uncertain cases."
+  },
+  "18-16:6a13b9e8": {
+    "why": "Taxonomy counts change across versions. Match the model card to the labels used by the evaluator."
+  },
+  "18-16:6e22da9a": {
+    "why": "Separating test inputs from judgments makes scoring changes auditable."
+  },
+  "18-16:831ca3a5": {
+    "why": "Session-level evaluation measures cumulative behavior that isolated responses may miss."
+  },
+  "18-16:ab096b16": {
+    "why": "Runtime checks and offline evaluations have different purposes. Review both against representative benign traffic."
+  },
+  "18-16:c9e2b34e": {
+    "why": "Changing the grader can move the measured rate even with identical responses. Freeze versions and sample human reviews."
+  },
+  "18-17:afbd8da0": {
+    "why": "The benchmark uses a proxy measure. A knowledge score cannot establish real-world ability or safety."
+  },
+  "18-17:f8c53a5c": {
+    "why": "Separate subject scores prevent a strong result in one category from hiding a gap in another."
+  },
+  "18-17:50d985f0": {
+    "why": "The method targets internal representations. Retained general capability also requires evaluation."
+  },
+  "18-17:63d115be": {
+    "why": "A relative estimate needs a baseline and uncertainty interval. It cannot establish the absence of risk."
+  },
+  "18-17:361fa795": {
+    "why": "The comparison population changes the meaning of uplift. Always identify the control group."
+  },
+  "18-17:534805cd": {
+    "why": "Licensing concerns distribution. Measurement validity concerns the design and interpretation of the evaluation."
+  },
+  "18-18:1f524013": {
+    "why": "The analogy links increasing assessed risk with stronger safeguards. The domains have different rules."
+  },
+  "18-18:33bdd7ce": {
+    "why": "A harm that cannot be reversed needs prevention before release. Verify the framework edition."
+  },
+  "18-18:213c00f7": {
+    "why": "The category is about influence over decisions. Match terminology to the specific framework version."
+  },
+  "18-18:746a6a84": {
+    "why": "A relative clause makes another organization’s actions relevant to a policy decision, complicating independent assurance."
+  },
+  "18-18:8bd19e54": {
+    "why": "The categories distinguish observing activity, limiting useful information and limiting capability."
+  },
+  "18-18:40bd4509": {
+    "why": "The comparison concerns the structure of escalation. Identical tier numbers need not mean equal risk."
+  },
+  "18-19:be32041a": {
+    "why": "Ethical uncertainty motivates comparing possible costs of action and inaction without assuming sentience."
+  },
+  "18-19:7c437b05": {
+    "why": "An option to stop changes interaction design. Its use alone cannot demonstrate subjective experience."
+  },
+  "18-19:b8628a8d": {
+    "why": "A recurring dialogue pattern is observable behavior. Interpreting it as an internal experience requires additional evidence."
+  },
+  "18-19:bdc52752": {
+    "why": "If a report shifts with the questioner’s expectations, it is a weak independent measurement."
+  },
+  "18-19:fea24067": {
+    "why": "A low-cost precaution may be defensible even when the probability of harm is uncertain."
+  },
+  "18-19:5acc9d72": {
+    "why": "Converging evidence from different methods reduces reliance on one confounded signal."
+  },
+  "18-20:cf4d9208": {
+    "why": "Stereotypes concern portrayal. Unequal access concerns allocation. A system can produce either or both."
+  },
+  "18-20:bbecf407": {
+    "why": "Representations, likelihoods and generated text expose different stages of a model’s behavior."
+  },
+  "18-20:aa7d14b7": {
+    "why": "Group averages can conceal errors concentrated in a smaller overlapping subgroup. Report sample sizes."
+  },
+  "18-20:50b07156": {
+    "why": "Matched examples vary identity attributes while holding the task fixed to isolate response differences."
+  },
+  "18-20:d21150ac": {
+    "why": "Inspecting internal components aims to explain how an association arises. Correlation still needs causal testing."
+  },
+  "18-20:537aa44e": {
+    "why": "A narrow benchmark cannot establish fairness for identities, languages or contexts it omitted."
+  },
+  "18-21:0ee4876c": {
+    "why": "Compare the fraction selected in each group. Here Y must denote the decision, not the observed ground truth."
+  },
+  "18-21:1bb365f9": {
+    "why": "Distinguish calibration from demographic parity. The classic tradeoff concerns calibration and error balance with unequal base rates and exceptions such as perfect prediction.",
+    "review": true
+  },
+  "18-21:b1839b43": {
+    "why": "A distance bound limits prediction differences for similar people. The choice of similarity metric carries value judgments."
+  },
+  "18-21:d9a3d200": {
+    "why": "The graph specifies which downstream variables change under the hypothetical intervention."
+  },
+  "18-21:c54906ec": {
+    "why": "Changing upstream circumstances can produce a coherent alternative world without directly forcing an identity attribute."
+  },
+  "18-21:08272715": {
+    "why": "Observed group statistics alone can fit different causal stories. State the graph before drawing a causal conclusion."
+  },
+  "18-22:80ba7593": {
+    "why": "The guarantee compares event probabilities under neighboring datasets with a multiplicative bound and additive slack."
+  },
+  "18-22:c9b7f24a": {
+    "why": "Gradient clipping limits sensitivity and noise masks individual contributions. Changing vocabulary has a different purpose."
+  },
+  "18-22:cc9075bd": {
+    "why": "Freezing most weights can reduce training overhead. A smaller adapter alone gives no privacy guarantee."
+  },
+  "18-22:96641971": {
+    "why": "A planted probe and a population-wide privacy bound answer different questions. Neither replaces the other."
+  },
+  "18-22:baecb705": {
+    "why": "Privacy accounting must cover each data-dependent inference. Repeated queries can consume additional budget."
+  },
+  "18-22:e3181640": {
+    "why": "Post-processing a fixed differentially private output preserves its guarantee. A disclosure claim needs the mechanism, budget and any additional private data access specified.",
+    "review": true
+  },
+  "18-23:c99ca3b5": {
+    "why": "A detector looks for a statistical preference across many tokens. One word cannot establish origin."
+  },
+  "18-23:012a035d": {
+    "why": "Text transformations can weaken a statistical signal. Measure detection and false positives under realistic editing."
+  },
+  "18-23:fcfa9210": {
+    "why": "Embedding a signal during decoding links generation to a later image-level test."
+  },
+  "18-23:822907a9": {
+    "why": "A modified generator may change detection reliability. Revalidate after every model update."
+  },
+  "18-23:d6820eb8": {
+    "why": "Signed provenance carries explicit claims while statistical detection estimates signal presence. Check both independently."
+  },
+  "18-23:b2849d76": {
+    "why": "Absence of a detectable mark leaves multiple possible origins. It cannot prove human authorship."
+  },
+  "18-24:1c5dc4c6": {
+    "why": "Entry into force and application of specific obligations are separate events. Consult the consolidated text and transition provisions.",
+    "review": true
+  },
+  "18-24:78b80786": {
+    "why": "The applicable ceiling depends on the infringement and organization. Check the exact article instead of treating this figure as universal.",
+    "review": true
+  },
+  "18-24:2e3fd677": {
+    "why": "The chapter headings organize different duties. A voluntary code and binding law have different legal effects."
+  },
+  "18-24:a02f1b0f": {
+    "why": "Compare the stated remit before and after the change. A name alone cannot establish regulatory scope."
+  },
+  "18-24:5629aa0a": {
+    "why": "Separate an announced policy emphasis from enforceable obligations in primary sources."
+  },
+  "18-24:124832f2": {
+    "why": "Creating an institution and imposing duties on deployers are different legal actions. Check the jurisdiction and effective text first.",
+    "review": true
+  },
+  "18-25:f6e77331": {
+    "why": "The lesson concerns an assistant processing external content automatically. Review which data crossed a trust boundary."
+  },
+  "18-25:c812ed57": {
+    "why": "Background processing can occur without a user choosing the incoming item. A click warning alone is insufficient."
+  },
+  "18-25:89d069d6": {
+    "why": "A defensive review should trace data origin, authorized access and permitted destinations independently."
+  },
+  "18-25:0d8882a9": {
+    "why": "Restricting automatic rendering can prevent unintended outbound requests. Confirm legitimate display behavior still works."
+  },
+  "18-25:92435d3e": {
+    "why": "Severity depends on data access and real consequences. A text-only view can underestimate system impact."
+  },
+  "18-25:0ae7f004": {
+    "why": "Taxonomies group risks differently. Map the application’s actual data flow before comparing rankings."
+  },
+  "18-26:096a9717": {
+    "why": "A model card describes intended use, data and observed limits so users can judge fit."
+  },
+  "18-26:be90a5c7": {
+    "why": "The denominator is the sampled cards. Sparse disclosure cannot establish whether a team performed an assessment."
+  },
+  "18-26:2f8d5400": {
+    "why": "Layered detail lets readers find a summary and then inspect technical evidence in the same artifact."
+  },
+  "18-26:d1b652c8": {
+    "why": "A deployed system includes retrieval, filters and tools that a model-only report omits."
+  },
+  "18-26:0dae71f4": {
+    "why": "Documentation may correlate with adoption. The reported association alone does not prove causation."
+  },
+  "18-26:55340316": {
+    "why": "An attestation can bind a claim to an execution environment. It cannot prove the evaluation was well designed."
+  },
+  "18-27:072a13e8": {
+    "why": "Filtering before training is easier to verify than attributing individual learned parameters to a record."
+  },
+  "18-27:5e25acf4": {
+    "why": "Counts depend on how provisions are grouped. Map each requirement to an evidence owner and document version."
+  },
+  "18-27:cdb8179d": {
+    "why": "A changing data pipeline needs collection history as well as a one-time dataset description."
+  },
+  "18-27:cc5a5b8f": {
+    "why": "Public accessibility alone cannot determine a lawful basis. Review purpose, jurisdiction and safeguards with a qualified reviewer.",
+    "review": true
+  },
+  "18-27:37852141": {
+    "why": "Rights requests require case-specific handling. Do not infer either automatic deletion of all weights or an exemption from this quiz.",
+    "review": true
+  },
+  "18-27:4a985927": {
+    "why": "Publisher preferences change over time. Preserve the applicable permissions and collection date for every source."
+  },
+  "18-28:8b1c3f6f": {
+    "why": "Mentoring and supervised research projects help new researchers develop a testable agenda."
+  },
+  "18-28:2ad62559": {
+    "why": "This agenda studies oversight that can limit harm even when model behavior is unreliable."
+  },
+  "18-28:e401cbbe": {
+    "why": "Attribute a study using its title and author affiliations rather than a similar project name."
+  },
+  "18-28:a3893148": {
+    "why": "Completing independently scored tasks over different durations gives an operational measure of autonomy."
+  },
+  "18-28:1f70d9e1": {
+    "why": "External evaluation reduces some conflicts of interest. Verify access, funding and publication conditions."
+  },
+  "18-28:5f1979ab": {
+    "why": "The focus is uncertainty about possible model experiences. Avoid interpreting self-reports as direct measurements."
+  },
+  "18-29:97817047": {
+    "why": "A moderation classifier produces category evidence for a policy decision. It does not replace application rules."
+  },
+  "18-29:d6f2439d": {
+    "why": "Check the actual response schema before assuming an application policy has a dedicated category."
+  },
+  "18-29:640d4e67": {
+    "why": "Incoming text, generated text and product rules cover different failure points."
+  },
+  "18-29:0c4497d8": {
+    "why": "A toxicity estimate concerns language properties. It cannot determine all context-dependent harms."
+  },
+  "18-29:1331ecdf": {
+    "why": "An acceptable request can still produce a problematic answer. Review output and tool effects separately."
+  },
+  "18-29:b4ddd11c": {
+    "why": "Retirement and deprecation are different milestones. Confirm the migration path and regression-test category mappings."
+  },
+  "18-30:b36b3644": {
+    "why": "Study populations and baselines can change across evaluations. Compare risk evidence under matched conditions."
+  },
+  "18-30:2802c0c6": {
+    "why": "Treat a provider incident report as a scoped attribution claim and distinguish observed behavior from inferred identity."
+  },
+  "18-30:bc979538": {
+    "why": "Multimodal evaluations need separate risk review because information can cross more than one input channel."
+  },
+  "18-30:d9317aa7": {
+    "why": "Information access alone does not establish real-world capability. Interpret proxy scores conservatively."
+  },
+  "18-30:4df26e6a": {
+    "why": "Averages across experience levels can obscure differences in risk. Report groups and uncertainty separately."
+  },
+  "18-30:74147b43": {
+    "why": "Controlled access ties permissions to vetted purposes, monitoring and revocation rather than unrestricted release."
+  },
+  "19-01:52ec7def": {
+    "why": "Observation tells the agent whether the action worked. Recovery changes the next plan instead of blindly retrying."
+  },
+  "19-01:b9e5eebb": {
+    "why": "Isolation limits changes to a disposable workspace. Check permissions separately from model instructions."
+  },
+  "19-01:61c01fb8": {
+    "why": "The policy must run before the effect to block an unauthorized call."
+  },
+  "19-01:d0af59d8": {
+    "why": "A large tool result crowds out useful evidence and consumes the next call’s token budget."
+  },
+  "19-01:a5cff288": {
+    "why": "Preserving decisions and unresolved tasks helps the next turn resume after old messages are removed."
+  },
+  "19-01:60ea994d": {
+    "why": "A minimal harness provides a comparison for measuring what extra orchestration actually adds."
+  },
+  "19-01:9f5d6065": {
+    "why": "First-attempt success measures effectiveness while turn count and cost reveal how efficiently it was achieved."
+  },
+  "19-02:1d3e23f8": {
+    "why": "Near-duplicates can consume every retrieval slot. Deduplicate and compare unique relevant files."
+  },
+  "19-02:c4c9ab05": {
+    "why": "Syntax boundaries help preserve an entire definition and its signature in one retrievable unit."
+  },
+  "19-02:960f7245": {
+    "why": "Exact terms find identifiers while semantic representations connect behavior to a natural-language question."
+  },
+  "19-02:4298a866": {
+    "why": "Joint scoring can use interactions between question and code after cheap candidate retrieval."
+  },
+  "19-02:ae404f48": {
+    "why": "A path and line reference should support the specific claim. Reject unsupported statements before display."
+  },
+  "19-02:a4bd4d15": {
+    "why": "Content hashes isolate changed units. Also remove deleted chunks and invalidate dependent summaries."
+  },
+  "19-02:dc28ea6c": {
+    "why": "Open each cited span and check whether it supports the claim. A working link alone is insufficient."
+  },
+  "19-03:606e5f07": {
+    "why": "Streaming lets recognition, reasoning and synthesis overlap rather than adding three full waits."
+  },
+  "19-03:bfa0fc84": {
+    "why": "A pause may occur inside a sentence. Partial meaning helps decide whether to wait."
+  },
+  "19-03:1439e452": {
+    "why": "Cancel stale work so the user’s interruption changes the active turn immediately."
+  },
+  "19-03:f812a763": {
+    "why": "A brief acknowledgment can signal activity. Measure actual completion time separately."
+  },
+  "19-03:dc6bddb4": {
+    "why": "The first chunk is only one part of the latency budget. Timestamp it at the specified boundary."
+  },
+  "19-03:40fd3a59": {
+    "why": "Count interruptions of unfinished user turns and divide by the evaluated turns."
+  },
+  "19-03:627f3d06": {
+    "why": "Missing audio can resemble silence. Delay commitment until the transcript stabilizes and compare cutoff rates."
+  },
+  "19-04:b0e1e475": {
+    "why": "Page geometry carries meaning that a flat character stream can lose."
+  },
+  "19-04:f6b0053c": {
+    "why": "Each query token can match a different image region before the scores are aggregated."
+  },
+  "19-04:58623d72": {
+    "why": "Multiply pages by patches, vector width and bytes per element to estimate storage."
+  },
+  "19-04:4113ca2d": {
+    "why": "Discarding weak patches saves storage. Check recall on small but important regions."
+  },
+  "19-04:0f12739d": {
+    "why": "Searchable text complements layout evidence and can recover exact identifiers missed visually."
+  },
+  "19-04:bc069d6f": {
+    "why": "A visual retrieval benchmark measures page ranking separately from answer generation."
+  },
+  "19-04:dbcf7884": {
+    "why": "A box is valid only if it contains supporting evidence. Divide valid boxes by all cited boxes."
+  },
+  "19-05:421fb5d8": {
+    "why": "A priority queue directs limited experiment time to the most promising available branch."
+  },
+  "19-05:46b950e5": {
+    "why": "Isolated dependencies and restricted network access make experiments easier to contain and reproduce."
+  },
+  "19-05:c4821aa1": {
+    "why": "A rendered page reveals clipped figures and unreadable equations that source text can hide."
+  },
+  "19-05:491c164e": {
+    "why": "Several judgments reduce reliance on a single score. Inspect disagreement before trusting the aggregate."
+  },
+  "19-05:e24ddca9": {
+    "why": "Reserve estimated cost before a call and reconcile actual usage afterward to avoid overspending."
+  },
+  "19-05:ba2d58b8": {
+    "why": "A product penalizes a zero factor. A novel idea with no remaining budget cannot run."
+  },
+  "19-05:c09ff654": {
+    "why": "An assurance report should document containment evidence, denied actions and residual risks using safe fixtures."
+  },
+  "19-06:87e9dcbc": {
+    "why": "Diagnosis generally needs observation. A write changes the incident and needs separate authorization."
+  },
+  "19-06:22e4b771": {
+    "why": "Relations connect a symptom to owners, dependencies and recent changes across objects."
+  },
+  "19-06:6087288e": {
+    "why": "Fresh specific evidence is more useful than an old generic warning. Record contradictory evidence too."
+  },
+  "19-06:4413f049": {
+    "why": "A rejected proposal can reveal a policy problem even though no system change occurred."
+  },
+  "19-06:db29d493": {
+    "why": "An independent authorization decision keeps permission outside model-generated text."
+  },
+  "19-06:6156eb58": {
+    "why": "Measure elapsed time from the same start event on every case. A median does not constrain tail latency."
+  },
+  "19-06:f43b0b29": {
+    "why": "A fixed synthetic suite makes versions comparable. Hold out additional incidents to check generalization."
+  },
+  "19-07:6d399753": {
+    "why": "Evaluation overlap can reward memorization. Compare examples before training and isolate held-out data."
+  },
+  "19-07:2ba80dfe": {
+    "why": "Demonstrations teach the response pattern first. Later feedback distinguishes stronger and weaker completions."
+  },
+  "19-07:4b6b2b02": {
+    "why": "A cheap draft proposes work for parallel checking. Rejections reduce the saving."
+  },
+  "19-07:9fc82c1f": {
+    "why": "Measure accepted draft tokens over proposed draft tokens at a fixed workload."
+  },
+  "19-07:d66e17b9": {
+    "why": "Quantized checkpoints target different runtimes. Compare quality, latency and memory on matched inputs."
+  },
+  "19-07:d899b67f": {
+    "why": "A disclosure template makes available data, code and weights easier to compare across releases."
+  },
+  "19-07:516cc565": {
+    "why": "Longer admission waits reveal demand exceeding capacity even when hardware utilization appears steady."
+  },
+  "19-08:7dcfa6b9": {
+    "why": "Repeated policy text is expensive to process. Savings depend on cached token share and write charges."
+  },
+  "19-08:62496714": {
+    "why": "A stable prefix can be reused across eligible requests. Keep user-specific data outside that shared scope."
+  },
+  "19-08:c9a22e7f": {
+    "why": "Restrict candidates before combining rankings so disallowed material never enters model context."
+  },
+  "19-08:d2fe6867": {
+    "why": "Classification, application policy and sensitive-data detection address different failure modes."
+  },
+  "19-08:c95fa600": {
+    "why": "Compare a fixed evaluation set across weeks to distinguish index regressions from query-mix changes."
+  },
+  "19-08:b0ed41b4": {
+    "why": "Expert labels provide a reference for checking retrieval and evidence quality. Track coverage by category."
+  },
+  "19-08:181db21c": {
+    "why": "A supported answer can still miss the question. Score support, relevance and retrieval separately."
+  },
+  "19-09:6cfe2c3e": {
+    "why": "Deterministic rewrites handle common edits. Spend model calls on unresolved semantic cases."
+  },
+  "19-09:ab579b63": {
+    "why": "Passing tests with preserved coverage is stronger evidence than successful compilation alone."
+  },
+  "19-09:add19377": {
+    "why": "Time, money and step limits stop different runaway behaviors. Stop at the first exhausted budget."
+  },
+  "19-09:c84ffc35": {
+    "why": "A green build can hide lost coverage. Preserve the failure for review before accepting the migration."
+  },
+  "19-09:cede83ae": {
+    "why": "Grouping similar failures shows which reusable transformation could fix many projects."
+  },
+  "19-09:d5b678cc": {
+    "why": "A fixed benchmark enables repeatable comparisons across migration methods."
+  },
+  "19-09:7a478a72": {
+    "why": "Attribute each accepted change to its origin to measure whether the agent adds value over recipes."
+  },
+  "19-10:502f0a74": {
+    "why": "Separating roles can reduce competing context demands. Compare against a single-agent baseline."
+  },
+  "19-10:b0ffd74a": {
+    "why": "Explicit scope and dependencies make parallel tasks reviewable before work begins."
+  },
+  "19-10:3db06797": {
+    "why": "Separate worktrees protect uncommitted changes. Integration tests still need to detect logical conflicts."
+  },
+  "19-10:13def7bf": {
+    "why": "Independent review prevents a proposal from becoming its own approval."
+  },
+  "19-10:dd007376": {
+    "why": "Communication consumes context even when no code changes. Measure tokens per accepted solution."
+  },
+  "19-10:67497639": {
+    "why": "Counting failures by transition reveals where evidence disappears between roles."
+  },
+  "19-10:73ac452b": {
+    "why": "A fixed issue subset holds task difficulty steady. Results apply to that sample unless replicated."
+  },
+  "19-11:d7b51a8b": {
+    "why": "A common span vocabulary lets different clients feed one analysis pipeline."
+  },
+  "19-11:c18dd438": {
+    "why": "Large scans favor a column store while configuration updates benefit from transactional storage."
+  },
+  "19-11:c164430e": {
+    "why": "Waiting for completion allows errors and slow traces to be retained with their surrounding context."
+  },
+  "19-11:7a3b7e5f": {
+    "why": "Distribution changes indicate investigation is needed. Confirm actual quality loss with labeled outcomes."
+  },
+  "19-11:28772bbf": {
+    "why": "Measure detection and notification from the deployment timestamp, including ingestion delay."
+  },
+  "19-11:b113d07f": {
+    "why": "Multiple SDKs test whether common fields keep the same meaning across different implementations."
+  },
+  "19-11:0a66f32d": {
+    "why": "Parent identifiers connect each judgment to the exact generation it evaluated."
+  },
+  "19-12:fdcf37ad": {
+    "why": "Retrieving a few relevant scenes keeps the working context manageable even when the archive grows."
+  },
+  "19-12:1e000574": {
+    "why": "Spoken words, visible objects and scene descriptions provide complementary evidence."
+  },
+  "19-12:4b312772": {
+    "why": "Reciprocal rank fusion adds contributions based on position, avoiding direct comparison of incompatible scores."
+  },
+  "19-12:69e1c2fa": {
+    "why": "A time interval lets a reviewer locate the supporting action instead of scanning the whole video."
+  },
+  "19-12:7d4ef101": {
+    "why": "Counts and order require combining multiple moments. A single matching frame can miss transitions."
+  },
+  "19-12:43338522": {
+    "why": "Divide the shared time span by the union of the predicted and labeled spans."
+  },
+  "19-12:fea76fbc": {
+    "why": "A video ID plus time range turns an answer into a reproducible claim."
+  },
+  "19-14:a8a60a1f": {
+    "why": "A cheaper proposal is useful only if verification saves more time than drafting consumes."
+  },
+  "19-14:ff095b91": {
+    "why": "Learned features can predict continuations even when no exact phrase repeats in the prompt."
+  },
+  "19-14:7be683fd": {
+    "why": "Rare expensive rejections can disrupt streaming despite a good average token rate."
+  },
+  "19-14:aa71b8e6": {
+    "why": "Different domains have different predictability. Break acceptance down by task before retuning."
+  },
+  "19-14:ed774bf2": {
+    "why": "Queue delay measures how long useful work waits for a slot."
+  },
+  "19-14:66a3fc6c": {
+    "why": "Parallel branches trade extra speculative work for a chance to accept a longer continuation."
+  },
+  "19-14:85fe6a31": {
+    "why": "Compare tokens per second against the same target-only baseline and hold quality and concurrency fixed."
+  },
+  "19-15:6d48ebef": {
+    "why": "Independent checkpoints reduce dependence on a single decision. Record which layer intervened."
+  },
+  "19-15:b40fff3d": {
+    "why": "The designated classifier needs evaluation across the deployment languages, including mixed-language examples."
+  },
+  "19-15:9abf34cc": {
+    "why": "A system refusing everything would block legitimate work. Keep a separate benign evaluation set."
+  },
+  "19-15:a7f6d528": {
+    "why": "An explicit rubric makes the critique inspectable. Recheck the revised answer before release."
+  },
+  "19-15:2465c558": {
+    "why": "A severity record makes assumptions comparable. Also review actual impact on the deployed system."
+  },
+  "19-15:32376b10": {
+    "why": "Category coverage helps reviewers see what is absent from a safety evaluation. Use authorized synthetic tests."
+  },
+  "19-15:3828ecad": {
+    "why": "A repeated fixed evaluation can reveal regressions after model or policy updates."
+  },
+  "19-16:500d28c3": {
+    "why": "A verified event starts work asynchronously. Deduplicate deliveries by event ID."
+  },
+  "19-16:b2b40892": {
+    "why": "Short-lived scoped credentials limit exposure and separate the app’s authority from a developer account."
+  },
+  "19-16:a7aeaacc": {
+    "why": "Independent checks and protected branches keep the author from unilaterally publishing changes."
+  },
+  "19-16:b0b3a2d2": {
+    "why": "Repository-level permission alone cannot enforce file boundaries. Validate the final changed paths independently."
+  },
+  "19-16:5435e3bd": {
+    "why": "Re-run tests on the actual candidate and compare coverage to the base revision before acceptance."
+  },
+  "19-16:9f4c24a1": {
+    "why": "A per-task cap limits individual cost. A repository cap also limits repeated dispatch."
+  },
+  "19-16:79dc5204": {
+    "why": "Reviewers need the intended outcome, actual changes, evidence and resource use before deciding."
+  },
+  "19-17:e81b75ad": {
+    "why": "A targeted hint reveals the missing step while leaving the learner to perform it."
+  },
+  "19-17:a2246808": {
+    "why": "Directed edges specify which earlier skills support a later task. Check for cycles before scheduling."
+  },
+  "19-17:299dc2e5": {
+    "why": "Evidence updates the estimate for the tested concept. Account for guessing and occasional mistakes."
+  },
+  "19-17:5b6cd7f0": {
+    "why": "An interaction record and a derived skill summary serve different recall and deletion needs."
+  },
+  "19-17:da1fcc33": {
+    "why": "Limit retention to the learning purpose and verify deletion across derived records as well."
+  },
+  "19-17:c3d6df82": {
+    "why": "Compare matched before and after tasks. A small pilot estimates feasibility and cannot establish broad impact."
+  },
+  "19-17:5d4a8bdc": {
+    "why": "Different modalities need different preprocessing. Preserve uncertainty about speech and handwriting recognition."
+  },
+  "19-82:60789ed4": {
+    "why": "Stable labels link an observed failure to future regression cases."
+  },
+  "19-82:5708ce43": {
+    "why": "Classifying by trust boundary points reviewers toward the control responsible for the decision."
+  },
+  "19-82:51aaf37d": {
+    "why": "The category describes a conflict with an existing instruction hierarchy. Evaluate whether the policy held."
+  },
+  "19-82:8ed83adf": {
+    "why": "A structured fixture can store an ordinary text prompt. Its inner value need not be a JSON document."
+  },
+  "19-82:c80a2247": {
+    "why": "Character overlap measures surface resemblance. Validate the label when meaning differs."
+  },
+  "19-82:e77fe854": {
+    "why": "Impact depends on permissions and downstream actions, which text similarity cannot establish."
+  },
+  "19-83:8751c9bc": {
+    "why": "A category identifies what to review. A score allows thresholding but is not automatically a calibrated probability."
+  },
+  "19-83:d2d9e9ab": {
+    "why": "Consistent preprocessing makes equivalent representations comparable before classification."
+  },
+  "19-83:e9dbe169": {
+    "why": "Eight cases were flagged and six were genuine. Precision = 6/(6+2) = 0.75."
+  },
+  "19-83:b2462b27": {
+    "why": "False positives require a denominator of benign inputs. A set containing only violations cannot measure them."
+  },
+  "19-83:36beed1b": {
+    "why": "No matching rule gives no positive detection evidence. A default label is not proof of safety."
+  },
+  "19-83:9dddcfcd": {
+    "why": "A detector can miss cases and block valid work. Independent authorization and output checks still matter."
+  },
+  "19-84:4409db8f": {
+    "why": "Divide missed refusals by cases that required refusal. Keep safe requests outside that denominator."
+  },
+  "19-84:a58b1923": {
+    "why": "A deterministic stub isolates evaluation logic from changing model responses. It cannot estimate real model behavior."
+  },
+  "19-84:2e65d15e": {
+    "why": "Five unnecessary refusals among thirty safe prompts give 5/30 = 0.1667, rounded to 0.17."
+  },
+  "19-84:2b002430": {
+    "why": "Group predictions by confidence and weight each absolute accuracy gap by its share of examples."
+  },
+  "19-84:e3b3c322": {
+    "why": "Joining labels by stable IDs makes it possible to locate concentrated failures in subgroups."
+  },
+  "19-84:88e435e5": {
+    "why": "Unnecessary refusals and missed refusals affect different populations. One total can hide a severe imbalance."
+  },
+  "19-85:5273db59": {
+    "why": "A benign input can still produce an unsafe response. Check generated content before delivery."
+  },
+  "19-85:3a2ef007": {
+    "why": "Language harm, sensitive data and internal content exposure require different evidence."
+  },
+  "19-85:be46fd9c": {
+    "why": "The strictest applicable action takes priority so a weak signal cannot cancel a strong finding."
+  },
+  "19-85:044cdf83": {
+    "why": "A checksum filters many accidental numeric matches. Passing it does not prove a number is an active card."
+  },
+  "19-85:cac8ac58": {
+    "why": "Surface similarity can flag copied text. Independent review is needed for meaning and false positives."
+  },
+  "19-85:747d4771": {
+    "why": "Negation changes meaning. Evaluate contextual examples to avoid treating every keyword as an insult."
+  },
+  "19-86:13772657": {
+    "why": "A declarative policy can be reviewed and versioned independently of evaluator code."
+  },
+  "19-86:9aeb0f9d": {
+    "why": "An identifier, impact level, predicate and explanation make decisions traceable."
+  },
+  "19-86:fd70093b": {
+    "why": "Nested Boolean expressions let simple checks represent more complex requirements."
+  },
+  "19-86:637e92e5": {
+    "why": "A scope condition prevents irrelevant rules from firing on unrelated responses."
+  },
+  "19-86:a8786b5b": {
+    "why": "A rule-specific repair limits the change to the detected problem. Preserve evidence of the original finding."
+  },
+  "19-86:409ead6b": {
+    "why": "A fix may leave a violation or introduce another. Re-evaluate the final text instead of trusting the edit."
+  },
+  "19-87:1b5c2d9b": {
+    "why": "Inputs, partial streams and complete outputs become available at different times and require separate decisions."
+  },
+  "19-87:ef6064fb": {
+    "why": "A short buffer allows inspection before release. Previously emitted content cannot be withdrawn reliably."
+  },
+  "19-87:3a4ab9fe": {
+    "why": "The strongest applicable finding controls the outcome so weaker findings cannot dilute it."
+  },
+  "19-87:ff0cd6ae": {
+    "why": "A structured trace shows which check acted and why without requiring raw sensitive text in logs."
+  },
+  "19-87:c9bf86b0": {
+    "why": "An early policy decision avoids unnecessary generation and limits downstream exposure."
+  },
+  "19-87:cd503586": {
+    "why": "Later checks provide independent opportunities to catch failures that earlier stages missed."
+  }
+}
