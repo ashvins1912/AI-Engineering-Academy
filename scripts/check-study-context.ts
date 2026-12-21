@@ -1,3 +1,5 @@
+import focus from '../src/context/scratchFocus.json'
+import { orderedNotes, plan, prerequisites, explanations, items } from '../src/context/pathway'
 import field from '../src/context/bank/field.json'
 import { fieldPath, primers, practiceText } from '../src/context/fde'
 import { roundFor, rounds, studyURL } from '../src/context/gameLinks'
@@ -118,7 +120,51 @@ assert.equal(h[id].due, 5 * day)
 h = record(h, id, true, day * 5)
 assert.equal(h[id].due, 12 * day)
 assert.equal(suggestReview(h, day * 12)?.why, 'Oldest due review')
-const engine = createSearch(notes.map(project))
+const engine = createSearch(items, prerequisites)
+assert.equal(plan.tracks.size, groups.length)
+for (const key of Object.keys(focus)) assert.equal(byId.get(key)?.group, 'From Scratch', key)
+for (const [name, ids] of plan.tracks) {
+  assert.equal(
+    new Set(ids.map((id) => explanations.get(id)!.idea)).size,
+    ids.length,
+    name + ' repeats a concept introduction',
+  )
+}
+assert.equal(orderedNotes.length, notes.length)
+assert.deepEqual(new Set(orderedNotes.map((n) => n.id)), new Set(byId.keys()))
+for (const n of orderedNotes) {
+  const path = plan.guide(n.id, {}, 0)
+  assert.equal(path.track[path.position], n.id)
+  assert.ok(path.track.includes(path.suggestion!), n.id)
+  for (const pre of path.prerequisites)
+    assert.ok(path.track.indexOf(pre) >= 0 && path.track.indexOf(pre) < path.position, n.id)
+  const depth = explanations.get(n.id)!
+  for (const value of [depth.idea, depth.trace, depth.verify])
+    assert.ok(value?.trim() && !value.includes('[object Object]'), n.id)
+  if (n.group === 'From Scratch') assert.ok(depth.foundation?.body && depth.foundation.goal, n.id)
+}
+assert.throws(() => createSearch(items, [[items[0].id, items[0].id]]).learningPlan(), /cycle/)
+assert.throws(() => createSearch(items, [[items[0].id, 'missing']]).learningPlan(), /Unknown prerequisite/)
+const [first, second, third] = plan.tracks.get('FDE')!
+const pass = record({}, first, true, 0)
+assert.equal(plan.guide(third, {}, 0).suggestion, first)
+assert.equal(plan.guide(third, pass, 1).suggestion, second)
+assert.equal(plan.guide(first, pass, 1).suggestion, second)
+assert.equal(plan.guide(second, pass, 86400001).suggestion, first)
+assert.equal(plan.guide(second, record(pass, second, false, 1), 2).suggestion, second)
+assert.equal(plan.guide(second, pass, 1).passed, 1)
+assert.equal(plan.guide(first, pass, 0).position, 0)
+assert.deepEqual(
+  plan.tracks.get('FDE'),
+  fieldPath.map((n) => n.id),
+)
+console.log(
+  'Verified guided paths and explanation fields across ' +
+    orderedNotes.length +
+    ' entries and ' +
+    prerequisites.length +
+    ' prerequisite links.',
+)
 assert.ok(
   engine
     .query('tenant ACL')

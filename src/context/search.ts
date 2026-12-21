@@ -19,7 +19,7 @@ export function project(n: Note) {
   }
 }
 type SearchItem = ReturnType<typeof project>
-export function createSearch(notes: SearchItem[]) {
+export function createSearch(notes: SearchItem[], prerequisites: [string, string][] = []) {
   const engine = new GenericIntelligenceEngine()
   engine.registerNodes(
     notes.map((n) => ({
@@ -44,5 +44,7 @@ export function createSearch(notes: SearchItem[]) {
         weight: 3,
       })),
   )
+  for (const [source, target] of prerequisites)
+    engine.registerEdge({ source, target, relation: 'prerequisite', weight: 5 })
   return engine
 }

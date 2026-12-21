@@ -1,13 +1,11 @@
 import { FdeGuide } from './FdeGuide'
 import { fieldPath, practiceText } from './fde'
-import { nearby } from './routes'
+import { items, orderedNotes as notes, plan, prerequisites, bookmark, resume, explanations } from './pathway'
+import { PathBar } from './PathBar'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { labLinks } from './labs'
-import { project } from './search'
 import {
   canonicalTopics,
-  suggestReview,
-  notes,
   sections,
   groups,
   byId,
@@ -25,9 +23,9 @@ import CanonicalTopicContent from '../components/CanonicalTopicContent'
 
 export default function Study({ initial, open }: { initial: string; open: (id: string) => void }) {
   const [canonical, showCanonical] = useState('')
-  const [id, setId] = useState(initial)
+  const [id, setId] = useState(() => resume(initial))
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState('all')
+  const [group, setGroup] = useState(byId.get(id)?.group === 'FDE' ? 'FDE' : 'all')
   const [due, showDue] = useState(false)
   const [history, setHistory] = useState(loadHistory)
   const [temporary, temp] = useState(false)
@@ -39,14 +37,23 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
   const reader = useRef<HTMLElement>(null)
   useEffect(() => () => worker.current?.terminate(), [])
   const active = byId.get(id)
-  const course = nearby.get(id)
-  const courseLinks = new Map<string, string>()
-  for (const prerequisite of course?.prerequisites ?? []) courseLinks.set(prerequisite, 'Prerequisite')
-  if (course?.previous && !courseLinks.has(course.previous))
-    courseLinks.set(course.previous, 'Previous lesson')
-  if (course?.next) courseLinks.set(course.next, 'Next lesson')
   const now = Date.now()
-  const suggested = suggestReview(history, now)
+  const path = active && plan.guide(id, history, now)
+  const next = path?.track[path.position + 1]
+  useEffect(() => {
+    if (!active) return
+    const url = new URL(location.href)
+    if (url.searchParams.get('study') !== id) {
+      url.searchParams.set('study', id)
+      window.history.replaceState(null, '', url)
+    }
+    try {
+      localStorage.setItem('academy.reading.last', id)
+      localStorage.setItem('academy.reading.' + active.group, id)
+    } catch {
+      temp(true)
+    }
+  }, [active, id])
   const reviews = Object.values(history).filter((x) => x.due <= now).length
   const corpus = useMemo(
     () =>
@@ -58,6 +65,9 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
           n.group,
           n.summary,
           practiceText(n.id),
+          ...Object.values(explanations.get(n.id)!).flatMap((v) =>
+            typeof v === 'string' ? v : Object.values(v),
+          ),
           ...n.blocks.flat(),
           ...n.checks.map((q) => q.prompt),
         ]
@@ -85,6 +95,11 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
     more(24)
   }
   function choose(next: string) {
+    if (next !== id && (query || due)) {
+      reset()
+      setQuery('')
+    }
+    if (group !== 'all' && byId.get(next)?.group !== group) setGroup(byId.get(next)?.group ?? 'all')
     setId(next)
     const url = new URL(location.href)
     url.searchParams.set('study', next)
@@ -115,7 +130,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
         worker.current = null
         setStatus('Related search unavailable. Showing keyword matches.')
       }
-      if (starting) w.postMessage({ items: notes.map(project) })
+      if (starting) w.postMessage({ items, prerequisites })
       w.postMessage({ query, group, key: serial.current })
     } catch {
       setStatus('Related search unavailable. Showing keyword matches.')
@@ -154,18 +169,59 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
     <div className="ctx">
       <header>
         <small>STUDY LIBRARY · {notes.length} entries</small>
-        <h1>Notes & practice</h1>
-        <p>
-          Explore a concept, rebuild its steps and test a decision. Review dates stay in this browser.
-          Practice does not change course grades.
-        </p>
-        {suggested && (
-          <div>
-            {suggested.why} {follow(suggested.id)}
-          </div>
-        )}
+        <h1>Learning paths</h1>
+        <p>Choose a path to resume. Practice stays in this browser and does not change grades.</p>
+        <div className="path-picker">
+          <select
+            aria-label="Learning collection"
+            value={active?.group ?? ''}
+            onChange={(event) => {
+              const name = event.target.value
+              reset()
+              setQuery('')
+              choose(bookmark(name))
+              setGroup(name)
+            }}
+          >
+            {!active && (
+              <option disabled value="">
+                Choose a path
+              </option>
+            )}
+            {groups.map((name) => (
+              <option value={name} key={name}>
+                {name} · {plan.tracks.get(name)!.length} topics
+              </option>
+            ))}
+          </select>
+          {id !== fieldPath[0].id && (
+            <button
+              className="ctx-primary"
+              onClick={() => {
+                reset()
+                setQuery('')
+                choose(fieldPath[0].id)
+                setGroup('FDE')
+              }}
+            >
+              Start FDE pathway
+            </button>
+          )}
+          {active?.group !== 'FDE' && bookmark('FDE') !== fieldPath[0].id && (
+            <button
+              onClick={() => {
+                reset()
+                setQuery('')
+                choose(bookmark('FDE'))
+                setGroup('FDE')
+              }}
+            >
+              Resume FDE
+            </button>
+          )}
+        </div>
       </header>
-      <div className="ctx-tools">
+      <div className={'ctx-tools' + (query || due ? ' searching' : '')}>
         <input
           type="search"
           aria-label="Search study notes"
@@ -178,7 +234,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
           }}
         />
         <select
-          aria-label="Study collection"
+          aria-label="Search within collection"
           value={group}
           onChange={(e) => {
             reset()
@@ -213,18 +269,8 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
         >
           Clear filters
         </button>
-        <button
-          onClick={() => {
-            reset()
-            setGroup('FDE')
-            setQuery('')
-            choose(fieldPath[0].id)
-          }}
-        >
-          Start FDE pathway
-        </button>
       </div>
-      <div className="ctx-grid">
+      <div className={query || due ? 'ctx-grid' : 'ctx-grid reading'}>
         <aside aria-label="Study results">
           <p role="status">
             {status ||
@@ -248,6 +294,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
           {limit < results.length && <button onClick={() => more(limit + 24)}>Show more</button>}
         </aside>
         <article ref={reader} tabIndex={-1} aria-label="Study reader">
+          {active && path && <PathBar id={id} path={path} history={history} choose={choose} />}
           {active ? (
             <Reader choose={choose} key={active.id} note={active} open={open} save={save} />
           ) : (
@@ -275,12 +322,15 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
           {active && (
             <>
               <h3>Continue studying</h3>
-              {[...courseLinks].map(([key, label]) => (
-                <button key={key} onClick={() => choose(key)}>
-                  {label} · {byId.get(key)?.title}
+              {next && (
+                <button className="ctx-primary" onClick={() => choose(next)}>
+                  Continue · {byId.get(next)!.title}
                 </button>
-              ))}
-              {[...(links.get(id) ?? [])].filter((key) => !courseLinks.has(key)).map(follow)}
+              )}
+              <h4>Related lessons and games</h4>
+              {[...(links.get(id) ?? [])]
+                .filter((key) => key !== next && !path?.prerequisites.includes(key))
+                .map(follow)}
             </>
           )}
         </article>
@@ -301,6 +351,7 @@ function Reader({
 }) {
   const target = byId.get(n.link)!
   const modes = rounds(n)
+  const depth = explanations.get(n.id)!
   function jump(mode?: Round) {
     const url = new URL(location.href)
     url.searchParams.set('study', n.id)
@@ -344,7 +395,35 @@ function Reader({
           </a>
         ))}
       </nav>
-      <p>{n.summary}</p>
+      {n.group !== 'Patterns' && <p>{n.summary}</p>}
+      {n.group !== 'FDE' && (
+        <section aria-label="Concept walkthrough" className="topic-depth">
+          <h3>What to understand</h3>
+          {depth.source && <small>Preparation from {depth.source}</small>}
+          <p>{depth.idea}</p>
+          {n.group === 'Patterns' && (
+            <details>
+              <summary>Formal definition</summary>
+              <p>{n.summary}</p>
+            </details>
+          )}
+          {depth.foundation && (
+            <details>
+              <summary>Phase foundation · {depth.foundation.title}</summary>
+              <p>{depth.foundation.goal}</p>
+              <p>{depth.foundation.body}</p>
+            </details>
+          )}
+          <details>
+            <summary>How the parts work together</summary>
+            <p>{depth.trace}</p>
+          </details>
+          <details>
+            <summary>What to check</summary>
+            <p>{depth.verify}</p>
+          </details>
+        </section>
+      )}
       {n.group === 'FDE' && <FdeGuide id={n.id} choose={choose} />}
       <button className="ctx-primary" onClick={() => open(lesson.id)}>
         Open lesson · {lesson.title}
@@ -367,6 +446,7 @@ function Reader({
             </a>
           </details>
         ))}
+      {sections(n).length > 0 && <h3>Technical reference</h3>}
       {sections(n).map(([heading, body], i) => (
         <details key={i}>
           <summary>{heading}</summary>

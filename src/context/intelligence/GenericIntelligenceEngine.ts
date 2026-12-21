@@ -1,3 +1,4 @@
+import { buildLearningPlan } from './learningPlan';
 import { ContextAugmentedCache } from './cagCache';
 import { formatRelation, WeightedKnowledgeGraph } from './knowledgeGraph';
 import {
@@ -252,6 +253,10 @@ export class GenericIntelligenceEngine<TAction = unknown> {
 
   public listNodes(): KnowledgeNode<TAction>[] {
     return Array.from(this.nodes.values());
+  }
+
+  public learningPlan() {
+    return buildLearningPlan(this.listNodes(), this.explicitEdges);
   }
 
   public listDomains(): string[] {
