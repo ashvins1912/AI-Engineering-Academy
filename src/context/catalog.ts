@@ -207,3 +207,12 @@ export function suggestReview(history: History, now: number) {
   )
   return next ? { id: next.id, why: 'New practice' } : null
 }
+
+// Two additional Stage 7 lab records are available alongside their reader topics.
+export function canonicalTopics(readerId: string) {
+  if (!readerId.startsWith('stage-')) return []
+  const slug = readerId.split(':')[1]
+  if (slug === 'mcp-transport') return [slug, 'mcp-transports']
+  if (slug === 'mcp-advanced') return [slug, 'mcp-observability']
+  return [slug]
+}

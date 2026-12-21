@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { labLinks } from './labs'
 import { project } from './search'
 import {
+  canonicalTopics,
   suggestReview,
   notes,
   sections,
@@ -15,8 +16,10 @@ import {
 } from './catalog'
 import { Incident, Recall, Sequence } from './Games'
 import './study.css'
+import CanonicalTopicContent from '../components/CanonicalTopicContent'
 
 export default function Study({ initial, open }: { initial: string; open: (id: string) => void }) {
+  const [canonical, showCanonical] = useState('')
   const [id, setId] = useState(initial)
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState('all')
@@ -111,6 +114,21 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
       {byId.get(target)?.title}
     </button>
   )
+  if (canonical)
+    return (
+      <div className="ux-workspace-view">
+        <button
+          className="bc-btn-primary"
+          onClick={() => {
+            showCanonical('')
+            window.scrollTo(0, 0)
+          }}
+        >
+          Back to study notes
+        </button>
+        <CanonicalTopicContent key={canonical} topicId={canonical} />
+      </div>
+    )
   return (
     <div className="ctx">
       <header>
@@ -210,6 +228,18 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
               · review {new Date(history[id].due).toLocaleDateString()}
             </p>
           )}
+          {active &&
+            canonicalTopics(active.link).map((slug) => (
+              <button
+                key={slug}
+                onClick={() => {
+                  showCanonical(slug)
+                  window.scrollTo(0, 0)
+                }}
+              >
+                Full topic · {slug.replaceAll('-', ' ')}
+              </button>
+            ))}
           {temporary && <p role="alert">Browser storage unavailable. This session is temporary.</p>}
           {active && (
             <>

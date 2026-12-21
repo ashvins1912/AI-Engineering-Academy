@@ -14,6 +14,8 @@
 | Forward deployed engineering (FDE) | Discovery, integration, deployment, field operations and handoff | Turn a customer constraint into a measurable objective, working slice, regression test and reversible rollout. |
 | Game and intelligence engines | Search for `engine:game` and `engine:intelligence` | Explain how a round is scored, how search candidates are ranked and why the reader opens a fixed ID. |
 
+Use **Full topic** below a core practice round to open the existing canonical lesson with its diagram, worked example, code instructions, failure cases and practice. The 106 core readers cover 108 topic records. The transport reader also offers the MCP deployment lab, and the advanced MCP reader offers the observability lab. Use **Back to study notes** to return. Canonical exercises retain their existing progress rules.
+
 ## Walk through one case
 
 1. Search for **tenant ACL** and press **Find related**. Open the permission-aware retrieval note.

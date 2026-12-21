@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'
 import {
+  canonicalTopics,
   notes,
   groups,
   byId,
@@ -23,6 +24,17 @@ const native = [
   ...coding.map((l) => 'agentic:' + l.id),
 ]
 assert.deepEqual(new Set(notes.filter((n) => n.link === n.id).map((n) => n.id)), new Set(native))
+const records = readdirSync('content/topics').filter((x) =>
+  existsSync('content/topics/' + x + '/lesson.json'),
+)
+assert.deepEqual(new Set(native.flatMap(canonicalTopics)), new Set(records))
+for (const slug of records) {
+  const topic = JSON.parse(readFileSync('content/topics/' + slug + '/lesson.json', 'utf8'))
+  assert.equal(topic.topic.id, slug)
+  assert.ok(
+    topic.practice.scenarioQuiz.length && topic.implementations.length && topic.workedExample.steps.length,
+  )
+}
 assert.equal(notes.length, byId.size)
 assert.deepEqual(new Set(labLinks.map((l) => l.file)), new Set(origin.services))
 for (const lab of labLinks) assert.ok(byId.has(lab.id), lab.file)
