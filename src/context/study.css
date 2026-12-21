@@ -1,0 +1,162 @@
+.ctx {
+  max-width: 1300px;
+  margin: 1rem auto;
+  padding: clamp(14px, 3vw, 36px);
+  background: #f5f7fb;
+  color: #172c47;
+  border-radius: 20px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ctx h1,
+.ctx h2,
+.ctx h3,
+.ctx p,
+.ctx h4 {
+  color: inherit;
+  line-height: 1.45;
+  margin: 0.7rem 0;
+}
+.ctx small,
+.ctx .ctx-meta {
+  display: block;
+  color: #45637f;
+  font-size: 0.79rem;
+  font-weight: 600;
+}
+.ctx button,
+.ctx input[type='search'],
+.ctx select {
+  font: inherit;
+  font-size: 0.91rem;
+  line-height: 1.45;
+  text-align: left;
+  background: #fff;
+  color: #193754;
+  border: 1px solid #b4c6d6;
+  border-radius: 9px;
+  padding: 0.65rem 0.8rem;
+  max-width: 100%;
+  white-space: normal;
+  cursor: pointer;
+  margin: 0.2rem;
+}
+.ctx button:hover,
+.ctx button[aria-current='true'] {
+  background: #ddf4f0;
+  border-color: #007469;
+}
+.ctx button:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+.ctx button[aria-pressed='true'],
+.ctx button.ctx-primary {
+  background: #07685e;
+  color: white;
+}
+.ctx :focus-visible {
+  outline: 3px solid #1670ba;
+  outline-offset: 2px;
+}
+.ctx-tools {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1.2rem 0;
+}
+.ctx input[type='search'] {
+  flex: 1 1 15rem;
+  min-width: 0;
+  cursor: text;
+}
+.ctx-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 30%) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.ctx aside {
+  max-height: 72vh;
+  overflow: auto;
+  padding: 5px;
+  position: sticky;
+  top: 85px;
+}
+.ctx aside button,
+.ctx-round button {
+  width: calc(100% - 0.5rem);
+  display: block;
+}
+.ctx article {
+  background: white;
+  border-radius: 16px;
+  padding: clamp(12px, 2.5vw, 30px);
+  scroll-margin-top: 90px;
+  min-width: 0;
+}
+.ctx details,
+.ctx-round {
+  margin: 1rem 0;
+  border: 1px solid #d4dfea;
+  border-radius: 10px;
+  padding: 1rem;
+}
+.ctx summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.ctx p,
+.ctx pre {
+  white-space: pre-wrap;
+}
+.ctx pre {
+  font-size: 0.86rem;
+  padding: 1rem;
+  background: #13283d;
+  color: #e8f4ff;
+  overflow: auto;
+}
+.ctx-round {
+  background: #eff6fa;
+}
+.ctx-round label {
+  display: block;
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+.ctx-round input {
+  accent-color: #07685e;
+}
+.ctx ol {
+  padding-left: 1.4rem;
+}
+@media (max-width: 760px) {
+  .ctx-grid {
+    display: block;
+  }
+  .ctx aside {
+    max-height: 32vh;
+    position: static;
+    margin-bottom: 1rem;
+  }
+  .ctx select {
+    width: 100%;
+  }
+}
+.ctx-play,
+#note-heading {
+  scroll-margin-top: 90px;
+}
+.ctx nav[aria-label='Topic games'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+.ctx nav[aria-label='Topic games'] a {
+  background: #164567;
+  color: white;
+  padding: 0.6rem 1rem;
+  border-radius: 0.6rem;
+  text-decoration: none;
+}

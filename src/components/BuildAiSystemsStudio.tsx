@@ -215,7 +215,7 @@ export default function BuildAiSystemsStudio({ onLaunchVirtualLab }: Props) {
           </div>
         </div>
 
-        <details className="kt-studio-disclosure"><summary>Practice and independent readiness — {mod.title}</summary><KnowledgeTransfer key={'ai-systems:'+mod.id} lessonId={'ai-systems:'+mod.id} title={mod.title} studio={{overview:mod.analogy+' '+mod.simpleSummary,trace:mod.dfdSteps.map(s=>s.title).join(' → '),practice:mod.sandboxTask,risk:'Review each trust boundary and test failure of a selected component in the local reference blueprint.',goal:mod.subtitle}}/></details>
+        <details className="kt-studio-disclosure"><summary>Topic game and independent practice — {mod.title}</summary><KnowledgeTransfer key={'ai-systems:'+mod.id} lessonId={'ai-systems:'+mod.id} title={mod.title} studio={{overview:mod.analogy+' '+mod.simpleSummary,trace:mod.dfdSteps.map(s=>s.title).join(' → '),practice:mod.sandboxTask,risk:'Review each trust boundary and test failure of a selected component in the local reference blueprint.',goal:mod.subtitle}}/></details>
         {/* 4 Focused Learning Tabs */}
         <div className="dsde-step-tabs" role="tablist" aria-label="Blueprint view modes">
           <button

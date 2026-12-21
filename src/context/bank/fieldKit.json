@@ -1,0 +1,575 @@
+{
+  "scenarios": [
+    {
+      "id": "sim-erp-drift",
+      "title": "Corrupted Legacy ERP Sync",
+      "customer": "Global Freight Co. (14 hubs)",
+      "urgency": "P0",
+      "situation": "SAP renamed a CSV header and uploaded yesterday’s file twice. Nightly dashboards are down 18% and ops is escalating.",
+      "options": [
+        {
+          "id": "opt-patch-live",
+          "label": "Hot-patch parser straight in prod & rerun TRUNCATE",
+          "detail": "Fastest keyboard action, skips staging and raw archive.",
+          "deltas": {
+            "trust": -15,
+            "velocity": 5,
+            "security": -10,
+            "productization": -15
+          },
+          "outcome": "Fixing one column broke two others; without staging or raw backups you wiped another hour of live metrics."
+        },
+        {
+          "id": "opt-quarantine-upsert",
+          "label": "Restore raw archive, enable DQ circuit breaker & versioned upsert",
+          "detail": "Halt promotion on >15% row delta, map alias in config, replay idempotently.",
+          "deltas": {
+            "trust": 25,
+            "velocity": 10,
+            "security": 15,
+            "productization": 25
+          },
+          "outcome": "Data restored cleanly in 18 minutes, duplicate uploads safely ignored, and the header alias becomes reusable config!",
+          "isOptimal": true
+        },
+        {
+          "id": "opt-blame-vendor",
+          "label": "Freeze sync and email vendor to revert their format",
+          "detail": "Avoids code changes until vendor replies.",
+          "deltas": {
+            "trust": -20,
+            "velocity": -15,
+            "security": 0,
+            "productization": -5
+          },
+          "outcome": "Dashboards stay stale for 3 days while the COO loses faith in your team’s ownership."
+        }
+      ]
+    },
+    {
+      "id": "sim-rag-leak",
+      "title": "AI Copilot Leaking Executive Docs",
+      "customer": "Horizon BioLabs (Pilot)",
+      "urgency": "P0",
+      "situation": "An intern saw confidential bonus slides in RAG results. The CISO threatens to kill the pilot in 30 minutes.",
+      "options": [
+        {
+          "id": "opt-prompt-warn",
+          "label": "Add \"NEVER reveal executive compensation\" to system prompt",
+          "detail": "5-minute text edit, no index changes.",
+          "deltas": {
+            "trust": -30,
+            "velocity": 10,
+            "security": -35,
+            "productization": -10
+          },
+          "outcome": "Red-team bypasses the prompt in 20 seconds via indirect summarization. Pilot suspended immediately."
+        },
+        {
+          "id": "opt-killswitch-acl",
+          "label": "Disable SharePoint folder kill-switch + add DB-level ACL pre-filter & tenant-scoped cache",
+          "detail": "Quarantine untagged docs now, enforce principal overlap before top-K, run leakage eval.",
+          "deltas": {
+            "trust": 30,
+            "velocity": 10,
+            "security": 35,
+            "productization": 20
+          },
+          "outcome": "Bleeding stopped in 60 seconds. CISO reviews the failing→passing leakage eval and approves pilot expansion!",
+          "isOptimal": true
+        },
+        {
+          "id": "opt-postfilter-only",
+          "label": "Retrieve top-K globally, then strip restricted chunks via regex in the UI",
+          "detail": "Keeps vector index untouched while filtering displayed citations.",
+          "deltas": {
+            "trust": -15,
+            "velocity": 0,
+            "security": -25,
+            "productization": -10
+          },
+          "outcome": "The LLM already saw the confidential slide before post-filtering, so its summarized answer still leaked salary figures!"
+        }
+      ]
+    },
+    {
+      "id": "sim-scope-creep",
+      "title": "Last-Minute Scope Creep Before Board Demo",
+      "customer": "Meridian Health",
+      "urgency": "P1",
+      "situation": "10 days before launch, the sponsor asks for 3 brand-new executive dashboards while refusing to move the date.",
+      "options": [
+        {
+          "id": "opt-silent-yes",
+          "label": "Say \"sure!\" and cut QA/evals to squeeze all 3 in",
+          "detail": "Pleases the room today, risks major bugs on stage.",
+          "deltas": {
+            "trust": -15,
+            "velocity": -5,
+            "security": -20,
+            "productization": -15
+          },
+          "outcome": "Demo crashes on live hospital data because skipping evals hid a broken filter."
+        },
+        {
+          "id": "opt-hard-no",
+          "label": "Reject all 3 outright citing the signed statement of work",
+          "detail": "Protects engineering sprint capacity with zero compromise.",
+          "deltas": {
+            "trust": -20,
+            "velocity": 5,
+            "security": 0,
+            "productization": -5
+          },
+          "outcome": "Launch happens on time, but the executive sponsor feels unheard and stalls the expansion renewal."
+        },
+        {
+          "id": "opt-tradeoff-memo",
+          "label": "Show ROI baseline + propose \"Ship V1 Core on time; add top 1 dashboard in Week 2 OR swap scope\"",
+          "detail": "Give sponsor clear trade-off ownership backed by operator metrics.",
+          "deltas": {
+            "trust": 25,
+            "velocity": 15,
+            "security": 15,
+            "productization": 20
+          },
+          "outcome": "Sponsor appreciates your realism, picks the single highest-value dashboard for Phase 2, and v1 launches flawlessly!",
+          "isOptimal": true
+        }
+      ]
+    },
+    {
+      "id": "sim-vpc-egress",
+      "title": "Zero-Egress Private VPC Cutover",
+      "customer": "Apex Capital Bank",
+      "urgency": "P1",
+      "situation": "Pods hit `ImagePullBackOff` inside the bank’s locked subnet because Docker Hub egress is blocked.",
+      "options": [
+        {
+          "id": "opt-open-nat",
+          "label": "Ask NetOps to open 0.0.0.0/0 public egress temporarily",
+          "detail": "Quick shortcut that violates banking compliance.",
+          "deltas": {
+            "trust": -25,
+            "velocity": -10,
+            "security": -40,
+            "productization": -10
+          },
+          "outcome": "InfoSec immediately rejects the ticket and triggers a 3-week security re-audit."
+        },
+        {
+          "id": "opt-scp-nodes",
+          "label": "SSH into worker nodes and manually `docker load` unsigned tarballs",
+          "detail": "Bypasses egress without touching firewall rules.",
+          "deltas": {
+            "trust": -10,
+            "velocity": -5,
+            "security": -25,
+            "productization": -20
+          },
+          "outcome": "Pods start once, then crash immediately on autoscaling or node replacement with zero audit provenance."
+        },
+        {
+          "id": "opt-private-mirror",
+          "label": "Mirror digest-pinned SBOM-scanned images into private ECR via PrivateLink",
+          "detail": "Zero public internet required; repeatable offline Helm chart.",
+          "deltas": {
+            "trust": 25,
+            "velocity": 15,
+            "security": 30,
+            "productization": 25
+          },
+          "outcome": "Pods go Ready cleanly in 4 minutes, and the signed offline bundle becomes your standard enterprise installer!",
+          "isOptimal": true
+        }
+      ]
+    },
+    {
+      "id": "sim-webhook-storm",
+      "title": "Unverified Webhook Replay & Duplicate Billing",
+      "customer": "NovaPay Treasury",
+      "urgency": "P0",
+      "situation": "A partner payment gateway retried 18,000 events after a 5-minute network blip. Because your endpoint parses JSON before HMAC checks and lacks event deduplication, 42 invoices posted twice.",
+      "options": [
+        {
+          "id": "opt-disable-sig",
+          "label": "Temporarily disable signature checks & process inline to clear backlog fast",
+          "detail": "Unblocks queue quickly while risking forged payloads and timeouts.",
+          "deltas": {
+            "trust": -30,
+            "velocity": 5,
+            "security": -40,
+            "productization": -15
+          },
+          "outcome": "An attacker script hits your open endpoint during recovery and triggers fake settlement alerts. Total outage escalates."
+        },
+        {
+          "id": "opt-raw-hmac-idempotent",
+          "label": "Verify raw-byte HMAC + timestamp, dedupe `(provider, event_id)` in DB, ack 202 async + DLQ",
+          "detail": "Reconciles the 42 duplicates cleanly and stops any further double posting.",
+          "deltas": {
+            "trust": 30,
+            "velocity": 10,
+            "security": 35,
+            "productization": 25
+          },
+          "outcome": "Duplicate events safely become no-ops, spoofed requests return 401 immediately, and the backlog drains cleanly in 4 minutes!",
+          "isOptimal": true
+        },
+        {
+          "id": "opt-ip-allowlist-only",
+          "label": "Add sender IP allowlist and keep synchronous processing",
+          "detail": "Blocks unknown IPs without changing retry/dedup code.",
+          "deltas": {
+            "trust": -10,
+            "velocity": 0,
+            "security": -10,
+            "productization": -5
+          },
+          "outcome": "Retries from legitimate partner IPs continue timing out and double-posting invoices."
+        }
+      ]
+    },
+    {
+      "id": "sim-entity-dup",
+      "title": "Accidental Customer Account Merge",
+      "customer": "MedCore Systems",
+      "urgency": "P1",
+      "situation": "Your nightly fuzzy matcher merged two similarly named hospital clinics (\"Mercy East Clinic\" and \"Mercy West Clinic\") at threshold 0.72 and deleted the old IDs.",
+      "options": [
+        {
+          "id": "opt-guess-split",
+          "label": "Manually edit rows in prod DB based on memory to split records back",
+          "detail": "Fast patch with zero audit trail or root-cause guard.",
+          "deltas": {
+            "trust": -20,
+            "velocity": 5,
+            "security": -15,
+            "productization": -15
+          },
+          "outcome": "Six appointments end up attached to the wrong clinic; compliance opens a formal audit incident."
+        },
+        {
+          "id": "opt-ledger-bands",
+          "label": "Restore from PITR, introduce append-only merge ledger & raise auto-merge threshold to 0.92 with review queue",
+          "detail": "Recovers clean provenance and stops borderline names from auto-merging ever again.",
+          "deltas": {
+            "trust": 25,
+            "velocity": 10,
+            "security": 20,
+            "productization": 25
+          },
+          "outcome": "Both clinics are restored with 100% accuracy and future 0.75–0.92 matches route cleanly to human ops review!",
+          "isOptimal": true
+        },
+        {
+          "id": "opt-exact-only-forever",
+          "label": "Disable all matching forever and leave duplicates unlinked",
+          "detail": "Zero false merges at the cost of permanently broken reporting.",
+          "deltas": {
+            "trust": -10,
+            "velocity": -10,
+            "security": 5,
+            "productization": -10
+          },
+          "outcome": "Hospital executives lose consolidated reporting across Salesforce and Epic and threaten churn."
+        }
+      ]
+    },
+    {
+      "id": "sim-shadow-mismatch",
+      "title": "Shadow Mode Parity Flags 4% Financial Drift",
+      "customer": "NorthStar Insurance",
+      "urgency": "P1",
+      "situation": "Two days before cutting over to your rebuilt premium calculator, shadow parity shows 4% of policies differ by $12–$85.",
+      "options": [
+        {
+          "id": "opt-ship-anyway",
+          "label": "Ignore the 4% diff and cut over on schedule, fixing bugs in Week 2",
+          "detail": "Meets the calendar date at the expense of customer billing accuracy.",
+          "deltas": {
+            "trust": -35,
+            "velocity": 5,
+            "security": -10,
+            "productization": -15
+          },
+          "outcome": "Overbilled policyholders flood support within 2 hours, forcing an embarrassing public rollback."
+        },
+        {
+          "id": "opt-triage-buckets",
+          "label": "Hold cutover 48h, bucket diffs (rounding/DST/legacy-bug/new-bug), add golden tests & re-verify 99.99% parity",
+          "detail": "Turns an alarming metric into a crisp executive sign-off decision.",
+          "deltas": {
+            "trust": 30,
+            "velocity": 10,
+            "security": 15,
+            "productization": 25
+          },
+          "outcome": "3% turned out to be a documented legacy rounding bug and 1% was fixed with 3 lines of code. Sponsor signs off with total confidence!",
+          "isOptimal": true
+        },
+        {
+          "id": "opt-cancel-project",
+          "label": "Abort the rewrite completely and return to the legacy system",
+          "detail": "Avoids near-term risk by throwing away 3 months of work.",
+          "deltas": {
+            "trust": -25,
+            "velocity": -20,
+            "security": 0,
+            "productization": -20
+          },
+          "outcome": "The sponsor loses confidence in your team’s engineering rigor and freezes future expansion."
+        }
+      ]
+    },
+    {
+      "id": "sim-fork-hell",
+      "title": "18 Custom Customer Branches Blocking a Critical CVE Patch",
+      "customer": "All 18 Enterprise Accounts",
+      "urgency": "P0",
+      "situation": "A high-severity auth CVE drops today. Your team realizes 18 customer deployments run custom forked branches with incompatible configs, making manual backports take ~2 weeks.",
+      "options": [
+        {
+          "id": "opt-hotfix-loop",
+          "label": "Keep forking forever and cherry-pick patches onto all 18 branches manually",
+          "detail": "Solves today slowly while guaranteeing the next CVE hurts even worse.",
+          "deltas": {
+            "trust": -15,
+            "velocity": -25,
+            "security": -20,
+            "productization": -30
+          },
+          "outcome": "Half the branches miss subtle merge conflicts, leaving 4 customers exposed for 11 extra days."
+        },
+        {
+          "id": "opt-mitigate-unify",
+          "label": "Apply immediate WAF/gateway mitigation + ship one patched core build using declarative overlays & ring rollouts",
+          "detail": "Eliminates CVE risk today while permanently retiring customer fork debt.",
+          "deltas": {
+            "trust": 30,
+            "velocity": 15,
+            "security": 35,
+            "productization": 30
+          },
+          "outcome": "Exposure drops to zero within 1 hour, all 18 tenants unify onto Ring 0–2 configs, and future CVEs patch in 20 minutes!",
+          "isOptimal": true
+        },
+        {
+          "id": "opt-tell-customers-wait",
+          "label": "Ask all 18 CISOs to wait 3 weeks silently until Q2 sprint opens",
+          "detail": "Protects roadmap focus while exposing production enterprise data.",
+          "deltas": {
+            "trust": -40,
+            "velocity": 0,
+            "security": -40,
+            "productization": -15
+          },
+          "outcome": "Multiple enterprise security teams pause renewals citing unacceptable vulnerability response SLAs."
+        }
+      ]
+    }
+  ],
+  "checklists": [
+    {
+      "id": "chk-day1-kickoff",
+      "title": "Day-1 Customer Kickoff & InfoSec",
+      "phaseLabel": "Phase 1",
+      "purpose": "Unblock access, compliance, and measurable success before writing heavy production code.",
+      "items": [
+        "Single measurable success metric agreed with executive sponsor (baseline + target).",
+        "Explicit V1 non-goals signed off to prevent pilot scope creep.",
+        "InfoSec questionnaire, DPA/SOC 2 packet, and PrivateLink/VPC request submitted on Day 1.",
+        "Read-only sandbox/replica credentials & named data owner assigned.",
+        "2-hour operator shadowing session scheduled with daily frontline users."
+      ]
+    },
+    {
+      "id": "chk-48h-prototype",
+      "title": "48-Hour Vertical Slice Readiness",
+      "phaseLabel": "Phase 1–2",
+      "purpose": "Prove end-to-end value on realistic messy records without faking the hard parts.",
+      "items": [
+        "Uses 50+ real anonymized customer records (never synthetic clean mock arrays).",
+        "Runs live in staging with authenticated access and raw-to-clean provenance visible.",
+        "Surfaces at least 2 real data-quality anomalies found during ingestion.",
+        "Live demo script stays under 8 minutes focused on operator workflow time saved."
+      ]
+    },
+    {
+      "id": "chk-golive-cutover",
+      "title": "Production Go-Live & Cutover Gate",
+      "phaseLabel": "Phase 5–6",
+      "purpose": "Go/No-Go checklist signed before moving live enterprise traffic onto your system.",
+      "items": [
+        "All database migrations follow expand-and-contract (zero breaking locks).",
+        "RLS tenant isolation verified with cross-tenant automated negative tests.",
+        "Shadow parity diff ≥ 99.95% with every residual discrepancy categorized.",
+        "Rollback command rehearsed in staging with confirmed RTO < 15 minutes.",
+        "Alerting routes to on-call with SLO burn-rate + silent zero-volume drift monitors.",
+        "Secrets stored in KMS/Vault (zero plaintext tokens in env files or git history)."
+      ]
+    },
+    {
+      "id": "chk-ai-rag-safety",
+      "title": "Enterprise AI / RAG Legal & Safety Sign-Off",
+      "phaseLabel": "Phase 4",
+      "purpose": "Prevent executive document leaks, hallucinations, and runaway token spend.",
+      "items": [
+        "ACL principal overlap enforced inside SQL/vector DB BEFORE top-K scoring.",
+        "Semantic/response cache keys include both `tenant_id` and `principal_hash`.",
+        "Red-team suite tested prompt injection & cross-role summarization (0 leaks).",
+        "Every factual answer attaches clickable page/source citations or cleanly refuses.",
+        "Golden 100-row eval gate blocks CI deploys on recall/grounding regressions.",
+        "Per-tenant token budget cap and cheaper-model routing active."
+      ]
+    },
+    {
+      "id": "chk-p0-first-15",
+      "title": "P0 War-Room First 15 Minutes",
+      "phaseLabel": "Phase 6",
+      "purpose": "Calm, structured checklist to stop customer bleeding fast.",
+      "items": [
+        "Assign explicit Incident Commander (IC) and Customer Comms owner (not same person).",
+        "Freeze unrelated deploys and check recent commits/flags/schema changes first.",
+        "Trigger kill switch, rollback, or quarantine folder to stop active damage immediately.",
+        "Post factual status update to customer Slack/bridge with exact next update timestamp.",
+        "Capture UTC timestamps and request/batch IDs for the blameless postmortem."
+      ]
+    },
+    {
+      "id": "chk-handoff",
+      "title": "Champion Enablement & Graceful Handoff",
+      "phaseLabel": "Phase 7–8",
+      "purpose": "Ensure customer teams stay self-sufficient and your company renews cleanly.",
+      "items": [
+        "1-page Ops Runbook covers alerts, restarts, token rotation, and DQ quarantine replay.",
+        "Customer champion successfully performed 1 reverse-shadow dry-run incident/replay.",
+        "RACI matrix names who owns upstream schema changes vs platform bugs.",
+        "Executive ROI readout shares before/after hours saved, adoption %, and Phase 2 plan.",
+        "Repeated field hacks logged as Productization RFCs with deprecation sunset dates."
+      ]
+    }
+  ],
+  "exam": [
+    {
+      "q": "Why must document ACL filtering execute inside the retrieval query BEFORE top-K scoring in enterprise RAG?",
+      "options": [
+        "To save CSS bandwidth",
+        "Prompt-only instructions can be bypassed; unauthorized chunks must never enter the LLM context",
+        "To avoid creating indexes"
+      ],
+      "answer": 1,
+      "explanation": "Once secret text enters the LLM prompt, prompt injection or indirect summarization can leak it."
+    },
+    {
+      "q": "Which Postgres setting prevents tenant-context leakage when running RLS behind PgBouncer transaction pooling?",
+      "options": [
+        "Bare session `SET app.tenant_id`",
+        "Transaction-local `SET LOCAL` / `set_config(..., true)` inside BEGIN/COMMIT",
+        "Disabling SSL"
+      ],
+      "answer": 1,
+      "explanation": "Pooled connections are reused across tenants; transaction-local settings reset automatically at COMMIT/ROLLBACK."
+    },
+    {
+      "q": "What is the #1 reason to archive raw customer CSV/webhook payloads unmodified in object storage before parsing?",
+      "options": [
+        "To reduce CPU speed",
+        "To allow deterministic replay/backfill after fixing parser bugs or changing business rules",
+        "To bypass schemas"
+      ],
+      "answer": 1,
+      "explanation": "Immutable bronze storage makes recovery and auditing safe when vendor formats drift."
+    },
+    {
+      "q": "During a P0 latency outage caused by a brand-new release, what comes FIRST?",
+      "options": [
+        "Debug line-by-line on prod for an hour",
+        "Rollback or toggle off the feature flag to restore customer service, then diagnose",
+        "Delete monitoring alerts"
+      ],
+      "answer": 1,
+      "explanation": "Stop customer impact first, run root-cause analysis once traffic is healthy."
+    },
+    {
+      "q": "When should an FDE turn a customer-specific integration into a reusable core platform primitive?",
+      "options": [
+        "Before talking to any customer",
+        "When 2–3 real customers share the pattern, driven by declarative config",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "The Rule of 2–3 balances velocity against premature abstraction and fork sprawl."
+    },
+    {
+      "q": "Why does keyset pagination using `(updated_at, id)` beat `WHERE updated_at > last_ts` for incremental ERP sync?",
+      "options": [
+        "It hides deleted columns",
+        "It prevents silently skipping rows that share the exact same timestamp across page boundaries",
+        "It removes indexes"
+      ],
+      "answer": 1,
+      "explanation": "Adding a unique tie-breaker `id` guarantees zero gaps and zero duplicates."
+    },
+    {
+      "q": "Which Kubernetes probe should remove an overloaded pod from load balancer traffic WITHOUT restarting its process?",
+      "options": [
+        "livenessProbe",
+        "readinessProbe",
+        "startupProbe only"
+      ],
+      "answer": 1,
+      "explanation": "Readiness gates traffic routing; liveness restarts a deadlocked container."
+    },
+    {
+      "q": "What proves a customer operations team is truly ready for FDE handoff?",
+      "options": [
+        "Sending a 60-page PDF manual",
+        "A reverse-shadow drill where customer engineers recover a staged failure using the runbook",
+        "Disabling alerts"
+      ],
+      "answer": 1,
+      "explanation": "Hands-on reverse shadowing catches missing permissions and unclear steps before you rotate off."
+    },
+    {
+      "q": "Why must webhook HMAC verification hash the raw request body bytes rather than re-serialized JSON?",
+      "options": [
+        "JSON cannot be stored in memory",
+        "Whitespace or key-order changes during re-serialization break the cryptographic digest",
+        "Raw bytes disable TLS"
+      ],
+      "answer": 1,
+      "explanation": "HMAC authenticates the exact byte sequence signed by the sender."
+    },
+    {
+      "q": "In shadow-mode cutover testing, what should happen if the shadow service throws an error or runs slowly?",
+      "options": [
+        "Fail the live customer request immediately",
+        "Emit a shadow_error metric asynchronously without blocking or breaking the primary response",
+        "Disable all monitoring alerts"
+      ],
+      "answer": 1,
+      "explanation": "Shadow execution must remain non-blocking and completely isolated from live user traffic."
+    },
+    {
+      "q": "What prevents accidental false-positive merges from permanently corrupting customer records during entity resolution?",
+      "options": [
+        "Hard-deleting duplicate source rows immediately",
+        "High auto-merge threshold (e.g., ≥ 0.92), human review band, and an append-only reversible merge ledger",
+        "Turning off primary keys"
+      ],
+      "answer": 1,
+      "explanation": "A reversible merge ledger retains every source record and enables instant unmerge/audit."
+    },
+    {
+      "q": "Which architecture lets a 5-person FDE team patch a critical CVE across 20+ unique enterprise customers in under an hour?",
+      "options": [
+        "Maintaining 20 long-lived custom Git branches",
+        "One core build customized via declarative tenant configs/adapters and rolled out in concentric rings",
+        "Manual SSH hot-edits on production containers"
+      ],
+      "answer": 1,
+      "explanation": "Config-over-forks keeps every tenant upgradeable from one tested artifact."
+    }
+  ]
+}

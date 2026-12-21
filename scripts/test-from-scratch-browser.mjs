@@ -1,3 +1,4 @@
+import {testStudyContext} from './test-study-context-browser.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
@@ -135,4 +136,5 @@ try {
   await page.close()
   console.log(width+'x'+height+': responsive study, quiz, visualization, playground, evidence and lesson progress passed')
  }
+ await testStudyContext(browser,base)
 }finally{await browser?.close();server.kill()}

@@ -510,7 +510,7 @@ export default function AiStackInteractiveLab({
               <span>Everyday Analogy: {mod.analogyTheme}</span>
             </div>
             <h3>{mod.title}</h3>
-            <details className="kt-studio-disclosure"><summary>Practice and independent readiness</summary><KnowledgeTransfer key={'ai-stack:'+mod.id} lessonId={'ai-stack:'+mod.id} title={mod.title} studio={{overview:mod.storyIntro,trace:mod.storySteps.map(s=>s.softwareComponent).join(' → '),practice:'Recreate the selected module’s Python reference and compare its normal and failure traces.',risk:mod.failureRetrySteps.map(s=>s.title).join(' → '),goal:mod.ecosystemSummary}}/></details>
+            <details className="kt-studio-disclosure"><summary>Topic game and independent practice</summary><KnowledgeTransfer key={'ai-stack:'+mod.id} lessonId={'ai-stack:'+mod.id} title={mod.title} studio={{overview:mod.storyIntro,trace:mod.storySteps.map(s=>s.softwareComponent).join(' → '),practice:'Recreate the selected module’s Python reference and compare its normal and failure traces.',risk:mod.failureRetrySteps.map(s=>s.title).join(' → '),goal:mod.ecosystemSummary}}/></details>
             <p className="pe-analogy-lead">{mod.subtitle}</p>
           </div>
           <button

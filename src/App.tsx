@@ -1,7 +1,8 @@
+import {StudyOrigin} from './context/gameLinks'
 import './components/LiveRanking.css'
 import LiveRanking from './components/LiveRanking'
 import DesignStudio from './components/DesignStudio'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
   Bookmark,
@@ -50,7 +51,9 @@ import type { PlaybookId } from './data/plainEnglishPlaybooks'
 import type { StackModuleId } from './data/aiStackModules'
 import { useSiteVisitors } from './hooks/useSiteVisitors'
 
-type WorkspaceView = 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops' | 'progress'
+const Study = lazy(() => import('./context/Study'))
+const studyId = () => typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('study')
+type WorkspaceView = 'study' | 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops' | 'progress'
 type StudioTrack = 'ai-stack-5step' | 'plain-english' | 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
 type FrontierOpsTab = 'design' | 'from-scratch' | 'agentic-coding' | 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
@@ -94,7 +97,9 @@ const persistList = (key: string, value: string[]) => {
 }
 
 export default function App() {
-  const [workspace, setWorkspace] = useState<WorkspaceView>('overview')
+  const [workspace, setWorkspace] = useState<WorkspaceView>(studyId()?'study':'overview')
+  const [origin,setOrigin]=useState<{lesson:string;url:string}|null>(null)
+  const [sourceId,setSourceId]=useState('')
   const [studioTrack, setStudioTrack] = useState<StudioTrack>('ai-stack-5step')
   const [activeStackModuleId, setActiveStackModuleId] = useState<StackModuleId>('module-1-big-picture')
   const [activePlaybookId, setActivePlaybookId] = useState<PlaybookId>('langchain-observability-rbac')
@@ -183,6 +188,12 @@ export default function App() {
     setBookmarks(v => (v.includes(id) ? v.filter(x => x !== id) : [...v, id]))
 
   const navigateWorkspace = (next: WorkspaceView) => {
+    const url=new URL(window.location.href)
+    if(workspace!=='study') setOrigin(null)
+    if(next!=='study' && url.searchParams.has('study')){
+      url.searchParams.delete('study')
+      window.history.replaceState(null,'',url)
+    }
     setWorkspace(next)
     setMobileNavOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -319,6 +330,7 @@ export default function App() {
         </nav>
       )}
 
+      <StudyOrigin.Provider value={origin}>
       <main
         id="main-content"
         tabIndex={-1}
@@ -327,6 +339,20 @@ export default function App() {
         {/* ================================================================
             WORKSPACE 1: OVERVIEW & LEARNING PATH HUB
         ================================================================= */}
+        {workspace === 'study' && (
+          <Suspense fallback={<p role="status">Opening study notes…</p>}>
+            <Study initial={studyId()||'hub:python-data-model'} open={id=>{
+              const params=new URLSearchParams(window.location.search)
+              const source=params.get('study')||'hub:python-data-model'
+              const round=params.get('play')
+              setOrigin({lesson:id,url:'?study='+encodeURIComponent(source)+(round?'&play='+encodeURIComponent(round):'')})
+              if(id.startsWith('stage-'))return openLessonById(id)
+              setSourceId(id.split(':')[1])
+              setFrontierOpsTab(id.startsWith('fs:')?'from-scratch':'agentic-coding')
+              navigateWorkspace('frontier-ops')
+            }}/>
+          </Suspense>
+        )}
         {workspace === 'overview' && (
           <div className="ux-overview">
             <section className="hero ux-hero">
@@ -431,6 +457,7 @@ export default function App() {
                 </p>
               </div>
 
+              <button type="button" className="bc-btn-primary" onClick={()=>navigateWorkspace('study')}>Study notes &amp; practice games</button>
               <LiveRanking/>
               <KnowledgeTransferPaths onOpenStage={openStage}/>
               <div className="ux-track-grid">
@@ -835,8 +862,8 @@ export default function App() {
             </div>
 
             {frontierOpsTab === 'design' && <DesignStudio/>}
-            {frontierOpsTab === 'from-scratch' && <FromScratchAcademy />}
-            {frontierOpsTab === 'agentic-coding' && <AgenticCodingMasterclass />}
+            {frontierOpsTab === 'from-scratch' && (sourceId ? <FromScratchAcademy initialId={sourceId} /> : <FromScratchAcademy />)}
+            {frontierOpsTab === 'agentic-coding' && (sourceId ? <AgenticCodingMasterclass initialId={sourceId} /> : <AgenticCodingMasterclass />)}
             {frontierOpsTab === 'ai-tools' && (
               <AiToolsProtocolsStudio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
             )}
@@ -855,6 +882,7 @@ export default function App() {
           </div>
         )}
       </main>
+      </StudyOrigin.Provider>
 
       <footer className="ux-footer">
         <div className="ux-footer-stack">

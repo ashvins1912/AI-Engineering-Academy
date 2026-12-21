@@ -367,7 +367,7 @@ export default function InteractiveCurriculumModule() {
             </div>
           </header>
 
-          <details className="kt-studio-disclosure"><summary>Independent Foundations practice and readiness</summary><KnowledgeTransfer key={'foundations:'+topic.id} lessonId={'foundations:'+topic.id} title={topic.title} studio={{overview:topic.simpleEnglish.analogyStory+' '+topic.simpleEnglish.plainExplanation,trace:topic.animationTimeline.map(frame=>frame.visual_state_description).join(' → '),practice:topic.handsOnPractice.codingChallenge.prompt,risk:'Run the local test cases and inspect output, exception and mutation failures.',goal:topic.tagline}}/></details>
+          <details className="kt-studio-disclosure"><summary>Foundations game and independent practice</summary><KnowledgeTransfer key={'foundations:'+topic.id} lessonId={'foundations:'+topic.id} title={topic.title} studio={{overview:topic.simpleEnglish.analogyStory+' '+topic.simpleEnglish.plainExplanation,trace:topic.animationTimeline.map(frame=>frame.visual_state_description).join(' → '),practice:topic.handsOnPractice.codingChallenge.prompt,risk:'Run the local test cases and inspect output, exception and mutation failures.',goal:topic.tagline}}/></details>
           {/* Progressive Disclosure Step Switcher */}
           <div className="bc-section-jumps" role="tablist" aria-label="Topic learning steps">
             {[
