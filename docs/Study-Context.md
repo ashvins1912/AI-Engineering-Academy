@@ -2,6 +2,16 @@
 
 [Browse all 978 entries and 36 implementation links](Study-Index.md). In the app choose **Study notes & practice games** on the home screen. Each selection has a shareable query parameter. For example, open `?study=hub:fde-acl-aware-retrieval`. The **Linked notes & games** link in course readers returns to the associated entry.
 
+## Browse by subject
+
+The previous interface split learning between Study, six Guided Studio tabs, ten Frontier & Ops tabs, three Virtual Lab modes and the curriculum reader. The [subject directory](../src/context/subjects.ts) now exposes all 33 destinations in one place. From the home screen filter by resource name, topic title or study ID. **Browse topics** shows matching lessons across collections. For example, `?study=subject:models` combines retrieval and language model notes from several learning paths. Opening a list alone does not change reading progress.
+
+A [topic classification](../src/context/topicSubject.ts) assigns each study ID one primary subject. This classification controls browsing and related tools. A learner reading a retrieval topic in the From Scratch sequence can open the RAG simulator without changing the topic's original position. Shared cases, cross-links and paths remain available. The seven subject totals count study entries only. Studios, visual labs and assessment screens remain available as additional destinations.
+
+The study reader presents **What it is**, **Why it matters**, **How the parts work together** and **When to use it**. Check the work using the verification prompt or FDE assignment. Open **Technical reference** for the original section structure, code and diagrams. [Editorial corrections](../src/context/editorial.ts) apply to the displayed snapshot before indexing, without editing the generated import.
+
+The [per-entry report](Subject-Review.md) shows subjects, reference depth, decision and game counts and repeated teaching fields. The checks flag exact text reuse within a collection. A shared analogy may be appropriate for several applications. This report cannot establish that every subject assignment or claim is correct. After edits regenerate both indexes with `node --import tsx scripts/check-study-context.ts --write`.
+
 ## Follow a learning path
 
 Open **Study** to return to your last topic. Choose a collection to resume that collection, then use **Previous**, **Next** or **Jump to topic**. **FDE learning path** on the home screen goes directly to the last FDE lesson on the device, starting with the operating model for a new learner. The URL changes to the actual topic ID so you can share the lesson. Search within the current selection or change the search filter to **All collections** after typing.

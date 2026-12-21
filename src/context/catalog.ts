@@ -1,3 +1,4 @@
+import { reviewed } from './editorial'
 import { fieldPath } from './fde'
 import { nearby, sharedExamples } from './routes'
 import { referenceChecks } from './referenceChecks'
@@ -132,7 +133,9 @@ export const notes: Note[] = [
     const n = fieldNotes.get(lesson.id)!
     return { ...n, checks: [...n.checks, lesson.check] }
   }),
-  ...reference.map((n) => (referenceChecks[n.id] ? { ...n, checks: [referenceChecks[n.id]] } : n)),
+  ...reference
+    .map(reviewed)
+    .map((n) => (referenceChecks[n.id] ? { ...n, checks: [referenceChecks[n.id]] } : n)),
   ...decisions,
   ...incidentNotes,
   ...engines,

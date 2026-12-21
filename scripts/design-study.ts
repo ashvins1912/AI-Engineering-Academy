@@ -44,7 +44,7 @@ const chapters=designs.map((d,i)=>{
 })
 const intro = [
   '# AI system design · 30 interview studies',
-  'Open the Academy, choose **Frontier & Ops → AI System Design**, then select a case. Use **Play flow**, **Inject fault** and **Replay recovery**. Each diagram is a teaching design. Product names describe a familiar use case. Timings are invented for arithmetic practice.',
+  'Open the Academy, choose **System design & production → System design lab**, then select a case. Use **Play flow**, **Inject fault** and **Replay recovery**. Each diagram is a teaching design. Product names describe a familiar use case. Timings are invented for arithmetic practice.',
   '## How to study',
   'Pehle user ka goal aur deadline bolo. Arrow par kya data jaata hai? Kaun read ya write kar sakta hai? Agar reply late aaye toh same action do baar hoga? Ab diagram band karke apna flow draw karo. Compare the missing checks before reading the answer.',
   'For a 45-minute interview, spend 5 minutes clarifying scope, 5 estimating demand, 10 drawing the path, 10 on the bottleneck, 10 on failure and recovery, then 5 defending trade-offs. State assumptions as assumptions. Ask about peak requests, data access, latency percentiles and acceptable errors.',

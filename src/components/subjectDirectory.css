@@ -1,0 +1,210 @@
+.subject-heading {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.subject-heading input,
+.subject-switch select {
+  font: inherit;
+  max-width: 100%;
+  width: 19rem;
+  border: 1px solid #536681;
+  background: #111e32;
+  color: #f4f9ff;
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+.subject-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 1rem;
+}
+.subject-cards section {
+  background: #101b2e;
+  border: 1px solid #2b405a;
+  border-top: 3px solid #50c4cc;
+  border-radius: 14px;
+  padding: 1.1rem;
+  min-width: 0;
+}
+.subject-cards h3,
+.subject-heading h2 {
+  color: #f4f9ff;
+  margin: 0;
+}
+.subject-directory p {
+  color: #b3c6df;
+  line-height: 1.5;
+  margin: 0.55rem 0 1rem;
+  font-size: 0.93rem;
+}
+.subject-directory button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: #bfe5ff;
+  background: transparent;
+  border: none;
+  border-top: 1px solid #273952;
+  padding: 0.72rem 0;
+  cursor: pointer;
+  display: flex;
+  gap: 0.6rem;
+  text-align: left;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.subject-directory button:hover {
+  color: #6ee7d9;
+}
+.subject-switch {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #122139;
+  color: #f7fbff;
+  padding: 1rem;
+  border-radius: 14px;
+  margin-bottom: 1.2rem;
+  min-width: 0;
+}
+.subject-switch label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #a4c9ed;
+  min-width: 0;
+  flex: 0 0 17rem;
+}
+.subject-switch details,
+.ctx .subject-switch details {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.subject-switch summary,
+.ctx .subject-switch summary {
+  font-size: 0.9rem;
+  color: #bbf7ed;
+  cursor: pointer;
+  padding: 0.5rem 0;
+}
+.subject-switch select,
+.ctx .subject-switch select {
+  font: inherit;
+  color: #fff;
+  background: #1a304e;
+  padding: 0.7rem;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  border: 1px solid #6883a4;
+}
+.subject-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+.subject-links button,
+.ctx .subject-links button {
+  font: inherit;
+  font-size: 0.83rem;
+  cursor: pointer;
+  border: 1px solid #4a6486;
+  border-radius: 8px;
+  color: #dfedff;
+  background: #182c46;
+  padding: 0.55rem 0.65rem;
+  margin: 0;
+  text-align: left;
+}
+.subject-links button:hover,
+.ctx .subject-links button:hover {
+  background: #a5f3e6;
+  color: #0b303c;
+  opacity: 1;
+}
+
+.subject-directory :focus-visible,
+.subject-switch :focus-visible {
+  outline: 3px solid #f6cc72;
+  outline-offset: 2px;
+}
+@media (max-width: 800px) {
+  .subject-switch {
+    display: block;
+    padding: 0.75rem;
+  }
+  .subject-switch strong {
+    display: none;
+  }
+  .subject-links {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding: 0.25rem;
+  }
+  .subject-links button,
+  .ctx .subject-links button {
+    flex-shrink: 0;
+    max-width: 80%;
+  }
+  .subject-heading input {
+    width: 100%;
+  }
+}
+.subject-directory .subject-browse {
+  font-weight: 700;
+  color: #98efdf;
+}
+.ctx.topic-browse {
+  background: white;
+  padding: 1rem;
+  border-radius: 14px;
+}
+.ctx.topic-browse > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ctx.topic-browse h2 {
+  font-size: 1.2rem;
+}
+.ctx.topic-browse details {
+  margin: 0.45rem 0;
+  padding: 0.75rem;
+}
+.ctx.topic-browse details button {
+  width: calc(100% - 0.4rem);
+  display: block;
+}
+
+.ctx.topic-browse select,
+.ctx.topic-browse input[type='search'] {
+  width: 100%;
+  min-width: 0;
+  margin: 0.35rem 0;
+}
+.subject-hits {
+  margin: 1rem 0;
+  background: #122139;
+  padding: 1rem;
+  border-radius: 14px;
+}
+.subject-hits > div {
+  max-height: 42vh;
+  overflow: auto;
+}
+.subject-hits small {
+  color: #b3c6df;
+  flex-shrink: 0;
+}
+.subject-hits button {
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,4 @@
+import type { LabMode } from '../context/subjects'
 import {match} from '../context/StudioGame'
 import KnowledgeTransfer from './KnowledgeTransfer'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -8,12 +9,9 @@ import {
   CheckCircle2,
   Code2,
   Copy,
-  Database,
   FileCode2,
   Play,
   RotateCcw,
-  Sliders,
-  Terminal,
   Workflow,
   XCircle
 } from 'lucide-react'
@@ -24,10 +22,10 @@ import AllSimulatorsWall from './AllSimulatorsWall'
 import RagSimulatorPlayground from './RagSimulatorPlayground'
 import TokenStreamTypewriter from './TokenStreamTypewriter'
 
-type WorkspaceMode = 'runtime' | 'rag-sim' | 'simulators'
 type CodeTab = 'sandbox' | 'python' | 'architecture'
 
 type Props = {
+  mode: LabMode
   onOpenFrontier?: () => void
   onOpenProduction?: () => void
   onOpenCurriculumStage?: (stageId: string) => void
@@ -38,11 +36,11 @@ function defaultEnvFor(lab: VirtualLabSpec): Record<string, string | number | bo
 }
 
 export default function VirtualLabWorkspace({
+  mode,
   onOpenFrontier,
   onOpenProduction,
   onOpenCurriculumStage
 }: Props) {
-  const [mode, setMode] = useState<WorkspaceMode>('runtime')
   const [selectedLabId, setSelectedLabId] = useState<string>(virtualLabSpecs[0].id)
   const [codeTab, setCodeTab] = useState<CodeTab>('sandbox')
   const [showDfd, setShowDfd] = useState(false)
@@ -132,57 +130,9 @@ export default function VirtualLabWorkspace({
 
   return (
     <section className="vlab-shell" id="virtual-lab-workspace" aria-label="Architect Virtual Lab, Live Runtime and All Simulators">
-      {/* Unified Header with Clean Mode Switcher */}
-      <header className="vlab-header">
-        <div>
-          <div className="bc-meta-line">
-            <span>Architect Virtual Lab &amp; Runtime</span>
-            <span aria-hidden="true">·</span>
-            <span>Isolated Web Worker Sandbox</span>
-            <span aria-hidden="true">·</span>
-            <span>{virtualLabSpecs.length} Runnable Deep Labs</span>
-            <span aria-hidden="true">·</span>
-            <span>20 Interactive Simulators</span>
-          </div>
-          <h2>Virtual Lab, Live Code Execution &amp; All Simulators Control Room</h2>
-          <p>
-            Read deep architect-grade implementations, edit code or inject real production faults in the virtual environment,
-            press Run Code (or Ctrl/Cmd + Enter) to execute real computations in an isolated worker, or play all 20 simulators side-by-side.
-          </p>
-        </div>
-
-        <div className="bc-segmented vlab-mode-switch" role="tablist" aria-label="Virtual Lab workspace mode">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'runtime'}
-            className={mode === 'runtime' ? 'active' : ''}
-            onClick={() => setMode('runtime')}
-          >
-            <Terminal size={14} />
-            <span>Virtual Lab &amp; Run Env ({virtualLabSpecs.length} Labs)</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'rag-sim'}
-            className={mode === 'rag-sim' ? 'active' : ''}
-            onClick={() => setMode('rag-sim')}
-          >
-            <Database size={14} />
-            <span>RAG Simulator (Live)</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'simulators'}
-            className={mode === 'simulators' ? 'active' : ''}
-            onClick={() => setMode('simulators')}
-          >
-            <Sliders size={14} />
-            <span>All Simulators Wall (20)</span>
-          </button>
-        </div>
+      <header className="ux-section-intro">
+        <h2>{mode === 'runtime' ? 'Virtual lab & code runner' : mode === 'rag-sim' ? 'RAG simulator' : 'Simulator gallery'}</h2>
+        <p>{mode === 'runtime' ? 'Choose a lab, change one input and run the code to compare results.' : mode === 'rag-sim' ? 'Follow a question from retrieval to its supporting evidence.' : 'Choose a simulator to explore how a change affects the system.'}</p>
       </header>
 
       {/* ====================================================================

@@ -1,6 +1,6 @@
 # AI system design · 30 interview studies
 
-Open the Academy, choose **Frontier & Ops → AI System Design**, then select a case. Use **Play flow**, **Inject fault** and **Replay recovery**. Each diagram is a teaching design. Product names describe a familiar use case. Timings are invented for arithmetic practice.
+Open the Academy, choose **System design & production → System design lab**, then select a case. Use **Play flow**, **Inject fault** and **Replay recovery**. Each diagram is a teaching design. Product names describe a familiar use case. Timings are invented for arithmetic practice.
 
 ## How to study
 

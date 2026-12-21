@@ -1,3 +1,10 @@
+import {
+  patternReasons,
+  incidentRisks,
+  systemCases,
+  interviewSituations,
+  springSituations,
+} from './applications'
 import focus from './scratchFocus.json'
 import { patternIntuition } from './patternIntuition'
 import { curriculum } from '../data/curriculum'
@@ -37,7 +44,7 @@ const phaseByTopic = new Map(scratch.phases.flatMap((p) => p.lessons.map((l) => 
 const agents = new Map(coding.map((l) => ['agentic:' + l.id, l]))
 const games = new Map(incidents.map((s) => ['incident:' + s.id, s]))
 
-export function theory(n: Note) {
+function mechanism(n: Note) {
   const fields = new Map(n.blocks.map(([k, v]) => [k, v]))
   const read = (key: string) => fields.get(key) ?? ''
   const lesson = core.get(n.id),
@@ -54,8 +61,8 @@ export function theory(n: Note) {
   if (phase) {
     const guide = phases.find((p) => p.id === phase.id)!
     return {
-      idea: focus[n.id as keyof typeof focus] ?? read('Why this matters'),
-      trace: read('Concepts') + '\n\n' + read('Walkthrough'),
+      idea: focus[n.id as keyof typeof focus] ?? read('Concepts'),
+      trace: read('Walkthrough'),
       verify: read('Failure and recovery'),
       foundation: { title: phase.title, body: foundations[phase.id], goal: guide.goal },
     }
@@ -81,7 +88,10 @@ export function theory(n: Note) {
       return { idea: read('Concept'), trace: read('Worked Example'), verify: read('Pitfalls') }
     case 'AI systems':
       return {
-        idea: read('Concepts').match(/Plain English — (.+)/)?.[1] || read('Weights'),
+        idea:
+          n.id === 'hub:weights'
+            ? 'Weights are numbers that control how strongly inputs contribute to an output. Residual connections add a transformed signal back to its input.'
+            : n.summary,
         trace: read('Data Flow') || read('Illustrative Layers'),
         verify: read('Lab') || read('Access Example'),
       }
@@ -89,7 +99,7 @@ export function theory(n: Note) {
       return { idea: patternIntuition[n.id], trace: read('Steps'), verify: read('Avoid') }
     case 'Handbook':
       return {
-        idea: read('Why'),
+        idea: n.summary,
         trace: read('Method') + '\n' + read('Formula'),
         verify: read('Limitations'),
       }
@@ -109,4 +119,48 @@ export function theory(n: Note) {
     default:
       return { idea: n.blocks[0][1], trace: read('Work an example'), verify: n.blocks.at(-1)![1] }
   }
+}
+
+function context(n: Note) {
+  const read = (heading: string) => n.blocks.find((b) => b[0] === heading)?.[1] ?? ''
+  const slug = n.id.slice(4)
+  switch (n.group) {
+    case 'Core':
+    case 'From Scratch':
+    case 'Agentic coding':
+      return { why: read('Why this matters'), when: read('Use case'), boundary: read('Limits') }
+    case 'FDE':
+      return { why: read('Why'), when: read('Customer Scenario'), boundary: read('Tradeoffs') }
+    case 'AI & ML':
+      return { why: n.summary, when: read('Project') }
+    case 'AI systems': {
+      const [why, when] = systemCases[slug]
+      return { why, when }
+    }
+    case 'Patterns':
+      return { why: patternReasons[slug.slice(4)], when: read('Use') }
+    case 'Handbook':
+      return { why: read('Why'), when: read('When') }
+    case 'Agent interviews':
+      return { why: n.summary, when: interviewSituations[slug.slice(6)] }
+    case 'Spring AI':
+      return { why: read('Why'), when: springSituations[slug.slice(7)] }
+    case 'Incident game':
+      return { why: incidentRisks[n.id.slice(9)], when: n.summary }
+    case 'Field game':
+      return { why: byId.get(n.link)!.blocks.find((b) => b[0] === 'Why')![1], when: n.summary }
+    case 'Engine notes':
+      return {
+        why:
+          n.id === 'engine:game'
+            ? 'A plausible choice can still miss a requirement or exceed the budget. Checking each constraint gives the learner a specific failure to correct.'
+            : 'Similar words can lead to unrelated lessons. Keeping a stable topic ID and an explicit link lets the learner verify where a recommendation leads.',
+        when: n.summary,
+      }
+    default:
+      throw Error('Missing study context for ' + n.id)
+  }
+}
+export function theory(n: Note) {
+  return { ...mechanism(n), ...context(n) }
 }

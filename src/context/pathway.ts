@@ -1,3 +1,5 @@
+import { topicSubject } from './topicSubject'
+import { subjects } from './subjects'
 import { notes, byId } from './catalog'
 import { fieldById } from './fde'
 import { theory } from './theory'
@@ -13,12 +15,17 @@ export const explanations = new Map(notes.map((n) => [n.id, theory(n)]))
 export const items = notes.map((n) => {
   const item = project(n)
   const depth = explanations.get(n.id)!
-  item.content += ' ' + depth.idea.slice(0, 280) + ' ' + depth.trace.slice(0, 200)
+  item.content +=
+    ' ' + [depth.idea, depth.why, depth.trace, depth.when].map((text) => text.slice(0, 160)).join(' ')
   return item
 })
 export const plan = createSearch(items, prerequisites).learningPlan()
 export const orderedNotes = [...plan.tracks.values()].flat().map((id) => byId.get(id)!)
 
+export const subjectTopics = new Map(
+  subjects.map((s) => [s.key, orderedNotes.filter((n) => topicSubject(n) === s.key)] as const),
+)
+export const requestedSubject = (initial: string) => subjects.find((s) => initial === 'subject:' + s.key)
 export function bookmark(group: string) {
   try {
     const id = localStorage.getItem('academy.reading.' + group)
@@ -30,7 +37,9 @@ export function bookmark(group: string) {
 }
 
 export function resume(initial: string) {
+  if (requestedSubject(initial)) return resume('')
   if (initial === 'resume-fde') return bookmark('FDE')
+  if (initial.startsWith('resume:') && plan.tracks.has(initial.slice(7))) return bookmark(initial.slice(7))
   if (initial) return initial
   try {
     const last = localStorage.getItem('academy.reading.last')

@@ -1,3 +1,5 @@
+import { SubjectDirectory, SubjectSwitch } from './components/SubjectDirectory'
+import type { Resource, StudioTrack, FrontierOpsTab, LabMode, SubjectKey } from './context/subjects'
 import {StudyOrigin} from './context/gameLinks'
 import './components/LiveRanking.css'
 import LiveRanking from './components/LiveRanking'
@@ -54,8 +56,6 @@ import { useSiteVisitors } from './hooks/useSiteVisitors'
 const Study = lazy(() => import('./context/Study'))
 const studyId = () => typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('study')
 type WorkspaceView = 'study' | 'overview' | 'vlab' | 'studio' | 'curriculum' | 'frontier-ops' | 'progress'
-type StudioTrack = 'ai-stack-5step' | 'plain-english' | 'visual-dl' | 'ml-2026' | 'ds-de' | 'foundations'
-type FrontierOpsTab = 'design' | 'from-scratch' | 'agentic-coding' | 'ai-tools' | 'build-ai' | 'harness' | 'llm-masterclass' | 'frontier' | 'labs' | 'interviews'
 type LessonFilter = 'all' | 'remaining' | 'completed' | 'bookmarked'
 type ModalTab = 'learn' | 'practice' | 'assess'
 
@@ -63,9 +63,7 @@ const WORKSPACE_NAV_ITEMS: { id: WorkspaceView; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'study', label: 'Study' },
   { id: 'vlab', label: 'Virtual Lab' },
-  { id: 'studio', label: 'Guided Studio' },
   { id: 'curriculum', label: '12-Stage Path' },
-  { id: 'frontier-ops', label: 'Frontier & Ops' },
   { id: 'progress', label: 'My Progress' }
 ]
 
@@ -101,6 +99,7 @@ export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceView>(studyId()?'study':'overview')
   const [origin,setOrigin]=useState<{lesson:string;url:string}|null>(null)
   const [sourceId,setSourceId]=useState('')
+  const [labMode,setLabMode] = useState<LabMode>('runtime')
   const [studioTrack, setStudioTrack] = useState<StudioTrack>('ai-stack-5step')
   const [activeStackModuleId, setActiveStackModuleId] = useState<StackModuleId>('module-1-big-picture')
   const [activePlaybookId, setActivePlaybookId] = useState<PlaybookId>('langchain-observability-rbac')
@@ -201,6 +200,29 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  function openStudy(id: string) {
+    const url = new URL(location.href)
+    url.searchParams.set('study', id)
+    url.searchParams.delete('play')
+    window.history.replaceState(null, '', url)
+    navigateWorkspace('study')
+  }
+  const browseSubject = (key: SubjectKey) => openStudy('subject:' + key)
+  function openResource(resource: Resource) {
+    setOrigin(null)
+    setSourceId('')
+    switch (resource.kind) {
+      case 'study': return openStudy('resume:' + resource.id)
+      case 'studio': setStudioTrack(resource.id); break
+      case 'frontier-ops': setFrontierOpsTab(resource.id); break
+      case 'vlab': setLabMode(resource.id); break
+    }
+    navigateWorkspace(resource.kind)
+  }
+  const currentResource = workspace==='studio'?studioTrack:
+    workspace==='frontier-ops'?frontierOpsTab:
+    workspace==='vlab'?labMode:workspace==='curriculum'?'atlas':null
+
   const activeAtlasMeta = useMemo(() => {
     for (let sIdx = 0; sIdx < curriculum.length; sIdx++) {
       const st = curriculum[sIdx]
@@ -284,7 +306,7 @@ export default function App() {
         <button
           type="button"
           className="top-cta"
-          onClick={() => navigateWorkspace('vlab')}
+          onClick={() => { setLabMode('runtime'); navigateWorkspace('vlab') }}
         >
           Run Virtual Lab
         </button>
@@ -325,7 +347,7 @@ export default function App() {
           <button
             type="button"
             className="bc-btn-primary ux-mobile-cta"
-            onClick={() => navigateWorkspace('vlab')}
+            onClick={() => { setLabMode('runtime'); navigateWorkspace('vlab') }}
           >
             Run Virtual Lab
           </button>
@@ -341,9 +363,10 @@ export default function App() {
         {/* ================================================================
             WORKSPACE 1: OVERVIEW & LEARNING PATH HUB
         ================================================================= */}
+        {currentResource && <SubjectSwitch current={currentResource} open={openResource} browse={browseSubject}/>}
         {workspace === 'study' && (
           <Suspense fallback={<p role="status">Opening study notes…</p>}>
-            <Study initial={studyId()||''} open={id=>{
+            <Study openResource={openResource} initial={studyId()||''} open={id=>{
               const params=new URLSearchParams(window.location.search)
               const source=params.get('study')||'hub:python-data-model'
               const round=params.get('play')
@@ -377,37 +400,15 @@ export default function App() {
                 <button type="button" className="bc-btn-primary ux-hero-primary" onClick={()=>navigateWorkspace('study')}>
                   Study notes &amp; practice games <ArrowRight size={16}/>
                 </button>
-                <button type="button" className="bc-btn-secondary ux-hero-secondary" onClick={()=>{
-                  const url=new URL(window.location.href)
-                  url.searchParams.set('study','resume-fde')
-                  url.searchParams.delete('play')
-                  window.history.replaceState(null,'',url)
-                  navigateWorkspace('study')
-                }}>
+                <button type="button" className="bc-btn-secondary ux-hero-secondary" onClick={() => openStudy('resume:FDE')}>
                   <BookOpen size={16}/> FDE learning path · 36 lessons
                 </button>
               </div>
-              <div className="ux-hero-actions">
-                <button
-                  type="button"
-                  className="bc-btn-primary ux-hero-primary"
-                  onClick={() => navigateWorkspace('vlab')}
-                >
-                  <span>Launch Virtual Lab &amp; All Simulators</span>
-                  <ArrowRight size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="bc-btn-secondary ux-hero-secondary"
-                  onClick={() => {
-                    setStudioTrack('ai-stack-5step')
-                    navigateWorkspace('studio')
-                  }}
-                >
-                  <span>5-Step AI Stack Simulator · 10 modules</span>
-                </button>
-              </div>
+            </section>
 
+            <SubjectDirectory open={openResource} browse={browseSubject} openStudy={openStudy}/>
+
+            <section aria-label="Course statistics">
               <div className="hero-stats ux-kpi-strip">
                 <div>
                   <strong className="bc-tabular">{curriculum.length}</strong>
@@ -419,11 +420,11 @@ export default function App() {
                 </div>
                 <div>
                   <strong className="bc-tabular">{total}</strong>
-                  <span>Interactive lessons</span>
+                  <span>Core lessons</span>
                 </div>
                 <div>
                   <strong className="bc-tabular">{progress}%</strong>
-                  <span>Personal mastery ({completed.length}/{total})</span>
+                  <span>Core completion ({completed.length}/{total})</span>
                 </div>
                 <div>
                   <strong className="bc-tabular">
@@ -462,149 +463,8 @@ export default function App() {
               </button>
             </section>
 
-            {/* 4 Focused Learning Workspaces */}
-            <section className="ux-tracks-section" aria-label="Choose a learning workspace">
-              <div className="ux-section-intro">
-                <h2>Choose Your Learning Workspace</h2>
-                <p>
-                  Every capability is separated into a dedicated studio so you can learn step-by-step
-                  without endless scrolling or visual clutter.
-                </p>
-              </div>
-
-
-              <LiveRanking/>
-              <KnowledgeTransferPaths onOpenStage={openStage}/>
-              <div className="ux-track-grid">
-                <article className="ux-track-card"><div className="ux-track-meta"><span>From first principles</span><span>20 phases · 542 indexed source lessons</span></div><h3>AI Engineering from Scratch</h3><p>Read the original source lessons, practice interactive quizzes where available, explore animated phase guides, and run 20 phase playgrounds. Track study tasks and inspect evidence without equating it with verified mastery.</p><button type="button" className="ux-track-cta" onClick={()=>{setFrontierOpsTab('from-scratch');navigateWorkspace('frontier-ops')}}><span>Open From Scratch learning path</span><ArrowRight size={15}/></button></article>
-                <article className="ux-track-card">
-                  <div className="ux-track-meta">
-                    <span className="bc-tabular">01</span>
-                    <span>Live sandbox runtime · 11 runnable labs · 20+ simulators</span>
-                  </div>
-                  <h3>Virtual Lab &amp; All Simulators Control Room</h3>
-                  <p>
-                    Read and edit real executable code for Transformers, vLLM, Agent Harness Runtime,
-                    Mini-LLM Training, A/B Testing + CUPED + PSI Drift, ASOF Feature Stores, and
-                    Hybrid RAG—plus all interactive simulators live.
-                  </p>
-                  <button
-                    type="button"
-                    className="ux-track-cta"
-                    onClick={() => navigateWorkspace('vlab')}
-                  >
-                    <span>Open Virtual Lab &amp; Simulators</span>
-                    <ArrowRight size={15} />
-                  </button>
-                </article>
-
-                <article className="ux-track-card">
-                  <div className="ux-track-meta">
-                    <span className="bc-tabular">02</span>
-                    <span>16 Tracks · 157 Audited Topics · Animated DFDs &amp; Simulators</span>
-                  </div>
-                  <h3>Machine Learning Roadmap 2026 &amp; DS / DE Visual Studio</h3>
-                  <p>
-                    Complete audited coverage of Python, Math, Preprocessing, Classical ML, Deep
-                    Learning, Frameworks, CV, NLP, GenAI/LLMs, RL, MLOps, Cloud Deployment, and 14
-                    Real-World Projects—plus the 6-chapter Senior DS &amp; DE Serial Track.
-                  </p>
-                  <button
-                    type="button"
-                    className="ux-track-cta"
-                    onClick={() => {
-                      setStudioTrack('ml-2026')
-                      navigateWorkspace('studio')
-                    }}
-                  >
-                    <span>Open ML Roadmap 2026 Studio</span>
-                    <ArrowRight size={15} />
-                  </button>
-                </article>
-
-                <article className="ux-track-card">
-                  <div className="ux-track-meta">
-                    <span className="bc-tabular">03</span>
-                    <span>Build ChatGPT, Claude &amp; Copilot · Transformers · RAG · MCP · ACP</span>
-                  </div>
-                  <h3>Build ChatGPT, Claude &amp; Copilot + Frontier AI Architecture</h3>
-                  <button type="button" className="ux-track-cta" onClick={() => { setFrontierOpsTab('design'); navigateWorkspace('frontier-ops') }}>Open system design lab</button>
-                  <p>
-                    Complete Python/TypeScript code, simple-English Transformer deep dives, animated
-                    Model + RAG + MCP + ACP data-flow diagrams, unified virtual architect playground,
-                    Harness Engineering, and vLLM serving internals.
-                  </p>
-                  <button
-                    type="button"
-                    className="ux-track-cta"
-                    onClick={() => {
-                      setFrontierOpsTab('build-ai')
-                      navigateWorkspace('frontier-ops')
-                    }}
-                  >
-                    <span>Build ChatGPT, Claude &amp; Copilot</span>
-                    <ArrowRight size={15} />
-                  </button>
-                </article>
-
-                <article className="ux-track-card">
-                  <div className="ux-track-meta">
-                    <span className="bc-tabular">04</span>
-                    <span>Complete blueprint · 12 stages · 106 lessons</span>
-                  </div>
-                  <h3>12-Stage Production Curriculum</h3>
-                  <p>
-                    Deep progression from linear algebra and classical ML through RAG, multi-agent
-                    orchestration, MCP/A2A/ACP protocols, MLOps, security, and capstone defense—with
-                    live DFD + simulator inside every lesson.
-                  </p>
-                  <button
-                    type="button"
-                    className="ux-track-cta"
-                    onClick={() => navigateWorkspace('curriculum')}
-                  >
-                    <span>Explore All 12 Stages</span>
-                    <ArrowRight size={15} />
-                  </button>
-                </article>
-              </div>
-
-              <div className="atp-overview-spotlight">
-                <div className="atp-spotlight-copy">
-                  <span className="atp-eyebrow sky">NEW INTERACTIVE DEEP DIVE · 8 ESSENTIAL AI SYSTEMS</span>
-                  <h3>RAG, MCP, ACP, A2A, Tool Routing, Guardrails, Semantic Cache &amp; Observability</h3>
-                  <p>
-                    Explore internal architecture DFDs with animated wire payloads, interactive live
-                    application simulators, step-by-step build blueprints, runnable code sandboxes,
-                    and real production failure modes vs. mitigations.
-                  </p>
-                </div>
-                <div className="atp-header-actions">
-                  <button
-                    type="button"
-                    className="bc-btn-primary atp-spotlight-cta"
-                    onClick={() => {
-                      setFrontierOpsTab('ai-tools')
-                      navigateWorkspace('frontier-ops')
-                    }}
-                  >
-                    <span>Open RAG, MCP, ACP &amp; AI Tools Studio</span>
-                    <ArrowRight size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    className="bc-btn-secondary atp-spotlight-cta"
-                    onClick={() => {
-                      setStudioTrack('visual-dl')
-                      navigateWorkspace('studio')
-                    }}
-                  >
-                    <span>6 Visual Labs: Sequence, OCR, Bias-Variance &amp; vLLM</span>
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              </div>
-            </section>
+            <LiveRanking/>
+            <KnowledgeTransferPaths onOpenStage={openStage}/>
 
             {/* Quick Stage Jump Index */}
             <section className="ux-stage-index" aria-label="12-stage curriculum index">
@@ -650,7 +510,7 @@ export default function App() {
         ================================================================= */}
         {workspace === 'vlab' && (
           <div className="ux-workspace-view">
-            <VirtualLabWorkspace
+            <VirtualLabWorkspace mode={labMode}
               onOpenFrontier={() => {
                 setFrontierOpsTab('frontier')
                 navigateWorkspace('frontier-ops')
@@ -669,100 +529,33 @@ export default function App() {
         ================================================================= */}
         {workspace === 'studio' && (
           <div className="ux-workspace-view">
-            <div className="ux-prod-switch-bar">
-              <div>
-                <div className="bc-meta-line">
-                  <span>Visualized Serial Study Studio</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Animated DFDs, Virtual Simulators &amp; Live Code Playgrounds</span>
-                </div>
-                <h2>Machine Learning Roadmap 2026 &amp; Guided Visual Studios</h2>
-              </div>
-              <div className="bc-segmented" role="tablist" aria-label="Guided studio track">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={studioTrack === 'ai-stack-5step'}
-                  className={studioTrack === 'ai-stack-5step' ? 'active' : ''}
-                  onClick={() => setStudioTrack('ai-stack-5step')}
-                >
-                  5-Step AI Stack Simulator · 10 modules
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={studioTrack === 'plain-english'}
-                  className={studioTrack === 'plain-english' ? 'active' : ''}
-                  onClick={() => setStudioTrack('plain-english')}
-                >
-                  Plain-English Guides: RBAC, LLMs, Agents &amp; MCP (5)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={studioTrack === 'visual-dl'}
-                  className={studioTrack === 'visual-dl' ? 'active' : ''}
-                  onClick={() => setStudioTrack('visual-dl')}
-                >
-                  6 Visual DL Labs: NNs, Sequence, OCR &amp; Bias-Variance
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={studioTrack === 'ml-2026'}
-                  className={studioTrack === 'ml-2026' ? 'active' : ''}
-                  onClick={() => setStudioTrack('ml-2026')}
-                >
-                  ML Roadmap 2026 (16 Tracks)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={studioTrack === 'ds-de'}
-                  className={studioTrack === 'ds-de' ? 'active' : ''}
-                  onClick={() => setStudioTrack('ds-de')}
-                >
-                  Senior DS &amp; DE Serial Track (6)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={studioTrack === 'foundations'}
-                  className={studioTrack === 'foundations' ? 'active' : ''}
-                  onClick={() => setStudioTrack('foundations')}
-                >
-                  AI Foundations Visual Studio (12)
-                </button>
-              </div>
-            </div>
-
             {studioTrack === 'ai-stack-5step' && (
               <AiStackInteractiveLab
                 initialModuleId={activeStackModuleId}
-                onLaunchVirtualLab={() => navigateWorkspace('vlab')}
+                onLaunchVirtualLab={() => { setLabMode('runtime'); navigateWorkspace('vlab') }}
                 onOpenPlainEnglishGuides={() => setStudioTrack('plain-english')}
               />
             )}
             {studioTrack === 'plain-english' && (
               <PlainEnglishPlaybooksStudio
                 initialPlaybookId={activePlaybookId}
-                onLaunchVirtualLab={() => navigateWorkspace('vlab')}
+                onLaunchVirtualLab={() => { setLabMode('runtime'); navigateWorkspace('vlab') }}
                 onOpenCurriculumLesson={openLessonById}
               />
             )}
             {studioTrack === 'visual-dl' && <VisualDeepLearningAtlas />}
             {studioTrack === 'ml-2026' && (
-              <MLRoadmap2026Studio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
+              <MLRoadmap2026Studio onLaunchVirtualLab={() => { setLabMode('runtime'); navigateWorkspace('vlab') }} />
             )}
             {studioTrack === 'ds-de' && (
-              <DataScienceEngineeringStudio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
+              <DataScienceEngineeringStudio onLaunchVirtualLab={() => { setLabMode('runtime'); navigateWorkspace('vlab') }} />
             )}
             {studioTrack === 'foundations' && <InteractiveCurriculumModule />}
           </div>
         )}
 
         {/* ================================================================
-            WORKSPACE 3: FULL 12-STAGE CURRICULUM EXPLORER (93 LESSONS)
+            WORKSPACE 3: FULL 12-STAGE CURRICULUM EXPLORER
         ================================================================= */}
         {workspace === 'curriculum' && (
           <div className="ux-workspace-view atlas-workspace-wrap">
@@ -797,99 +590,20 @@ export default function App() {
         ================================================================= */}
         {workspace === 'frontier-ops' && (
           <div className="ux-workspace-view">
-            <div className="ux-prod-switch-bar">
-              <div>
-                <div className="bc-meta-line">
-                  <span>Frontier Architecture &amp; Applied Operations</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Deep Internals, Fault Injection &amp; Career Defense</span>
-                </div>
-                <h2>Frontier LLMs, Production Failure Labs &amp; Senior Interviews</h2>
-              </div>
-              <div className="bc-segmented" role="tablist" aria-label="Frontier and operations mode">
-                <button type="button" role="tab" aria-selected={frontierOpsTab === 'design'} className={frontierOpsTab === 'design' ? 'active' : ''} onClick={() => setFrontierOpsTab('design')}>AI System Design (30)</button>
-                <button type="button" role="tab" aria-selected={frontierOpsTab === 'from-scratch'} className={frontierOpsTab === 'from-scratch' ? 'active' : ''} onClick={() => setFrontierOpsTab('from-scratch')}>From Scratch (542)</button>
-                <button type="button" role="tab" aria-selected={frontierOpsTab === 'agentic-coding'} className={frontierOpsTab === 'agentic-coding' ? 'active' : ''} onClick={() => setFrontierOpsTab('agentic-coding')}>Agentic Coding (30)</button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={frontierOpsTab === 'ai-tools'}
-                  className={frontierOpsTab === 'ai-tools' ? 'active' : ''}
-                  onClick={() => setFrontierOpsTab('ai-tools')}
-                >
-                  RAG, MCP, ACP &amp; AI Tools (8)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={frontierOpsTab === 'build-ai'}
-                  className={frontierOpsTab === 'build-ai' ? 'active' : ''}
-                  onClick={() => setFrontierOpsTab('build-ai')}
-                >
-                  Build ChatGPT, Claude &amp; Copilot (5)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={frontierOpsTab === 'harness'}
-                  className={frontierOpsTab === 'harness' ? 'active' : ''}
-                  onClick={() => setFrontierOpsTab('harness')}
-                >
-                  Harness Engineering (6)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={frontierOpsTab === 'llm-masterclass'}
-                  className={frontierOpsTab === 'llm-masterclass' ? 'active' : ''}
-                  onClick={() => setFrontierOpsTab('llm-masterclass')}
-                >
-                  LLM Lifecycle &amp; ML Models (5)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={frontierOpsTab === 'frontier'}
-                  className={frontierOpsTab === 'frontier' ? 'active' : ''}
-                  onClick={() => setFrontierOpsTab('frontier')}
-                >
-                  ChatGPT, Claude &amp; vLLM (4)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={frontierOpsTab === 'labs'}
-                  className={frontierOpsTab === 'labs' ? 'active' : ''}
-                  onClick={() => setFrontierOpsTab('labs')}
-                >
-                  Production Failure Labs (4)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={frontierOpsTab === 'interviews'}
-                  className={frontierOpsTab === 'interviews' ? 'active' : ''}
-                  onClick={() => setFrontierOpsTab('interviews')}
-                >
-                  Senior Interviews (5)
-                </button>
-              </div>
-            </div>
-
             {frontierOpsTab === 'design' && <DesignStudio/>}
             {frontierOpsTab === 'from-scratch' && (sourceId ? <FromScratchAcademy initialId={sourceId} /> : <FromScratchAcademy />)}
             {frontierOpsTab === 'agentic-coding' && (sourceId ? <AgenticCodingMasterclass initialId={sourceId} /> : <AgenticCodingMasterclass />)}
             {frontierOpsTab === 'ai-tools' && (
-              <AiToolsProtocolsStudio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
+              <AiToolsProtocolsStudio onLaunchVirtualLab={() => { setLabMode('runtime'); navigateWorkspace('vlab') }} />
             )}
             {frontierOpsTab === 'build-ai' && (
-              <BuildAiSystemsStudio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
+              <BuildAiSystemsStudio onLaunchVirtualLab={() => { setLabMode('runtime'); navigateWorkspace('vlab') }} />
             )}
             {frontierOpsTab === 'harness' && (
-              <HarnessEngineeringStudio onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
+              <HarnessEngineeringStudio onLaunchVirtualLab={() => { setLabMode('runtime'); navigateWorkspace('vlab') }} />
             )}
             {frontierOpsTab === 'llm-masterclass' && (
-              <LLMDevelopmentMasterclass onLaunchVirtualLab={() => navigateWorkspace('vlab')} />
+              <LLMDevelopmentMasterclass onLaunchVirtualLab={() => { setLabMode('runtime'); navigateWorkspace('vlab') }} />
             )}
             {frontierOpsTab === 'frontier' && <FrontierArchitectureDeepDive />}
             {frontierOpsTab === 'labs' && <ProductionLabs/>}
@@ -905,7 +619,7 @@ export default function App() {
           <div className="ux-footer-inner">
             <span>AI Engineering Academy · Independent Curriculum Platform</span>
             <div className="ux-footer-links">
-              <button type="button" onClick={() => navigateWorkspace('vlab')}>
+              <button type="button" onClick={() => { setLabMode('runtime'); navigateWorkspace('vlab') }}>
                 Virtual Lab
               </button>
               <button type="button" onClick={() => navigateWorkspace('studio')}>

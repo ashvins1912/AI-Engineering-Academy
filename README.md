@@ -2,6 +2,8 @@
 
 ## Study notes and practice games
 
+Use **Browse by subject** on the home screen to search topic titles and switch between lessons, tools and games. **Browse topics** combines related entries across source collections. Inside a lesson, expand **Related resources** to reach the other tools for that subject. [Subject and lesson review](docs/Subject-Review.md)
+
 Choose **FDE learning path** on the home screen for 36 forward deployed engineering cases, from operator discovery to a 5,000-user rollout. [Practice guide](docs/Study-Context.md#forward-deployed-engineering)
 
 Open **Study notes & practice games** on the home screen. Each topic links to its available games. Reconstruct steps, answer a decision, practise interview recall or respond to a simulated incident. Choose **Open lesson** to continue in the course reader. [Study guide and engine connections](docs/Study-Context.md) · [Full context index](docs/Study-Index.md).
@@ -16,7 +18,7 @@ Open **Study notes & practice games** on the home screen. Each topic links to it
 
 ## AI System Design Lab
 
-[Study the 30 Mermaid designs](docs/AI-System-Design.md) or choose **Open system design lab** on the home screen. Inside **Frontier & Ops → AI System Design**, select a case, play a request, inspect the failed step and replay the repair. The interactive path explains the payload, storage, component responsibilities, operational metrics and recovery test. The linked postmortems document real incidents. All simulator timings and failure drills are teaching examples.
+[Study the 30 Mermaid designs](docs/AI-System-Design.md) or choose **System design lab** on the home screen. Inside **System design & production → System design lab**, select a case, play a request, inspect the failed step and replay the repair. The interactive path explains the payload, storage, component responsibilities, operational metrics and recovery test. The linked postmortems document real incidents. All simulator timings and failure drills are teaching examples.
 
 Try the interview question aloud before revealing the worked answer. Then solve **Independent design challenge** with a different workload and utilization budget. Download the resulting JSON for a colleague to review. Only the numerical answers are scored. A learner who can reproduce a test, explain a counterexample and defend a design change demonstrates more than a checklist score.
 
@@ -206,10 +208,10 @@ The authenticated remote Python playground integration contract, host-auth bridg
 
 ## Agentic Coding & Claude Code Masterclass
 
-Open **Frontier & Ops → Agentic Coding (30)** for a guided beginner-to-enterprise track based on Claude Code Best Practice. Each lesson includes a setup, example, action/expected-observation walkthrough, failure guide, independent assignment and evidence-based rubric. The [learning guide](docs/agentic-coding/README.md) describes safe local practice, the 30-lesson sequence and the offline reference harness. This is a supplemental studio, not a change to the existing 106-topic canonical curriculum. Client-specific labs require the learner's own reviewed installation; browser traces are instructional, not live execution or certification.
+Open **Agents & coding → Coding projects & walkthroughs** for a guided beginner-to-enterprise track based on Claude Code Best Practice. Each lesson includes a setup, example, action/expected-observation walkthrough, failure guide, independent assignment and evidence-based rubric. The [learning guide](docs/agentic-coding/README.md) describes safe local practice, the 30-lesson sequence and the offline reference harness. This is a supplemental studio, not a change to the existing 106-topic canonical curriculum. Client-specific labs require the learner's own reviewed installation; browser traces are instructional, not live execution or certification.
 
 The masterclass also includes animated component walkthroughs for all 30 lessons and six deterministic virtual playground scenarios with approval controls, fault injection, capacity/retry limits, prediction comparison, JSON traces and accessible static explanations. CI runs a 120-combination simulator regression matrix; no real tools or model calls are executed.
 
 ## AI Engineering from Scratch — supplemental source pathway
 
-Open Frontier & Ops → From Scratch (542) to explore all 542 published lesson entries across 20 source phases. The pinned index includes a searchable reader for original English lessons and quizzes (where available), phase-level animated guides, practice tasks and browser-local study checklists. [Setup and coverage details](docs/from-scratch/README.md). This is 100% coverage of the pinned README lesson index, not 542 independently rewritten or tested Academy lessons. The existing 106-topic curriculum and Agentic Coding masterclass remain separate.
+Open Foundations → From Scratch learning path to explore all 542 published lesson entries across 20 source phases. The pinned index includes a searchable reader for original English lessons and quizzes (where available), phase-level animated guides, practice tasks and browser-local study checklists. [Setup and coverage details](docs/from-scratch/README.md). This is 100% coverage of the pinned README lesson index, not 542 independently rewritten or tested Academy lessons. The existing 106-topic curriculum and Agentic Coding masterclass remain separate.
