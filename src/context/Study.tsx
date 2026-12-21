@@ -1,3 +1,9 @@
+import { topicSubject } from './topicSubject'
+import { type SubjectKey } from './subjects'
+import { TopicBrowser } from './TopicBrowser'
+import { requestedSubject } from './pathway'
+import { SubjectSwitch } from '../components/SubjectDirectory'
+import type { Resource } from './subjects'
 import { FdeGuide } from './FdeGuide'
 import { fieldPath, practiceText } from './fde'
 import { items, orderedNotes as notes, plan, prerequisites, bookmark, resume, explanations } from './pathway'
@@ -21,9 +27,18 @@ import { roundFor, roundNames, rounds, studyURL, type Round } from './gameLinks'
 import './study.css'
 import CanonicalTopicContent from '../components/CanonicalTopicContent'
 
-export default function Study({ initial, open }: { initial: string; open: (id: string) => void }) {
+export default function Study({
+  initial,
+  open,
+  openResource,
+}: {
+  openResource: (r: Resource) => void
+  initial: string
+  open: (id: string) => void
+}) {
   const [canonical, showCanonical] = useState('')
   const [id, setId] = useState(() => resume(initial))
+  const [browsing, browse] = useState<SubjectKey | undefined>(() => requestedSubject(initial)?.key)
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState(byId.get(id)?.group === 'FDE' ? 'FDE' : 'all')
   const [due, showDue] = useState(false)
@@ -43,6 +58,12 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
   useEffect(() => {
     if (!active) return
     const url = new URL(location.href)
+    if (browsing) {
+      url.searchParams.set('study', 'subject:' + browsing)
+      url.searchParams.delete('play')
+      window.history.replaceState(null, '', url)
+      return
+    }
     if (url.searchParams.get('study') !== id) {
       url.searchParams.set('study', id)
       window.history.replaceState(null, '', url)
@@ -53,7 +74,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
     } catch {
       temp(true)
     }
-  }, [active, id])
+  }, [active, id, browsing])
   const reviews = Object.values(history).filter((x) => x.due <= now).length
   const corpus = useMemo(
     () =>
@@ -95,6 +116,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
     more(24)
   }
   function choose(next: string) {
+    browse(undefined)
     if (next !== id && (query || due)) {
       reset()
       setQuery('')
@@ -150,6 +172,16 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
       {byId.get(target)?.title}
     </button>
   )
+  if (browsing)
+    return (
+      <TopicBrowser
+        key={browsing}
+        subject={browsing}
+        browse={browse}
+        choose={choose}
+        close={() => browse(undefined)}
+      />
+    )
   if (canonical)
     return (
       <div className="ux-workspace-view">
@@ -168,58 +200,53 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
   return (
     <div className="ctx">
       <header>
-        <small>STUDY LIBRARY · {notes.length} entries</small>
-        <h1>Learning paths</h1>
-        <p>Choose a path to resume. Practice stays in this browser and does not change grades.</p>
-        <div className="path-picker">
-          <select
-            aria-label="Learning collection"
-            value={active?.group ?? ''}
-            onChange={(event) => {
-              const name = event.target.value
-              reset()
-              setQuery('')
-              choose(bookmark(name))
-              setGroup(name)
-            }}
-          >
-            {!active && (
-              <option disabled value="">
-                Choose a path
-              </option>
+        <SubjectSwitch
+          topic={active && topicSubject(active)}
+          browse={(key) => {
+            reset()
+            setQuery('')
+            browse(key)
+          }}
+          current={active?.group ?? ''}
+          open={(resource) => {
+            if (resource.kind !== 'study') return openResource(resource)
+            reset()
+            setQuery('')
+            choose(bookmark(resource.id))
+            setGroup(resource.id)
+          }}
+        />
+        {(active?.group === 'FDE' ||
+          active?.group === 'Field game' ||
+          active?.link.startsWith('hub:fde-')) && (
+          <div className="path-picker">
+            {id !== fieldPath[0].id && (
+              <button
+                className="ctx-primary"
+                onClick={() => {
+                  reset()
+                  setQuery('')
+                  choose(fieldPath[0].id)
+                  setGroup('FDE')
+                }}
+              >
+                Start FDE pathway
+              </button>
             )}
-            {groups.map((name) => (
-              <option value={name} key={name}>
-                {name} · {plan.tracks.get(name)!.length} topics
-              </option>
-            ))}
-          </select>
-          {id !== fieldPath[0].id && (
-            <button
-              className="ctx-primary"
-              onClick={() => {
-                reset()
-                setQuery('')
-                choose(fieldPath[0].id)
-                setGroup('FDE')
-              }}
-            >
-              Start FDE pathway
-            </button>
-          )}
-          {active?.group !== 'FDE' && bookmark('FDE') !== fieldPath[0].id && (
-            <button
-              onClick={() => {
-                reset()
-                setQuery('')
-                choose(bookmark('FDE'))
-                setGroup('FDE')
-              }}
-            >
-              Resume FDE
-            </button>
-          )}
-        </div>
+            {active?.group !== 'FDE' && bookmark('FDE') !== fieldPath[0].id && (
+              <button
+                onClick={() => {
+                  reset()
+                  setQuery('')
+                  choose(bookmark('FDE'))
+                  setGroup('FDE')
+                }}
+              >
+                Resume FDE
+              </button>
+            )}
+          </div>
+        )}
       </header>
       <div className={'ctx-tools' + (query || due ? ' searching' : '')}>
         <input
@@ -395,35 +422,65 @@ function Reader({
           </a>
         ))}
       </nav>
-      {n.group !== 'Patterns' && <p>{n.summary}</p>}
-      {n.group !== 'FDE' && (
-        <section aria-label="Concept walkthrough" className="topic-depth">
-          <h3>What to understand</h3>
-          {depth.source && <small>Preparation from {depth.source}</small>}
-          <p>{depth.idea}</p>
-          {n.group === 'Patterns' && (
-            <details>
-              <summary>Formal definition</summary>
-              <p>{n.summary}</p>
-            </details>
-          )}
-          {depth.foundation && (
-            <details>
-              <summary>Phase foundation · {depth.foundation.title}</summary>
-              <p>{depth.foundation.goal}</p>
-              <p>{depth.foundation.body}</p>
-            </details>
-          )}
+      <section aria-label="Concept walkthrough" className="topic-depth">
+        <h3>What it is</h3>
+        {depth.source && <small>Preparation from {depth.source}</small>}
+        <p>{depth.idea}</p>
+        {n.group === 'Patterns' && (
           <details>
-            <summary>How the parts work together</summary>
-            <p>{depth.trace}</p>
+            <summary>Formal definition</summary>
+            <p>{n.summary}</p>
           </details>
+        )}
+        {depth.foundation && (
+          <details>
+            <summary>Phase foundation · {depth.foundation.title}</summary>
+            <p>{depth.foundation.goal}</p>
+            <p>{depth.foundation.body}</p>
+          </details>
+        )}
+        <details>
+          <summary>Why it matters</summary>
+          <p>{depth.why}</p>
+        </details>
+        <details>
+          <summary>How the parts work together</summary>
+          <p>{depth.trace}</p>
+        </details>
+        <details>
+          <summary>When to use it</summary>
+          <p>{depth.when}</p>
+          {depth.foundation && (
+            <>
+              <strong>Decision to practise</strong>
+              <p>{n.checks[0].prompt}</p>
+            </>
+          )}
+          {depth.boundary && (
+            <>
+              <strong>Limits and trade-offs</strong>
+              <p>{depth.boundary}</p>
+            </>
+          )}
+        </details>
+        {n.group !== 'FDE' && (
           <details>
             <summary>What to check</summary>
             <p>{depth.verify}</p>
           </details>
-        </section>
-      )}
+        )}
+        {n.group !== 'Patterns' &&
+          ![depth.idea, depth.trace, depth.why, depth.when, depth.verify].includes(n.summary) && (
+            <details>
+              <summary>
+                {depth.foundation || ['Core', 'Agentic coding'].includes(n.group)
+                  ? 'Everyday example'
+                  : 'Topic overview'}
+              </summary>
+              <p>{n.summary}</p>
+            </details>
+          )}
+      </section>
       {n.group === 'FDE' && <FdeGuide id={n.id} choose={choose} />}
       <button className="ctx-primary" onClick={() => open(lesson.id)}>
         Open lesson · {lesson.title}
@@ -446,13 +503,17 @@ function Reader({
             </a>
           </details>
         ))}
-      {sections(n).length > 0 && <h3>Technical reference</h3>}
-      {sections(n).map(([heading, body], i) => (
-        <details key={i}>
-          <summary>{heading}</summary>
-          {/code|diagram|blueprint|architecture/i.test(heading) ? <pre>{body}</pre> : <p>{body}</p>}
+      {sections(n).length > 0 && (
+        <details className="topic-reference">
+          <summary>Technical reference · {sections(n).length} sections</summary>
+          {sections(n).map(([heading, body], i) => (
+            <details key={i}>
+              <summary>{heading}</summary>
+              {/code|diagram|blueprint|architecture/i.test(heading) ? <pre>{body}</pre> : <p>{body}</p>}
+            </details>
+          ))}
         </details>
-      ))}
+      )}
       {modes.map((m) => (
         <div key={m} className="ctx-play" id={'play-' + m} tabIndex={-1}>
           {m === 'interview' ? (

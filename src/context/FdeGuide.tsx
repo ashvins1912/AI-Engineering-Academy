@@ -6,7 +6,7 @@ export function FdeGuide({ id, choose }: { id: string; choose: (id: string) => v
   const lesson = fieldById.get(id)
   const [step, setStep] = useState(0)
   if (!lesson) return null
-  const { index, foundations, requires, concept, steps, task } = lesson
+  const { index, foundations, requires, steps, task } = lesson
   const previous = fieldPath[index - 1],
     next = fieldPath[index + 1]
   function link(target: string, label = '') {
@@ -47,8 +47,6 @@ export function FdeGuide({ id, choose }: { id: string; choose: (id: string) => v
         <summary>Key term · {lesson.term}</summary>
         <p>{lesson.definition}</p>
       </details>
-      <h3>Core concept</h3>
-      <p>{concept}</p>
       <h3>Work through the case</h3>
       <small>Use fictional data in an isolated exercise. Predict the result before revealing it.</small>
       <div className="fde-case">

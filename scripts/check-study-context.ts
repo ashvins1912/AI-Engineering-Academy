@@ -1,3 +1,4 @@
+import {auditSubjects} from './subject-audit'
 import focus from '../src/context/scratchFocus.json'
 import { orderedNotes, plan, prerequisites, explanations, items } from '../src/context/pathway'
 import field from '../src/context/bank/field.json'
@@ -212,6 +213,7 @@ assert.equal(
   group('Agent interviews').reduce((a, n) => a + n.blocks.length - 2, 0),
   200,
 )
+auditSubjects()
 const lines = [
   '# Study context index',
   '',
