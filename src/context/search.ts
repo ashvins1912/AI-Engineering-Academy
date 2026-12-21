@@ -1,3 +1,4 @@
+import { practiceText } from './fde'
 import { GenericIntelligenceEngine } from './intelligence/GenericIntelligenceEngine'
 import type { Note } from './catalog'
 export function project(n: Note) {
@@ -8,10 +9,13 @@ export function project(n: Note) {
     group: n.group,
     summary: n.summary,
     link: n.link,
-    content: n.blocks
-      .map((b) => b[0] + ' ' + b[1].slice(0, 80))
-      .join(' ')
-      .slice(0, 550),
+    content:
+      practiceText(n.id) +
+      ' ' +
+      n.blocks
+        .map((b) => b[0] + ' ' + b[1].slice(0, 80))
+        .join(' ')
+        .slice(0, 550),
   }
 }
 type SearchItem = ReturnType<typeof project>

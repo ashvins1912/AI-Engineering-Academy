@@ -1,3 +1,4 @@
+import { fieldPath } from './fde'
 import { nearby, sharedExamples } from './routes'
 import { referenceChecks } from './referenceChecks'
 import { engines } from './engines'
@@ -124,9 +125,13 @@ const decisions = kit.scenarios.map((s) => ({
     },
   ],
 }))
+const fieldNotes = new Map(field.map((n) => [n.id, n]))
 export const notes: Note[] = [
   ...academy,
-  ...field,
+  ...fieldPath.map((lesson) => {
+    const n = fieldNotes.get(lesson.id)!
+    return { ...n, checks: [...n.checks, lesson.check] }
+  }),
   ...reference.map((n) => (referenceChecks[n.id] ? { ...n, checks: [referenceChecks[n.id]] } : n)),
   ...decisions,
   ...incidentNotes,
@@ -156,6 +161,11 @@ function connect(a: string, b: string) {
   if (!links.has(a)) links.set(a, new Set())
   links.get(a)!.add(b)
 }
+for (const item of fieldPath)
+  for (const prerequisite of item.requires) {
+    connect(item.id, prerequisite)
+    connect(prerequisite, item.id)
+  }
 for (const n of notes) {
   connect(n.id, n.link)
   connect(n.link, n.id)

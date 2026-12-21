@@ -1,3 +1,5 @@
+import { FdeGuide } from './FdeGuide'
+import { fieldPath, practiceText } from './fde'
 import { nearby } from './routes'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { labLinks } from './labs'
@@ -49,7 +51,16 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
   const corpus = useMemo(
     () =>
       notes.map((n) =>
-        [n.title, n.id, n.section, n.group, n.summary, ...n.blocks.flat(), ...n.checks.map((q) => q.prompt)]
+        [
+          n.title,
+          n.id,
+          n.section,
+          n.group,
+          n.summary,
+          practiceText(n.id),
+          ...n.blocks.flat(),
+          ...n.checks.map((q) => q.prompt),
+        ]
           .join(' ')
           .toLowerCase(),
       ),
@@ -202,6 +213,16 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
         >
           Clear filters
         </button>
+        <button
+          onClick={() => {
+            reset()
+            setGroup('FDE')
+            setQuery('')
+            choose(fieldPath[0].id)
+          }}
+        >
+          Start FDE pathway
+        </button>
       </div>
       <div className="ctx-grid">
         <aside aria-label="Study results">
@@ -228,7 +249,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
         </aside>
         <article ref={reader} tabIndex={-1} aria-label="Study reader">
           {active ? (
-            <Reader key={active.id} note={active} open={open} save={save} />
+            <Reader choose={choose} key={active.id} note={active} open={open} save={save} />
           ) : (
             <p>This entry is unavailable. Choose another topic.</p>
           )}
@@ -268,11 +289,13 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
   )
 }
 function Reader({
+  choose,
   note: n,
   open,
   save,
 }: {
   note: Note
+  choose: (id: string) => void
   open: (id: string) => void
   save: (pass: boolean) => void
 }) {
@@ -322,6 +345,7 @@ function Reader({
         ))}
       </nav>
       <p>{n.summary}</p>
+      {n.group === 'FDE' && <FdeGuide id={n.id} choose={choose} />}
       <button className="ctx-primary" onClick={() => open(lesson.id)}>
         Open lesson · {lesson.title}
       </button>

@@ -160,3 +160,25 @@
   border-radius: 0.6rem;
   text-decoration: none;
 }
+
+.ctx .fde-guide {
+  border-left: 4px solid #08756a;
+  padding: 1rem clamp(12px, 2vw, 22px);
+  background: #f2faf8;
+  margin: 1rem 0;
+  border-radius: 0 12px 12px 0;
+}
+.ctx .fde-case {
+  background: white;
+  border: 1px solid #c1dcd6;
+  padding: 1rem;
+  border-radius: 12px;
+  margin-top: 0.8rem;
+}
+.ctx .fde-guide summary {
+  cursor: pointer;
+  color: #075d55;
+}
+.ctx .fde-guide nav {
+  margin-top: 1rem;
+}

@@ -1,3 +1,5 @@
+import field from '../src/context/bank/field.json'
+import { fieldPath, primers, practiceText } from '../src/context/fde'
 import { roundFor, rounds, studyURL } from '../src/context/gameLinks'
 import { referenceChecks } from '../src/context/referenceChecks'
 import { match } from '../src/context/studioChecks'
@@ -128,6 +130,38 @@ assert.ok(filtered.length && filtered.every((r) => r.node.domain === 'FDE'))
 const group = (key: string) => notes.filter((n) => n.group === key)
 assert.equal(group('AI & ML').length, 157)
 assert.equal(group('FDE').length, 36)
+assert.deepEqual(fieldPath.map((l) => l.id).sort(), field.map((n) => n.id).sort())
+const prior = new Set<string>()
+const required = new Set<string>()
+for (const lesson of fieldPath) {
+  const n = byId.get(lesson.id)!
+  assert.equal(n.group, 'FDE')
+  assert.equal(n.checks.length, 2)
+  assert.deepEqual(n.checks[1], lesson.check)
+  assert.ok(n.steps.length && lesson.concept && lesson.task && lesson.skills.length)
+  assert.ok(lesson.term.trim() && lesson.definition.trim())
+  assert.equal(lesson.steps.length, 4)
+  assert.ok(lesson.steps.every((s) => s.action.trim() && s.expected.trim()))
+  assert.equal(lesson.requires.length, new Set(lesson.requires).size)
+  assert.ok(!prior.size || lesson.requires.length)
+  for (const pre of lesson.requires) {
+    assert.ok(prior.has(pre), lesson.id + ' requires earlier lesson ' + pre)
+    assert.ok(links.get(lesson.id)?.has(pre))
+    required.add(pre)
+  }
+  for (const key of lesson.skills) assert.ok(Object.hasOwn(primers, key), lesson.id)
+  assert.ok(project(n).content.includes(lesson.steps[3].expected))
+  assert.ok(practiceText(n.id).includes(lesson.task))
+  prior.add(lesson.id)
+}
+assert.deepEqual(
+  [...prior].filter((key) => !required.has(key)),
+  ['hub:fde-capstone-rollout'],
+)
+assert.equal(new Set(fieldPath.flatMap((l) => l.steps.map((s) => s.action))).size, 144)
+assert.equal(new Set(fieldPath.map((l) => l.check.prompt)).size, 36)
+assert.deepEqual(new Set(fieldPath.flatMap((l) => l.skills)), new Set(Object.keys(primers)))
+
 assert.equal(
   group('Agent interviews').reduce((a, n) => a + n.blocks.length - 2, 0),
   200,

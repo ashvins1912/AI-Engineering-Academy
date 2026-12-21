@@ -8,7 +8,7 @@ Every entry has at least one game. The index lists each available mode. There ar
 
 | Mode | Topic routes | Activity |
 | --- | ---: | --- |
-| Decision | 942 | Choose between competing responses and inspect the reason. These rounds contain 962 questions in total. |
+| Decision | 942 | Choose between competing responses and inspect the reason. These rounds contain 998 questions in total. |
 | Sequence | 898 | Rebuild a published walkthrough and locate the first mismatched step. |
 | Interview | 20 | Retrieve an answer aloud before revealing a reference. Each chapter includes ten cards. |
 | Incident | 16 | Select controls and inspect budget, trap and test outcomes. |
@@ -16,6 +16,18 @@ Every entry has at least one game. The index lists each available mode. There ar
 For example, open `?study=hub%3Aml-knn&play=decision` to practise nearest-neighbor voting. Choose **Back to topic** for the explanation. **Open lesson** takes you to the corresponding course reader. Use **Return to original topic** there to revisit the originating note. The course links follow each track's published order. Explicit prerequisites appear separately from shared examples.
 
 All 108 canonical records offer **Play topic scenarios**. In standalone studios, expand **Topic game and independent practice** or use **Play topic game**. The ML roadmap matches pitfalls to individual topics. System design cases match failures to recovery steps. Other studios use the selected walkthrough, case, experiment or debugging guidance. These inline exercises remain in their own studio. They do not add to the study library totals or change its review schedule.
+
+## Forward deployed engineering
+
+Choose **Start FDE pathway** or open `?study=hub:fde-role-mindset`. All 36 lessons are available directly. Prior lessons are recommendations, so you can also work backward from the capstone. Start with a skill check and the key term, then predict each result before revealing it. The 11 skill primers recur where needed.
+
+Each lesson adds four worked steps and a self-reviewed assignment to the original material. Keep a case log with your assumptions, inputs, predicted and observed results, counterexample, recovery test and decision owner. Use invented data in an isolated environment. These examples use illustrative thresholds. The reader does not provision infrastructure or verify a deployment.
+
+The decision game grades both the original question and a new scenario. The sequence game uses the original **Practical Steps** order. Both write to the existing topic review history. Step reveals and assignments do not affect scores. Finish the capstone with the **FDE readiness review** and have a peer challenge your release decision.
+
+The [practice cases](../src/context/fdeLessons.json) join the imported lessons by ID. Keep them in prerequisite order and update [skill primers](../src/context/fde.ts) independently of the source importer. Run `npm run validate:study-context` after edits. The checks require a matching ID set, earlier prerequisites, a connected path to the capstone and valid exercises.
+
+For implementation details consult [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [Kubernetes container probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/) and [Stripe webhook delivery](https://docs.stripe.com/webhooks). Confirm behavior against your provider and deployed version.
 
 ## What to study
 

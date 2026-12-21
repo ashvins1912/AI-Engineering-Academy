@@ -2,6 +2,8 @@
 
 ## Study notes and practice games
 
+Choose **Study notes & practice games** → **Start FDE pathway** for 36 forward deployed engineering cases, from operator discovery to a 5,000-user rollout. [Practice guide](docs/Study-Context.md#forward-deployed-engineering)
+
 Open **Study notes & practice games** on the home screen. Each topic links to its available games. Reconstruct steps, answer a decision, practise interview recall or respond to a simulated incident. Choose **Open lesson** to continue in the course reader. [Study guide and engine connections](docs/Study-Context.md) · [Full context index](docs/Study-Index.md).
 
 ## Live model lab
