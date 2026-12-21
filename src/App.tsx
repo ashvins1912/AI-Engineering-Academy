@@ -1,3 +1,4 @@
+import {StudyOrigin} from './context/gameLinks'
 import './components/LiveRanking.css'
 import LiveRanking from './components/LiveRanking'
 import DesignStudio from './components/DesignStudio'
@@ -97,6 +98,7 @@ const persistList = (key: string, value: string[]) => {
 
 export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceView>(studyId()?'study':'overview')
+  const [origin,setOrigin]=useState<{lesson:string;url:string}|null>(null)
   const [sourceId,setSourceId]=useState('')
   const [studioTrack, setStudioTrack] = useState<StudioTrack>('ai-stack-5step')
   const [activeStackModuleId, setActiveStackModuleId] = useState<StackModuleId>('module-1-big-picture')
@@ -187,6 +189,7 @@ export default function App() {
 
   const navigateWorkspace = (next: WorkspaceView) => {
     const url=new URL(window.location.href)
+    if(workspace!=='study') setOrigin(null)
     if(next!=='study' && url.searchParams.has('study')){
       url.searchParams.delete('study')
       window.history.replaceState(null,'',url)
@@ -327,6 +330,7 @@ export default function App() {
         </nav>
       )}
 
+      <StudyOrigin.Provider value={origin}>
       <main
         id="main-content"
         tabIndex={-1}
@@ -338,6 +342,10 @@ export default function App() {
         {workspace === 'study' && (
           <Suspense fallback={<p role="status">Opening study notes…</p>}>
             <Study initial={studyId()||'hub:python-data-model'} open={id=>{
+              const params=new URLSearchParams(window.location.search)
+              const source=params.get('study')||'hub:python-data-model'
+              const round=params.get('play')
+              setOrigin({lesson:id,url:'?study='+encodeURIComponent(source)+(round?'&play='+encodeURIComponent(round):'')})
               if(id.startsWith('stage-'))return openLessonById(id)
               setSourceId(id.split(':')[1])
               setFrontierOpsTab(id.startsWith('fs:')?'from-scratch':'agentic-coding')
@@ -874,6 +882,7 @@ export default function App() {
           </div>
         )}
       </main>
+      </StudyOrigin.Provider>
 
       <footer className="ux-footer">
         <div className="ux-footer-stack">

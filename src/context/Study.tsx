@@ -1,3 +1,4 @@
+import { nearby } from './routes'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { labLinks } from './labs'
 import { project } from './search'
@@ -14,7 +15,9 @@ import {
   record,
   type Note,
 } from './catalog'
-import { Incident, Recall, Sequence } from './Games'
+import { Incident } from './Games'
+import { InterviewCards, Recall, Sequence } from './Rounds'
+import { roundFor, roundNames, rounds, studyURL, type Round } from './gameLinks'
 import './study.css'
 import CanonicalTopicContent from '../components/CanonicalTopicContent'
 
@@ -34,6 +37,12 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
   const reader = useRef<HTMLElement>(null)
   useEffect(() => () => worker.current?.terminate(), [])
   const active = byId.get(id)
+  const course = nearby.get(id)
+  const courseLinks = new Map<string, string>()
+  for (const prerequisite of course?.prerequisites ?? []) courseLinks.set(prerequisite, 'Prerequisite')
+  if (course?.previous && !courseLinks.has(course.previous))
+    courseLinks.set(course.previous, 'Previous lesson')
+  if (course?.next) courseLinks.set(course.next, 'Next lesson')
   const now = Date.now()
   const suggested = suggestReview(history, now)
   const reviews = Object.values(history).filter((x) => x.due <= now).length
@@ -68,6 +77,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
     setId(next)
     const url = new URL(location.href)
     url.searchParams.set('study', next)
+    url.searchParams.delete('play')
     window.history.replaceState(null, '', url)
     requestAnimationFrame(() => {
       reader.current?.focus({ preventScroll: true })
@@ -218,7 +228,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
         </aside>
         <article ref={reader} tabIndex={-1} aria-label="Study reader">
           {active ? (
-            <Reader key={active.id} note={active} open={open} follow={follow} save={save} />
+            <Reader key={active.id} note={active} open={open} save={save} />
           ) : (
             <p>This entry is unavailable. Choose another topic.</p>
           )}
@@ -229,7 +239,7 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
             </p>
           )}
           {active &&
-            canonicalTopics(active.link).map((slug) => (
+            canonicalTopics(byId.get(active.link)!.link).map((slug) => (
               <button
                 key={slug}
                 onClick={() => {
@@ -244,7 +254,12 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
           {active && (
             <>
               <h3>Continue studying</h3>
-              {[...(links.get(id) ?? [])].map(follow)}
+              {[...courseLinks].map(([key, label]) => (
+                <button key={key} onClick={() => choose(key)}>
+                  {label} · {byId.get(key)?.title}
+                </button>
+              ))}
+              {[...(links.get(id) ?? [])].filter((key) => !courseLinks.has(key)).map(follow)}
             </>
           )}
         </article>
@@ -255,30 +270,62 @@ export default function Study({ initial, open }: { initial: string; open: (id: s
 function Reader({
   note: n,
   open,
-  follow,
   save,
 }: {
   note: Note
   open: (id: string) => void
-  follow: (id: string) => React.ReactNode
   save: (pass: boolean) => void
 }) {
   const target = byId.get(n.link)!
-  const native = target.link === target.id
+  const modes = rounds(n)
+  function jump(mode?: Round) {
+    const url = new URL(location.href)
+    url.searchParams.set('study', n.id)
+    if (mode) url.searchParams.set('play', mode)
+    else url.searchParams.delete('play')
+    window.history.replaceState(null, '', url)
+    const el = document.getElementById(mode ? 'play-' + mode : 'note-heading')
+    el?.focus({ preventScroll: true })
+    el?.scrollIntoView({ block: 'start' })
+  }
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('play')
+    if (requested) {
+      const frame = requestAnimationFrame(() => jump(roundFor(n, requested)))
+      return () => cancelAnimationFrame(frame)
+    }
+  }, [n.id])
+
+  const lesson = byId.get(target.link)!
   return (
     <>
       <small>
         {n.group} · {n.section}
       </small>
-      <h2>{n.title}</h2>
+      <h2 tabIndex={-1} id="note-heading">
+        {n.title}
+      </h2>
+      <nav aria-label="Topic games">
+        {modes.map((m) => (
+          <a
+            key={m}
+            href={studyURL(n.id, m)}
+            onClick={(event) => {
+              if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                event.preventDefault()
+                jump(m)
+              }
+            }}
+          >
+            {roundNames[m]}
+          </a>
+        ))}
+      </nav>
       <p>{n.summary}</p>
-      {native ? (
-        <button className="ctx-primary" onClick={() => open(target.id)}>
-          Open lesson · {target.title}
-        </button>
-      ) : (
-        follow(n.link)
-      )}
+      <button className="ctx-primary" onClick={() => open(lesson.id)}>
+        Open lesson · {lesson.title}
+      </button>
+
       {n.id.startsWith('hub:') && (
         <p className="ctx-meta">
           Tutorial-Hub study material · Code examples are for reading. Check dependencies and assumptions
@@ -302,15 +349,22 @@ function Reader({
           {/code|diagram|blueprint|architecture/i.test(heading) ? <pre>{body}</pre> : <p>{body}</p>}
         </details>
       ))}
-      {n.steps.length >= 2 && <Sequence note={n} save={save} />}
-      {!!n.checks.length && <Recall note={n} save={save} />}
-      {n.id.startsWith('incident:') && <Incident note={n} save={save} />}
-      {n.steps.length < 2 && !n.checks.length && native && (
-        <>
-          <p>Apply the related core lesson · {target.title}</p>
-          {follow(n.link)}
-        </>
-      )}
+      {modes.map((m) => (
+        <div key={m} className="ctx-play" id={'play-' + m} tabIndex={-1}>
+          {m === 'interview' ? (
+            <InterviewCards note={n} />
+          ) : m === 'sequence' ? (
+            <Sequence note={n} save={save} />
+          ) : m === 'decision' ? (
+            <Recall note={n} save={save} />
+          ) : (
+            <Incident note={n} save={save} />
+          )}
+          <button type="button" onClick={() => jump()}>
+            Back to topic
+          </button>
+        </div>
+      ))}
     </>
   )
 }

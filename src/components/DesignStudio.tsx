@@ -1,3 +1,4 @@
+import {StudioGame,match} from '../context/StudioGame'
 import LiveRanking from './LiveRanking'
 import DesignAssessment from './DesignAssessment'
 import {useEffect, useMemo, useState} from 'react'
@@ -16,6 +17,7 @@ export default function DesignStudio() {
         {designs.map((d,i)=><option value={i} key={d.title}>{i+1}. {d.title}</option>)}
       </select>
     </label>
+    <StudioGame key={designs[index].title} round={{checks:[match('Which recovery matches this incident? '+designs[index].impact,designs[index].recovery,designs.map(d=>d.recovery),designs[index].verify)]}}/>
     <Walkthrough key={index} index={index}/>
     <LiveRanking key={"ranking"+index} example={designs[index].question}/>
     <Incidents/>

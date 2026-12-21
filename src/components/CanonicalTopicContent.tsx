@@ -116,6 +116,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
         </div>
         <span className="canonical-state">{lesson.state}</span>
       </header>
+      <button className="bc-btn-primary" type="button" onClick={()=>{const game=document.getElementById('scenario-'+topicId);game?.focus({preventScroll:true});game?.scrollIntoView()}}>Play topic scenarios</button>
 
       <section className="canonical-section">
         <h4><BookOpen size={16}/> First principles</h4>
@@ -197,7 +198,7 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
       </section>
 
       <section className="canonical-section">
-        <h4>Scenario-based knowledge check</h4>
+        <h4 style={{scrollMarginTop:100}} tabIndex={-1} id={'scenario-'+topicId}>Scenario-based knowledge check</h4>
         {quiz.map((question, index) => <fieldset className="canonical-question" key={index}><legend>{index + 1}. {question.question}</legend>{question.options.map((option, optionIndex) => <label key={optionIndex}><input type="radio" name={topicId + '-quiz-' + index} checked={answers[index] === optionIndex} onChange={() => {setAnswers(previous => ({...previous, [index]: optionIndex}));setQuizChecked(false)}}/><span>{option}</span></label>)}{quizChecked && <p className={answers[index] === question.correctIndex ? 'correct' : 'incorrect'}>{answers[index] === question.correctIndex ? 'Correct. ' : 'Review. Correct answer · ' + question.options[question.correctIndex] + '. '}{question.explanation}</p>}</fieldset>)}
         <div className="canonical-controls"><button type="button" onClick={() => { setQuizChecked(true); saveProgress({ ...progress, lastScore: score, quizTotal: quiz.length, quizCompleted: true }) }} disabled={!quiz.length || Object.keys(answers).length !== quiz.length}>Check answers &amp; save</button><button type="button" onClick={() => {setAnswers({});setQuizChecked(false)}}><RotateCcw size={14}/> Retry quiz</button>{quizChecked && <strong aria-live="polite">Score: {score}/{quiz.length}</strong>}</div>
         {progress.quizCompleted && <p className="canonical-progress-note" role="status">Last saved quiz: {progress.lastScore}/{progress.quizTotal} · {progress.updatedAt ? new Date(progress.updatedAt).toLocaleString() : 'Saved on this device'}</p>}

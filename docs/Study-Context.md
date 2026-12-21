@@ -2,6 +2,21 @@
 
 [Browse all 978 entries and 36 implementation links](Study-Index.md). In the app choose **Study notes & practice games** on the home screen. Each selection has a shareable query parameter. For example, open `?study=hub:fde-acl-aware-retrieval`. The **Linked notes & games** link in course readers returns to the associated entry.
 
+## Find a game
+
+Every entry has at least one game. The index lists each available mode. There are 1,876 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
+
+| Mode | Topic routes | Activity |
+| --- | ---: | --- |
+| Decision | 942 | Choose between competing responses and inspect the reason. These rounds contain 962 questions in total. |
+| Sequence | 898 | Rebuild a published walkthrough and locate the first mismatched step. |
+| Interview | 20 | Retrieve an answer aloud before revealing a reference. Each chapter includes ten cards. |
+| Incident | 16 | Select controls and inspect budget, trap and test outcomes. |
+
+For example, open `?study=hub%3Aml-knn&play=decision` to practise nearest-neighbor voting. Choose **Back to topic** for the explanation. **Open lesson** takes you to the corresponding course reader. Use **Return to original topic** there to revisit the originating note. The course links follow each track's published order. Explicit prerequisites appear separately from shared examples.
+
+All 108 canonical records offer **Play topic scenarios**. In standalone studios, expand **Topic game and independent practice** or use **Play topic game**. The ML roadmap matches pitfalls to individual topics. System design cases match failures to recovery steps. Other studios use the selected walkthrough, case, experiment or debugging guidance. These inline exercises remain in their own studio. They do not add to the study library totals or change its review schedule.
+
 ## What to study
 
 | Track | Where to begin | What to demonstrate |

@@ -1,3 +1,5 @@
+import { nearby, sharedExamples } from './routes'
+import { referenceChecks } from './referenceChecks'
 import { engines } from './engines'
 import academy from './bank/academy.json'
 import field from './bank/field.json'
@@ -125,7 +127,7 @@ const decisions = kit.scenarios.map((s) => ({
 export const notes: Note[] = [
   ...academy,
   ...field,
-  ...reference,
+  ...reference.map((n) => (referenceChecks[n.id] ? { ...n, checks: [referenceChecks[n.id]] } : n)),
   ...decisions,
   ...incidentNotes,
   ...engines,
@@ -163,6 +165,16 @@ for (const n of notes) {
     connect(id, n.id)
   }
 }
+
+for (const [id, r] of nearby) {
+  for (const other of [r.next, ...r.prerequisites]) {
+    if (other) {
+      connect(id, other)
+      connect(other, id)
+    }
+  }
+}
+for (const ids of sharedExamples) for (const a of ids) for (const b of ids) connect(a, b)
 export type History = Record<string, { attempts: number; streak: number; due: number; passed: boolean }>
 export const historyKey = 'academy.study-practice.v1'
 export function loadHistory(): History {

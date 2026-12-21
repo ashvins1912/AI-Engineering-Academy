@@ -918,7 +918,7 @@ export default function PlainEnglishPlaybooksStudio({
 
       {/* Active Playbook Content */}
       <article className="pe-article" aria-live="polite">
-        <details className="kt-studio-disclosure"><summary>Practice and independent readiness — {active.title}</summary><KnowledgeTransfer key={'playbook:'+active.id} lessonId={'playbook:'+active.id} title={active.title} studio={{overview:active.analogyLead,trace:active.bigPictureSteps.map(s=>s.title).join(' → '),practice:active.codeExample?.intro??active.nextSteps.join(' • '),risk:active.securityRules.map(s=>s.title+' — '+s.detail).join('; '),goal:active.whyBothMatter}}/></details>
+        <details className="kt-studio-disclosure"><summary>Topic game and independent practice — {active.title}</summary><KnowledgeTransfer key={'playbook:'+active.id} lessonId={'playbook:'+active.id} title={active.title} studio={{overview:active.analogyLead,trace:active.bigPictureSteps.map(s=>s.title).join(' → '),practice:active.codeExample?.intro??active.nextSteps.join(' • '),risk:active.securityRules.map(s=>s.title+' — '+s.detail).join('; '),goal:active.whyBothMatter}}/></details>
         {/* Hero Analogy Anchor */}
         <section className="pe-analogy-hero">
           <div className="bc-meta-line">

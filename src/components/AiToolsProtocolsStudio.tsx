@@ -264,7 +264,7 @@ export default function AiToolsProtocolsStudio({
             </div>
           </div>
 
-          <details className="kt-studio-disclosure"><summary>Practice and independent readiness — {active.shortLabel}</summary><KnowledgeTransfer key={'protocol-studio:'+active.id} lessonId={'protocol-studio:'+active.id} title={active.title} studio={{overview:active.mentalModel,trace:active.dfdSteps.map(s=>s.title).join(' → '),practice:active.implementationSteps.map(s=>s.title).join(' → '),risk:active.problemsMayFace.map(p=>p.problem+' — '+p.mitigation).join('; '),goal:active.architecturalRule+' Scope: '+active.scopeBoundary.covers+' Outside scope: '+active.scopeBoundary.outOfScope}}/></details>
+          <details className="kt-studio-disclosure"><summary>Topic game and independent practice — {active.shortLabel}</summary><KnowledgeTransfer key={'protocol-studio:'+active.id} lessonId={'protocol-studio:'+active.id} title={active.title} studio={{overview:active.mentalModel,trace:active.dfdSteps.map(s=>s.title).join(' → '),practice:active.implementationSteps.map(s=>s.title).join(' → '),risk:active.problemsMayFace.map(p=>p.problem+' — '+p.mitigation).join('; '),goal:active.architecturalRule+' Scope: '+active.scopeBoundary.covers+' Outside scope: '+active.scopeBoundary.outOfScope}}/></details>
           <div className="atp-mental-model">
             <span className="atp-eyebrow sky">MENTAL MODEL &amp; ARCHITECTURAL ANCHOR</span>
             <p>{active.mentalModel}</p>

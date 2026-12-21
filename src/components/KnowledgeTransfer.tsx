@@ -1,3 +1,4 @@
+import {StudioGame,studioRound} from '../context/StudioGame'
 import './StudyGuide.css'
 import StudyGuide from './StudyGuide'
 import {useEffect,useState} from 'react'
@@ -9,7 +10,7 @@ import ScenarioRecall from './ScenarioRecall'
 import {prerequisitesFor,recoveryOptions} from '../data/adaptiveLearning'
 const labels:Record<Dimension,string>={explain:'Explain in plain English',trace:'Trace inputs and outputs',write:'Write independently',debug:'Diagnose and fix',build:'Integrate into a system',interview:'Defend in an interview'}
 const cardIndex=new Map(cards.flatMap(c=>c.targets.map(id=>[id,c] as const)))
-export type StudioGuidance={overview:string;trace:string;practice:string;risk:string;goal:string;prerequisite?:string}
+export type StudioGuidance={check?:import('../context/catalog').Check;overview:string;trace:string;practice:string;risk:string;goal:string;prerequisite?:string}
 export default function KnowledgeTransfer({lessonId,title,studio}:{lessonId:string;title?:string;studio?:StudioGuidance}){
  const card=cardIndex.get(lessonId)
  const key='academy.knowledge-transfer.v1.'+lessonId
@@ -41,6 +42,7 @@ export default function KnowledgeTransfer({lessonId,title,studio}:{lessonId:stri
  const d=dimensions[step],entry=notes[d]??{level:0,artifact:''}
  const update=(patch:Partial<typeof entry>)=>setNotes(old=>({...old,[d]:{...entry,...patch}}))
  return <section className="kt-shell" aria-label="Beginner to advanced knowledge transfer">
+ {studio&&!lessonId.startsWith('ml-roadmap:')&&<StudioGame key={lessonId} round={studioRound(lessonId,studio)}/>}
  {studio&&<StudyGuide key={lessonId}/>}
  <header><h3>Knowledge transfer kit</h3><p>{title||'This lesson'} · Learn → trace → write → debug → build → interview</p><p>These are guided tasks using the selected lesson or studio unit, not six independently authored labs. Read the original technical content and verify your work.</p></header>
  {studio?.prerequisite&&<p><strong>Prerequisites:</strong> {studio.prerequisite}</p>}

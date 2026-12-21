@@ -1,0 +1,45 @@
+.studio-game {
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.studio-game .ctx-round {
+  padding: 1rem;
+  background: #102b44;
+  color: #f4faff;
+  border-radius: 12px;
+  line-height: 1.6;
+  text-align: left;
+}
+.studio-game .ctx-round :is(p, h3, strong, li) {
+  color: #f4faff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.studio-game .ctx-round button {
+  display: block;
+  background: #fff;
+  color: #17324d;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-radius: 0.5rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.studio-game .ctx-round button[aria-pressed='true'] {
+  background: #99f6e4;
+}
+.studio-game .ctx-round button:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+.studio-game .ctx-round button:focus-visible {
+  outline: 3px solid #facc15;
+}

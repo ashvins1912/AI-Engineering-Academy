@@ -1,3 +1,9 @@
+import { roundFor, rounds, studyURL } from '../src/context/gameLinks'
+import { referenceChecks } from '../src/context/referenceChecks'
+import { match } from '../src/context/studioChecks'
+import { mlRoadmapTracksPart1 } from '../src/data/mlRoadmap2026Part1'
+import { mlRoadmapTracksPart2 } from '../src/data/mlRoadmap2026Part2'
+import { designs } from '../src/data/designFlow'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'
 import {
@@ -38,7 +44,40 @@ for (const slug of records) {
 assert.equal(notes.length, byId.size)
 assert.deepEqual(new Set(labLinks.map((l) => l.file)), new Set(origin.services))
 for (const lab of labLinks) assert.ok(byId.has(lab.id), lab.file)
+const needsChecks = notes.filter((n) => ['Handbook', 'Spring AI', 'Agent interviews'].includes(n.group))
+assert.equal(needsChecks.length, 54)
+assert.deepEqual(new Set(Object.keys(referenceChecks)), new Set(needsChecks.map((n) => n.id)))
+assert.equal(new Set(needsChecks.map((n) => n.checks[0].prompt)).size, 54)
+const roadmap = [...mlRoadmapTracksPart1, ...mlRoadmapTracksPart2]
+assert.equal(new Set(roadmap.flatMap((track) => track.topics.map((t) => t.id))).size, 157)
+function checkMatch(prompt: string, answer: string, pool: string[], why: string) {
+  const check = match(prompt, answer, pool, why)
+  assert.ok(check.options.length >= 2 && check.why && check.options[check.correct] === answer)
+}
+for (const track of roadmap)
+  for (const topic of track.topics)
+    checkMatch(
+      topic.explanation,
+      topic.productionPitfall,
+      track.topics.map((t) => t.productionPitfall),
+      topic.technicalDetail,
+    )
+for (const d of designs)
+  checkMatch(
+    d.impact,
+    d.recovery,
+    designs.map((x) => x.recovery),
+    d.verify,
+  )
 for (const n of notes) {
+  assert.ok(links.get(n.id)?.size, 'Orphaned note ' + n.id)
+  assert.ok(rounds(n).length, 'Missing game ' + n.id)
+  for (const mode of rounds(n)) {
+    const params = new URLSearchParams(studyURL(n.id, mode))
+    assert.equal(byId.get(params.get('study')!), n)
+    assert.equal(roundFor(n, params.get('play')), mode)
+    if (mode === 'interview') assert.equal(n.blocks.slice(2).length, 10)
+  }
   assert.ok(n.title && n.section && n.summary && byId.has(n.link), n.id)
   const dest = byId.get(n.link)!
   assert.ok(native.includes(dest.link) || native.includes(byId.get(dest.link)!.link), n.id)
@@ -96,7 +135,7 @@ assert.equal(
 const lines = [
   '# Study context index',
   '',
-  'Open **Study notes & practice games** on the home screen. Search for an ID below or append `?study=<ID>` to the Academy URL. The target column identifies the linked reader or next note. Each section includes a short context cue. Full explanations, code, questions and simulations are available inside the reader.',
+  'Open **Study notes & practice games** on the home screen. Search for an ID below or append `?study=<ID>` to the Academy URL. The target column identifies the linked reader or next note. Append `&play=decision`, `&play=sequence`, `&play=interview` or `&play=incident` for the listed game. Each section includes a short context cue. Full explanations, code, questions and simulations are available inside the reader.',
   '',
   '[How the content and engines connect](Study-Context.md)',
   '',
@@ -118,9 +157,27 @@ for (const g of groups) {
 }
 const escape = (v: string) => v.replaceAll('|', '&#124;').replaceAll('<', '&lt;').replace(/\s+/g, ' ')
 for (const g of groups) {
-  lines.push('', '## ' + g, '', '| ID | Topic | Context | Target |', '| --- | --- | --- | --- |')
+  lines.push(
+    '',
+    '## ' + g,
+    '',
+    '| ID | Topic | Context | Target | Games |',
+    '| --- | --- | --- | --- | --- |',
+  )
   for (const n of group(g))
-    lines.push('| `' + n.id + '` | ' + escape(n.title) + ' | ' + escape(n.summary) + ' | `' + n.link + '` |')
+    lines.push(
+      '| `' +
+        n.id +
+        '` | ' +
+        escape(n.title) +
+        ' | ' +
+        escape(n.summary) +
+        ' | `' +
+        n.link +
+        '` | ' +
+        rounds(n).join(', ') +
+        ' |',
+    )
 }
 lines.push('', '## Tutorial-Hub lab sources', '', '| Lab | Study ID | Experiment |', '| --- | --- | --- |')
 for (const l of labLinks) lines.push('| [' + l.title + '](' + l.url + ') | `' + l.id + '` | ' + l.task + ' |')
@@ -143,3 +200,6 @@ console.log(
   native.length,
   'reader mappings.',
 )
+
+const { tsImport } = await import('tsx/esm/api')
+await tsImport('./check-game-render.ts', { parentURL: import.meta.url, tsconfig: 'tsconfig.app.json' })

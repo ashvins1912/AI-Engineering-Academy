@@ -243,7 +243,7 @@ export default function FrontierArchitectureDeepDive() {
         ))}
       </div>
 
-      <details className="kt-studio-disclosure"><summary>Practice and independent readiness — {currentTabMeta.title}</summary><KnowledgeTransfer key={'frontier:'+activeTab} lessonId={'frontier:'+activeTab} title={currentTabMeta.title} studio={{overview:currentTabMeta.subtitle,trace:steps.map(s=>s.title+' — '+s.transformation).join(' → '),practice:'Calculate a small input trace for the active diagram, then vary one simulator parameter and reproduce the expected change.',risk:'Treat the numerical simulator as illustrative; validate shape, latency and memory assumptions against actual measurements before any production decision.',goal:'Explain component boundaries and defend an alternative design with measured trade-offs.'}}/></details>
+      <details className="kt-studio-disclosure"><summary>Topic game and independent practice — {currentTabMeta.title}</summary><KnowledgeTransfer key={'frontier:'+activeTab} lessonId={'frontier:'+activeTab} title={currentTabMeta.title} studio={{overview:currentTabMeta.subtitle,trace:steps.map(s=>s.title+' — '+s.transformation).join(' → '),practice:'Calculate a small input trace for the active diagram, then vary one simulator parameter and reproduce the expected change.',risk:'Treat the numerical simulator as illustrative; validate shape, latency and memory assumptions against actual measurements before any production decision.',goal:'Explain component boundaries and defend an alternative design with measured trade-offs.'}}/></details>
       <div className="fd-body">
         <div className="fd-title-row">
           <div>
