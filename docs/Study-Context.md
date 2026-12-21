@@ -2,13 +2,34 @@
 
 [Browse all 978 entries and 36 implementation links](Study-Index.md). In the app choose **Study notes & practice games** on the home screen. Each selection has a shareable query parameter. For example, open `?study=hub:fde-acl-aware-retrieval`. The **Linked notes & games** link in course readers returns to the associated entry.
 
+## Follow a learning path
+
+Open **Study** to return to your last topic. Choose a collection to resume that collection, then use **Previous**, **Next** or **Jump to topic**. **FDE learning path** on the home screen goes directly to the last FDE lesson on the device, starting with the operating model for a new learner. The URL changes to the actual topic ID so you can share the lesson. Search within the current selection or change the search filter to **All collections** after typing.
+
+The [intelligence engine](../src/context/intelligence/learningPlan.ts) orders all 978 entries in 13 paths. It keeps catalog order unless a declared prerequisite needs to come first. The 185 Core and 60 FDE dependencies are directional. For example, the agent loop comes before agentic RAG in guided study. The other collections follow their source sequence. Related examples and search scores never create prerequisites. You can open a later topic directly.
+
+The recommendation first checks for an unpassed foundation, then a missed attempt on this topic, a due review in the path, another missed round or fresh practice. The progress bar counts topics whose latest scored round passed. A subsequent missed round can lower the count. Ungraded interview cards display position instead. Bookmarks use local keys prefixed with `academy.reading.` and do not establish mastery.
+
+### Content review
+
+| Collection | What the reader shows |
+| --- | --- |
+| Core and Agentic coding | Course intuition and numerical examples, or a setup followed by action and result pairs. Compare the output with failure cases or required evidence. |
+| From Scratch | 542 distinct opening explanations. The 20 phase primers connect the lesson to the larger mechanism. Shared analogies remain available alongside topic-specific explanations. |
+| AI & ML, AI systems, Handbook, Spring AI | Concept or analogy, worked example, method or component flow, then limitations, lab or experiment. |
+| Patterns | A plain-language introduction before the expandable formula, algorithm steps and limitations. |
+| FDE, Field game, Incident game | Guided cases, linked preparation for customer decisions, and component effects with simulated acceptance conditions. |
+| Engine notes and Agent interviews | Worked engine examples or chapter explanations with follow-up questions and recall. |
+
+The [content mapping](../src/context/theory.ts) uses source fields and curated explanations. The validation suite checks coverage, distinct introductions within each collection, graph ordering and working targets. These checks do not independently certify the facts in each source, assess reader comprehension or replace expert review.
+
 ## Find a game
 
 Every entry has at least one game. The index lists each available mode. There are 1,876 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
 
 | Mode | Topic routes | Activity |
 | --- | ---: | --- |
-| Decision | 942 | Choose between competing responses and inspect the reason. These rounds contain 962 questions in total. |
+| Decision | 942 | Choose between competing responses and inspect the reason. These rounds contain 998 questions in total. |
 | Sequence | 898 | Rebuild a published walkthrough and locate the first mismatched step. |
 | Interview | 20 | Retrieve an answer aloud before revealing a reference. Each chapter includes ten cards. |
 | Incident | 16 | Select controls and inspect budget, trap and test outcomes. |
@@ -16,6 +37,18 @@ Every entry has at least one game. The index lists each available mode. There ar
 For example, open `?study=hub%3Aml-knn&play=decision` to practise nearest-neighbor voting. Choose **Back to topic** for the explanation. **Open lesson** takes you to the corresponding course reader. Use **Return to original topic** there to revisit the originating note. The course links follow each track's published order. Explicit prerequisites appear separately from shared examples.
 
 All 108 canonical records offer **Play topic scenarios**. In standalone studios, expand **Topic game and independent practice** or use **Play topic game**. The ML roadmap matches pitfalls to individual topics. System design cases match failures to recovery steps. Other studios use the selected walkthrough, case, experiment or debugging guidance. These inline exercises remain in their own studio. They do not add to the study library totals or change its review schedule.
+
+## Forward deployed engineering
+
+Choose **FDE learning path** on the home screen or open `?study=hub:fde-role-mindset`. All 36 lessons are available directly. Prior lessons are recommendations, so you can also work backward from the capstone. Start with a skill check and the key term, then predict each result before revealing it. The 11 skill primers recur where needed.
+
+Each lesson adds four worked steps and a self-reviewed assignment to the original material. Keep a case log with your assumptions, inputs, predicted and observed results, counterexample, recovery test and decision owner. Use invented data in an isolated environment. These examples use illustrative thresholds. The reader does not provision infrastructure or verify a deployment.
+
+The decision game grades both the original question and a new scenario. The sequence game uses the original **Practical Steps** order. Both write to the existing topic review history. Step reveals and assignments do not affect scores. Finish the capstone with the **FDE readiness review** and have a peer challenge your release decision.
+
+The [practice cases](../src/context/fdeLessons.json) join the imported lessons by ID. Keep them in prerequisite order and update [skill primers](../src/context/fde.ts) independently of the source importer. Run `npm run validate:study-context` after edits. The checks require a matching ID set, earlier prerequisites, a connected path to the capstone and valid exercises.
+
+For implementation details consult [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [Kubernetes container probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/) and [Stripe webhook delivery](https://docs.stripe.com/webhooks). Confirm behavior against your provider and deployed version.
 
 ## What to study
 
@@ -49,7 +82,7 @@ Use **Full topic** below a core practice round to open the existing canonical le
 | Display | [Study.tsx](../src/context/Study.tsx) loads on demand. It renders escaped text, code, diagram source, related notes, experiments and explicit reader buttons. It does not run snippets or fetch remote lesson data. The 36 lab links open the pinned source on GitHub. |
 | Intelligence | [Search projection](../src/context/search.ts) sends bounded excerpts to a worker. The adapted [intelligence engine](../src/context/intelligence) uses lexical and character features, a weighted graph, context caching and score fusion. Fast keyword matching searches the note text directly. Neither ranking mode can assign a grade or change a target. |
 | Practice | [Games.tsx](../src/context/Games.tsx) shuffles choices, checks a published sequence and shows the first mismatch. Field decisions explain tradeoffs. The [simulation](../src/context/simulation/evaluate.ts) evaluates distinct controls against synthetic budget, tag, threshold and trap checks. |
-| Recall | Local key `academy.study-practice.v1` stores attempts, streak, due time and last result per entry. A completed sequence, decision set or incident updates that entry. A miss resets recall to one day. Successful scheduled practice advances to three then seven days. Early success does not advance a scheduled interval. Oldest due entry comes first, followed by a missed round and then new practice. Clearing browser data clears this history. |
+| Recall | Local key `academy.study-practice.v1` stores attempts, streak, due time and last result per entry. A completed sequence, decision set or incident updates that entry. A miss resets recall to one day. Successful scheduled practice advances to three then seven days. Early success does not advance a scheduled interval. The Due now list shows the oldest due entry first. Clearing browser data clears this history. |
 | Boundaries | These are supplementary study notes. They do not add canonical topic records, automatically award mastery, submit official assessments or replace the Live model. Scores and answer keys are client-visible. The full DSA coding judge and account file service are outside this AI study integration. |
 
 ## Refresh and verify

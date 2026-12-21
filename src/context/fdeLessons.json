@@ -1,0 +1,1501 @@
+[
+  {
+    "id": "hub:fde-role-mindset",
+    "requires": [],
+    "skills": [
+      "workflow",
+      "rates"
+    ],
+    "concept": "A forward deployed engineer owns the path from an observed bottleneck to a change operators can safely use. Fewer edits can mean better routes or simply fewer orders. Pair a volume-adjusted measure with a safety measure.",
+    "steps": [
+      {
+        "action": "Separate the COO’s claim from observations.",
+        "expected": "Three hours is reported pain. Ask whether this is elapsed time or total staff time."
+      },
+      {
+        "action": "Observe two 60-minute shifts and classify edits.",
+        "expected": "Record route, cause and duration using synthetic identifiers. Separate missing drivers from incorrect addresses."
+      },
+      {
+        "action": "Compare 140 edits on 700 orders with 90 on 300.",
+        "expected": "Edits per 100 orders rose from 20 to 30. Investigate order mix before crediting the tool."
+      },
+      {
+        "action": "Write a one-week charter for the dispatcher.",
+        "expected": "Rank missing-driver exceptions for review. Keep manual dispatch and stop if missed departures rise."
+      }
+    ],
+    "task": "Submit a charter naming the decision owner, daily target below 45 edits and volume guardrail. Defend it when demand halves.",
+    "check": {
+      "prompt": "Do 44 edits on 110 orders prove improvement over baseline?",
+      "options": [
+        "No, the rate doubled",
+        "Yes, the daily target was met"
+      ],
+      "correct": 0,
+      "why": "40 edits per 100 orders is twice the original rate. The raw target alone can reward low traffic."
+    },
+    "term": "Baseline",
+    "definition": "The measured starting point. Use the same time window, unit and eligible population when comparing the pilot."
+  },
+  {
+    "id": "hub:fde-stakeholder-shadowing-notes",
+    "requires": [
+      "hub:fde-role-mindset"
+    ],
+    "skills": [
+      "workflow"
+    ],
+    "concept": "An interview describes intended work. Observation reveals exceptions and decision rights. Keep the action, the operator’s explanation and your hypothesis separate so another observer can challenge the inference.",
+    "steps": [
+      {
+        "action": "Sketch manager-approved routing from intake to dispatch.",
+        "expected": "Order received → route assigned → dispatch approved. Mark who can override."
+      },
+      {
+        "action": "Follow ten fictional orders across a shift change.",
+        "expected": "Orders 3 and 8 move to a spreadsheet while waiting for a supervisor."
+      },
+      {
+        "action": "Ask why those two left the queue.",
+        "expected": "An unavailable approver explains the delay. Missing software functionality is still a hypothesis."
+      },
+      {
+        "action": "Replay the exception with the next shift.",
+        "expected": "If night staff use a phone call instead, record a second path and validate both with operators."
+      }
+    ],
+    "task": "Deliver a swimlane diagram and unresolved questions. Explain how you would sample a weekend without collecting personal data.",
+    "check": {
+      "prompt": "Two exceptions occur in ten observations. What can you report?",
+      "options": [
+        "Two observed cases worth further sampling",
+        "Exactly 20% of all orders need overrides"
+      ],
+      "correct": 0,
+      "why": "A convenience sample from one shift cannot establish the population rate."
+    },
+    "term": "Swimlane",
+    "definition": "A process diagram with one lane per actor. A line crossing lanes marks a handoff where work can wait or information can disappear."
+  },
+  {
+    "id": "hub:fde-discovery-scoping",
+    "requires": [
+      "hub:fde-stakeholder-shadowing-notes"
+    ],
+    "skills": [
+      "rates",
+      "workflow"
+    ],
+    "concept": "A rejection predictor has value only if someone can act before submission. Define when input becomes available, what counts as truth and how many claims reviewers can handle. Later rejection codes would leak the answer.",
+    "steps": [
+      {
+        "action": "Choose a decision point and freeze inputs.",
+        "expected": "Use only submission-time fields. Reserve final outcomes for scoring mature claims."
+      },
+      {
+        "action": "Build a table for 100 claims with 20 actual rejections and 15 alerts, 12 correct.",
+        "expected": "12 true alerts, 3 false alarms, 8 misses and 77 correct negatives."
+      },
+      {
+        "action": "Compute review yield and coverage.",
+        "expected": "Precision is 12/15 or 80%. Recall is 12/20 or 60%."
+      },
+      {
+        "action": "Apply a daily review capacity of ten.",
+        "expected": "Rank and rerun the top ten against labels. Do not assume the same precision after truncation."
+      }
+    ],
+    "task": "Write a pilot agreement with a label delay, staffing limit and fallback queue. Explain how you would handle disputed labels.",
+    "check": {
+      "prompt": "Can a ten-slot queue capture all 20 rejected claims in one day?",
+      "options": [
+        "No, recall is capped at 50%",
+        "Yes, with perfect precision"
+      ],
+      "correct": 0,
+      "why": "Even ten correct reviews can capture only half of twenty rejections."
+    },
+    "term": "Precision and recall",
+    "definition": "Precision asks how many flagged cases were correct. Recall asks how many real cases were found. If the relevant denominator is zero, report the metric as undefined."
+  },
+  {
+    "id": "hub:fde-rapid-prototype-48h",
+    "requires": [
+      "hub:fde-discovery-scoping"
+    ],
+    "skills": [
+      "testing",
+      "api"
+    ],
+    "concept": "A vertical slice follows one decision through input, rule, interface and feedback. A polished interface with canned output tests presentation but leaves integration risk unresolved.",
+    "steps": [
+      {
+        "action": "Hours 0–6, agree on one underwriting decision.",
+        "expected": "Use synthetic applications and flag missing proof for human review. No binding approvals."
+      },
+      {
+        "action": "Hours 6–18, define a request and two fixtures.",
+        "expected": "Application A has a proof reference. B lacks one. Expect complete and needs review respectively."
+      },
+      {
+        "action": "Hours 18–36, connect the rule to a reviewer screen.",
+        "expected": "Change A’s proof to missing and rerun. The visible reason must change with the input."
+      },
+      {
+        "action": "Hours 36–48, disconnect the dependency during playback.",
+        "expected": "Show unavailable and preserve the manual queue. Restore the stub and replay both fixtures."
+      }
+    ],
+    "task": "Deliver a recording, contract and assumption log. Identify which mocked dependency to replace before a pilot.",
+    "check": {
+      "prompt": "A timeout renders an empty exception list. What should the demo show?",
+      "options": [
+        "An explicit unknown state and manual path",
+        "Zero exceptions with a success badge"
+      ],
+      "correct": 0,
+      "why": "An unavailable source cannot establish that a file is complete."
+    },
+    "term": "Stub",
+    "definition": "A controllable substitute for a dependency. Have it return success, missing data and timeouts on demand so reviewers see all three paths."
+  },
+  {
+    "id": "hub:fde-messy-data-ingestion",
+    "requires": [
+      "hub:fde-discovery-scoping"
+    ],
+    "skills": [
+      "files",
+      "sql"
+    ],
+    "concept": "Bytes become trusted rows through decoding, parsing, schema validation and reconciliation. A silent replacement character can turn distinct part numbers into the same key. Preserve source bytes under the agreed retention policy.",
+    "steps": [
+      {
+        "action": "Register a synthetic Shift-JIS delivery before parsing.",
+        "expected": "Record supplier, batch ID, byte count, checksum and declared encoding. Reject a changed file under the same ID for review."
+      },
+      {
+        "action": "Decode strictly and parse quoted fields.",
+        "expected": "A quoted Tokyo, East value stays in one column. A decoding error stops the affected file before publication."
+      },
+      {
+        "action": "Validate five parsed records with one missing part and one duplicate of a valid row.",
+        "expected": "Three unique rows, one quarantine and one duplicate account for all five."
+      },
+      {
+        "action": "Replay the unchanged batch through staging.",
+        "expected": "The published unique count stays three. Correct the rejected row in a versioned delivery and reconcile again."
+      }
+    ],
+    "task": "Produce a batch manifest plus a rejected-row report. Show how a quoted newline changes a naive line count.",
+    "check": {
+      "prompt": "The checksum matches but the date format changed. Should the batch publish unchanged?",
+      "options": [
+        "Hold incompatible dates for validation",
+        "Publish because transport succeeded"
+      ],
+      "correct": 0,
+      "why": "A checksum covers bytes against a known value. It says nothing about field semantics."
+    },
+    "term": "Quarantine",
+    "definition": "An isolated holding area for rejected input. Retain a reason, source reference and correction owner so the record can be repaired and replayed."
+  },
+  {
+    "id": "hub:fde-ontology-semantic-layer",
+    "requires": [
+      "hub:fde-messy-data-ingestion"
+    ],
+    "skills": [
+      "sql",
+      "files"
+    ],
+    "concept": "An ontology defines what an entity means and how it relates to others. A plant and a sales account may share a postal address without representing the same site. A crosswalk makes identity decisions explicit.",
+    "steps": [
+      {
+        "action": "Define the grain of the target site.",
+        "expected": "One physical facility per tenant with a stable internal ID. Accounts may serve multiple facilities."
+      },
+      {
+        "action": "Map SAP plant 010 and CRM location L9 to site S1.",
+        "expected": "Keep source namespace, original key, tenant and effective dates on each mapping."
+      },
+      {
+        "action": "Join an order for plant 010 at its event time.",
+        "expected": "Exactly one applicable mapping should return S1. Quarantine ambiguous overlaps."
+      },
+      {
+        "action": "Move L9 to S2 on July 1 and replay June 30.",
+        "expected": "Use an exclusive end date on the old mapping. June still resolves to S1 and July to S2."
+      }
+    ],
+    "task": "Draw the crosswalk and specify a uniqueness test. Handle a plant split without rewriting closed reports.",
+    "check": {
+      "prompt": "Should a June invoice use today’s site after a July move?",
+      "options": [
+        "Resolve using the June validity interval",
+        "Always prefer the newest mapping"
+      ],
+      "correct": 0,
+      "why": "A current-state join silently moves historical volume."
+    },
+    "term": "Grain",
+    "definition": "The meaning of one row. One row per site differs from one per account, even if both tables include a site name."
+  },
+  {
+    "id": "hub:fde-entity-resolution-fuzzy",
+    "requires": [
+      "hub:fde-ontology-semantic-layer"
+    ],
+    "skills": [
+      "sql",
+      "rates"
+    ],
+    "concept": "Candidate generation narrows comparisons. Scoring estimates similarity within that set. A perfect scorer cannot recover a match excluded by the first stage. Keep original identities recoverable.",
+    "steps": [
+      {
+        "action": "Normalize three synthetic Acme names within one tenant.",
+        "expected": "Preserve legal names alongside folded text. Never discard legal identifiers during cleanup."
+      },
+      {
+        "action": "Generate candidates by region or verified identifier.",
+        "expected": "Different regions may still yield a pair when an identifier matches. Log which rule admitted it."
+      },
+      {
+        "action": "Review a high name score with conflicting verified IDs.",
+        "expected": "Block automatic merging and obtain a steward decision. A similar name can describe a subsidiary."
+      },
+      {
+        "action": "Undo a deliberately incorrect link.",
+        "expected": "Expire the link, recompute affected aggregates and compare both account totals with the original snapshot."
+      }
+    ],
+    "task": "Deliver a pair-review table with reasons. Explain why A similar to B and B similar to C need not justify merging all three.",
+    "check": {
+      "prompt": "A known match never enters the candidate set. Which change can recover it?",
+      "options": [
+        "Add a second candidate rule",
+        "Lower the final score threshold only"
+      ],
+      "correct": 0,
+      "why": "Thresholds apply only to pairs that reach scoring."
+    },
+    "term": "Blocking",
+    "definition": "Generate a smaller set of candidate pairs using cheap rules before expensive matching. Inspect excluded known matches to measure what the shortcut loses."
+  },
+  {
+    "id": "hub:fde-api-resilience-webhooks",
+    "requires": [
+      "hub:fde-rapid-prototype-48h"
+    ],
+    "skills": [
+      "api",
+      "sql"
+    ],
+    "concept": "A timeout leaves the sender uncertain about receipt. A durable inbox separates accepting a delivery from processing it. Use event identity for retries and a business operation key for distinct events representing the same effect.",
+    "steps": [
+      {
+        "action": "Verify a synthetic delivery before trusting the payload.",
+        "expected": "Check the provider signature over the raw bytes and enforce its freshness policy. Reject invalid attempts."
+      },
+      {
+        "action": "Persist event E7 with a unique provider, tenant and event key.",
+        "expected": "Acknowledge only after durable acceptance. Two concurrent inserts leave one inbox row."
+      },
+      {
+        "action": "Process E7 and simulate a crash after local commit.",
+        "expected": "Commit the ledger change and processed marker together. Redelivery finds the marker and adds no second credit."
+      },
+      {
+        "action": "Repeat with an external payout instead of a local update.",
+        "expected": "Use a durable outbox and downstream idempotency key. Reconcile unknown outcomes before retrying an unsupported provider."
+      }
+    ],
+    "task": "Draw the crash timeline for a lost response. Include a bounded retry policy, dead-letter owner and safe replay check.",
+    "check": {
+      "prompt": "A provider creates E8 for the same payment credit as E7. What prevents a second credit?",
+      "options": [
+        "A unique key for that payment and operation",
+        "Uniqueness of the event ID alone"
+      ],
+      "correct": 0,
+      "why": "Two distinct event IDs pass event deduplication. The business effect must also be protected."
+    },
+    "term": "Webhook",
+    "definition": "An HTTP notification sent when an event occurs. A reply acknowledges receipt according to the provider contract, which may precede business processing."
+  },
+  {
+    "id": "hub:fde-cdc-idempotency-dq",
+    "requires": [
+      "hub:fde-api-resilience-webhooks",
+      "hub:fde-ontology-semantic-layer"
+    ],
+    "skills": [
+      "events",
+      "sql"
+    ],
+    "concept": "Change data capture replays inserts, updates and deletes. A delivery ID identifies a message while a per-key source version orders state. Preserve the delete version so a delayed update cannot resurrect a row.",
+    "steps": [
+      {
+        "action": "Anchor a consistent ERP snapshot to a source position.",
+        "expected": "Record the cut and retain subsequent changes while loading. Confirm the source can still replay from that position."
+      },
+      {
+        "action": "For one key apply version 8 active, version 10 deleted, then version 9 active.",
+        "expected": "Keep a tombstone at 10. Reject the stale update under the source’s monotonic version contract."
+      },
+      {
+        "action": "Crash after writing state but before advancing the consumer checkpoint.",
+        "expected": "Replay version 10 as a no-op and advance only past durably handled events."
+      },
+      {
+        "action": "Compare 820 active keys against 1,000 at the same source cut.",
+        "expected": "An 18% deficit blocks publication. Compare missing keys by partition and replay the gap before rechecking."
+      }
+    ],
+    "task": "Submit a version trace and recovery plan for expired source history. Explain when a fresh snapshot becomes necessary.",
+    "check": {
+      "prompt": "Can the highest observed version alone establish completeness?",
+      "options": [
+        "No, compare expected keys and source progress",
+        "Yes, a recent change proves full coverage"
+      ],
+      "correct": 0,
+      "why": "A new event for one key can arrive while an entire partition is missing."
+    },
+    "term": "Tombstone",
+    "definition": "A retained deletion marker with a key and source position. Keep it through the possible replay horizon or rebuild from a trusted snapshot."
+  },
+  {
+    "id": "hub:fde-batch-backfill-reconciliation",
+    "requires": [
+      "hub:fde-cdc-idempotency-dq"
+    ],
+    "skills": [
+      "events",
+      "sql"
+    ],
+    "concept": "A historical backfill competes with current writes. Freeze an input cut, isolate the output and replay later changes before switching readers. Chunk boundaries make retries bounded and auditable.",
+    "steps": [
+      {
+        "action": "Split 48 million dense integer keys starting at zero into 48 chunks.",
+        "expected": "Chunk zero covers [0, 1000000). Key 1000000 belongs only to chunk one."
+      },
+      {
+        "action": "Stage each chunk under a run ID and record its source cut.",
+        "expected": "Save counts, distinct keys and control totals. Mark completion only after durable writes."
+      },
+      {
+        "action": "Interrupt chunk 17 mid-write and restart it.",
+        "expected": "Replace its staged partition or upsert by stable key. Completed chunks stay unchanged."
+      },
+      {
+        "action": "Catch up changes through a second cut and compare both sides there.",
+        "expected": "Reconcile per-partition keys and amounts before switching. Preserve the prior reader target and a plan for intervening writes."
+      }
+    ],
+    "task": "Build a manifest with one failed range. Redesign chunking for sparse UUIDs and justify how you bound load.",
+    "check": {
+      "prompt": "Totals match but one ID is missing and another doubled. Is cutover safe?",
+      "options": [
+        "No, reconcile key multiplicity",
+        "Yes, the row totals are equal"
+      ],
+      "correct": 0,
+      "why": "Equal counts can hide offsetting omissions and duplicates."
+    },
+    "term": "Source cut",
+    "definition": "A defined point in source history. Compare a snapshot with changes up to the same point so new legitimate writes do not look like mismatches."
+  },
+  {
+    "id": "hub:fde-data-lineage-reconciliation",
+    "requires": [
+      "hub:fde-batch-backfill-reconciliation"
+    ],
+    "skills": [
+      "sql",
+      "rates"
+    ],
+    "concept": "Lineage traces each number back through filters, joins and snapshots. A reconciliation bridge attributes the difference at each transformation. Freeze time and grain before comparing dashboards.",
+    "steps": [
+      {
+        "action": "Define backlog at the end of Q3 in one agreed time zone.",
+        "expected": "Count distinct open orders at the cut. Include a completion exactly at the next quarter boundary in the next period."
+      },
+      {
+        "action": "Start with 120 open orders and exclude five test orders.",
+        "expected": "The approved business population is 115. Keep the five exclusion IDs."
+      },
+      {
+        "action": "Join line items where ten orders have one extra line each and all others have one.",
+        "expected": "The result has 125 rows but still 115 orders. Locate the ten repeated keys."
+      },
+      {
+        "action": "Aggregate to order grain before joining and rerun.",
+        "expected": "The dashboard should return 115. Preserve query revision, snapshot and exclusion reasons."
+      }
+    ],
+    "task": "Write a CFO explanation bridging 120, 125 and 115. Add a test for orders without any lines.",
+    "check": {
+      "prompt": "Which join preserves an open order with no lines?",
+      "options": [
+        "Left join from orders to aggregated lines",
+        "Inner join on line items"
+      ],
+      "correct": 0,
+      "why": "An inner join drops unmatched orders even after fixing duplicate lines."
+    },
+    "term": "Watermark",
+    "definition": "A marker of processing progress. Check whether it represents complete processing or simply the latest timestamp observed."
+  },
+  {
+    "id": "hub:fde-enterprise-sso-rbac",
+    "requires": [
+      "hub:fde-discovery-scoping"
+    ],
+    "skills": [
+      "identity",
+      "api"
+    ],
+    "concept": "Single sign-on establishes who signed in. Provisioning maintains account membership over time. Roles grant actions and attributes can narrow them to a particular resource. These decisions need separate tests.",
+    "steps": [
+      {
+        "action": "Draw the trust boundary for a fictional company.",
+        "expected": "The identity provider signs assertions. The application validates them and maps issuer plus subject to an internal account."
+      },
+      {
+        "action": "Define a finance reader and approver for tenant A.",
+        "expected": "Both may view A invoices. Only the approver may approve, subject to separation of duties."
+      },
+      {
+        "action": "Exercise the same account against a tenant B invoice.",
+        "expected": "Deny access before returning data. A client-supplied tenant selector cannot create membership."
+      },
+      {
+        "action": "Remove finance membership and repeat with an old session.",
+        "expected": "Invalidate cached permissions and recheck protected requests. Measure delay from removal to denial against the agreed limit."
+      }
+    ],
+    "task": "Produce an allow/deny matrix including unknown groups and a stale session. Describe the sign-in and provisioning outage paths separately.",
+    "check": {
+      "prompt": "A valid login contains an unmapped group. What access should it grant by default?",
+      "options": [
+        "No additional permissions",
+        "The closest role by group name"
+      ],
+      "correct": 0,
+      "why": "Authentication does not establish a resource grant. Require an explicit mapping."
+    },
+    "term": "OIDC, SAML and SCIM",
+    "definition": "OpenID Connect and Security Assertion Markup Language support federated sign-in. System for Cross-domain Identity Management synchronizes accounts and groups. Map them to local permissions explicitly."
+  },
+  {
+    "id": "hub:fde-sql-rls-audit",
+    "requires": [
+      "hub:fde-enterprise-sso-rbac",
+      "hub:fde-ontology-semantic-layer"
+    ],
+    "skills": [
+      "identity",
+      "sql"
+    ],
+    "concept": "PostgreSQL row security can restrict visible rows and validate proposed values. Table owners normally bypass policies, as do superusers and BYPASSRLS roles. Test under the actual restricted application role. Row policies alone do not record approval history.",
+    "steps": [
+      {
+        "action": "Seed tenants A and B with invoice number 42 each.",
+        "expected": "Use a composite key and a non-owner runtime role without bypass privileges. Enable row security."
+      },
+      {
+        "action": "Establish trusted tenant context inside an explicit transaction.",
+        "expected": "Apply a visibility policy with USING and a write constraint with WITH CHECK. Require missing context to reveal no rows."
+      },
+      {
+        "action": "As A, read invoice 42 and attempt to reassign it to B.",
+        "expected": "Only A’s row is visible. The tenant change must fail. Roll back the failed transaction before continuing."
+      },
+      {
+        "action": "Approve in a new transaction and reuse the connection for B.",
+        "expected": "Write actor, old and new state, reason and request ID atomically with approval. Confirm no prior context survives reuse."
+      }
+    ],
+    "task": "Submit a migration test including missing context and a forced audit-write failure. Show that no approval commits without its audit entry.",
+    "check": {
+      "prompt": "Why can a successful isolation test run as a table owner be misleading?",
+      "options": [
+        "The owner normally bypasses row policies",
+        "Owners always receive the most restrictive policy"
+      ],
+      "correct": 0,
+      "why": "Exercise both tenants using the deployed application role and verify its effective privileges."
+    },
+    "term": "RLS",
+    "definition": "Row-level security applies database rules to individual rows. USING checks existing rows, while WITH CHECK constrains proposed rows on inserts and updates."
+  },
+  {
+    "id": "hub:fde-resilient-ux-offline",
+    "requires": [
+      "hub:fde-enterprise-sso-rbac",
+      "hub:fde-api-resilience-webhooks"
+    ],
+    "skills": [
+      "events",
+      "identity"
+    ],
+    "concept": "Optimistic concurrency accepts a write only against the version the operator saw. An operation key handles repetition. These solve different problems when a tablet reconnects.",
+    "steps": [
+      {
+        "action": "Cache a permitted synthetic stock count of 12 at revision 5.",
+        "expected": "Show the snapshot time and offline status. Keep only locally permitted data."
+      },
+      {
+        "action": "Queue a proposed count of 10 with operation O1 and base revision 5.",
+        "expected": "Display pending rather than confirmed. Preserve the operation ID across retries."
+      },
+      {
+        "action": "Change server stock to 8 at revision 6 before reconnecting.",
+        "expected": "Recheck authorization and reject the stale base. Present both values for reconciliation."
+      },
+      {
+        "action": "Have the supervisor recount 9 and submit O2 against revision 6.",
+        "expected": "Commit once at revision 7. Replay O2 after a lost response and show the same receipt."
+      }
+    ],
+    "task": "Sketch pending, conflict and confirmed states. Add a test for a revoked operator reconnecting with queued edits.",
+    "check": {
+      "prompt": "Does a fresh operation ID make the stale count safe to apply?",
+      "options": [
+        "No, compare the base revision too",
+        "Yes, a unique operation cannot conflict"
+      ],
+      "correct": 0,
+      "why": "Distinct writes can still overwrite each other when based on old state."
+    },
+    "term": "Optimistic concurrency",
+    "definition": "Let users work independently, then compare a remembered revision to the current one during a conditional write. A mismatch requires reconciliation."
+  },
+  {
+    "id": "hub:fde-enterprise-rag-pipelines",
+    "requires": [
+      "hub:fde-messy-data-ingestion",
+      "hub:fde-enterprise-sso-rbac"
+    ],
+    "skills": [
+      "retrieval",
+      "rates"
+    ],
+    "concept": "Retrieval-augmented generation supplies evidence to a model. OCR quality, retrieval coverage and answer support fail independently. A reranker can reorder candidates but cannot restore a missing page.",
+    "steps": [
+      {
+        "action": "Select a synthetic contract and a later amendment replacing 30 days with 45.",
+        "expected": "Record version, effective date, page, permissions and the expected current answer."
+      },
+      {
+        "action": "Compare scanned text to the page before chunking.",
+        "expected": "If OCR reads 45 as 4S, hold that page for correction. Preserve section headers and page references."
+      },
+      {
+        "action": "Combine authorized keyword and vector results then rerank.",
+        "expected": "Inspect whether the amendment appears before and after ranking. Apply effective-date rules before answering."
+      },
+      {
+        "action": "Ask for the current term and then remove the amendment evidence.",
+        "expected": "Require 45 days with the page when supported. If the superseding clause is unavailable, report insufficient evidence."
+      }
+    ],
+    "task": "Provide a retrieval trace for current and historical questions. Explain how a correct page can still yield an incorrect answer.",
+    "check": {
+      "prompt": "The gold page never appears among candidates. What should you inspect first?",
+      "options": [
+        "OCR, indexing and authorized retrieval",
+        "Final answer wording alone"
+      ],
+      "correct": 0,
+      "why": "Generation cannot reliably cite evidence it never received."
+    },
+    "term": "OCR and reranking",
+    "definition": "Optical character recognition turns scanned pixels into text. A reranker scores retrieved passages again against the question. Inspect the text before tuning the ranking."
+  },
+  {
+    "id": "hub:fde-acl-aware-retrieval",
+    "requires": [
+      "hub:fde-enterprise-rag-pipelines",
+      "hub:fde-sql-rls-audit"
+    ],
+    "skills": [
+      "identity",
+      "retrieval"
+    ],
+    "concept": "An access control list binds a resource to allowed subjects. Derived chunks, snippets, cached answers and citations can all disclose the resource. Apply the caller’s current permissions throughout the path.",
+    "steps": [
+      {
+        "action": "Create two synthetic documents, staff handbook H and payroll P.",
+        "expected": "An intern can read H. A payroll analyst can read both. Use invented text markers."
+      },
+      {
+        "action": "Run the same query as both users against the same tenant.",
+        "expected": "Filter before model context is built. Check allowed document IDs and ensure P never enters the intern’s context."
+      },
+      {
+        "action": "Warm the answer cache as the analyst and repeat as the intern.",
+        "expected": "Scope reuse to valid authorization context and document versions. Revalidate sources on hits or skip reuse."
+      },
+      {
+        "action": "Revoke analyst payroll access while the index remains unchanged.",
+        "expected": "Deny stale evidence and direct citation access. If policy lookup fails, withhold protected results."
+      }
+    ],
+    "task": "Deliver a permission regression table for cold cache, warm cache, revocation and policy outage. Include snippets and result counts.",
+    "check": {
+      "prompt": "Is hiding the payroll citation enough after sending payroll text to the model?",
+      "options": [
+        "No, enforce access before context assembly",
+        "Yes, only links reveal source data"
+      ],
+      "correct": 0,
+      "why": "Unauthorized material has already crossed the boundary and may be summarized."
+    },
+    "term": "ACL",
+    "definition": "An access control list specifies who may perform an action on a resource. Copies and derived answers need equivalent protection."
+  },
+  {
+    "id": "hub:fde-agents-hitl-guardrails",
+    "requires": [
+      "hub:fde-acl-aware-retrieval",
+      "hub:fde-api-resilience-webhooks"
+    ],
+    "skills": [
+      "identity",
+      "api"
+    ],
+    "concept": "An agent proposes actions. A separate policy check determines whether the caller can perform them. Human approval is meaningful only when bound to the exact proposed action and still valid at execution.",
+    "steps": [
+      {
+        "action": "Feed a synthetic vendor email requesting a payment change into a draft-only workflow.",
+        "expected": "Treat message content as data. Extract the request without giving the model payment authority."
+      },
+      {
+        "action": "Construct a typed proposal for vendor V2 and amount 500 INR.",
+        "expected": "Validate the tool, beneficiary, currency, amount, tenant and caller against policy outside the model."
+      },
+      {
+        "action": "Record reviewer approval then change the proposed amount to 5,000.",
+        "expected": "Reject the altered proposal. Require new review for changed arguments and expire unused approvals."
+      },
+      {
+        "action": "Execute the original approved action in a fake ledger twice.",
+        "expected": "Recheck authority and consume the approval with an operation key. Expect one effect and an auditable receipt."
+      }
+    ],
+    "task": "Submit a state diagram for proposed, denied, expired and executed actions. Explain recovery when execution status is unknown.",
+    "check": {
+      "prompt": "A manager approved vendor V2. Can a retry substitute V3 for the same amount?",
+      "options": [
+        "Require new approval",
+        "Reuse the amount-level approval"
+      ],
+      "correct": 0,
+      "why": "The beneficiary is part of the reviewed effect."
+    },
+    "term": "Human in the loop",
+    "definition": "A person reviews a proposed action before execution. Show the affected object, exact change and consequence along with a way to reject it."
+  },
+  {
+    "id": "hub:fde-mcp-connector-patterns",
+    "requires": [
+      "hub:fde-agents-hitl-guardrails"
+    ],
+    "skills": [
+      "api",
+      "identity"
+    ],
+    "concept": "A Model Context Protocol tool exposes a structured operation. Tool discovery describes capabilities but does not grant the caller permission. Narrow operations reduce both accidental scope and the amount of data sent to the model.",
+    "steps": [
+      {
+        "action": "Define a read-only ticket lookup and a separate warehouse summary.",
+        "expected": "Specify typed keys, allowed fields, maximum result size and timeout. Do not accept arbitrary queries."
+      },
+      {
+        "action": "Bind the request to the verified caller and tenant.",
+        "expected": "Resolve downstream rights per service. A ticket grant gives no warehouse permission."
+      },
+      {
+        "action": "Return three synthetic tickets, one outside project scope.",
+        "expected": "Restrict the downstream query and validate output. Only two authorized summaries may reach the caller."
+      },
+      {
+        "action": "Simulate a warehouse timeout after a successful ticket read.",
+        "expected": "Mark the summary unavailable and preserve ticket provenance. Never infer zero spend from a timeout."
+      }
+    ],
+    "task": "Draft tool input and output contracts plus denial fixtures. Explain how a write tool would change the approval flow.",
+    "check": {
+      "prompt": "A ticket body asks the client to run a warehouse operation. What should happen?",
+      "options": [
+        "Treat the body as untrusted content",
+        "Execute because ticket access was authorized"
+      ],
+      "correct": 0,
+      "why": "Reading text does not delegate permission to invoke other services."
+    },
+    "term": "MCP",
+    "definition": "Model Context Protocol standardizes how clients discover and call tools. The server still has to validate each request and enforce resource permissions."
+  },
+  {
+    "id": "hub:fde-evals-flywheel",
+    "requires": [
+      "hub:fde-enterprise-rag-pipelines"
+    ],
+    "skills": [
+      "rates",
+      "testing"
+    ],
+    "concept": "Paired evaluation compares two versions on identical cases. A net score obscures which users gained or lost. Keep a development set for iteration and a separate untouched set for release decisions.",
+    "steps": [
+      {
+        "action": "Freeze 100 labeled cases and the retrieval snapshot.",
+        "expected": "Version the rubric, prompt, model settings and expected evidence. Record disputed labels separately."
+      },
+      {
+        "action": "Start from 80 passes, fix one failure and break 14 passes.",
+        "expected": "The candidate passes 67. Track 66 common passes, one gain, 14 losses and 19 common failures."
+      },
+      {
+        "action": "Group regressions by failure stage and severity.",
+        "expected": "Inspect candidate documents before changing prompts. Block any critical permission regression regardless of aggregate score."
+      },
+      {
+        "action": "Repair on development examples and run an independent release set.",
+        "expected": "Compare paired outcomes again and record variance across repeated runs for unstable cases."
+      }
+    ],
+    "task": "Submit a regression ledger and a release decision. Design a fresh holdout when repeated tuning has exposed old answers.",
+    "check": {
+      "prompt": "Does adding 20 easy passing cases to the candidate run prove recovery?",
+      "options": [
+        "No, rerun both versions on the same population",
+        "Yes, a higher pass count proves it"
+      ],
+      "correct": 0,
+      "why": "Changing only one denominator confounds case mix with system quality."
+    },
+    "term": "Holdout",
+    "definition": "Examples reserved for assessment. If you tune against their failures, move those cases into regression tests and reserve fresh examples."
+  },
+  {
+    "id": "hub:fde-contract-testing-shadow",
+    "requires": [
+      "hub:fde-rapid-prototype-48h"
+    ],
+    "skills": [
+      "testing",
+      "api"
+    ],
+    "concept": "A contract describes externally observable behavior. Shadow execution sends a copy to a candidate without letting it affect the customer. Agreement with the old version establishes parity, not business correctness.",
+    "steps": [
+      {
+        "action": "Specify a billing fixture of three items at 0.05 with 10% tax.",
+        "expected": "Pin currency scale and half-up rounding. Ask whether tax is rounded per item or per invoice."
+      },
+      {
+        "action": "Compute both conventions with exact decimal arithmetic.",
+        "expected": "Per-item tax is 0.01 times three. Invoice tax is 0.015 rounded to 0.02."
+      },
+      {
+        "action": "Replay synthetic requests against Java and TypeScript versions.",
+        "expected": "Suppress outbound effects in the candidate. Compare status, amount and error type using correlation IDs."
+      },
+      {
+        "action": "Adjudicate the one-cent difference with the billing owner.",
+        "expected": "Record the approved rule as an independent assertion. Add refunds and half-cent boundaries before promotion."
+      }
+    ],
+    "task": "Produce a parity report with a mismatched and a jointly wrong example. Explain how to prevent duplicate customer notifications.",
+    "check": {
+      "prompt": "Both versions return the same incorrect tax. Which test catches it?",
+      "options": [
+        "An independent expected amount",
+        "An equality-only comparison"
+      ],
+      "correct": 0,
+      "why": "Differential tests cannot detect identical mistakes."
+    },
+    "term": "Shadow traffic",
+    "definition": "Copy a request to a second implementation for comparison while only the original serves the user. Isolate writes and external calls."
+  },
+  {
+    "id": "hub:fde-live-coding-field-kit",
+    "requires": [
+      "hub:fde-contract-testing-shadow"
+    ],
+    "skills": [
+      "testing",
+      "api"
+    ],
+    "concept": "A minimal reproduction removes unrelated input while retaining the failure. A regression test should distinguish the intended fix from broad exception handling that hides unrelated errors.",
+    "steps": [
+      {
+        "action": "Replace a failing customer payload with a synthetic order missing currency.",
+        "expected": "Record endpoint, revision and status. Remove personal data and credentials from the screen share."
+      },
+      {
+        "action": "Write a test expecting the agreed 422 error for missing currency.",
+        "expected": "Demonstrate the current 500. Keep a valid INR order as a passing control."
+      },
+      {
+        "action": "Validate currency at the boundary and rerun both tests.",
+        "expected": "The malformed order returns a field-level error. The valid order retains its previous result."
+      },
+      {
+        "action": "Inject a storage outage independently.",
+        "expected": "Preserve a service failure response and diagnostic ID. Do not misclassify the outage as bad input."
+      }
+    ],
+    "task": "Present a minimal patch, paired test output and rollback criterion. Extend the matrix to null, whitespace and unsupported codes.",
+    "check": {
+      "prompt": "Which test exposes a blanket catch that always returns 422?",
+      "options": [
+        "A valid order during a database outage",
+        "Another request missing currency"
+      ],
+      "correct": 0,
+      "why": "A dependency failure should remain distinguishable from invalid client input."
+    },
+    "term": "Regression",
+    "definition": "A previously working behavior that breaks after a change. Keep a test that fails on the broken revision and passes after repair."
+  },
+  {
+    "id": "hub:fde-vpc-privatelink-egress",
+    "requires": [
+      "hub:fde-enterprise-sso-rbac"
+    ],
+    "skills": [
+      "network",
+      "identity"
+    ],
+    "concept": "Private connectivity changes where traffic travels. DNS selects a destination, routing and filtering govern reachability, TLS validates peer identity and service policy controls operations. Passing one layer does not prove the next.",
+    "steps": [
+      {
+        "action": "Draw a bank workload, private endpoint and approved service.",
+        "expected": "List permitted names, ports and identities. Include dependencies for logging, secrets and image pulls."
+      },
+      {
+        "action": "Resolve the service from the workload network.",
+        "expected": "Expect the intended endpoint address. A public answer points to resolver or private zone configuration."
+      },
+      {
+        "action": "Trace the approved connection through policy and TLS checks.",
+        "expected": "Confirm the intended certificate name and a successful authorized read. Distinguish a timeout from an HTTP denial."
+      },
+      {
+        "action": "Disable the private route in a test environment.",
+        "expected": "Expect a visible failure without public fallback. Restore it and retest both authorized and prohibited destinations."
+      }
+    ],
+    "task": "Submit a dependency map and layer-by-layer test log. Explain how a private endpoint can coexist with unintended outbound access.",
+    "check": {
+      "prompt": "A verified endpoint returns an HTTP permission denial. What should you inspect next?",
+      "options": [
+        "Caller grants and endpoint policy",
+        "An internet default route"
+      ],
+      "correct": 0,
+      "why": "The HTTP response demonstrates communication with the endpoint. Broader routing does not grant an operation."
+    },
+    "term": "VPC and PrivateLink",
+    "definition": "A virtual private cloud is an isolated network. AWS PrivateLink can expose a supported service through private endpoints without requiring a public internet path."
+  },
+  {
+    "id": "hub:fde-iac-terraform-envs",
+    "requires": [
+      "hub:fde-vpc-privatelink-egress"
+    ],
+    "skills": [
+      "network",
+      "testing"
+    ],
+    "concept": "Infrastructure as code separates reusable definitions from environment inputs. Terraform state associates resource addresses with real objects. Sharing the wrong state can make a new environment appear to require deleting an old one.",
+    "steps": [
+      {
+        "action": "Describe a module for network, key reference and database.",
+        "expected": "Parameterize region and address ranges. Pin reviewed provider versions and avoid secrets in examples."
+      },
+      {
+        "action": "Prepare tenant seven with a dedicated protected state location.",
+        "expected": "Check account identity, locking and backend selection before planning. Restrict access to state and saved plans."
+      },
+      {
+        "action": "Inspect a plan that replaces tenant six’s database.",
+        "expected": "Stop and compare backend, workspace, provider account and resource addresses. Do not apply the destructive plan."
+      },
+      {
+        "action": "Replan against the disposable target and verify convergence.",
+        "expected": "Review changes, apply only approved sandbox resources and expect an empty follow-up plan with stable inputs."
+      }
+    ],
+    "task": "Produce an environment comparison and recovery note. Explain how you would investigate drift without blindly overwriting a manual fix.",
+    "check": {
+      "prompt": "Does a different variable file guarantee independent infrastructure state?",
+      "options": [
+        "No, verify the actual backend and state key",
+        "Yes, variables isolate state automatically"
+      ],
+      "correct": 0,
+      "why": "Inputs change desired values. They do not by themselves change resource ownership."
+    },
+    "term": "State drift",
+    "definition": "Live infrastructure differs from the declared configuration. Compare the refreshed plan with approved changes before choosing which state to keep."
+  },
+  {
+    "id": "hub:fde-containers-k8s-helm",
+    "requires": [
+      "hub:fde-rapid-prototype-48h"
+    ],
+    "skills": [
+      "runtime",
+      "testing"
+    ],
+    "concept": "A container restart loop is a symptom. Startup probes protect slow initialization, readiness governs normal traffic eligibility and liveness can trigger restarts. A shared dependency outage should not cause every healthy process to restart.",
+    "steps": [
+      {
+        "action": "Compare the rendered Helm manifest with the intended image and configuration.",
+        "expected": "Check digest, command, resource limits, mounted keys and probe paths without displaying secrets."
+      },
+      {
+        "action": "Inspect events, previous logs and termination reason.",
+        "expected": "Repeated probe failures during a 70-second warmup point to timing. An out-of-memory termination needs a different investigation."
+      },
+      {
+        "action": "Model a startup probe every five seconds with 20 failures allowed.",
+        "expected": "The nominal 100-second allowance covers 70 seconds. Verify actual startup timing under load."
+      },
+      {
+        "action": "Simulate a dependency outage after startup.",
+        "expected": "For a required dependency, report unready while the process remains live. Restore it and verify traffic returns without a restart storm."
+      }
+    ],
+    "task": "Deliver a probe timeline and rollback plan. Compare a slow start, a deadlocked process and a missing configuration key.",
+    "check": {
+      "prompt": "Which signal should remove an initializing replica from normal service traffic?",
+      "options": [
+        "Readiness remains false",
+        "Liveness repeatedly fails"
+      ],
+      "correct": 0,
+      "why": "Readiness controls serving eligibility. Repeated liveness failures can restart the container."
+    },
+    "term": "Helm chart",
+    "definition": "A package of Kubernetes templates and default values. Render it with the target environment values to inspect what will actually be deployed."
+  },
+  {
+    "id": "hub:fde-airgapped-compliance",
+    "requires": [
+      "hub:fde-containers-k8s-helm",
+      "hub:fde-vpc-privatelink-egress"
+    ],
+    "skills": [
+      "runtime",
+      "network"
+    ],
+    "concept": "An offline release must carry its dependency closure, including transitive packages and operational assets. Integrity verifies expected bytes. Authenticity requires a trusted source for those expectations.",
+    "steps": [
+      {
+        "action": "Inventory the application, base images, model, tokenizer, chart and migrations.",
+        "expected": "Record versions, platform, license review, dependency inventory and digests in a release manifest."
+      },
+      {
+        "action": "Transfer a synthetic bundle through the approved review process.",
+        "expected": "Verify the signed manifest against a separately trusted key and each artifact against its listed digest."
+      },
+      {
+        "action": "Install into a clean disconnected sandbox with empty caches.",
+        "expected": "A missing tokenizer must fail explicitly. Add it to the reviewed bundle and rebuild the manifest."
+      },
+      {
+        "action": "Rehearse an upgrade and recovery with networking still disabled.",
+        "expected": "Check local telemetry, model loading and schema compatibility. Retain signed prior artifacts and a tested data recovery path."
+      }
+    ],
+    "task": "Prepare an offline acceptance checklist. Include key rotation, review ownership and evidence for a deliberately incomplete bundle.",
+    "check": {
+      "prompt": "Why repeat installation with empty caches?",
+      "options": [
+        "Cached dependencies can conceal missing artifacts",
+        "An existing cache proves portability"
+      ],
+      "correct": 0,
+      "why": "A clean target exercises everything the bundle must supply."
+    },
+    "term": "Air gap",
+    "definition": "A deployment boundary without ordinary network access to external services. Updates and dependencies must enter through an approved transfer process."
+  },
+  {
+    "id": "hub:fde-otel-slos-drift",
+    "requires": [
+      "hub:fde-evals-flywheel"
+    ],
+    "skills": [
+      "rates",
+      "runtime"
+    ],
+    "concept": "An indicator measures observed behavior. An objective sets a target over a window. HTTP success, input drift and labeled answer quality are separate signals. A distribution change prompts investigation without proving quality loss.",
+    "steps": [
+      {
+        "action": "Define a 99% good-response target over 10,000 eligible requests.",
+        "expected": "Allow 100 bad outcomes. Define good as timely and schema-valid and count each request once."
+      },
+      {
+        "action": "Count 60 late responses and 30 malformed responses with ten in both sets.",
+        "expected": "There are 80 distinct bad responses. Twenty remain in this window’s budget."
+      },
+      {
+        "action": "Trace one request across ingestion, retrieval and model inference.",
+        "expected": "Correlate span IDs and version tags. Keep raw prompts and user identifiers out of metric labels."
+      },
+      {
+        "action": "Compare a changed input distribution against delayed labeled results.",
+        "expected": "Slice by version and language. Investigate drift separately even when service targets pass."
+      }
+    ],
+    "task": "Deliver an indicator formula and a triage dashboard. Account for missing labels and explain when to delay a quality claim.",
+    "check": {
+      "prompt": "All requests returned 200. Can the stated objective still fail?",
+      "options": [
+        "Yes, slow or malformed responses count",
+        "No, status defines every good response"
+      ],
+      "correct": 0,
+      "why": "The indicator includes latency and validity regardless of HTTP success."
+    },
+    "term": "SLI, SLO and error budget",
+    "definition": "A service level indicator measures an outcome. A service level objective sets its target. The error budget is the permitted amount of failure over the measurement window."
+  },
+  {
+    "id": "hub:fde-feature-flags-rollouts",
+    "requires": [
+      "hub:fde-otel-slos-drift",
+      "hub:fde-contract-testing-shadow"
+    ],
+    "skills": [
+      "runtime",
+      "testing"
+    ],
+    "concept": "A release flag separates deploying code from exposing behavior. Stable cohort assignment makes comparisons interpretable. Disabling a flag changes future execution but cannot undo committed writes.",
+    "steps": [
+      {
+        "action": "Specify Bank A pinned to V1 and 100 other eligible tenants.",
+        "expected": "Define precedence and a safe default when configuration is missing. Keep flag evaluation separate from authorization."
+      },
+      {
+        "action": "Select five eligible tenants for V2 and persist the cohort.",
+        "expected": "The same tenant stays on one version across retries. Record rule version with each decision."
+      },
+      {
+        "action": "Compare matched traffic and count incorrect approvals.",
+        "expected": "A single confirmed unauthorized approval breaches the example stop rule. Freeze expansion and return new work to V1."
+      },
+      {
+        "action": "Reconcile in-flight and completed V2 decisions.",
+        "expected": "Keep an audit trail, identify affected records and obtain review before corrections. Retest pinned and fallback cases."
+      }
+    ],
+    "task": "Write a rollout table with exposure, stop rules, owner and expiry. Describe schema compatibility during rollback.",
+    "check": {
+      "prompt": "Does switching V2 off reverse decisions already committed?",
+      "options": [
+        "No, reconcile prior effects separately",
+        "Yes, the flag rolls back database writes"
+      ],
+      "correct": 0,
+      "why": "Flags choose code paths. Persisted effects require explicit recovery."
+    },
+    "term": "Canary",
+    "definition": "A limited release to a small group. Compare with a similar group still on the old release and define stop conditions before exposure."
+  },
+  {
+    "id": "hub:fde-live-incident-triage",
+    "requires": [
+      "hub:fde-feature-flags-rollouts",
+      "hub:fde-containers-k8s-helm"
+    ],
+    "skills": [
+      "runtime",
+      "rates"
+    ],
+    "concept": "Mitigation restores service while diagnosis establishes cause. A deployment just before an error spike is evidence to investigate. A comparison between exposed and unexposed cohorts helps separate release effects from shared dependencies.",
+    "steps": [
+      {
+        "action": "At 08:55 capture failure counts and an impact statement.",
+        "expected": "Assign incident lead and communications owner. Freeze unrelated releases and record the timeline in one time zone."
+      },
+      {
+        "action": "Compare 40 failures in 200 new requests with two in 200 old requests.",
+        "expected": "20% versus 1% supports isolating the new path. Check whether traffic mixes differ."
+      },
+      {
+        "action": "Disable the new path in the exercise and observe a fresh sample.",
+        "expected": "Two failures in 200 is consistent with the earlier baseline. Check backlog and downstream effects before recovery notices."
+      },
+      {
+        "action": "Replay the failing fixture in isolation.",
+        "expected": "Record the trigger, why existing checks missed it and a regression test with an owner. Reopen diagnosis if both cohorts degrade."
+      }
+    ],
+    "task": "Write a two-sentence customer update with impact and next update time. Defend when you would avoid a binary rollback.",
+    "check": {
+      "prompt": "Errors subside but queued orders are still delayed. What is the status?",
+      "options": [
+        "Mitigated with recovery still in progress",
+        "Fully resolved immediately"
+      ],
+      "correct": 0,
+      "why": "New requests can succeed while previous customer work remains incomplete."
+    },
+    "term": "Blast radius",
+    "definition": "The affected scope of a fault. Count impacted customers, requests, regions and delayed work before choosing containment."
+  },
+  {
+    "id": "hub:fde-disaster-recovery-backups",
+    "requires": [
+      "hub:fde-live-incident-triage",
+      "hub:fde-batch-backfill-reconciliation"
+    ],
+    "skills": [
+      "events",
+      "runtime"
+    ],
+    "concept": "Recovery time objective limits interruption. Recovery point objective limits acceptable data loss measured in time. A backup completion timestamp alone proves neither. Measure the latest consistent restored transaction and usable service time.",
+    "steps": [
+      {
+        "action": "Set a simulated outage at 10:00 with a 30-minute time target and five-minute loss target.",
+        "expected": "Record the reference clock, recovery owner and service acceptance criteria."
+      },
+      {
+        "action": "Restore a protected copy into an isolated environment.",
+        "expected": "Verify key availability, schema version and dependencies. Disable real notifications and payouts."
+      },
+      {
+        "action": "Find the latest consistent transaction at 09:52 and complete service checks at 10:24.",
+        "expected": "Recovery took 24 minutes but eight minutes of potential data loss exceeds the target."
+      },
+      {
+        "action": "Replay retained logs to 09:58 and finish verification at 10:29 in a second drill.",
+        "expected": "Two minutes of exposure and 29 minutes to recovery meet both example goals. Check for duplicate effects before cutover."
+      }
+    ],
+    "task": "Submit a timed recovery report with reconciliation results. Explain how to handle unavailable logs and prevent two active writers.",
+    "check": {
+      "prompt": "Which target failed in the first drill?",
+      "options": [
+        "Recovery point only",
+        "Recovery time only"
+      ],
+      "correct": 0,
+      "why": "The service was usable inside 30 minutes but the restored point was more than five minutes old."
+    },
+    "term": "RTO and RPO",
+    "definition": "Recovery time objective limits how long service can be unavailable. Recovery point objective bounds how far back restored data may fall."
+  },
+  {
+    "id": "hub:fde-scale-cost-tuning",
+    "requires": [
+      "hub:fde-otel-slos-drift",
+      "hub:fde-containers-k8s-helm"
+    ],
+    "skills": [
+      "rates",
+      "runtime"
+    ],
+    "concept": "Concurrency depends on arrival rate and time in the system. In a stable system average in-flight work equals throughput times mean residence time. This estimates average demand, not a safe peak limit.",
+    "steps": [
+      {
+        "action": "Measure a stable 80 requests per second at 250 ms mean latency.",
+        "expected": "Convert milliseconds to seconds. Average in-flight work is 80 × 0.25 or 20 requests."
+      },
+      {
+        "action": "Model ten replicas with 15 database connections each against a budget of 120.",
+        "expected": "Potential demand is 150. Reserve headroom for administration and other workloads before sizing each pool."
+      },
+      {
+        "action": "Run a stepped synthetic load test with bounded queues.",
+        "expected": "Track queue time, connection waits, tail latency and throughput. Stop if the agreed latency limit is crossed."
+      },
+      {
+        "action": "Compare 120 units of spend for 600 successful jobs with 150 for 1,000.",
+        "expected": "Unit cost falls from 0.20 to 0.15. Check equivalent job mix, quality and latency before recommending the change."
+      }
+    ],
+    "task": "Deliver a capacity sheet and overload response. Predict what happens when mean latency doubles at constant throughput.",
+    "check": {
+      "prompt": "At 80 requests per second and 500 ms mean time, what is mean concurrency in steady state?",
+      "options": [
+        "40 requests",
+        "160 requests"
+      ],
+      "correct": 0,
+      "why": "Multiply 80 by half a second. Dividing by duration gives the wrong units."
+    },
+    "term": "Tail latency",
+    "definition": "The slow end of the response-time distribution. A 95th percentile of two seconds means roughly 95% of measured requests completed within two seconds."
+  },
+  {
+    "id": "hub:fde-custom-to-platform",
+    "requires": [
+      "hub:fde-contract-testing-shadow",
+      "hub:fde-ontology-semantic-layer"
+    ],
+    "skills": [
+      "testing",
+      "workflow"
+    ],
+    "concept": "Reusable behavior is the part that stays stable across customers. Separate the matching algorithm from customer policy, source adapters and exceptions. A second use case tests whether the boundary is real.",
+    "steps": [
+      {
+        "action": "Compare customer A’s exact invoice rule with B’s tolerance of two minor units.",
+        "expected": "Both need currency and invoice identity checks. Only the allowed amount difference varies."
+      },
+      {
+        "action": "Define a shared input contract in integer minor units.",
+        "expected": "Reject currency mismatches and missing identifiers before comparing amounts. Version each policy."
+      },
+      {
+        "action": "Test amounts 1000 and 1002 under both rules.",
+        "expected": "A rejects the difference and B accepts it. At 1003 both reject. Exact matches pass both."
+      },
+      {
+        "action": "Run old and new logic side by side on A’s fixtures.",
+        "expected": "Investigate any unexplained difference. Keep the old adapter available until parity and ownership are confirmed."
+      }
+    ],
+    "task": "Submit an interface and boundary tests. Decide whether a third customer’s multi-invoice allocation belongs in this abstraction.",
+    "check": {
+      "prompt": "Should B’s tolerance implicitly become A’s new default?",
+      "options": [
+        "No, retain explicit policy per customer",
+        "Yes, shared implementations require identical rules"
+      ],
+      "correct": 0,
+      "why": "A shared mechanism can enforce distinct approved policies."
+    },
+    "term": "Adapter",
+    "definition": "A boundary that converts a customer-specific format to a common contract. Keep business rules explicit so format conversion does not quietly change policy."
+  },
+  {
+    "id": "hub:fde-multi-customer-branching",
+    "requires": [
+      "hub:fde-custom-to-platform",
+      "hub:fde-feature-flags-rollouts"
+    ],
+    "skills": [
+      "testing",
+      "runtime"
+    ],
+    "concept": "Long-lived customer forks multiply patch paths. A shared release with versioned configuration still needs a compatibility matrix. Track deployed revisions separately from what has merged.",
+    "steps": [
+      {
+        "action": "Inventory 22 fictional tenants by deployed release and policy.",
+        "expected": "List each artifact digest, schema revision, active flags and accountable owner. Flag unknown installations."
+      },
+      {
+        "action": "Reproduce a defect common to two supported release lines.",
+        "expected": "Write a failing shared test and identify affected versions. Configuration differences should remain fixtures."
+      },
+      {
+        "action": "Patch the shared implementation and backport only to supported affected lines.",
+        "expected": "Run the same regression and tenant contract suites on both builds. Verify old and new schema compatibility."
+      },
+      {
+        "action": "Roll out by cohort and compare observed digests with the inventory.",
+        "expected": "If 19 of 22 affected tenants report the fix, three remain unresolved. Assign follow-up owners."
+      }
+    ],
+    "task": "Deliver a patch matrix and an exception retirement plan. Explain how an offline tenant receives verified artifacts.",
+    "check": {
+      "prompt": "Is a merged fix proof that every customer is patched?",
+      "options": [
+        "No, verify deployed versions per tenant",
+        "Yes, the default branch is authoritative"
+      ],
+      "correct": 0,
+      "why": "Installed artifacts can lag the shared source revision."
+    },
+    "term": "Backport",
+    "definition": "Apply a reviewed fix to an older supported release. Build and test it against that release’s dependencies before distribution."
+  },
+  {
+    "id": "hub:fde-exec-storytelling-roi",
+    "requires": [
+      "hub:fde-discovery-scoping",
+      "hub:fde-scale-cost-tuning"
+    ],
+    "skills": [
+      "rates",
+      "workflow"
+    ],
+    "concept": "A cost model translates activity into a decision. Time released is capacity, not automatically cash savings. State adoption and incremental support assumptions before comparing feature requests.",
+    "steps": [
+      {
+        "action": "Estimate 1,000 eligible tasks per month at six minutes saved per adopted task.",
+        "expected": "At full use this releases 100 staff hours each month."
+      },
+      {
+        "action": "Apply 60% adoption and a planning value of ₹500 per hour.",
+        "expected": "60 hours imply ₹30,000 of monthly capacity value. Validate actual reuse with operations."
+      },
+      {
+        "action": "Subtract ₹10,000 monthly running cost from estimated value.",
+        "expected": "₹20,000 net monthly value implies six months to offset ₹120,000 setup cost under constant assumptions."
+      },
+      {
+        "action": "Stress adoption at 20% before adding four requested features.",
+        "expected": "Gross estimated value equals monthly operating cost. There is no surplus to recover setup cost in that scenario."
+      }
+    ],
+    "task": "Write a decision memo choosing one scope tradeoff. State what measured change would justify reopening the decision.",
+    "check": {
+      "prompt": "Can the team report ₹30,000 monthly payroll savings from the time estimate alone?",
+      "options": [
+        "No, report estimated capacity value",
+        "Yes, all released hours reduce payroll"
+      ],
+      "correct": 0,
+      "why": "Staff can redirect time without any reduction in cash expenses."
+    },
+    "term": "Payback period",
+    "definition": "For constant positive monthly net benefit, divide upfront cost by that benefit to estimate months to break even. Include ongoing costs."
+  },
+  {
+    "id": "hub:fde-customer-enablement",
+    "requires": [
+      "hub:fde-live-incident-triage"
+    ],
+    "skills": [
+      "workflow",
+      "runtime"
+    ],
+    "concept": "A handoff transfers operational ability. A recorded walkthrough proves that someone demonstrated a task. A reverse demonstration tests whether the receiving team can diagnose and recover independently.",
+    "steps": [
+      {
+        "action": "List the top recurring support tasks and assign local owners.",
+        "expected": "Name a primary and backup for stale feeds, permission requests and rollback. Verify access through approved roles."
+      },
+      {
+        "action": "Write a stale-feed runbook with a synthetic timestamp.",
+        "expected": "Compare source and consumer watermarks. If the source is current but the consumer lags, inspect processing before requesting a new file."
+      },
+      {
+        "action": "Ask a new operator to recover a paused test consumer without coaching.",
+        "expected": "Time detection and recovery. Require reconciliation of pending IDs and a duplicate check before resuming."
+      },
+      {
+        "action": "Repeat with the backup operator and an unavailable source.",
+        "expected": "Escalate to the source owner with last known progress. Update confusing steps and repeat independently."
+      }
+    ],
+    "task": "Deliver a signed practice record with open risks, escalation contacts and a review date. Plan a check after the FDE leaves.",
+    "check": {
+      "prompt": "Does a successful replay prove the operator should close the incident?",
+      "options": [
+        "Only after verifying freshness and completeness",
+        "Yes, a successful command is sufficient"
+      ],
+      "correct": 0,
+      "why": "An apparently successful command may have processed an empty or incomplete batch."
+    },
+    "term": "Runbook",
+    "definition": "An operational procedure with prerequisites, observations, decisions, safe actions, verification and an escalation path when recovery fails."
+  },
+  {
+    "id": "hub:fde-interview-cases",
+    "requires": [
+      "hub:fde-live-coding-field-kit",
+      "hub:fde-data-lineage-reconciliation",
+      "hub:fde-agents-hitl-guardrails"
+    ],
+    "skills": [
+      "files",
+      "workflow"
+    ],
+    "concept": "An interview case tests how you reduce uncertainty. Tie each design choice to a constraint and a measurable failure. Explain the simplest safe manual fallback before proposing automated action.",
+    "steps": [
+      {
+        "action": "Spend two minutes clarifying an hourly hospital CSV exercise.",
+        "expected": "Ask about arrival delay, identifiers, allowed data and who reviews exceptions. Use invented records only."
+      },
+      {
+        "action": "Draw ingestion through a read-only review queue.",
+        "expected": "Validate schema, stage by batch, reconcile counts and publish only permitted fields to authorized reviewers."
+      },
+      {
+        "action": "Trace a replay of 100 rows with two invalid rows and 98 distinct valid rows.",
+        "expected": "Expect 98 unique published records, two quarantines and no additional published records on replay."
+      },
+      {
+        "action": "Change the requirement to five-minute freshness.",
+        "expected": "An hourly source cannot guarantee it. Negotiate a more frequent source or revise the promise and expose last update time."
+      }
+    ],
+    "task": "Record a five-minute interview answer. Score it against explicit assumptions, data boundaries, replay evidence, ownership and fallback.",
+    "check": {
+      "prompt": "Which change is essential to guarantee five-minute visibility for newly created records?",
+      "options": [
+        "Obtain a sufficiently frequent upstream feed",
+        "Poll an unchanged hourly file every minute"
+      ],
+      "correct": 0,
+      "why": "Faster consumers cannot access data the source has not yet emitted."
+    },
+    "term": "Freshness",
+    "definition": "Elapsed time between the source event and usable data. Include source publication delay as well as transfer, processing and indexing time."
+  },
+  {
+    "id": "hub:fde-capstone-rollout",
+    "requires": [
+      "hub:fde-interview-cases",
+      "hub:fde-customer-enablement",
+      "hub:fde-exec-storytelling-roi",
+      "hub:fde-multi-customer-branching",
+      "hub:fde-disaster-recovery-backups",
+      "hub:fde-airgapped-compliance",
+      "hub:fde-iac-terraform-envs",
+      "hub:fde-resilient-ux-offline",
+      "hub:fde-mcp-connector-patterns",
+      "hub:fde-entity-resolution-fuzzy"
+    ],
+    "skills": [
+      "workflow",
+      "rates",
+      "runtime"
+    ],
+    "concept": "A staged rollout buys evidence before increasing exposure. Calendar dates are review points. Expand only when quality, access, capacity and recovery gates hold for a representative cohort.",
+    "steps": [
+      {
+        "action": "Days 1–30, define a read-only pilot for 50 of 5,000 eligible users.",
+        "expected": "Document a baseline task time, source permissions, accountable reviewers and an access denial test. Fifty users represent 1% of the population."
+      },
+      {
+        "action": "Days 31–60, propose 500 users after a quality review.",
+        "expected": "For an illustrative 95% minimum, 188 supported answers out of 200 is 94%. Hold at 50, classify failures and rerun on fresh cases."
+      },
+      {
+        "action": "After remediation, evaluate 194 of 200 supported answers and one access violation.",
+        "expected": "97% clears the quality threshold but disclosure blocks expansion. Contain it, investigate, correct permissions and rerun isolation and quality checks."
+      },
+      {
+        "action": "Days 61–90, plan controlled expansion only after all gates pass.",
+        "expected": "Define intermediate waves, monitoring windows, rollback owner, recovery rehearsal and customer teach-back. Document uncovered groups before inviting all 5,000."
+      }
+    ],
+    "task": "Present a go/no-go memo, architecture, risk register, regression results and operating runbook. Defend a delayed launch when the sponsor insists on the original date.",
+    "check": {
+      "prompt": "Which evidence can justify proceeding beyond the pilot?",
+      "options": [
+        "All agreed gates pass with recorded owner approval",
+        "High average quality despite one disclosure"
+      ],
+      "correct": 0,
+      "why": "A hard isolation requirement cannot be averaged away by successful answers."
+    },
+    "term": "Release gate",
+    "definition": "An explicit condition for expanding deployment. Name the threshold, evidence, owner and response to failure before launching the pilot."
+  }
+]

@@ -61,6 +61,7 @@ type ModalTab = 'learn' | 'practice' | 'assess'
 
 const WORKSPACE_NAV_ITEMS: { id: WorkspaceView; label: string }[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'study', label: 'Study' },
   { id: 'vlab', label: 'Virtual Lab' },
   { id: 'studio', label: 'Guided Studio' },
   { id: 'curriculum', label: '12-Stage Path' },
@@ -192,6 +193,7 @@ export default function App() {
     if(workspace!=='study') setOrigin(null)
     if(next!=='study' && url.searchParams.has('study')){
       url.searchParams.delete('study')
+      url.searchParams.delete('play')
       window.history.replaceState(null,'',url)
     }
     setWorkspace(next)
@@ -341,7 +343,7 @@ export default function App() {
         ================================================================= */}
         {workspace === 'study' && (
           <Suspense fallback={<p role="status">Opening study notes…</p>}>
-            <Study initial={studyId()||'hub:python-data-model'} open={id=>{
+            <Study initial={studyId()||''} open={id=>{
               const params=new URLSearchParams(window.location.search)
               const source=params.get('study')||'hub:python-data-model'
               const round=params.get('play')
@@ -367,11 +369,24 @@ export default function App() {
                 Become an <em>AI Systems Engineer.</em>
               </h1>
               <p>
-                Master the complete AI engineering stack—from Python pipelines, math intuition, and
-                transformer internals to ChatGPT &amp; Claude alignment, vLLM serving, durable agents,
-                and enterprise governance—inside focused, distraction-free workspaces.
+                Learn the foundations, trace a working example and practise one decision at a time.
+                For customer projects, follow the Forward Deployed Engineering (FDE) path.
               </p>
 
+              <div className="ux-hero-actions">
+                <button type="button" className="bc-btn-primary ux-hero-primary" onClick={()=>navigateWorkspace('study')}>
+                  Study notes &amp; practice games <ArrowRight size={16}/>
+                </button>
+                <button type="button" className="bc-btn-secondary ux-hero-secondary" onClick={()=>{
+                  const url=new URL(window.location.href)
+                  url.searchParams.set('study','resume-fde')
+                  url.searchParams.delete('play')
+                  window.history.replaceState(null,'',url)
+                  navigateWorkspace('study')
+                }}>
+                  <BookOpen size={16}/> FDE learning path · 36 lessons
+                </button>
+              </div>
               <div className="ux-hero-actions">
                 <button
                   type="button"
@@ -389,7 +404,7 @@ export default function App() {
                     navigateWorkspace('studio')
                   }}
                 >
-                  <span>5-Step AI Stack Simulator (10 Modules · 100% Coverage)</span>
+                  <span>5-Step AI Stack Simulator · 10 modules</span>
                 </button>
               </div>
 
@@ -457,7 +472,7 @@ export default function App() {
                 </p>
               </div>
 
-              <button type="button" className="bc-btn-primary" onClick={()=>navigateWorkspace('study')}>Study notes &amp; practice games</button>
+
               <LiveRanking/>
               <KnowledgeTransferPaths onOpenStage={openStage}/>
               <div className="ux-track-grid">
@@ -671,7 +686,7 @@ export default function App() {
                   className={studioTrack === 'ai-stack-5step' ? 'active' : ''}
                   onClick={() => setStudioTrack('ai-stack-5step')}
                 >
-                  5-Step AI Stack Simulator (10 Modules · 100% Coverage)
+                  5-Step AI Stack Simulator · 10 modules
                 </button>
                 <button
                   type="button"

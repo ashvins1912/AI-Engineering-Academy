@@ -160,3 +160,136 @@
   border-radius: 0.6rem;
   text-decoration: none;
 }
+
+.ctx .fde-guide {
+  border-left: 4px solid #08756a;
+  padding: 1rem clamp(12px, 2vw, 22px);
+  background: #f2faf8;
+  margin: 1rem 0;
+  border-radius: 0 12px 12px 0;
+}
+.ctx .fde-case {
+  background: white;
+  border: 1px solid #c1dcd6;
+  padding: 1rem;
+  border-radius: 12px;
+  margin-top: 0.8rem;
+}
+.ctx .fde-guide summary {
+  cursor: pointer;
+  color: #075d55;
+}
+.ctx .fde-guide nav {
+  margin-top: 1rem;
+}
+
+.ctx .path-picker,
+.ctx .path-head,
+.ctx .path-controls,
+.ctx .path-tip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.ctx .path-picker select,
+.ctx .path-controls select {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.ctx .path-head {
+  justify-content: space-between;
+}
+.ctx .path-bar {
+  padding: 1rem;
+  background: #f0f7fa;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+.ctx .path-bar progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0.7rem 0;
+  accent-color: #07685e;
+}
+.ctx .path-tip {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: #264860;
+}
+.ctx .path-tip a {
+  color: #075e55;
+  text-decoration: underline;
+}
+.ctx .topic-depth {
+  border-left: 4px solid #08756a;
+  padding: 0.7rem 1rem;
+  border-radius: 0 12px 12px 0;
+  background: #f2faf8;
+  margin-bottom: 1rem;
+}
+.ctx .topic-depth details,
+.ctx .path-bar details {
+  background: white;
+  padding: 0.8rem;
+  margin: 0.6rem 0;
+}
+@media (max-width: 760px) {
+  .ctx .path-picker select,
+  .ctx .path-controls select {
+    flex: 1 0 100%;
+    margin: 0;
+    order: -1;
+  }
+  .ctx .path-controls button {
+    flex: 1;
+    text-align: center;
+    margin: 0;
+  }
+  .ctx .path-picker button {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+  }
+  .ctx .path-bar {
+    padding: 0.75rem;
+  }
+  .ctx .ctx-tools {
+    gap: 0.2rem;
+  }
+  .ctx .ctx-tools button {
+    margin: 0;
+    padding: 0.5rem;
+  }
+}
+
+.ctx .ctx-tools:not(.searching) select,
+.ctx .ctx-tools:not(.searching) button:not([aria-pressed]) {
+  display: none;
+}
+@media (max-width: 760px) {
+  .ctx .reading aside {
+    display: none;
+  }
+  .ctx .ctx-tools input[type='search'] {
+    min-width: 0;
+    width: 100%;
+    flex: 1;
+  }
+  .ctx .ctx-tools.searching input[type='search'] {
+    flex-basis: 100%;
+  }
+  .ctx .ctx-tools {
+    margin: 0.75rem 0;
+  }
+  .ctx header h1 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .ctx header p {
+    font-size: 0.88rem;
+  }
+}
