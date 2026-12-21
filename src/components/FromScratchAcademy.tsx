@@ -25,11 +25,12 @@ function readProgress(): Record<string,string[]> {
     return Object.fromEntries(Object.entries(data).filter(([id, v]) => valid.has(id) && Array.isArray(v)).map(([id,v]) => [id, (v as unknown[]).filter((x): x is string => typeof x === 'string' && checklist.includes(x))]))
   } catch { return {} }
 }
-export default function FromScratchAcademy() {
+export default function FromScratchAcademy({initialId=''}:{initialId?:string}={}) {
+  const start=catalog.phases.find(p=>p.lessons.some(l=>l.id===initialId))??catalog.phases[0]
   const [mode,setMode] = useState<'study'|'visualize'|'practice'|'evidence'>('study')
-  const [phaseId,setPhaseId] = useState(0)
+  const [phaseId,setPhaseId] = useState(start.id)
   const [query,setQuery] = useState('')
-  const [selected,setSelected] = useState<Lesson>(catalog.phases[0].lessons[0])
+  const [selected,setSelected] = useState<Lesson>(start.lessons.find(l=>l.id===initialId)??start.lessons[0])
   const [academyQuiz,setAcademyQuiz]=useState(false)
   const [reading,setReading] = useState<Reading|null>(null)
   const [status,setStatus] = useState('')

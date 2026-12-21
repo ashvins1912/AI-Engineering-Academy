@@ -9,6 +9,7 @@ export default function IndianIntuition({lessonId}:{lessonId:string}){
  const [revealed,setRevealed]=useState<string|null>(null)
  if(!card)return <p className="ii-pending">Everyday Indian learning companion is not yet authored for this lesson. Continue with the original technical content.</p>
  return <>
+ <a className="bc-btn-primary" href={'?study='+encodeURIComponent(lessonId)}>Linked notes &amp; games</a>
  <StudyGuide key={lessonId} lessonId={lessonId}/>
  <section className="indian-intuition" aria-label="Everyday Indian learning companion">
  <header><span className="ii-kicker">Quick intuition · Indian everyday examples</span><h3>Understand the core idea before the code</h3><p>Follow the example, predict the result and check your answer. Product examples are fictional.</p></header>

@@ -1,5 +1,9 @@
 # AI Engineering Academy
 
+## Study notes and practice games
+
+Open **Study notes & practice games** on the home screen. Find a topic, reconstruct the steps, answer a decision or respond to a simulated incident. Choose **Open lesson** to continue in the course reader. [Study guide and engine connections](docs/Study-Context.md) · [Full context index](docs/Study-Index.md).
+
 ## Live model lab
 
 [Train, test and inspect the lesson ranker](docs/Live-Ranking.md). Open **Live model** from the home screen or a lesson. Compare equal and learned weights, remove title matches and inspect the resulting top three.

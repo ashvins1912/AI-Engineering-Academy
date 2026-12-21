@@ -1,0 +1,2151 @@
+[
+  {
+    "id": "flash-1m-ticket-drop",
+    "number": 1,
+    "title": "1M Req/Sec Concert Ticket Drop",
+    "flashAlert": "FLASH ALERT · 1,000,000 REQ/S SURGE — DB CPU 98% · 504 GATEWAY TIMEOUTS",
+    "subtitle": "Prevent overselling seats, absorb viral read traffic, and save the database before checkout collapses.",
+    "severity": "P0",
+    "incomingRps": 1000000,
+    "budget": 100,
+    "baseMetrics": {
+      "rpsCapacity": 35000,
+      "latencyMs": 2450,
+      "errorRatePct": 62,
+      "dbCpuPct": 98
+    },
+    "incidentStory": "Tickets just opened for a stadium tour. One million users hit \"View Seats\" and \"Book\" simultaneously. Your single primary DB is drowning in read locks and users are getting double-charged or timing out.",
+    "mitigations": [
+      {
+        "id": "cdn-edge",
+        "name": "CDN Static & Seat-Map Edge Cache",
+        "layer": "edge",
+        "cost": 20,
+        "shortEffect": "Offloads 65% of seat-map & page reads at edge POPs.",
+        "why": "Edge caching stops static & semi-static reads before they ever touch your origin cluster.",
+        "rpsCapacityBoost": 450000,
+        "latencyDeltaMs": -750,
+        "errorRateDeltaPct": -14,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "cdn",
+          "edge-cache"
+        ]
+      },
+      {
+        "id": "rate-limiter",
+        "name": "Token-Bucket Rate Limiter",
+        "layer": "gateway",
+        "cost": 20,
+        "shortEffect": "Drops bot floods & queues excess traffic with HTTP 429.",
+        "why": "Protects downstream services from dying under unfair bot retry storms.",
+        "rpsCapacityBoost": 240000,
+        "latencyDeltaMs": -420,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -16,
+        "tags": [
+          "rate-limit",
+          "traffic-shaping"
+        ]
+      },
+      {
+        "id": "redis-cache",
+        "name": "Redis Cluster + Single-Flight Lock",
+        "layer": "cache",
+        "cost": 25,
+        "shortEffect": "Serves hot inventory in <2ms and blocks cache stampedes.",
+        "why": "Single-flight coalescing ensures only ONE miss rebuilds a hot key while others wait briefly.",
+        "rpsCapacityBoost": 360000,
+        "latencyDeltaMs": -680,
+        "errorRateDeltaPct": -15,
+        "dbCpuDeltaPct": -34,
+        "tags": [
+          "cache",
+          "single-flight"
+        ]
+      },
+      {
+        "id": "queue-waiting-room",
+        "name": "Virtual Queue + Kafka Booking Stream",
+        "layer": "queue",
+        "cost": 25,
+        "shortEffect": "Smooths checkout bursts and locks seats serially.",
+        "why": "Decouples bursty HTTP traffic from DB transactions so bookings never oversell or deadlock.",
+        "rpsCapacityBoost": 280000,
+        "latencyDeltaMs": -450,
+        "errorRateDeltaPct": -16,
+        "dbCpuDeltaPct": -24,
+        "tags": [
+          "queue",
+          "backpressure",
+          "idempotency"
+        ]
+      },
+      {
+        "id": "trap-bigger-db",
+        "name": "Vertical Scale Single DB (10x CPU Box)",
+        "layer": "database",
+        "cost": 65,
+        "shortEffect": "Expensive temporary bump; still hits lock contention & single point of failure.",
+        "why": "Hardware scaling alone cannot beat 1M req/s lock contention on one node.",
+        "rpsCapacityBoost": 90000,
+        "latencyDeltaMs": -180,
+        "errorRateDeltaPct": -4,
+        "dbCpuDeltaPct": -10,
+        "tags": [
+          "vertical-scale"
+        ],
+        "isTrap": true,
+        "trapReason": "Vertical DB scaling burns 65% of your budget and still fails the 1M RPS surge & single-DB bottleneck!"
+      },
+      {
+        "id": "trap-disable-locks",
+        "name": "Disable Seat Transaction Locks",
+        "layer": "database",
+        "cost": 10,
+        "shortEffect": "Fast writes, catastrophic double-booked stadium seats.",
+        "why": "Sacrificing atomicity on inventory bookings ruins correctness.",
+        "rpsCapacityBoost": 150000,
+        "latencyDeltaMs": -300,
+        "errorRateDeltaPct": -2,
+        "dbCpuDeltaPct": -12,
+        "tags": [
+          "no-locks"
+        ],
+        "isTrap": true,
+        "trapReason": "Correctness catastrophe! Removing locks lets two fans buy seat A12 simultaneously."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "td-1",
+        "name": "Absorb 1M Req/Sec Burst",
+        "description": "Combined capacity must reach >= 1,000,000 req/s.",
+        "minRpsCapacity": 1000000,
+        "failReason": "Origin capacity is below 1M RPS — deploy Edge CDN, Rate Limiter, Redis, and Queue.",
+        "passReason": "Traffic absorbed cleanly across Edge → Gateway → Cache → Queue!"
+      },
+      {
+        "id": "td-2",
+        "name": "Latency Under 250ms P99",
+        "description": "Checkout browsing stays responsive under peak surge.",
+        "maxLatencyMs": 250,
+        "failReason": "P99 latency is still too slow (>250ms). Add caching and offload hot reads.",
+        "passReason": "Edge & Redis keep P99 latency crisp under peak load."
+      },
+      {
+        "id": "td-3",
+        "name": "Database CPU Under 35%",
+        "description": "Keep Primary DB safe with headroom for atomic seat commits.",
+        "maxDbCpuPct": 35,
+        "failReason": "Primary DB is still overheated (>35% CPU). Shield it with Redis + Queue.",
+        "passReason": "Primary DB stays calm and handles only committed bookings."
+      },
+      {
+        "id": "td-4",
+        "name": "Zero Double-Booking Invariant",
+        "description": "Must preserve atomic seat locking & avoid unsafe shortcuts.",
+        "forbiddenTags": [
+          "no-locks"
+        ],
+        "requiredTags": [
+          "queue"
+        ],
+        "failReason": "Overselling risk! Never disable locks; serialize seat booking via a queue/lock.",
+        "passReason": "Queued serialization guarantees zero double-booked seats."
+      }
+    ],
+    "optimalSummary": "CDN Edge + Token-Bucket Rate Limiter + Redis Single-Flight Cache + Virtual Queue (cost 90/100) saves the system cleanly at 1.3M+ RPS capacity!"
+  },
+  {
+    "id": "db-primary-crash-checkout",
+    "number": 2,
+    "title": "Primary DB Crash Mid-Checkout",
+    "flashAlert": "CRITICAL · PRIMARY DB UNREACHABLE — PAYMENT RETRIES MULTIPLYING 8X",
+    "subtitle": "Fail over safely without charging customers twice during a retry storm.",
+    "severity": "P0",
+    "incomingRps": 250000,
+    "budget": 90,
+    "baseMetrics": {
+      "rpsCapacity": 40000,
+      "latencyMs": 1850,
+      "errorRatePct": 58,
+      "dbCpuPct": 95
+    },
+    "incidentStory": "Your primary payments database died mid-transaction. Mobile apps are auto-retrying POST /charge immediately with no backoff. Without failover and idempotency, customers will be double-charged!",
+    "mitigations": [
+      {
+        "id": "pay-failover",
+        "name": "Automated Multi-AZ Standby Failover",
+        "layer": "database",
+        "cost": 25,
+        "shortEffect": "Promotes synchronous replica with fencing token to block split-brain.",
+        "why": "Restores writes safely in seconds while preventing old primary from accepting rogue commits.",
+        "rpsCapacityBoost": 130000,
+        "latencyDeltaMs": -650,
+        "errorRateDeltaPct": -24,
+        "dbCpuDeltaPct": -32,
+        "tags": [
+          "failover",
+          "ha-db"
+        ]
+      },
+      {
+        "id": "pay-idempotency",
+        "name": "Idempotency-Key Ledger (Redis + DB)",
+        "layer": "compute",
+        "cost": 20,
+        "shortEffect": "Deduplicates repeated payment POST retries with same UUID key.",
+        "why": "Guarantees a customer card is charged at most once even across 10 network retries.",
+        "rpsCapacityBoost": 60000,
+        "latencyDeltaMs": -320,
+        "errorRateDeltaPct": -14,
+        "dbCpuDeltaPct": -16,
+        "tags": [
+          "idempotency"
+        ]
+      },
+      {
+        "id": "pay-circuit",
+        "name": "Circuit Breaker + Exponential Backoff/Jitter",
+        "layer": "gateway",
+        "cost": 20,
+        "shortEffect": "Stops instant retry storms from crushing the recovering DB.",
+        "why": "Jitter spreads retried requests over time so the freshly promoted replica stays healthy.",
+        "rpsCapacityBoost": 70000,
+        "latencyDeltaMs": -420,
+        "errorRateDeltaPct": -14,
+        "dbCpuDeltaPct": -20,
+        "tags": [
+          "circuit-breaker",
+          "backoff"
+        ]
+      },
+      {
+        "id": "pay-dlq",
+        "name": "Durable Outbox + Dead-Letter Queue",
+        "layer": "queue",
+        "cost": 20,
+        "shortEffect": "Buffers webhook receipts & reconciles failed events cleanly.",
+        "why": "Zero lost payment events during failover windows.",
+        "rpsCapacityBoost": 55000,
+        "latencyDeltaMs": -280,
+        "errorRateDeltaPct": -7,
+        "dbCpuDeltaPct": -12,
+        "tags": [
+          "dlq",
+          "outbox"
+        ]
+      },
+      {
+        "id": "pay-trap-retry",
+        "name": "Increase Client Retries to 20x Instant",
+        "layer": "gateway",
+        "cost": 10,
+        "shortEffect": "Amplifies the outage into a self-inflicted DDoS storm.",
+        "why": "Immediate retries without backoff starve recovering connections.",
+        "rpsCapacityBoost": -20000,
+        "latencyDeltaMs": 450,
+        "errorRateDeltaPct": 18,
+        "dbCpuDeltaPct": 15,
+        "tags": [
+          "retry-storm"
+        ],
+        "isTrap": true,
+        "trapReason": "Self-DDoS trap! Instant 20x retries slam the recovering database and guarantee cascading failure."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "pc-1",
+        "name": "Restore HA Write Availability",
+        "description": "Must promote standby replica with fencing token.",
+        "requiredTags": [
+          "failover"
+        ],
+        "failReason": "Primary DB is still offline — enable Multi-AZ Standby Failover.",
+        "passReason": "Standby promoted cleanly with split-brain fencing."
+      },
+      {
+        "id": "pc-2",
+        "name": "Exactly-Once Payment Safety",
+        "description": "Retries must never double-charge a card.",
+        "requiredTags": [
+          "idempotency"
+        ],
+        "failReason": "Missing Idempotency Keys — network retries can double-charge buyers!",
+        "passReason": "Idempotency Ledger blocks duplicate charges safely."
+      },
+      {
+        "id": "pc-3",
+        "name": "Stop Retry Storm",
+        "description": "Add backoff + circuit breaker and reject aggressive instant retries.",
+        "requiredTags": [
+          "circuit-breaker"
+        ],
+        "forbiddenTags": [
+          "retry-storm"
+        ],
+        "failReason": "Retry storm still active — add Circuit Breaker + Exponential Backoff.",
+        "passReason": "Jittered backoff protects the recovering DB cleanly."
+      },
+      {
+        "id": "pc-4",
+        "name": "Error Rate Under 2%",
+        "description": "Payments recover to near-100% reliability.",
+        "maxErrorPct": 2,
+        "failReason": "Error rate still exceeds 2%. Add the Outbox/DLQ buffer as well.",
+        "passReason": "System stabilized under 2% errors with durable reconciliation!"
+      }
+    ],
+    "optimalSummary": "Standby Failover + Idempotency Keys + Circuit Breaker/Backoff + Outbox/DLQ (cost 85/90) restores payments with zero double charges."
+  },
+  {
+    "id": "viral-fanout-herd",
+    "number": 3,
+    "title": "Celebrity Post Fan-Out Storm",
+    "flashAlert": "QUEUE BACKLOG 48M MESSAGES — HOME FEED LAG 19 SECONDS",
+    "subtitle": "Fix fan-out-on-write bottlenecks for a 90M-follower celebrity account.",
+    "severity": "P1",
+    "incomingRps": 600000,
+    "budget": 90,
+    "baseMetrics": {
+      "rpsCapacity": 80000,
+      "latencyMs": 1900,
+      "errorRatePct": 38,
+      "dbCpuPct": 92
+    },
+    "incidentStory": "A superstar with 90 million followers just posted a photo. Your naive fan-out-on-write worker is trying to push 90M rows into every follower inbox cache simultaneously, starving normal users.",
+    "mitigations": [
+      {
+        "id": "vf-hybrid",
+        "name": "Hybrid Fan-Out (Push Normal / Pull Celebrity)",
+        "layer": "compute",
+        "cost": 25,
+        "shortEffect": "Skips 90M pre-writes; merges celebrity posts at read time.",
+        "why": "Eliminates the hot-user write amplification spike immediately.",
+        "rpsCapacityBoost": 290000,
+        "latencyDeltaMs": -780,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -34,
+        "tags": [
+          "hybrid-fanout"
+        ]
+      },
+      {
+        "id": "vf-cache",
+        "name": "Replicated Hot-Post Redis Cache",
+        "layer": "cache",
+        "cost": 20,
+        "shortEffect": "Serves the viral post JSON from memory across 20 shards.",
+        "why": "Absorbs millions of concurrent reads for the same post ID.",
+        "rpsCapacityBoost": 210000,
+        "latencyDeltaMs": -560,
+        "errorRateDeltaPct": -11,
+        "dbCpuDeltaPct": -24,
+        "tags": [
+          "cache"
+        ]
+      },
+      {
+        "id": "vf-queue",
+        "name": "Priority Queues (Separate VIP & Normal Lanes)",
+        "layer": "queue",
+        "cost": 20,
+        "shortEffect": "Prevents huge jobs from starving ordinary user posts.",
+        "why": "Bulkhead isolation stops one celebrity event from halting everyone else.",
+        "rpsCapacityBoost": 120000,
+        "latencyDeltaMs": -320,
+        "errorRateDeltaPct": -9,
+        "dbCpuDeltaPct": -14,
+        "tags": [
+          "bulkhead",
+          "queue"
+        ]
+      },
+      {
+        "id": "vf-replicas",
+        "name": "Read Replicas for Timeline Hydrate",
+        "layer": "database",
+        "cost": 20,
+        "shortEffect": "Splits heavy feed read queries off the primary writer.",
+        "why": "Keeps primary free for writes, likes, and comments.",
+        "rpsCapacityBoost": 100000,
+        "latencyDeltaMs": -220,
+        "errorRateDeltaPct": -4,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "read-replica"
+        ]
+      },
+      {
+        "id": "vf-trap-sync",
+        "name": "Run Fan-Out Synchronously Inside POST API",
+        "layer": "compute",
+        "cost": 15,
+        "shortEffect": "Blocks HTTP thread until all 90M inserts finish!",
+        "why": "Every API worker hangs forever waiting on massive batch writes.",
+        "rpsCapacityBoost": -40000,
+        "latencyDeltaMs": 1200,
+        "errorRateDeltaPct": 25,
+        "dbCpuDeltaPct": 12,
+        "tags": [
+          "sync-fanout"
+        ],
+        "isTrap": true,
+        "trapReason": "Timeout disaster! Synchronous fan-out blocks request workers for minutes."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "vf-1",
+        "name": "Eliminate 90M Write Amplification",
+        "description": "Use hybrid push/pull fan-out for mega accounts.",
+        "requiredTags": [
+          "hybrid-fanout"
+        ],
+        "forbiddenTags": [
+          "sync-fanout"
+        ],
+        "failReason": "Still fanning out synchronously or blindly writing 90M inbox entries.",
+        "passReason": "Hybrid fan-out cuts celebrity write storm down to O(1) write + cached read merge!"
+      },
+      {
+        "id": "vf-2",
+        "name": "600K RPS Feed Read Capacity",
+        "description": "Serve viral post reads without stalling.",
+        "minRpsCapacity": 600000,
+        "failReason": "Read capacity below 600K RPS — add Replicated Redis Cache + Read Replicas.",
+        "passReason": "Sharded Redis & hybrid compute absorb 600K+ RPS cleanly."
+      },
+      {
+        "id": "vf-3",
+        "name": "Keep Feed Latency Under 350ms",
+        "description": "Normal users should not wait 19 seconds for timelines.",
+        "maxLatencyMs": 350,
+        "failReason": "Feed P99 latency exceeds 350ms. Add hot-post cache and bulkhead queue.",
+        "passReason": "Timelines stay snappy even during viral spikes!"
+      }
+    ],
+    "optimalSummary": "Hybrid Fan-Out + Sharded Hot-Post Cache + Priority Queue Bulkheads + Read Replicas (cost 85/90)."
+  },
+  {
+    "id": "poison-retry-loop",
+    "number": 4,
+    "title": "Poison Message Infinite Loop",
+    "flashAlert": "WORKER FLEET 100% SATURATED — 1 CORRUPTED ORDER JSON LOOPING FOREVER",
+    "subtitle": "Isolate malformed events cleanly so healthy orders keep flowing.",
+    "severity": "P1",
+    "incomingRps": 180000,
+    "budget": 70,
+    "baseMetrics": {
+      "rpsCapacity": 30000,
+      "latencyMs": 1450,
+      "errorRatePct": 49,
+      "dbCpuPct": 84
+    },
+    "incidentStory": "A single malformed order message crashes workers during parsing, gets nacked back to the head of the queue, and instantly poisons every worker that picks it up.",
+    "mitigations": [
+      {
+        "id": "pr-dlq",
+        "name": "Dead-Letter Queue (Max 3 Attempts)",
+        "layer": "queue",
+        "cost": 20,
+        "shortEffect": "Quarantines poison events after 3 failures for engineer inspection.",
+        "why": "Stops one bad payload from holding the entire queue hostage forever.",
+        "rpsCapacityBoost": 120000,
+        "latencyDeltaMs": -700,
+        "errorRateDeltaPct": -28,
+        "dbCpuDeltaPct": -26,
+        "tags": [
+          "dlq"
+        ]
+      },
+      {
+        "id": "pr-schema",
+        "name": "Strict Schema Validation at Gateway",
+        "layer": "gateway",
+        "cost": 15,
+        "shortEffect": "Rejects malformed payloads with HTTP 400 before queueing.",
+        "why": "Bad data never enters internal event streams in the first place.",
+        "rpsCapacityBoost": 60000,
+        "latencyDeltaMs": -320,
+        "errorRateDeltaPct": -14,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "validation"
+        ]
+      },
+      {
+        "id": "pr-backoff",
+        "name": "Exponential Backoff + Visibility Timeout",
+        "layer": "compute",
+        "cost": 20,
+        "shortEffect": "Paces transient retries (1s, 4s, 16s) instead of spinning CPU.",
+        "why": "Prevents hot retry loops from starving healthy messages.",
+        "rpsCapacityBoost": 55000,
+        "latencyDeltaMs": -260,
+        "errorRateDeltaPct": -8,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "backoff"
+        ]
+      },
+      {
+        "id": "pr-trap-purge",
+        "name": "Purge Entire Production Queue",
+        "layer": "queue",
+        "cost": 5,
+        "shortEffect": "Clears the poison pill... AND destroys 40,000 paid customer orders!",
+        "why": "Never nuke valid customer data just to silence one bad message.",
+        "rpsCapacityBoost": 80000,
+        "latencyDeltaMs": -400,
+        "errorRateDeltaPct": 15,
+        "dbCpuDeltaPct": -30,
+        "tags": [
+          "data-loss"
+        ],
+        "isTrap": true,
+        "trapReason": "Data loss trap! Purging the queue wipes out legitimate paid customer orders."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "pr-1",
+        "name": "Quarantine Poison Payloads",
+        "description": "Move repeatedly failing events to a DLQ.",
+        "requiredTags": [
+          "dlq"
+        ],
+        "forbiddenTags": [
+          "data-loss"
+        ],
+        "failReason": "Add a Dead-Letter Queue without purging legitimate customer orders!",
+        "passReason": "Poison payloads quarantined cleanly while valid orders proceed."
+      },
+      {
+        "id": "pr-2",
+        "name": "Block Bad Data Early",
+        "description": "Reject malformed schemas at the API boundary.",
+        "requiredTags": [
+          "validation"
+        ],
+        "failReason": "Malformed events still enter the queue — add Gateway Schema Validation.",
+        "passReason": "Invalid payloads stopped at ingress with HTTP 400."
+      },
+      {
+        "id": "pr-3",
+        "name": "Error Rate Under 2%",
+        "description": "Fleet recovers healthy throughput.",
+        "maxErrorPct": 2,
+        "failReason": "Add Exponential Backoff so retries stop starving workers.",
+        "passReason": "Worker fleet healthy and error rate dropped below 2%."
+      }
+    ],
+    "optimalSummary": "Dead-Letter Queue + Gateway Schema Validation + Exponential Backoff (cost 55/70) saves all legitimate orders with zero infinite loops."
+  },
+  {
+    "id": "upi-timeout-reconcile",
+    "number": 5,
+    "title": "UPI Bank Timeout & Reconciliation Storm",
+    "flashAlert": "NPCI SWITCH ALERT · 42% PENDING PAYMENTS · DUPLICATE DEBIT TICKETS SPIKING",
+    "subtitle": "Protect real-time money movement when partner bank APIs stall mid-debit.",
+    "severity": "P0",
+    "incomingRps": 420000,
+    "budget": 95,
+    "baseMetrics": {
+      "rpsCapacity": 60000,
+      "latencyMs": 3200,
+      "errorRatePct": 48,
+      "dbCpuPct": 91
+    },
+    "incidentStory": "One major issuer bank stopped sending ACK packets within 2s. Mobile apps show spinners and users keep tapping Pay again. Without strict state machines and reconciliation queues, accounts risk double-debit.",
+    "mitigations": [
+      {
+        "id": "upi-idemp",
+        "name": "Atomic txn_id Idempotency Guard",
+        "layer": "compute",
+        "cost": 25,
+        "shortEffect": "UNIQUE txn_id + Redis SETNX returns existing receipt on every duplicate tap.",
+        "why": "Guarantees at-most-once bank debit even if a user taps Pay 5 times on shaky 4G.",
+        "rpsCapacityBoost": 150000,
+        "latencyDeltaMs": -950,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -22,
+        "tags": [
+          "idempotency"
+        ]
+      },
+      {
+        "id": "upi-bulkhead",
+        "name": "Per-Bank Circuit Breaker & Bulkhead Pool",
+        "layer": "gateway",
+        "cost": 25,
+        "shortEffect": "Isolates slow bank threads so other 499 banks keep settling in <400ms.",
+        "why": "One degraded issuer must never exhaust the global orchestrator thread pool.",
+        "rpsCapacityBoost": 140000,
+        "latencyDeltaMs": -1150,
+        "errorRateDeltaPct": -16,
+        "dbCpuDeltaPct": -24,
+        "tags": [
+          "circuit-breaker",
+          "bulkhead"
+        ]
+      },
+      {
+        "id": "upi-ledger",
+        "name": "Append-Only Ledger + Async Reconciler",
+        "layer": "queue",
+        "cost": 20,
+        "shortEffect": "Marks ambiguous timeouts PENDING and settles via T+0 status poll worker.",
+        "why": "Never guess success/failure on a network timeout; reconcile deterministically.",
+        "rpsCapacityBoost": 85000,
+        "latencyDeltaMs": -520,
+        "errorRateDeltaPct": -10,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "ledger",
+          "queue",
+          "reconcile"
+        ]
+      },
+      {
+        "id": "upi-redis",
+        "name": "Hot VPA Directory Read Cache",
+        "layer": "cache",
+        "cost": 20,
+        "shortEffect": "Caches VPA → bank routing metadata with sub-millisecond reads.",
+        "why": "Eliminates repeated SQL routing lookups during payment bursts.",
+        "rpsCapacityBoost": 95000,
+        "latencyDeltaMs": -420,
+        "errorRateDeltaPct": -3,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "cache"
+        ]
+      },
+      {
+        "id": "upi-trap-refund",
+        "name": "Auto-Refund All Timed-Out Requests Immediately",
+        "layer": "compute",
+        "cost": 10,
+        "shortEffect": "Refunds customers before confirming whether the bank already credited the merchant!",
+        "why": "Instant blind refunds on uncertain timeouts cause massive unrecoverable money loss.",
+        "rpsCapacityBoost": 20000,
+        "latencyDeltaMs": -100,
+        "errorRateDeltaPct": 12,
+        "dbCpuDeltaPct": 8,
+        "tags": [
+          "blind-refund"
+        ],
+        "isTrap": true,
+        "trapReason": "Financial catastrophe! You cannot assume a timeout failed without checking the issuer bank first."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "upi-1",
+        "name": "Zero Double-Debit Guarantee",
+        "description": "Idempotency guard must block repeated Pay taps.",
+        "requiredTags": [
+          "idempotency"
+        ],
+        "forbiddenTags": [
+          "blind-refund"
+        ],
+        "failReason": "Enable Atomic txn_id Idempotency Guard and reject blind auto-refunds.",
+        "passReason": "Duplicate taps safely replay the original transaction receipt."
+      },
+      {
+        "id": "upi-2",
+        "name": "Isolate Slow Issuer Bank",
+        "description": "Bulkhead/circuit breaker keeps healthy banks fast.",
+        "requiredTags": [
+          "bulkhead"
+        ],
+        "failReason": "Add Per-Bank Circuit Breaker & Bulkhead Pool to stop cascading thread exhaustion.",
+        "passReason": "Failing bank isolated; 499 other banks stay healthy!"
+      },
+      {
+        "id": "upi-3",
+        "name": "Deterministic Reconciliation State Machine",
+        "description": "Queue ambiguous timeouts for safe settlement check.",
+        "requiredTags": [
+          "reconcile"
+        ],
+        "failReason": "Add Append-Only Ledger + Async Reconciler for ambiguous timeouts.",
+        "passReason": "All pending debits reconcile safely with zero lost money."
+      },
+      {
+        "id": "upi-4",
+        "name": "Handle 420K RPS Under 250ms",
+        "description": "Capacity >= 420K RPS and P99 latency <= 250ms.",
+        "minRpsCapacity": 420000,
+        "maxLatencyMs": 250,
+        "failReason": "Add Hot VPA Directory Read Cache to meet throughput and latency targets.",
+        "passReason": "Switch handles 420K+ TPS cleanly below 250ms."
+      }
+    ],
+    "optimalSummary": "Idempotency Guard + Per-Bank Bulkhead + Append-Only Reconciler + VPA Redis Cache (cost 90/95)."
+  },
+  {
+    "id": "uber-gps-ingestion-flood",
+    "number": 6,
+    "title": "Uber / Ola 500K GPS Pings/Sec Flood",
+    "flashAlert": "GEOSPATIAL ALERT · LOCATION DB WRITE SATURATION 99% · ETA LAG 14s",
+    "subtitle": "Ingest half a million moving driver coordinates per second without locking Postgres.",
+    "severity": "P0",
+    "incomingRps": 500000,
+    "budget": 90,
+    "baseMetrics": {
+      "rpsCapacity": 45000,
+      "latencyMs": 1750,
+      "errorRatePct": 44,
+      "dbCpuPct": 99
+    },
+    "incidentStory": "Evening rush hour just started during heavy rain. 1.5M drivers broadcast GPS pings every 3 seconds into your relational database, crashing spatial radius queries for nearby riders.",
+    "mitigations": [
+      {
+        "id": "gps-h3",
+        "name": "H3 / Geohash In-Memory Spatial Index",
+        "layer": "cache",
+        "cost": 25,
+        "shortEffect": "Buckets drivers into hexagonal cells in Redis/memory for O(1) neighbor lookup.",
+        "why": "Avoids expensive full-table lat/lng Euclidean scans during rider matching.",
+        "rpsCapacityBoost": 240000,
+        "latencyDeltaMs": -780,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -38,
+        "tags": [
+          "geohash",
+          "cache"
+        ]
+      },
+      {
+        "id": "gps-kafka",
+        "name": "Kafka Stream Buffer (Shard by City)",
+        "layer": "queue",
+        "cost": 25,
+        "shortEffect": "Absorbs bursty GPS writes and shards dispatch workers by city region.",
+        "why": "Decouples real-time location writes from durable trip history analytics.",
+        "rpsCapacityBoost": 190000,
+        "latencyDeltaMs": -420,
+        "errorRateDeltaPct": -14,
+        "dbCpuDeltaPct": -28,
+        "tags": [
+          "queue",
+          "sharding"
+        ]
+      },
+      {
+        "id": "gps-ttl",
+        "name": "Adaptive Ping Throttling + Ephemeral TTL",
+        "layer": "gateway",
+        "cost": 15,
+        "shortEffect": "Drops stationary vehicle pings and auto-expires offline drivers in 15s.",
+        "why": "Cuts unnecessary writes by 40% while keeping live maps fresh.",
+        "rpsCapacityBoost": 90000,
+        "latencyDeltaMs": -240,
+        "errorRateDeltaPct": -7,
+        "dbCpuDeltaPct": -16,
+        "tags": [
+          "throttle"
+        ]
+      },
+      {
+        "id": "gps-cold",
+        "name": "Batch Trip History to Cold Storage",
+        "layer": "database",
+        "cost": 20,
+        "shortEffect": "Writes aggregated trip tracks asynchronously every 30s instead of per ping.",
+        "why": "Drops primary DB write amplification by 10x.",
+        "rpsCapacityBoost": 60000,
+        "latencyDeltaMs": -180,
+        "errorRateDeltaPct": -4,
+        "dbCpuDeltaPct": -14,
+        "tags": [
+          "cold-storage"
+        ]
+      },
+      {
+        "id": "gps-trap-b-tree",
+        "name": "Run LIKE / Haversine Scan on Live SQL Table",
+        "layer": "database",
+        "cost": 15,
+        "shortEffect": "Calculates trigonometric distances across all 1.5M rows on every ride request.",
+        "why": "Non-indexable full-table trig math melts DB CPU immediately.",
+        "rpsCapacityBoost": -25000,
+        "latencyDeltaMs": 900,
+        "errorRateDeltaPct": 22,
+        "dbCpuDeltaPct": 12,
+        "tags": [
+          "full-scan"
+        ],
+        "isTrap": true,
+        "trapReason": "Full-table Haversine scan locks up CPU on every single rider ping!"
+      }
+    ],
+    "testCases": [
+      {
+        "id": "gps-1",
+        "name": "Fast Spatial Lookup",
+        "description": "Replace raw SQL trig scans with H3/Geohash spatial indexing.",
+        "requiredTags": [
+          "geohash"
+        ],
+        "forbiddenTags": [
+          "full-scan"
+        ],
+        "failReason": "Deploy H3 / Geohash In-Memory Spatial Index and drop full-table Haversine scans.",
+        "passReason": "Nearby driver lookup runs in sub-5ms per hexagonal cell!"
+      },
+      {
+        "id": "gps-2",
+        "name": "Absorb 500K GPS Writes/Sec",
+        "description": "Handle rush-hour burst smoothly.",
+        "minRpsCapacity": 500000,
+        "failReason": "Throughput below 500K RPS — add Kafka city-sharded buffer + adaptive throttling.",
+        "passReason": "Location stream absorbs 500K+ pings/sec smoothly."
+      },
+      {
+        "id": "gps-3",
+        "name": "Keep Primary DB Under 25% CPU",
+        "description": "Shift ephemeral location writes off the relational primary.",
+        "maxDbCpuPct": 25,
+        "failReason": "DB CPU still over 25% — batch trip history into cold storage.",
+        "passReason": "Primary DB stays calm while live maps update instantly."
+      }
+    ],
+    "optimalSummary": "H3/Geohash Memory Index + Kafka City Shards + Adaptive Throttle + Batch Cold Storage (cost 85/90)."
+  },
+  {
+    "id": "whatsapp-ws-crash",
+    "number": 7,
+    "title": "WhatsApp WebSocket Gateway Crash",
+    "flashAlert": "REAL-TIME ALERT · 12M SOCKET CONNECTIONS DROPPED · RECONNECT STORM",
+    "subtitle": "Route messages across millions of persistent sockets without losing offline chats.",
+    "severity": "P0",
+    "incomingRps": 750000,
+    "budget": 95,
+    "baseMetrics": {
+      "rpsCapacity": 70000,
+      "latencyMs": 2100,
+      "errorRatePct": 52,
+      "dbCpuPct": 88
+    },
+    "incidentStory": "A bad deploy bounced 30% of your WebSocket Chat Gateways simultaneously. 12 million mobile devices are hammering reconnect while users wonder if their messages were delivered.",
+    "mitigations": [
+      {
+        "id": "wa-session",
+        "name": "Redis Session Registry (user_id → gateway)",
+        "layer": "cache",
+        "cost": 25,
+        "shortEffect": "Maps each online user to the exact gateway holding their live socket.",
+        "why": "Stateless cross-node routing keeps chat hops O(1) even as pods scale up/down.",
+        "rpsCapacityBoost": 240000,
+        "latencyDeltaMs": -720,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -24,
+        "tags": [
+          "session-map",
+          "cache"
+        ]
+      },
+      {
+        "id": "wa-inbox",
+        "name": "Durable Offline Inbox Queue + Sequence IDs",
+        "layer": "queue",
+        "cost": 25,
+        "shortEffect": "Persists undelivered messages with monotonic IDs until device ACKs receipt.",
+        "why": "Guarantees zero lost chats and preserves exact chronological order on reconnect.",
+        "rpsCapacityBoost": 210000,
+        "latencyDeltaMs": -520,
+        "errorRateDeltaPct": -16,
+        "dbCpuDeltaPct": -22,
+        "tags": [
+          "offline-queue",
+          "ordering"
+        ]
+      },
+      {
+        "id": "wa-jitter",
+        "name": "Jittered Reconnect Backoff + Presence TTL",
+        "layer": "gateway",
+        "cost": 20,
+        "shortEffect": "Spreads 12M reconnect handshakes smoothly over 60 seconds.",
+        "why": "Prevents a synchronized thundering-herd TLS handshake crash.",
+        "rpsCapacityBoost": 210000,
+        "latencyDeltaMs": -480,
+        "errorRateDeltaPct": -12,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "backoff",
+          "presence"
+        ]
+      },
+      {
+        "id": "wa-edge",
+        "name": "Edge L4 Connection Multiplexing",
+        "layer": "edge",
+        "cost": 20,
+        "shortEffect": "Terminates TLS close to users and balances persistent sockets cleanly.",
+        "why": "Reduces round-trip overhead and avoids single-AZ overload.",
+        "rpsCapacityBoost": 130000,
+        "latencyDeltaMs": -240,
+        "errorRateDeltaPct": -5,
+        "dbCpuDeltaPct": -10,
+        "tags": [
+          "edge-lb"
+        ]
+      },
+      {
+        "id": "wa-trap-poll",
+        "name": "Fall Back to 100ms HTTP Short Polling",
+        "layer": "gateway",
+        "cost": 10,
+        "shortEffect": "Forces 12M phones to send 10 HTTP requests/sec even when idle!",
+        "why": "Creates a 120M RPS self-inflicted DoS storm.",
+        "rpsCapacityBoost": -35000,
+        "latencyDeltaMs": 1100,
+        "errorRateDeltaPct": 24,
+        "dbCpuDeltaPct": 18,
+        "tags": [
+          "polling-storm"
+        ],
+        "isTrap": true,
+        "trapReason": "Polling storm! 100ms HTTP polling multiplies empty traffic by 100x."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "wa-1",
+        "name": "Cross-Node Socket Routing",
+        "description": "Resolve live user → gateway node deterministically.",
+        "requiredTags": [
+          "session-map"
+        ],
+        "forbiddenTags": [
+          "polling-storm"
+        ],
+        "failReason": "Add Redis Session Registry and remove 100ms HTTP short polling.",
+        "passReason": "Messages route directly to recipient socket pods in O(1)."
+      },
+      {
+        "id": "wa-2",
+        "name": "Zero Lost Offline Messages",
+        "description": "Persist messages with ordering IDs until client ACK.",
+        "requiredTags": [
+          "offline-queue"
+        ],
+        "failReason": "Add Durable Offline Inbox Queue + Sequence IDs.",
+        "passReason": "Offline chats deliver reliably in exact sequence on reconnect."
+      },
+      {
+        "id": "wa-3",
+        "name": "Survive 750K RPS Reconnect Surge",
+        "description": "Capacity >= 750K RPS and error rate <= 2%.",
+        "minRpsCapacity": 750000,
+        "maxErrorPct": 2,
+        "failReason": "Add Jittered Reconnect Backoff and Edge L4 Connection Multiplexing.",
+        "passReason": "12M clients reconnect smoothly with near-zero errors."
+      }
+    ],
+    "optimalSummary": "Redis Session Registry + Offline Inbox Queue + Jittered Reconnect + Edge L4 LB (cost 90/95)."
+  },
+  {
+    "id": "video-cdn-spike",
+    "number": 8,
+    "title": "Netflix / YouTube Live Final Stream Spike",
+    "flashAlert": "VIDEO EGRESS ALERT · ORIGIN SATURATED AT 98% · BUFFERING SPINNERS WORLDWIDE",
+    "subtitle": "Serve 4K adaptive video segments to millions without melting origin storage.",
+    "severity": "P1",
+    "incomingRps": 1200000,
+    "budget": 95,
+    "baseMetrics": {
+      "rpsCapacity": 55000,
+      "latencyMs": 2200,
+      "errorRatePct": 45,
+      "dbCpuPct": 86
+    },
+    "incidentStory": "A live championship match entered overtime. Millions of viewers jumped into the stream simultaneously and every player is pulling 6-second video chunks straight from origin object storage.",
+    "mitigations": [
+      {
+        "id": "vid-cdn",
+        "name": "Multi-Tier CDN + Origin Shield",
+        "layer": "edge",
+        "cost": 30,
+        "shortEffect": "Collapses millions of chunk requests into 1 origin fetch per POP region.",
+        "why": "Video chunks are immutable — perfect for 99%+ edge cache hit ratio.",
+        "rpsCapacityBoost": 720000,
+        "latencyDeltaMs": -1150,
+        "errorRateDeltaPct": -22,
+        "dbCpuDeltaPct": -34,
+        "tags": [
+          "cdn",
+          "origin-shield"
+        ]
+      },
+      {
+        "id": "vid-abr",
+        "name": "HLS / DASH Adaptive Bitrate Ladder",
+        "layer": "compute",
+        "cost": 20,
+        "shortEffect": "Serves 480p–4K chunks matched to each viewer’s real-time bandwidth.",
+        "why": "Stops buffering spirals on congested mobile networks while saving egress.",
+        "rpsCapacityBoost": 240000,
+        "latencyDeltaMs": -420,
+        "errorRateDeltaPct": -11,
+        "dbCpuDeltaPct": -14,
+        "tags": [
+          "abr"
+        ]
+      },
+      {
+        "id": "vid-meta",
+        "name": "Edge Manifest Cache (Low-TTL)",
+        "layer": "cache",
+        "cost": 20,
+        "shortEffect": "Caches .m3u8 live playlist manifests for 1–2s at edge nodes.",
+        "why": "Prevents millions of manifest polls from hammering metadata origin.",
+        "rpsCapacityBoost": 220000,
+        "latencyDeltaMs": -360,
+        "errorRateDeltaPct": -8,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "manifest-cache"
+        ]
+      },
+      {
+        "id": "vid-drm",
+        "name": "Async Analytics & Telemetry Buffer",
+        "layer": "queue",
+        "cost": 15,
+        "shortEffect": "Buffers watch-time heartbeats off the playback critical path.",
+        "why": "Viewing must never pause just because analytics storage is busy.",
+        "rpsCapacityBoost": 110000,
+        "latencyDeltaMs": -160,
+        "errorRateDeltaPct": -3,
+        "dbCpuDeltaPct": -14,
+        "tags": [
+          "queue"
+        ]
+      },
+      {
+        "id": "vid-trap-mp4",
+        "name": "Stream Full Unchunked 4K MP4 from Origin",
+        "layer": "database",
+        "cost": 15,
+        "shortEffect": "Prevents CDN chunk reuse and pegs origin egress instantaneously.",
+        "why": "Unchunked streams cannot switch bitrate or share edge POP buffers.",
+        "rpsCapacityBoost": -30000,
+        "latencyDeltaMs": 1000,
+        "errorRateDeltaPct": 20,
+        "dbCpuDeltaPct": 12,
+        "tags": [
+          "no-abr"
+        ],
+        "isTrap": true,
+        "trapReason": "Unchunked MP4 trap! Viewers buffer constantly and origin egress explodes."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "vid-1",
+        "name": "Protect Origin With Edge Shield",
+        "description": "Serve immutable segments via Multi-Tier CDN.",
+        "requiredTags": [
+          "origin-shield"
+        ],
+        "forbiddenTags": [
+          "no-abr"
+        ],
+        "failReason": "Add Multi-Tier CDN + Origin Shield and avoid unchunked MP4 origin streaming.",
+        "passReason": "Origin hit ratio drops below 1% while edge POPs absorb the match!"
+      },
+      {
+        "id": "vid-2",
+        "name": "Absorb 1.2M Requests/Sec",
+        "description": "Handle overtime viewer peak cleanly.",
+        "minRpsCapacity": 1200000,
+        "maxLatencyMs": 250,
+        "failReason": "Add HLS/DASH ABR ladder, Manifest Cache, and Async Telemetry Buffer.",
+        "passReason": "1.2M+ RPS served smoothly under 250ms!"
+      },
+      {
+        "id": "vid-3",
+        "name": "Error Rate Under 2%",
+        "description": "Buffering & timeout rates minimized.",
+        "maxErrorPct": 2,
+        "failReason": "Complete edge caching + async telemetry to push errors under 2%.",
+        "passReason": "Championship stream stays crisp globally!"
+      }
+    ],
+    "optimalSummary": "Multi-Tier CDN + Origin Shield + HLS/DASH ABR + Manifest Cache + Async Telemetry (cost 85/95)."
+  },
+  {
+    "id": "distributed-rate-limit-ddos",
+    "number": 9,
+    "title": "Distributed Rate Limiter Bypass & Bot DDoS",
+    "flashAlert": "SECURITY ALERT · 850K BOT REQ/S BYPASSING PER-POD MEMORY LIMITERS",
+    "subtitle": "Stop distributed credential stuffing without locking out legitimate customers.",
+    "severity": "P0",
+    "incomingRps": 850000,
+    "budget": 90,
+    "baseMetrics": {
+      "rpsCapacity": 90000,
+      "latencyMs": 1650,
+      "errorRatePct": 49,
+      "dbCpuPct": 92
+    },
+    "incidentStory": "Your rate limiter stores counters in local RAM inside each API pod. With 50 pods behind a round-robin load balancer, attackers get 50× the allowed quota and flood your auth database.",
+    "mitigations": [
+      {
+        "id": "rl-waf",
+        "name": "Edge WAF + IP/ASN Challenge",
+        "layer": "edge",
+        "cost": 25,
+        "shortEffect": "Drops obvious volumetric bot floods before they enter your VPC.",
+        "why": "Cheapest possible defense is stopping malicious traffic at the edge POP.",
+        "rpsCapacityBoost": 420000,
+        "latencyDeltaMs": -640,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -28,
+        "tags": [
+          "waf",
+          "edge"
+        ]
+      },
+      {
+        "id": "rl-redis-lua",
+        "name": "Shared Redis Sliding-Window (Lua Atomic)",
+        "layer": "cache",
+        "cost": 25,
+        "shortEffect": "Single atomic cluster counter shared accurately across all 50 pods.",
+        "why": "Lua executes read-check-increment atomically with zero race conditions.",
+        "rpsCapacityBoost": 240000,
+        "latencyDeltaMs": -480,
+        "errorRateDeltaPct": -16,
+        "dbCpuDeltaPct": -32,
+        "tags": [
+          "distributed-rl",
+          "atomic"
+        ]
+      },
+      {
+        "id": "rl-hash",
+        "name": "Consistent Hashing Ring for Limiter Shards",
+        "layer": "gateway",
+        "cost": 20,
+        "shortEffect": "Spreads hot user/IP keys evenly across shards with minimal rebalance.",
+        "why": "Adding/removing a shard only remaps 1/N keys instead of resetting everyone.",
+        "rpsCapacityBoost": 150000,
+        "latencyDeltaMs": -320,
+        "errorRateDeltaPct": -10,
+        "dbCpuDeltaPct": -16,
+        "tags": [
+          "consistent-hash"
+        ]
+      },
+      {
+        "id": "rl-headers",
+        "name": "HTTP 429 + Retry-After Jitter Response",
+        "layer": "compute",
+        "cost": 15,
+        "shortEffect": "Signals well-behaved SDKs exactly when to retry cleanly.",
+        "why": "Turns aggressive backoff loops into predictable recovery curves.",
+        "rpsCapacityBoost": 60000,
+        "latencyDeltaMs": -120,
+        "errorRateDeltaPct": -4,
+        "dbCpuDeltaPct": -10,
+        "tags": [
+          "429-backoff"
+        ]
+      },
+      {
+        "id": "rl-trap-block-all",
+        "name": "Block All Traffic From Entire Country CIDR",
+        "layer": "edge",
+        "cost": 5,
+        "shortEffect": "Stops bots... and locks out 90% of legitimate paying customers!",
+        "why": "Coarse geo-bans trade availability for a lazy shortcut.",
+        "rpsCapacityBoost": 180000,
+        "latencyDeltaMs": -400,
+        "errorRateDeltaPct": 28,
+        "dbCpuDeltaPct": -35,
+        "tags": [
+          "geo-ban"
+        ],
+        "isTrap": true,
+        "trapReason": "Collateral damage trap! Blocking entire country CIDRs takes down paying users."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "rl-1",
+        "name": "Eliminate Per-Pod Counter Bypass",
+        "description": "Use atomic distributed sliding-window counters.",
+        "requiredTags": [
+          "distributed-rl"
+        ],
+        "forbiddenTags": [
+          "geo-ban"
+        ],
+        "failReason": "Add Shared Redis Sliding-Window (Lua Atomic) and avoid coarse geo-bans.",
+        "passReason": "Global quotas enforced atomically across all 50 pods."
+      },
+      {
+        "id": "rl-2",
+        "name": "Stop Volumetric Flood at Edge",
+        "description": "Filter bots before they reach application auth servers.",
+        "requiredTags": [
+          "waf"
+        ],
+        "failReason": "Enable Edge WAF + IP/ASN Challenge.",
+        "passReason": "Bot flood absorbed cheaply at the network edge."
+      },
+      {
+        "id": "rl-3",
+        "name": "850K RPS Defense & <2% Error Rate",
+        "description": "Absorb full burst cleanly while keeping real logins snappy.",
+        "minRpsCapacity": 850000,
+        "maxErrorPct": 2,
+        "failReason": "Add Consistent Hashing Ring + HTTP 429 Retry-After headers.",
+        "passReason": "Auth platform holds firm under 850K RPS bot pressure."
+      }
+    ],
+    "optimalSummary": "Edge WAF + Redis Lua Sliding Window + Consistent Hash Shards + 429 Retry-After (cost 85/90)."
+  },
+  {
+    "id": "llm-gpu-oom-crisis",
+    "number": 10,
+    "title": "Production RAG / LLM GPU OOM Crisis",
+    "flashAlert": "AI INFERENCE ALERT · GPU VRAM 99% · P99 TTFT 18.4s · TENANT NOISE",
+    "subtitle": "Cut latency and prevent GPU crashes without degrading answer quality.",
+    "severity": "P1",
+    "incomingRps": 220000,
+    "budget": 90,
+    "baseMetrics": {
+      "rpsCapacity": 35000,
+      "latencyMs": 2600,
+      "errorRatePct": 46,
+      "dbCpuPct": 95
+    },
+    "incidentStory": "One enterprise customer started sending 30K-token prompts in parallel. Your GPU cluster runs out of KV-cache memory, crashing pods and stalling every other tenant’s live chat responses.",
+    "mitigations": [
+      {
+        "id": "llm-semcache",
+        "name": "Exact + Semantic Prompt Cache",
+        "layer": "cache",
+        "cost": 20,
+        "shortEffect": "Answers repeated FAQ / RAG queries in <10ms with zero GPU tokens.",
+        "why": "Typically eliminates 30–50% of redundant inference compute immediately.",
+        "rpsCapacityBoost": 85000,
+        "latencyDeltaMs": -900,
+        "errorRateDeltaPct": -14,
+        "dbCpuDeltaPct": -26,
+        "tags": [
+          "semantic-cache",
+          "cache"
+        ]
+      },
+      {
+        "id": "llm-batch",
+        "name": "Continuous Batching + Paged KV-Cache",
+        "layer": "compute",
+        "cost": 25,
+        "shortEffect": "Packs dynamic sequences safely into VRAM without fragmentation OOM.",
+        "why": "Multiplies GPU token throughput 3–5× while capping memory spikes.",
+        "rpsCapacityBoost": 75000,
+        "latencyDeltaMs": -950,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -34,
+        "tags": [
+          "paged-kv",
+          "batching"
+        ]
+      },
+      {
+        "id": "llm-quota",
+        "name": "Per-Tenant Token-Bucket Quota + Max Prompt",
+        "layer": "gateway",
+        "cost": 20,
+        "shortEffect": "Stops noisy neighbors from starving shared GPU memory.",
+        "why": "Enforces fair token/min budgets and rejects runaway payloads early.",
+        "rpsCapacityBoost": 45000,
+        "latencyDeltaMs": -420,
+        "errorRateDeltaPct": -10,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "tenant-quota"
+        ]
+      },
+      {
+        "id": "llm-queue",
+        "name": "Tiered Model Router + Fallback Queue",
+        "layer": "queue",
+        "cost": 20,
+        "shortEffect": "Routes simple prompts to fast small models during peak GPU saturation.",
+        "why": "Preserves availability while reserving giant models for hard tasks.",
+        "rpsCapacityBoost": 40000,
+        "latencyDeltaMs": -240,
+        "errorRateDeltaPct": -5,
+        "dbCpuDeltaPct": -12,
+        "tags": [
+          "fallback-route",
+          "queue"
+        ]
+      },
+      {
+        "id": "llm-trap-big-ctx",
+        "name": "Disable Context Truncation & Cache Completely",
+        "layer": "compute",
+        "cost": 10,
+        "shortEffect": "Feeds unbounded 100K-token logs to the largest GPU model every turn.",
+        "why": "O(N²) attention memory blows up VRAM instantly.",
+        "rpsCapacityBoost": -20000,
+        "latencyDeltaMs": 1400,
+        "errorRateDeltaPct": 28,
+        "dbCpuDeltaPct": 14,
+        "tags": [
+          "unbounded-ctx"
+        ],
+        "isTrap": true,
+        "trapReason": "VRAM explosion trap! Unbounded context windows guarantee cascading OOM kills."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "llm-1",
+        "name": "Stop GPU OOM Crashes",
+        "description": "Use paged KV-cache + continuous batching safely.",
+        "requiredTags": [
+          "paged-kv"
+        ],
+        "forbiddenTags": [
+          "unbounded-ctx"
+        ],
+        "failReason": "Enable Continuous Batching + Paged KV-Cache and reject unbounded context.",
+        "passReason": "VRAM stays bounded even under mixed prompt lengths."
+      },
+      {
+        "id": "llm-2",
+        "name": "Isolate Noisy Tenant",
+        "description": "Cap per-tenant token rates fairly at gateway.",
+        "requiredTags": [
+          "tenant-quota"
+        ],
+        "failReason": "Add Per-Tenant Token-Bucket Quota + Max Prompt.",
+        "passReason": "Enterprise bursts no longer stall other customers."
+      },
+      {
+        "id": "llm-3",
+        "name": "220K RPS Effective Serving & Low Latency",
+        "description": "Offload repeat queries and route simple turns efficiently.",
+        "minRpsCapacity": 220000,
+        "maxLatencyMs": 250,
+        "failReason": "Add Semantic Cache and Tiered Model Router to meet serving targets.",
+        "passReason": "AI gateway holds steady under peak multi-tenant demand."
+      }
+    ],
+    "optimalSummary": "Semantic Cache + Paged KV-Cache Batching + Tenant Token Quota + Tiered Model Router (cost 85/90)."
+  },
+  {
+    "id": "pg-pool-lock-storm",
+    "number": 11,
+    "title": "Postgres Connection & Lock Exhaustion",
+    "flashAlert": "DB ALERT · 5,000/5,000 CONNECTIONS USED · SEQ SCANS & DEADLOCKS",
+    "subtitle": "Restore healthy query latency on a saturated relational primary.",
+    "severity": "P0",
+    "incomingRps": 300000,
+    "budget": 85,
+    "baseMetrics": {
+      "rpsCapacity": 38000,
+      "latencyMs": 2300,
+      "errorRatePct": 51,
+      "dbCpuPct": 97
+    },
+    "incidentStory": "Autoscaling bumped your API fleet from 10 to 200 pods. Each pod opened 25 Postgres connections, burning 5,000 OS processes while an unindexed ORDER BY query hammers disk I/O.",
+    "mitigations": [
+      {
+        "id": "pg-bouncer",
+        "name": "PgBouncer Transaction Connection Pooling",
+        "layer": "gateway",
+        "cost": 20,
+        "shortEffect": "Multiplexes 5,000 app sockets onto 80 fast backend DB workers.",
+        "why": "Eliminates connection thrashing & OS context-switch collapse.",
+        "rpsCapacityBoost": 110000,
+        "latencyDeltaMs": -780,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -26,
+        "tags": [
+          "pooler"
+        ]
+      },
+      {
+        "id": "pg-esr",
+        "name": "Composite B+ Tree Index (ESR Order)",
+        "layer": "database",
+        "cost": 20,
+        "shortEffect": "Turns 800ms sequential scans + filesorts into 1ms index seeks.",
+        "why": "Equality → Sort → Range eliminates the dominant hot-query bottleneck.",
+        "rpsCapacityBoost": 95000,
+        "latencyDeltaMs": -920,
+        "errorRateDeltaPct": -16,
+        "dbCpuDeltaPct": -34,
+        "tags": [
+          "esr-index"
+        ]
+      },
+      {
+        "id": "pg-replica",
+        "name": "Route Analytics & Dashboards to Read Replicas",
+        "layer": "database",
+        "cost": 20,
+        "shortEffect": "Separates long-running reads off the OLTP primary.",
+        "why": "Prevents reporting queries from holding MVCC snapshots and blocking writes.",
+        "rpsCapacityBoost": 75000,
+        "latencyDeltaMs": -380,
+        "errorRateDeltaPct": -11,
+        "dbCpuDeltaPct": -20,
+        "tags": [
+          "read-replica"
+        ]
+      },
+      {
+        "id": "pg-timeout",
+        "name": "Statement & Lock Timeouts (Fail Fast)",
+        "layer": "compute",
+        "cost": 15,
+        "shortEffect": "Aborts runaway locks after 2s instead of piling up blocked transactions.",
+        "why": "Breaks deadlock pile-ups cleanly so healthy OLTP commits continue.",
+        "rpsCapacityBoost": 45000,
+        "latencyDeltaMs": -160,
+        "errorRateDeltaPct": -6,
+        "dbCpuDeltaPct": -10,
+        "tags": [
+          "lock-timeout"
+        ]
+      },
+      {
+        "id": "pg-trap-maxconn",
+        "name": "Set max_connections = 50,000",
+        "layer": "database",
+        "cost": 10,
+        "shortEffect": "Spawns tens of thousands of memory-hungry backends & triggers OOM Killer!",
+        "why": "Every Postgres backend consumes megabytes of RAM + CPU scheduler overhead.",
+        "rpsCapacityBoost": -25000,
+        "latencyDeltaMs": 950,
+        "errorRateDeltaPct": 24,
+        "dbCpuDeltaPct": 16,
+        "tags": [
+          "maxconn-oom"
+        ],
+        "isTrap": true,
+        "trapReason": "OOM Killer trap! Raising max_connections recklessly crashes the entire DB host."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "pg-1",
+        "name": "Eliminate Connection Thrashing",
+        "description": "Multiplex sockets via transaction pooling.",
+        "requiredTags": [
+          "pooler"
+        ],
+        "forbiddenTags": [
+          "maxconn-oom"
+        ],
+        "failReason": "Deploy PgBouncer Transaction Pooling and reject max_connections=50,000.",
+        "passReason": "5,000 sockets multiplex cleanly onto 80 busy DB workers."
+      },
+      {
+        "id": "pg-2",
+        "name": "Stop Full-Table Seq Scans",
+        "description": "Index the hot query with ESR column ordering.",
+        "requiredTags": [
+          "esr-index"
+        ],
+        "failReason": "Add Composite B+ Tree Index (ESR Order).",
+        "passReason": "Hot query drops from 800ms scan to 1ms index seek!"
+      },
+      {
+        "id": "pg-3",
+        "name": "300K RPS & DB CPU Under 30%",
+        "description": "Keep primary calm under peak OLTP traffic.",
+        "minRpsCapacity": 300000,
+        "maxDbCpuPct": 30,
+        "failReason": "Add Read Replicas + Statement/Lock Timeouts to clear CPU & RPS SLAs.",
+        "passReason": "Postgres primary stays healthy with massive headroom!"
+      }
+    ],
+    "optimalSummary": "PgBouncer Pooling + Composite ESR Index + Read Replicas + Lock Timeouts (cost 75/85)."
+  },
+  {
+    "id": "url-shortener-cache-penetration",
+    "number": 12,
+    "title": "URL Shortener Cache Penetration Attack",
+    "flashAlert": "CACHE ALERT · 0.8% HIT RATE · 600K RANDOM 404 LOOKUPS/S HITTING DB",
+    "subtitle": "Block non-existent key floods while keeping valid redirects sub-10ms.",
+    "severity": "P1",
+    "incomingRps": 650000,
+    "budget": 85,
+    "baseMetrics": {
+      "rpsCapacity": 70000,
+      "latencyMs": 1550,
+      "errorRatePct": 39,
+      "dbCpuPct": 94
+    },
+    "incidentStory": "Scrapers are enumerating millions of random short codes like /zX91kQ. Because none of them exist, Redis misses every time and hammers your primary DB with 600K useless SELECTs/sec.",
+    "mitigations": [
+      {
+        "id": "url-bloom",
+        "name": "Bloom Filter Gate Before Redis & DB",
+        "layer": "gateway",
+        "cost": 20,
+        "shortEffect": "Rejects 99%+ nonexistent keys in memory with zero DB queries.",
+        "why": "Guaranteed zero false negatives — if the filter says absent, it definitely does not exist.",
+        "rpsCapacityBoost": 310000,
+        "latencyDeltaMs": -680,
+        "errorRateDeltaPct": -19,
+        "dbCpuDeltaPct": -42,
+        "tags": [
+          "bloom-filter"
+        ]
+      },
+      {
+        "id": "url-negcache",
+        "name": "Negative Cache + Single-Flight Coalescing",
+        "layer": "cache",
+        "cost": 20,
+        "shortEffect": "Caches short-TTL 404 markers and merges concurrent hot misses.",
+        "why": "Prevents repeated misses on the same bogus or freshly expired hot URL.",
+        "rpsCapacityBoost": 190000,
+        "latencyDeltaMs": -480,
+        "errorRateDeltaPct": -12,
+        "dbCpuDeltaPct": -28,
+        "tags": [
+          "negative-cache",
+          "single-flight"
+        ]
+      },
+      {
+        "id": "url-cdn",
+        "name": "Edge CDN 301/302 Redirect Cache",
+        "layer": "edge",
+        "cost": 20,
+        "shortEffect": "Resolves viral short links straight at global edge POPs.",
+        "why": "Hot links like launch announcements never even touch origin.",
+        "rpsCapacityBoost": 160000,
+        "latencyDeltaMs": -320,
+        "errorRateDeltaPct": -8,
+        "dbCpuDeltaPct": -14,
+        "tags": [
+          "cdn"
+        ]
+      },
+      {
+        "id": "url-base62",
+        "name": "Pre-Allocated Base62 Key Range Service",
+        "layer": "compute",
+        "cost": 15,
+        "shortEffect": "Generates collision-free short codes in O(1) without DB round-trips.",
+        "why": "Keeps writes fast alongside heavy read traffic.",
+        "rpsCapacityBoost": 55000,
+        "latencyDeltaMs": -90,
+        "errorRateDeltaPct": -2,
+        "dbCpuDeltaPct": -8,
+        "tags": [
+          "base62"
+        ]
+      },
+      {
+        "id": "url-trap-nocache",
+        "name": "Disable Caching to Avoid Stale Redirects",
+        "layer": "cache",
+        "cost": 5,
+        "shortEffect": "Sends 100% of reads and bogus enumerations directly to SQL!",
+        "why": "Guaranteed primary DB meltdown under scraper traffic.",
+        "rpsCapacityBoost": -35000,
+        "latencyDeltaMs": 900,
+        "errorRateDeltaPct": 26,
+        "dbCpuDeltaPct": 16,
+        "tags": [
+          "no-cache"
+        ],
+        "isTrap": true,
+        "trapReason": "Cache-bypass trap! Every scraper probe slams your relational database."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "url-1",
+        "name": "Block Cache Penetration Misses",
+        "description": "Stop fake random keys before they reach SQL.",
+        "requiredTags": [
+          "bloom-filter"
+        ],
+        "forbiddenTags": [
+          "no-cache"
+        ],
+        "failReason": "Add Bloom Filter Gate Before Redis & DB.",
+        "passReason": "Nonexistent keys rejected in microseconds without touching SQL."
+      },
+      {
+        "id": "url-2",
+        "name": "Prevent Cache Stampedes",
+        "description": "Coalesce concurrent misses and cache short-TTL 404s.",
+        "requiredTags": [
+          "negative-cache"
+        ],
+        "failReason": "Add Negative Cache + Single-Flight Coalescing.",
+        "passReason": "Repeated invalid and hot keys stay safely absorbed in cache."
+      },
+      {
+        "id": "url-3",
+        "name": "650K RPS & DB CPU Under 25%",
+        "description": "Maintain crisp redirects under full scraper load.",
+        "minRpsCapacity": 650000,
+        "maxDbCpuPct": 25,
+        "failReason": "Add Edge CDN Redirect Cache + Base62 Key Range Service.",
+        "passReason": "URL Shortener survives 650K RPS effortlessly!"
+      }
+    ],
+    "optimalSummary": "Bloom Filter Gate + Negative/Single-Flight Cache + Edge CDN + Base62 Key Service (cost 75/85)."
+  },
+  {
+    "id": "fde-rag-acl-leak",
+    "number": 13,
+    "title": "FDE Crisis: Enterprise RAG ACL Leak & Hallucination Storm",
+    "flashAlert": "P0 CUSTOMER ESCALATION · EXEC BONUS DOC SURFACED TO PILOT INTERNS · CISO ON CALL",
+    "subtitle": "Stop cross-role document leakage and ungrounded claims before the enterprise pilot gets pulled.",
+    "severity": "P0",
+    "incomingRps": 240000,
+    "budget": 90,
+    "baseMetrics": {
+      "rpsCapacity": 55000,
+      "latencyMs": 3600,
+      "errorRatePct": 44,
+      "dbCpuPct": 86
+    },
+    "incidentStory": "Your customer’s CISO just halted the AI Copilot rollout after an intern asked about \"Q4 planning\" and saw excerpts from confidential executive compensation slides. Meanwhile legal is flagging hallucinated clauses with missing page citations.",
+    "mitigations": [
+      {
+        "id": "fde-acl-prefilter",
+        "name": "Pre-Filter ACL Principals Inside Retrieval Query",
+        "layer": "database",
+        "cost": 25,
+        "shortEffect": "Enforces `allowed_principals && user_groups` BEFORE vector top-K ranking.",
+        "why": "Guarantees unauthorized chunks never enter top-K or the LLM context window.",
+        "rpsCapacityBoost": 75000,
+        "latencyDeltaMs": -700,
+        "errorRateDeltaPct": -18,
+        "dbCpuDeltaPct": -20,
+        "tags": [
+          "acl-prefilter",
+          "security"
+        ]
+      },
+      {
+        "id": "fde-scoped-cache",
+        "name": "Tenant + Principal-Scoped Semantic Cache",
+        "layer": "cache",
+        "cost": 20,
+        "shortEffect": "Keys cached responses by `(tenant_id, principal_hash)` to stop cross-user bleed.",
+        "why": "Prevents User B from receiving User A’s cached answer and slashes LLM latency.",
+        "rpsCapacityBoost": 95000,
+        "latencyDeltaMs": -1100,
+        "errorRateDeltaPct": -10,
+        "dbCpuDeltaPct": -22,
+        "tags": [
+          "scoped-cache"
+        ]
+      },
+      {
+        "id": "fde-hybrid-cite",
+        "name": "Hybrid BM25+Vector RRF + Mandatory Citation Gate",
+        "layer": "compute",
+        "cost": 25,
+        "shortEffect": "Fuses exact clause IDs + citations; refuses answers when evidence score < threshold.",
+        "why": "Eliminates hallucinated legal clauses and proves exact source provenance to auditors.",
+        "rpsCapacityBoost": 60000,
+        "latencyDeltaMs": -650,
+        "errorRateDeltaPct": -14,
+        "dbCpuDeltaPct": -12,
+        "tags": [
+          "hybrid-rag",
+          "citations"
+        ]
+      },
+      {
+        "id": "fde-eval-killswitch",
+        "name": "Source Kill-Switch + Red-Team Eval Gate",
+        "layer": "gateway",
+        "cost": 15,
+        "shortEffect": "Quarantines untagged SharePoint folders instantly & runs cross-role leakage tests.",
+        "why": "Stops bleeding within 60 seconds and proves remediation to the CISO.",
+        "rpsCapacityBoost": 40000,
+        "latencyDeltaMs": -320,
+        "errorRateDeltaPct": -6,
+        "dbCpuDeltaPct": -10,
+        "tags": [
+          "kill-switch",
+          "evals"
+        ]
+      },
+      {
+        "id": "fde-trap-prompt-acl",
+        "name": "Tell LLM in Prompt: \"Do Not Share Secret Docs\"",
+        "layer": "compute",
+        "cost": 5,
+        "shortEffect": "Still retrieves confidential slides straight into the prompt context!",
+        "why": "Trivially bypassed by prompt injection or indirect summarization.",
+        "rpsCapacityBoost": -20000,
+        "latencyDeltaMs": 450,
+        "errorRateDeltaPct": 24,
+        "dbCpuDeltaPct": 12,
+        "tags": [
+          "prompt-only-acl"
+        ],
+        "isTrap": true,
+        "trapReason": "Prompt-only ACL trap! Unauthorized text must be blocked inside retrieval BEFORE hitting the LLM."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "fde-rag-1",
+        "name": "Zero Cross-Role Document Leakage",
+        "description": "Block unauthorized chunks strictly before LLM retrieval.",
+        "requiredTags": [
+          "acl-prefilter"
+        ],
+        "forbiddenTags": [
+          "prompt-only-acl"
+        ],
+        "failReason": "Deploy Pre-Filter ACL Principals Inside Retrieval Query.",
+        "passReason": "Secret executive slides never enter top-K or prompt context."
+      },
+      {
+        "id": "fde-rag-2",
+        "name": "Eliminate Shared-Cache Leakage & Hallucinations",
+        "description": "Scope cache by principal group and require verifiable citations.",
+        "requiredTags": [
+          "scoped-cache",
+          "hybrid-rag"
+        ],
+        "failReason": "Add Principal-Scoped Cache and Hybrid BM25+Vector Citation Gate.",
+        "passReason": "Answers are permission-safe, grounded, and backed by exact page citations."
+      },
+      {
+        "id": "fde-rag-3",
+        "name": "Survive 240K RPS Under 25% DB CPU",
+        "description": "Maintain crisp SLA and safe CISO sign-off.",
+        "minRpsCapacity": 240000,
+        "maxDbCpuPct": 25,
+        "failReason": "Add Source Kill-Switch + Red-Team Eval Gate to complete capacity & safety.",
+        "passReason": "CISO clears the rollout! Zero leaks, high precision, healthy latency."
+      }
+    ],
+    "optimalSummary": "ACL Pre-Filter + Principal-Scoped Cache + Hybrid Citation Gate + Source Kill-Switch (cost 85/90)."
+  },
+  {
+    "id": "fde-legacy-erp-sync",
+    "number": 14,
+    "title": "FDE Crisis: Legacy ERP Sync Duplicate & Schema Drift Outage",
+    "flashAlert": "P0 DATA ALERT · NIGHTLY SFTP DROPPED 18% OF ORDERS · DUPLICATE INVOICES IN PROD",
+    "subtitle": "Restore trustworthy canonical data without breaking downstream customer dashboards.",
+    "severity": "P0",
+    "incomingRps": 210000,
+    "budget": 85,
+    "baseMetrics": {
+      "rpsCapacity": 50000,
+      "latencyMs": 2800,
+      "errorRatePct": 38,
+      "dbCpuPct": 89
+    },
+    "incidentStory": "The customer’s SAP team renamed a CSV column without notice and re-uploaded yesterday’s partial batch twice. Because your old job ran TRUNCATE + INSERT with no quarantine or version guard, dashboards now show corrupted totals.",
+    "mitigations": [
+      {
+        "id": "fde-raw-bronze",
+        "name": "Immutable Raw Storage + SHA-256 File Dedup",
+        "layer": "queue",
+        "cost": 20,
+        "shortEffect": "Archives untouched SFTP files and skips exact duplicate replays.",
+        "why": "Guarantees deterministic backfills after any parser fix.",
+        "rpsCapacityBoost": 55000,
+        "latencyDeltaMs": -520,
+        "errorRateDeltaPct": -11,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "raw-archive",
+          "dedup"
+        ]
+      },
+      {
+        "id": "fde-dq-gate",
+        "name": "Staging Quarantine + DQ Row-Delta Circuit Breaker",
+        "layer": "gateway",
+        "cost": 25,
+        "shortEffect": "Blocks bad batches (>15% drop) and routes malformed rows to quarantine.",
+        "why": "Prevents a partial vendor upload from wiping live production dashboards.",
+        "rpsCapacityBoost": 60000,
+        "latencyDeltaMs": -600,
+        "errorRateDeltaPct": -15,
+        "dbCpuDeltaPct": -22,
+        "tags": [
+          "dq-gate",
+          "quarantine"
+        ]
+      },
+      {
+        "id": "fde-version-upsert",
+        "name": "Monotonic Version-Guarded Idempotent Upsert",
+        "layer": "database",
+        "cost": 25,
+        "shortEffect": "Uses `ON CONFLICT DO UPDATE WHERE EXCLUDED.source_version >= target.source_version`.",
+        "why": "Replays and out-of-order deliveries never duplicate rows or revert newer state.",
+        "rpsCapacityBoost": 65000,
+        "latencyDeltaMs": -750,
+        "errorRateDeltaPct": -10,
+        "dbCpuDeltaPct": -24,
+        "tags": [
+          "idempotent-upsert"
+        ]
+      },
+      {
+        "id": "fde-freshness-cache",
+        "name": "Materialized Read Cache + \"Data As Of\" Badge",
+        "layer": "cache",
+        "cost": 15,
+        "shortEffect": "Serves exec dashboards fast while showing exact pipeline heartbeat timestamp.",
+        "why": "Preserves trust and offloads heavy analytical SQL during recovery.",
+        "rpsCapacityBoost": 50000,
+        "latencyDeltaMs": -580,
+        "errorRateDeltaPct": -3,
+        "dbCpuDeltaPct": -14,
+        "tags": [
+          "freshness-cache"
+        ]
+      },
+      {
+        "id": "fde-trap-truncate",
+        "name": "Keep TRUNCATE + Reload & Ignore Parse Errors",
+        "layer": "database",
+        "cost": 5,
+        "shortEffect": "Wipes live dashboards whenever a vendor CSV drops a column!",
+        "why": "Silently destroys business trust and leaves zero replay path.",
+        "rpsCapacityBoost": -15000,
+        "latencyDeltaMs": 700,
+        "errorRateDeltaPct": 30,
+        "dbCpuDeltaPct": 18,
+        "tags": [
+          "unsafe-truncate"
+        ],
+        "isTrap": true,
+        "trapReason": "Silent corruption trap! Never truncate live tables without staging validation and versioned upserts."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "fde-erp-1",
+        "name": "Stop Bad Batches Before Production",
+        "description": "Require immutable raw archive and staging DQ circuit breaker.",
+        "requiredTags": [
+          "raw-archive",
+          "dq-gate"
+        ],
+        "forbiddenTags": [
+          "unsafe-truncate"
+        ],
+        "failReason": "Add Immutable Raw Storage + DQ Row-Delta Circuit Breaker.",
+        "passReason": "Malformed ERP drops are quarantined without harming live dashboards."
+      },
+      {
+        "id": "fde-erp-2",
+        "name": "Guarantee Replay-Safe Upserts",
+        "description": "Prevent duplicate invoices and stale state overwrites.",
+        "requiredTags": [
+          "idempotent-upsert"
+        ],
+        "failReason": "Add Monotonic Version-Guarded Idempotent Upsert.",
+        "passReason": "Duplicate SFTP uploads are completely harmless and replay-safe."
+      },
+      {
+        "id": "fde-erp-3",
+        "name": "Meet 210K RPS & DB CPU ≤ 25%",
+        "description": "Restore executive dashboard speed and transparency.",
+        "minRpsCapacity": 210000,
+        "maxDbCpuPct": 25,
+        "failReason": "Add Materialized Read Cache + \"Data As Of\" Badge.",
+        "passReason": "ERP sync pipeline is rock-solid, auditable, and trusted!"
+      }
+    ],
+    "optimalSummary": "Raw Archive + DQ Circuit Breaker + Version-Guarded Upsert + Freshness Read Cache (cost 85/85)."
+  },
+  {
+    "id": "fde-airgap-vpc-cutover",
+    "number": 15,
+    "title": "FDE Crisis: Private VPC Cutover Stall Before Board Demo",
+    "flashAlert": "P1 LAUNCH BLOCKER · PODS IN IMAGEPULLBACKOFF · POOLED TENANT RLS LEAK CAUGHT",
+    "subtitle": "Fix zero-egress container delivery, pool isolation, and safe rollout before the exec cutover.",
+    "severity": "P1",
+    "incomingRps": 190000,
+    "budget": 85,
+    "baseMetrics": {
+      "rpsCapacity": 45000,
+      "latencyMs": 2400,
+      "errorRatePct": 35,
+      "dbCpuPct": 84
+    },
+    "incidentStory": "45 minutes before the board demo inside the customer’s locked-down AWS VPC: pods can’t pull Docker Hub images (no public internet), staging flagged a PgBouncer tenant-context bleed, and SRE needs instant rollback capability.",
+    "mitigations": [
+      {
+        "id": "fde-private-ecr",
+        "name": "Private Registry Mirror + VPC PrivateLink",
+        "layer": "gateway",
+        "cost": 25,
+        "shortEffect": "Pulls signed SBOM-scanned images strictly over private VPC endpoints.",
+        "why": "Zero public internet egress satisfies InfoSec and fixes ImagePullBackOff instantly.",
+        "rpsCapacityBoost": 60000,
+        "latencyDeltaMs": -650,
+        "errorRateDeltaPct": -14,
+        "dbCpuDeltaPct": -14,
+        "tags": [
+          "privatelink",
+          "registry"
+        ]
+      },
+      {
+        "id": "fde-rls-local",
+        "name": "Transaction-Local RLS (`SET LOCAL`) + PgBouncer",
+        "layer": "database",
+        "cost": 25,
+        "shortEffect": "Resets `app.tenant_id` on every COMMIT/ROLLBACK across pooled connections.",
+        "why": "Mathematically eliminates cross-tenant bleed under concurrent load.",
+        "rpsCapacityBoost": 55000,
+        "latencyDeltaMs": -600,
+        "errorRateDeltaPct": -12,
+        "dbCpuDeltaPct": -28,
+        "tags": [
+          "rls-local"
+        ]
+      },
+      {
+        "id": "fde-canary-flag",
+        "name": "Readiness Probes + Feature-Flag Canary Rollback",
+        "layer": "compute",
+        "cost": 20,
+        "shortEffect": "Pulls unhealthy pods out cleanly and rolls back bad features in <10 seconds.",
+        "why": "Zero-downtime safety net for live board demos and production releases.",
+        "rpsCapacityBoost": 45000,
+        "latencyDeltaMs": -480,
+        "errorRateDeltaPct": -8,
+        "dbCpuDeltaPct": -14,
+        "tags": [
+          "canary",
+          "probes"
+        ]
+      },
+      {
+        "id": "fde-otel-cache",
+        "name": "Edge Static Cache + OTel Trace Correlation",
+        "layer": "cache",
+        "cost": 15,
+        "shortEffect": "Accelerates UI boot and links every slow request directly to tenant & trace_id.",
+        "why": "Gives SRE instant visibility during the launch window.",
+        "rpsCapacityBoost": 40000,
+        "latencyDeltaMs": -420,
+        "errorRateDeltaPct": -4,
+        "dbCpuDeltaPct": -12,
+        "tags": [
+          "otel-cache"
+        ]
+      },
+      {
+        "id": "fde-trap-open-egress",
+        "name": "Open 0.0.0.0/0 Public Egress + Disable RLS",
+        "layer": "gateway",
+        "cost": 5,
+        "shortEffect": "Triggers immediate CISO firewall block and violates compliance!",
+        "why": "Opening customer VPCs to the public internet is an instant deal-killer.",
+        "rpsCapacityBoost": -15000,
+        "latencyDeltaMs": 400,
+        "errorRateDeltaPct": 28,
+        "dbCpuDeltaPct": 20,
+        "tags": [
+          "open-egress"
+        ],
+        "isTrap": true,
+        "trapReason": "Compliance trap! Always use PrivateLink mirrors and strict transaction-local RLS."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "fde-vpc-1",
+        "name": "Zero-Egress Private VPC Delivery",
+        "description": "Eliminate ImagePullBackOff without opening public internet.",
+        "requiredTags": [
+          "privatelink"
+        ],
+        "forbiddenTags": [
+          "open-egress"
+        ],
+        "failReason": "Add Private Registry Mirror + VPC PrivateLink.",
+        "passReason": "Signed images deploy cleanly inside the air-gapped VPC."
+      },
+      {
+        "id": "fde-vpc-2",
+        "name": "Eliminate Pooled Tenant Bleed",
+        "description": "Reset tenant context safely per DB transaction.",
+        "requiredTags": [
+          "rls-local"
+        ],
+        "failReason": "Add Transaction-Local RLS (`SET LOCAL`) + PgBouncer.",
+        "passReason": "Zero cross-tenant context leakage across pooled connections."
+      },
+      {
+        "id": "fde-vpc-3",
+        "name": "Board-Demo Ready (190K RPS, DB CPU ≤ 25%)",
+        "description": "Guarantee fast UI and instant canary rollback.",
+        "minRpsCapacity": 190000,
+        "maxDbCpuPct": 25,
+        "failReason": "Add Readiness/Canary Rollback and OTel Trace/Cache.",
+        "passReason": "Cutover succeeds seamlessly 10 minutes ahead of the board demo!"
+      }
+    ],
+    "optimalSummary": "PrivateLink Registry Mirror + Transaction-Local RLS + Canary Probes + OTel Cache (cost 85/85)."
+  },
+  {
+    "id": "fde-webhook-replay-storm",
+    "number": 16,
+    "title": "FDE Crisis: Webhook Replay Storm & Duplicate Billing Outage",
+    "flashAlert": "P0 FINTECH ESCALATION · 42 DOUBLE-POSTED INVOICES · SPOOFED CURL ON STAGING",
+    "subtitle": "Stop forged webhook replays, duplicate invoices, and retry saturation across 260K RPS.",
+    "severity": "P0",
+    "incomingRps": 260000,
+    "budget": 90,
+    "baseMetrics": {
+      "rpsCapacity": 55000,
+      "latencyMs": 3200,
+      "errorRatePct": 38,
+      "dbCpuPct": 87
+    },
+    "incidentStory": "After a 5-minute network blip, a customer’s payment gateway replayed 18,000 events. Your synchronous webhook parsed JSON before verifying HMAC signatures and lacked unique event deduplication—double-posting 42 invoices while retry timeouts crushed Postgres.",
+    "mitigations": [
+      {
+        "id": "fde-wh-hmac",
+        "name": "Raw-Byte HMAC-SHA256 + 5m Timestamp Guard",
+        "layer": "gateway",
+        "cost": 20,
+        "shortEffect": "Constant-time signature check drops spoofed & stale replays before compute.",
+        "why": "Rejects forged or replayed webhooks cleanly at the edge with zero DB load.",
+        "rpsCapacityBoost": 60000,
+        "latencyDeltaMs": -500,
+        "errorRateDeltaPct": -10,
+        "dbCpuDeltaPct": -16,
+        "tags": [
+          "hmac-raw"
+        ]
+      },
+      {
+        "id": "fde-wh-dedupe",
+        "name": "Unique `(provider, event_id)` Transactional Dedupe",
+        "layer": "database",
+        "cost": 25,
+        "shortEffect": "Turns at-least-once webhook retries into exact-once DB writes.",
+        "why": "Prevents double-posting invoices even when partners fire concurrent duplicate retries.",
+        "rpsCapacityBoost": 55000,
+        "latencyDeltaMs": -650,
+        "errorRateDeltaPct": -12,
+        "dbCpuDeltaPct": -22,
+        "tags": [
+          "event-dedupe"
+        ]
+      },
+      {
+        "id": "fde-wh-async-dlq",
+        "name": "Fast 202 Ack + Async Queue & Replayable DLQ",
+        "layer": "queue",
+        "cost": 25,
+        "shortEffect": "Decouples slow downstream ETL/LLM work from webhook HTTP sockets.",
+        "why": "Eliminates sender timeouts and quarantines poison payloads for safe inspection & replay.",
+        "rpsCapacityBoost": 80000,
+        "latencyDeltaMs": -1200,
+        "errorRateDeltaPct": -10,
+        "dbCpuDeltaPct": -18,
+        "tags": [
+          "async-dlq"
+        ]
+      },
+      {
+        "id": "fde-wh-jitter-cap",
+        "name": "Exponential Backoff w/ Full Jitter & Rate Cap",
+        "layer": "compute",
+        "cost": 15,
+        "shortEffect": "Smooths outbound retry spikes and skips non-retryable 4xx responses.",
+        "why": "Stops thundering-herd retries from re-melting recovered customer endpoints.",
+        "rpsCapacityBoost": 45000,
+        "latencyDeltaMs": -350,
+        "errorRateDeltaPct": -5,
+        "dbCpuDeltaPct": -12,
+        "tags": [
+          "jitter-retry"
+        ]
+      },
+      {
+        "id": "fde-wh-disable-sig",
+        "name": "Disable HMAC Checks Temporarily to Drain Backlog",
+        "layer": "gateway",
+        "cost": 5,
+        "shortEffect": "Opens unauthenticated webhook ingestion straight to production billing!",
+        "why": "Attackers can forge arbitrary payment or invoice events.",
+        "rpsCapacityBoost": 10000,
+        "latencyDeltaMs": 120,
+        "errorRateDeltaPct": 18,
+        "dbCpuDeltaPct": 15,
+        "tags": [
+          "skip-hmac"
+        ],
+        "isTrap": true,
+        "trapReason": "Security trap! Never turn off signature verification during an incident."
+      }
+    ],
+    "testCases": [
+      {
+        "id": "fde-wh-1",
+        "name": "Block Forged & Replayed Webhooks",
+        "description": "Verify raw-byte HMAC + replay window without disabling auth.",
+        "requiredTags": [
+          "hmac-raw"
+        ],
+        "forbiddenTags": [
+          "skip-hmac"
+        ],
+        "failReason": "Deploy Raw-Byte HMAC-SHA256 + 5m Timestamp Guard.",
+        "passReason": "Spoofed and stale replay requests return 401 before touching billing."
+      },
+      {
+        "id": "fde-wh-2",
+        "name": "Eliminate Double-Posted Invoices",
+        "description": "Guarantee idempotent exact-once persistence per `(provider, event_id)`.",
+        "requiredTags": [
+          "event-dedupe"
+        ],
+        "failReason": "Add Unique `(provider, event_id)` Transactional Dedupe.",
+        "passReason": "Concurrent duplicate retries safely collapse into no-ops."
+      },
+      {
+        "id": "fde-wh-3",
+        "name": "Drain 260K RPS Under 25% DB CPU",
+        "description": "Return 202 fast with async queue/DLQ and jittered retries.",
+        "requiredTags": [
+          "async-dlq"
+        ],
+        "minRpsCapacity": 260000,
+        "maxDbCpuPct": 25,
+        "failReason": "Add Fast 202 Ack + Async Queue/DLQ and Jittered Backoff.",
+        "passReason": "Backlog drains cleanly with zero double billing and 19% DB CPU!"
+      }
+    ],
+    "optimalSummary": "Raw-Byte HMAC + `(provider, event_id)` Dedupe + Async 202/DLQ + Full-Jitter Retry (cost 85/90)."
+  }
+]

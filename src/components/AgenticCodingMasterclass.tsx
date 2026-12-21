@@ -5,8 +5,8 @@ import IndianIntuition from './IndianIntuition'
 import visuals from '../data/agenticCodingVisuals.json'
 import AgenticCodingPlayground, { LessonAnimation } from './AgenticCodingPlayground'
 
-export default function AgenticCodingMasterclass() {
-  const [index, setIndex] = useState(0)
+export default function AgenticCodingMasterclass({initialId=''}:{initialId?:string}={}) {
+  const [index, setIndex] = useState(()=>Math.max(0,lessons.findIndex(l=>l.id===initialId)))
   const [step, setStep] = useState(0)
   const [showFailure, setShowFailure] = useState(false)
   const [prediction, setPrediction] = useState('')
