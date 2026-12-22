@@ -1,3 +1,4 @@
+import { validEvidence, type Evidence } from './intelligence/skillPractice'
 import { incidentReview } from './incidentReview'
 import { fieldReview } from './fieldReview'
 import { reviewed } from './editorial'
@@ -195,7 +196,18 @@ for (const [id, r] of nearby) {
   }
 }
 for (const ids of sharedExamples) for (const a of ids) for (const b of ids) connect(a, b)
-export type History = Record<string, { attempts: number; streak: number; due: number; passed: boolean }>
+export type History = Record<
+  string,
+  {
+    attempts: number
+    streak: number
+    due: number
+    passed: boolean
+    puzzle?: Evidence
+    lastProbe?: boolean
+    lastPuzzle?: boolean
+  }
+>
 export const historyKey = 'academy.study-practice.v1'
 export function loadHistory(): History {
   try {
@@ -203,6 +215,10 @@ export function loadHistory(): History {
     return Object.fromEntries(
       Object.entries(raw).filter(([id, value]) => {
         const r = value as History[string]
+        if (r && typeof r === 'object' && !validEvidence(r.puzzle)) {
+          delete r.puzzle
+          delete r.lastPuzzle
+        }
         return (
           byId.has(id) &&
           r &&
@@ -219,11 +235,28 @@ export function loadHistory(): History {
     return {}
   }
 }
-export function record(previous: History, id: string, passed: boolean, now: number): History {
+export function record(
+  previous: History,
+  id: string,
+  passed: boolean,
+  now: number,
+  puzzle?: Evidence,
+  probe = false,
+): History {
   const old = previous[id]
   const streak = passed ? Math.min(3, (old?.streak || 0) + (old?.passed && old.due > now ? 0 : 1)) : 0
   const due = passed && old?.passed && old.due > now ? old.due : now + [1, 1, 3, 7][streak] * 86400000
-  return { ...previous, [id]: { attempts: (old?.attempts || 0) + 1, streak, due, passed } }
+  return {
+    ...previous,
+    [id]: {
+      attempts: (old?.attempts || 0) + 1,
+      streak,
+      due,
+      passed,
+      ...(probe ? { lastProbe: true } : {}),
+      ...(puzzle || old?.puzzle ? { puzzle: puzzle ?? old?.puzzle, lastPuzzle: !!puzzle } : {}),
+    },
+  }
 }
 
 export function suggestReview(history: History, now: number) {

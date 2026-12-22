@@ -132,7 +132,10 @@ export async function testStudyContext(browser, base) {
     await reader.locator('.topic-depth details[open] p').first().waitFor()
     await page.getByLabel('Learning collection').selectOption('Patterns')
     await reader.getByText('Formal definition').click()
-    await reader.getByText(/Instead of calling a function/).waitFor()
+    await reader
+      .locator('.topic-depth')
+      .getByText(/Instead of calling a function/)
+      .waitFor()
     assert.equal(await page.evaluate(() => document.body.scrollWidth), 390)
     await page.goto(base)
     const directory = page.getByRole('region', { name: 'Browse subjects' })
@@ -169,6 +172,82 @@ export async function testStudyContext(browser, base) {
     await depth.getByText('What to check', { exact: true }).click()
     await depth.getByText(/Valid starts are 0, 2 and 4/).waitFor()
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+    const practice = reader.locator('#play-puzzle')
+    await reader.getByRole('link', { name: 'Guided puzzle', exact: true }).click()
+    await page.locator('#play-puzzle:focus').waitFor()
+    await practice.getByRole('button', { name: /Process/ }).click()
+    await practice.getByText('Predict next step').click()
+    await practice.getByText('Reveal this step').click()
+    await practice.getByText('Play trace').click()
+    await practice.getByText('Pause trace').click()
+    await practice.getByText('Experiment', { exact: true }).click()
+    await practice.getByRole('spinbutton').fill('4')
+    await practice.getByText('Run experiment').click()
+    await practice.getByText(/Prediction matched · 4/).waitFor()
+    assert.equal(await practice.locator('.experiment-bars i').count(), 10)
+    await practice.getByRole('slider').press('ArrowRight')
+    assert.equal(await practice.locator('.experiment-bars i').count(), 0)
+    await practice.getByText('Solve puzzle').click()
+    const options = practice.locator('.learn-options')
+    assert.ok(await options.getByRole('button').first().isDisabled())
+    for (const [i, answer] of [/Construct supervised windows/, '5', /Valid starts are/].entries()) {
+      await practice.getByRole('button', { name: 'Certain', exact: true }).click()
+      await options.getByText(answer, { exact: typeof answer === 'string' }).click()
+      if (i < 2) await practice.getByText('Next checkpoint').click()
+    }
+    await practice.getByText(/Round complete · 2 of 3/).waitFor()
+    await page.reload()
+    await practice.getByText(/First round 2\/3/).waitFor()
+    await practice.getByText('Solve puzzle').click()
+    await practice.getByText('Checkpoint 1 of 3 · Apply').waitFor()
+    await practice.getByText('Teach back').click()
+    await practice.locator('textarea').fill('Six tokens give two full input windows at stride two.')
+    await practice.getByText('Compare with lesson').click()
+    await practice.getByText('Next practice point').click()
+    assert.equal(await practice.locator('textarea').inputValue(), '')
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+    await page.goto(base)
+    await page.getByRole('button', { name: 'P.R.O.B.E. simulator', exact: true }).click()
+    const probe = reader.locator('#play-probe')
+    await page.locator('#play-probe:focus').waitFor()
+    const best = [
+      /Compare lookup/,
+      /Test filtered hybrid/,
+      /Resolve office/,
+      /Measure retrieval/,
+      /Recheck access end/,
+    ]
+    for (const retry of [false, true]) {
+      for (const [stage, action] of best.entries()) {
+        await probe
+          .locator('.probe-options')
+          .getByRole('button', { name: !retry && stage === 1 ? /Use only dense/ : action })
+          .click()
+        assert.equal(await probe.locator('.probe-compare').count(), 3)
+        if (stage < 4) await probe.getByRole('button', { name: 'Next decision' }).click()
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+      if (!retry) {
+        await probe.getByText('Revise the design · 8/10').waitFor()
+        assert.equal(
+          await probe.getByText(/Practise the weakest decision/).getAttribute('href'),
+          '?study=hub%3Arag-bm25-hybrid-search&play=puzzle',
+        )
+        await probe.getByText('Replay and compare').click()
+      }
+    }
+    await probe.getByText('Practice passed · 10/10').waitFor()
+    await probe.getByText('Previous run · 8/10').waitFor()
+    await probe.getByText(/Reading path/).click()
+    assert.equal(await probe.locator('a[href^="https://"]').count(), 6)
+    const saved = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('academy.study-practice.v1'))['hub:rag-pipeline'],
+    )
+    assert.ok(saved.passed && saved.lastProbe && saved.attempts === 2)
+    await probe.getByRole('link', { name: 'Refund assistant' }).click()
+    await probe.getByText(/Decision 1 of 5/).waitFor()
+    await probe.getByRole('link', { name: 'Incident investigator' }).click()
+    await probe.getByText(/An on-call team/).waitFor()
     assert.deepEqual(errors, [])
     console.log('Study context routes, practice, ranked retrieval and canonical labs passed.')
   } finally {

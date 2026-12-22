@@ -293,3 +293,208 @@
     font-size: 0.88rem;
   }
 }
+
+.ctx .learn-lab {
+  padding: clamp(12px, 2vw, 22px);
+  background: #f3f8fc;
+  border: 1px solid #c8dbe8;
+  border-radius: 16px;
+}
+.ctx .learn-switch,
+.ctx .learn-scores {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+.ctx .learn-scores span {
+  background: white;
+  border: 1px solid #d4dfeb;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  padding: 5px 8px;
+}
+.ctx .learn-path {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: linear-gradient(#8aafbf, #8aafbf) center 22px/80% 2px no-repeat;
+}
+.ctx .learn-path button {
+  margin: 0;
+  padding: 4px 0;
+  font-size: clamp(0.66rem, 2.3vw, 0.86rem);
+  text-align: center;
+  background: transparent;
+  border: none;
+}
+.ctx .learn-path span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  margin: 0 auto 6px;
+  background: white;
+  border: 1px solid #6996af;
+}
+.ctx .learn-path [aria-current='true'] span {
+  background: #085b62;
+  color: white;
+}
+.ctx .learn-frame {
+  background: white;
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 8px;
+  border-left: 4px solid #147578;
+}
+.ctx .learn-options button,
+.ctx .learn-lab textarea,
+.ctx .learn-lab select,
+.ctx .learn-lab input[type='range'] {
+  width: 100%;
+  display: block;
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+.ctx .learn-lab label {
+  display: block;
+  margin-block: 10px;
+}
+.ctx .learn-lab textarea,
+.ctx .learn-lab input[type='number'] {
+  font: inherit;
+  max-width: 100%;
+  padding: 8px;
+  background: white;
+  color: #172c47;
+  border: 1px solid #7896ad;
+  border-radius: 6px;
+}
+.ctx .experiment-bars > div {
+  display: grid;
+  grid-template-columns: 5em 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.ctx .experiment-bars i {
+  display: block;
+  height: 12px;
+  background: #147578;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ctx .learn-frame {
+    animation: learn-reveal 0.32s ease-out;
+  }
+  .ctx .experiment-bars i {
+    animation: learn-fill 0.48s ease-out;
+    transform-origin: left;
+  }
+  .ctx .learn-path span {
+    transition: background-color 0.25s;
+  }
+}
+@keyframes learn-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes learn-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.ctx .trace-rail {
+  height: 5px;
+  border-radius: 4px;
+  background: #b5d6d9;
+  margin: 1.25rem 0.6rem;
+  position: relative;
+}
+.ctx .trace-rail span {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  background: #08676a;
+  box-shadow: 0 0 0 4px #d2efef;
+  border-radius: 50%;
+}
+.ctx .trace-choices {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ctx .trace-choices button {
+  min-width: 36px;
+  text-align: center;
+}
+.ctx .learn-trace .learn-frame {
+  background: #edf6f7;
+}
+.ctx .learn-trace details {
+  padding: 0.6rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ctx .trace-rail span {
+    transition: left 0.45s ease;
+  }
+}
+.ctx .probe {
+  border: 1px solid #b5d7de;
+  padding: clamp(12px, 2vw, 24px);
+  background: #f0f8f8;
+  border-radius: 16px;
+}
+.ctx .probe nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ctx .probe a {
+  color: #075677;
+  text-decoration: underline;
+}
+.ctx .probe-path {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  list-style: none;
+}
+.ctx .probe-path li {
+  text-align: center;
+  background: white;
+  border-radius: 10px;
+  padding: 8px 0;
+}
+.ctx .probe-path [aria-current] {
+  background: #085b62;
+  color: white;
+}
+.ctx .probe-path [aria-current] small {
+  color: white;
+}
+.ctx .probe-options button,
+.ctx .probe-compare {
+  display: block;
+  margin: 10px 0;
+  width: 100%;
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+}
+.ctx .probe-compare[data-picked='true'] {
+  border-left: 4px solid #085b62;
+}
+.ctx .probe-report {
+  padding: 12px;
+  background: #fff;
+  border-radius: 10px;
+}
+.ctx .probe li {
+  margin-bottom: 8px;
+}

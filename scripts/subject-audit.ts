@@ -1,3 +1,5 @@
+import { audit, practicePoints, tracePoints } from '../src/context/practice'
+import { labByTopic } from '../src/context/experiments'
 import { topicSubject } from '../src/context/topicSubject'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -61,6 +63,11 @@ export function auditSubjects() {
     '',
     '## Reading the results',
     '',
+    'Coverage counts eight features. Each earns one point for presence. The features are definition and reason, when and how, example and limit, verification prompt, a scored decision or incident, ordered practice, an experiment or incident simulation, and a dedicated applied exercise or field guide. Inspect missing features in the topic’s Guided puzzle. Format differences affect the total. Scores cannot establish factual accuracy, confidence or interview readiness.',
+    '',
+    'Steps are player frames in the published walkthrough. Points are distinct teach-back prompts within a topic. The experiment column names adjustable numerical labs. Incident games have their own simulation. Personal results stay in browser storage and are excluded from this content audit.',
+    '',
+    '',
     'Every row has five distinct populated teaching fields, a linked target and a practice route. Reference counts include expandable source sections. Scenarios can use linked preparation or simulation data without separate reference sections.',
     '',
     'The reuse column flags identical teaching fields within a collection. Review these alongside the lesson-specific example before splitting an intentionally shared analogy. An empty reuse list does not establish correctness or depth. The decision counts cover scored questions. Interview cards use self-review. See the [topic index](Study-Index.md) for titles, reader targets and game types.',
@@ -80,8 +87,8 @@ export function auditSubjects() {
     lines.push(
       '## ' + group,
       '',
-      '| Study ID | Subject key | Reference sections | Decisions | Practice modes | Reused fields |',
-      '| --- | --- | ---: | ---: | ---: | --- |',
+      '| Study ID | Subject key | Reference sections | Decisions | Practice modes | Coverage /8 | Steps | Points | Experiment | Reused fields |',
+      '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |',
     )
     for (const id of ids) {
       const n = byId.get(id)!,
@@ -106,6 +113,13 @@ export function auditSubjects() {
           n.checks.length +
           ' | ' +
           rounds(n).length +
+          ' | ' +
+          [
+            audit(n).score,
+            tracePoints(n).length,
+            practicePoints(n).length,
+            labByTopic.get(id)?.title ?? '—',
+          ].join(' | ') +
           ' | ' +
           (reused.join(', ') || '—') +
           ' |',

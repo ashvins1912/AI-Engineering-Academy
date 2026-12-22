@@ -1,3 +1,6 @@
+import { Probe } from './Probe'
+import { GuidedPuzzle } from './GuidedPuzzle'
+import type { Evidence } from './intelligence/skillPractice'
 import { comparisonFor } from './comparison'
 import { Analogy } from '../components/ReasoningPractice'
 import { reasoningFor } from '../data/lessonReasoning'
@@ -89,6 +92,8 @@ export default function Study({
           n.group,
           n.summary,
           practiceText(n.id),
+          comparisonFor(n).example,
+          comparisonFor(n).limit,
           ...Object.values(explanations.get(n.id)!).flatMap((v) =>
             typeof v === 'string' ? v : Object.values(v),
           ),
@@ -161,8 +166,8 @@ export default function Study({
       setStatus('Related search unavailable. Showing keyword matches.')
     }
   }
-  function save(pass: boolean) {
-    const updated = record(history, id, pass, Date.now())
+  function save(pass: boolean, puzzle?: Evidence, probe = false) {
+    const updated = record(history, id, pass, Date.now(), puzzle, probe)
     setHistory(updated)
     try {
       localStorage.setItem(historyKey, JSON.stringify(updated))
@@ -179,6 +184,7 @@ export default function Study({
     return (
       <TopicBrowser
         key={browsing}
+        history={history}
         subject={browsing}
         browse={browse}
         choose={choose}
@@ -326,7 +332,14 @@ export default function Study({
         <article ref={reader} tabIndex={-1} aria-label="Study reader">
           {active && path && <PathBar id={id} path={path} history={history} choose={choose} />}
           {active ? (
-            <Reader choose={choose} key={active.id} note={active} open={open} save={save} />
+            <Reader
+              evidence={history[id]?.puzzle}
+              choose={choose}
+              key={active.id}
+              note={active}
+              open={open}
+              save={save}
+            />
           ) : (
             <p>This entry is unavailable. Choose another topic.</p>
           )}
@@ -369,6 +382,7 @@ export default function Study({
   )
 }
 function Reader({
+  evidence,
   choose,
   note: n,
   open,
@@ -377,7 +391,8 @@ function Reader({
   note: Note
   choose: (id: string) => void
   open: (id: string) => void
-  save: (pass: boolean) => void
+  evidence?: Evidence
+  save: (pass: boolean, puzzle?: Evidence, probe?: boolean) => void
 }) {
   const target = byId.get(n.link)!
   const modes = rounds(n)
@@ -542,7 +557,11 @@ function Reader({
       )}
       {modes.map((m) => (
         <div key={m} className="ctx-play" id={'play-' + m} tabIndex={-1}>
-          {m === 'interview' ? (
+          {m === 'probe' ? (
+            <Probe note={n} save={(pass) => save(pass, undefined, true)} />
+          ) : m === 'puzzle' ? (
+            <GuidedPuzzle note={n} evidence={evidence} save={save} />
+          ) : m === 'interview' ? (
             <InterviewCards note={n} />
           ) : m === 'sequence' ? (
             <Sequence note={n} save={save} />
@@ -552,7 +571,7 @@ function Reader({
             <Incident note={n} save={save} />
           )}
           <button type="button" onClick={() => jump()}>
-            Back to topic
+            {m === 'puzzle' ? 'Return to lesson heading' : 'Back to topic'}
           </button>
         </div>
       ))}

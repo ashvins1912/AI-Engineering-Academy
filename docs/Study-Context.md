@@ -18,7 +18,7 @@ Open **Study** to return to your last topic. Choose a collection to resume that 
 
 The [intelligence engine](../src/context/intelligence/learningPlan.ts) orders all 978 entries in 13 paths. It keeps catalog order unless a declared prerequisite needs to come first. The 185 Core and 60 FDE dependencies are directional. For example, the agent loop comes before agentic RAG in guided study. The other collections follow their source sequence. Related examples and search scores never create prerequisites. You can open a later topic directly.
 
-The recommendation first checks for an unpassed foundation, then a missed attempt on this topic, a due review in the path, another missed round or fresh practice. The progress bar counts topics whose latest scored round passed. A subsequent missed round can lower the count. Ungraded interview cards display position instead. Bookmarks use local keys prefixed with `academy.reading.` and do not establish mastery.
+The recommendation first checks for an unpassed foundation, then a missed attempt on this topic, a confident puzzle error in the path, a due review in the path, another missed round or fresh practice. The progress bar counts topics whose latest scored round passed. A subsequent missed round can lower the count. Ungraded interview cards display position instead. Bookmarks use local keys prefixed with `academy.reading.` and do not establish mastery.
 
 ### Content review
 
@@ -35,10 +35,12 @@ The [content mapping](../src/context/theory.ts) uses source fields and curated e
 
 ## Find a game
 
-Every entry has at least one game. The index lists each available mode. There are 1,876 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
+Every entry has at least one game. The index lists each available mode. There are 2,857 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
 
 | Mode | Topic routes | Activity |
 | --- | ---: | --- |
+| P.R.O.B.E. | 3 | Compare five design decisions, review trade-offs and replay the case. |
+| Guided puzzle | 978 | Walk through a process, predict, solve three checkpoints and explain a new case. |
 | Decision | 942 | Choose between competing responses and inspect the reason. These rounds contain 998 questions in total. |
 | Sequence | 898 | Rebuild a published walkthrough and locate the first mismatched step. |
 | Interview | 20 | Retrieve an answer aloud before revealing a reference. Each chapter includes ten cards. |
@@ -115,3 +117,44 @@ The [reasoning report](Reasoning-Review.md) lists structural coverage, tested ca
 - For an Academy reader, use its existing card mapping in `lessonReasoning.ts`. Add a lesson-specific application to `topicExercises.json` when the shared example misses a decision. Check that the ordered solution, answer and game agree.
 - For AI & ML and Handbook topics, pair the existing example with a limit in `exampleLimits.json`. Other imported topics use `comparisons.json`. A field game uses its linked FDE lesson.
 - For each change, verify what the comparison represents, which assumption breaks it, and what observation would change the decision. Update the calculation fixtures when changing the inputs. Review the detailed reference and feedback for conflicting advice.
+
+## Guided practice
+
+Open `?study=fs%3A19-31&play=puzzle` for a complete example. The [topic audit](Subject-Review.md) lists each entry’s available formats. Practice uses existing explanations, cases, checkpoints, steps and reference sections. Distinct practice points count unique answer bodies per topic after excluding duration, level and navigation metadata. One point can cover several concepts.
+
+1. **Beginner** — Choose **Walkthrough**. Start with the definition and an everyday comparison. In **Process**, use the numbered player, predict the next step, reveal it and compare. Playback follows the authored order. Several engineering approaches may be valid.
+2. **Practitioner** — Choose **Experiment** where available. For ten tokens, width four and stride two, predict four input windows. Compare their coverage bars. A next-token target reduces the valid starts to three. Change the stride to five and identify which tokens are skipped. These are local mathematical models with explicit assumptions.
+3. **Advanced** — Choose **Solve puzzle**. Match the topic to its example, make a decision and connect an example to its result or limit. The middle check uses a rotating question, a simulated trap or the published sequence. Two association checks measure recognition. A correct choice alone cannot demonstrate independent reasoning.
+4. **Expert practice** — Choose **Teach back**, pick a reference point, and give a new case, failure and recovery check before revealing the source. Demonstrate the claim in a separate implementation and ask a reviewer to challenge your result. Drafts and self-checks are ungraded.
+
+### Evidence and review
+
+Rate confidence before each answer. Completing all three checkpoints saves the first score, most recent outcomes, ratings, round count and timestamp in the topic’s local practice history. Browser storage can be cleared. A perfect round earns a pass under the existing spaced-review rules. A missed checkpoint brings that skill forward on replay, with confident errors first. Ratings never add points. The subject browser can filter for missed puzzles even if a later decision game passed. Practice progress, self-reported confidence and content feature counts answer different questions. None is a calibrated probability of passing an interview.
+
+### Research and verification
+
+- The [IES practice guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) informed the use of worked examples, visual explanations, retrieval, delayed practice and explanatory questions. The particular three-checkpoint structure and order are design choices awaiting learner evaluation.
+- The [W3C guidance on motion](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) informed manual playback controls and reduced-motion styles. Text and numeric values remain available without transitions.
+- The experiments isolate one variable at a time. Compare the causal mask with [Attention Is All You Need](https://arxiv.org/abs/1706.03762), the low-rank parameter count with [LoRA](https://arxiv.org/abs/2106.09685), the memory estimate with the [KV cache guide](https://huggingface.co/docs/transformers/en/cache_explanation), and denominators with [Google’s classification metrics guide](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall).
+- Run `node --import tsx scripts/check-study-context.ts` for source mappings, complete routes, answer bounds, step counts, numerical settings and review priorities. The browser test also exercises confidence, mistakes, reload, experiment input changes and teach-back. Expert review and learner outcome studies remain separate.
+
+## PROBE decision simulator
+
+Use the home button or append one of these routes to the Academy URL.
+
+| Case | Route | Decision to defend |
+|---|---|---|
+| Policy search | `?study=hub%3Arag-pipeline&play=probe` | When is reranking worth more than routing exact codes separately? |
+| Refund assistant | `?study=hub%3Aagent-tool-contracts&play=probe` | Which decisions must remain under application control? |
+| Incident investigator | `?study=hub%3Aagent-evaluation-tracing&play=probe` | When does a bounded loop improve on a runbook? |
+
+The five checkpoints use the proposed P.R.O.B.E. mnemonic. Each checkpoint supplies a new observation from a fictional pilot. Observations stay fixed so you can compare approaches on the same evidence. Choices change the score, review and recommended puzzle. No model or external tool executes. All quantities are teaching fixtures.
+
+For each decision, OK for exploration earns zero, Good earns one and Best fit earns two. The rubric favors the stated brief and constraints. Pass with at least eight points and no zero. Only the final decision records a result under the current study ID. The planner returns to this mode after a missed simulator run. A replay compares with the prior run while the panel remains open. Open the project in the panel to practise building a baseline, injecting a failure and verifying the fix.
+
+Read in order. The teaching rubric and scenarios are specific to the Academy.
+
+1. [Chip Huyen on platform architecture](https://huyenchip.com/2024/07/25/genai-platform.html)
+2. [Eugene Yan on production patterns](https://eugeneyan.com/writing/llm-patterns/)
+3. Anthropic on [workflows and agents](https://www.anthropic.com/research/building-effective-agents) and [implementation practice](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)
+4. Hamel Husain on [evaluation](https://hamel.dev/blog/posts/evals/index.html) and [error analysis](https://hamel.dev/blog/posts/evals-faq/)

@@ -16,6 +16,7 @@ export default function IndianIntuition({lessonId}:{lessonId:string}){
  <nav aria-label="Lesson games" style={{display:'flex',flexWrap:'wrap',gap:8}}>
  {origin?.lesson===lessonId&&origin.url.startsWith('?study=')&&origin.url!==studyURL(lessonId)&&<a className="bc-btn-secondary" href={origin.url}>Return to original topic</a>}
  <a className="bc-btn-primary" href={studyURL(lessonId)}>Linked notes &amp; games</a>
+ <a className="bc-btn-secondary" href={studyURL(lessonId,'puzzle')}>Guided puzzle</a>
  <a className="bc-btn-secondary" href={studyURL(lessonId,'decision')}>Play decision game</a>
  {card.steps.length>1&&<a className="bc-btn-secondary" href={studyURL(lessonId,'sequence')}>Play sequence game</a>}
  </nav>
