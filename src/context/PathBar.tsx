@@ -14,7 +14,7 @@ export function PathBar({
 }) {
   const { track, position, passed, prerequisites, suggestion, reason } = path
   const topic = byId.get(id)!
-  const mode = rounds(topic)[0]
+  const mode = history[id]?.lastPuzzle ? 'puzzle' : rounds(topic)[0]
   return (
     <section className="path-bar" aria-label="Learning path">
       <div className="path-head">

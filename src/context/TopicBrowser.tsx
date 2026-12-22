@@ -1,25 +1,30 @@
 import { useState } from 'react'
 import { subjectTopics } from './pathway'
 import { subjects, type SubjectKey } from './subjects'
-import { groups } from './catalog'
+import { groups, type History } from './catalog'
 
 export function TopicBrowser({
   subject,
   browse,
   choose,
   close,
+  history,
 }: {
   subject: SubjectKey
   browse: (key: SubjectKey) => void
   choose: (id: string) => void
   close: () => void
+  history: History
 }) {
   const [search, setSearch] = useState('')
+  const [retry, onlyRetry] = useState(false)
   const words = search.toLowerCase().trim().split(/\s+/)
   const matches = subjectTopics
     .get(subject)!
-    .filter((n) =>
-      words.every((w) => [n.title, n.section, n.id, n.group].join(' ').toLowerCase().includes(w)),
+    .filter(
+      (n) =>
+        (!retry || history[n.id]?.puzzle?.scores.some((s) => !s.pass)) &&
+        words.every((w) => [n.title, n.section, n.id, n.group].join(' ').toLowerCase().includes(w)),
     )
   return (
     <section className="ctx topic-browse" aria-label="Topics in this subject">
@@ -45,6 +50,9 @@ export function TopicBrowser({
         placeholder="Filter topic titles"
         onChange={(e) => setSearch(e.target.value)}
       />
+      <button aria-pressed={retry} onClick={() => onlyRetry(!retry)}>
+        Missed puzzles only
+      </button>
       <p role="status">{matches.length} topics · Choose a topic to open its lesson and practice.</p>
       {groups.map((name) => {
         const list = matches.filter((n) => n.group === name)
@@ -57,6 +65,11 @@ export function TopicBrowser({
               {list.map((n) => (
                 <button key={n.id} onClick={() => choose(n.id)}>
                   {n.title}
+                  {history[n.id]?.puzzle && (
+                    <small>
+                      Latest puzzle · {history[n.id].puzzle!.scores.filter((s) => s.pass).length}/3
+                    </small>
+                  )}
                 </button>
               ))}
             </details>

@@ -1,6 +1,7 @@
+import type { Evidence } from './skillPractice'
 import type { KnowledgeEdge, KnowledgeNode } from './types'
 
-type Attempts = Record<string, { passed: boolean; due: number }>
+type Attempts = Record<string, { passed: boolean; due: number; puzzle?: Evidence; lastPuzzle?: boolean }>
 
 // Only authored prerequisites may change sequence. Semantic similarity is for discovery.
 export function buildLearningPlan(nodes: KnowledgeNode[], edges: KnowledgeEdge[]) {
@@ -47,25 +48,33 @@ export function buildLearningPlan(nodes: KnowledgeNode[], edges: KnowledgeEdge[]
     const due = track
       .filter((key) => history[key]?.due <= now)
       .sort((a, b) => history[a].due - history[b].due)[0]
+    const misconception = track.find(
+      (key) =>
+        history[key]?.lastPuzzle &&
+        history[key].puzzle?.scores.some((s) => !s.pass && s.rating === 'Certain'),
+    )
     const missed = track.find((key) => history[key] && !history[key].passed)
     const fresh = track.slice(position + 1).find((key) => !history[key]) ?? track.find((key) => !history[key])
     const suggestion =
       foundation ??
       (history[id] && !history[id].passed ? id : undefined) ??
+      misconception ??
       due ??
       missed ??
       (!history[id] ? id : fresh)
     const reason = foundation
       ? 'Build this foundation first'
-      : suggestion && history[suggestion]?.due <= now
-        ? 'Review due'
-        : suggestion && history[suggestion]
-          ? 'Retry a missed round'
-          : suggestion === id
-            ? 'Try this topic’s game'
-            : suggestion
-              ? 'Continue with new material'
-              : 'All topics have a passing round'
+      : misconception && suggestion === misconception
+        ? 'Recheck a confident mistake'
+        : suggestion && history[suggestion]?.due <= now
+          ? 'Review due'
+          : suggestion && history[suggestion]
+            ? 'Retry a missed round'
+            : suggestion === id
+              ? 'Try this topic’s game'
+              : suggestion
+                ? 'Continue with new material'
+                : 'All topics have a passing round'
     return { track, position, passed, prerequisites: [...needs.get(id)!], suggestion, reason }
   }
   return { tracks, guide }

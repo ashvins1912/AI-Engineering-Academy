@@ -1,8 +1,9 @@
 import { createContext } from 'react'
 import type { Note } from './catalog'
 
-export type Round = 'decision' | 'sequence' | 'incident' | 'interview'
+export type Round = 'decision' | 'sequence' | 'incident' | 'interview' | 'puzzle'
 export const roundNames: Record<Round, string> = {
+  puzzle: 'Guided puzzle',
   decision: 'Decision game',
   sequence: 'Sequence game',
   incident: 'Incident game',
@@ -14,6 +15,7 @@ export function rounds(n: Note) {
   if (n.steps.length > 1) modes.push('sequence')
   if (n.id.startsWith('incident:') && n.incident) modes.push('incident')
   if (n.group === 'Agent interviews') modes.push('interview')
+  modes.push('puzzle')
   return modes
 }
 export function studyURL(id: string, play?: Round) {
