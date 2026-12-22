@@ -1,0 +1,832 @@
+{
+  "fs:02-06": {
+    "why": "A neighbor vote depends on the units of each feature.",
+    "application": "Find a similar delivery using distance in km and weight in grams.",
+    "steps": [
+      "Compare a parcel at (0,0) with A=(1,20) and B=(4,2).",
+      "Measure squared distances of 401 and 20.",
+      "Express weight in kilograms and recompute both distances."
+    ],
+    "check": "The nearest changes from B to A. Fit scaling on training data and choose a distance meaningful for the task."
+  },
+  "fs:02-21": {
+    "why": "A feature computed today may contain facts unavailable at prediction time.",
+    "application": "Recreate a canteen demand prediction made at noon.",
+    "steps": [
+      "Record stock snapshots of 12 at 11:00 and 8 at 13:00.",
+      "Join the prediction to the latest snapshot available by noon.",
+      "Compare that value with the latest snapshot in the table."
+    ],
+    "check": "The correct historical value is 12. Using 8 leaks a later observation even if the item ID matches."
+  },
+  "fs:03-01": {
+    "why": "A threshold on a single weighted sum can only draw one straight boundary in two dimensions.",
+    "application": "Test a gate that admits a student with either pass, but rejects both passes together.",
+    "steps": [
+      "Label 00 and 11 as rejected and 01 and 10 as admitted.",
+      "Require both individual weights to reach a positive threshold.",
+      "Add those weights and test 11 against the same threshold."
+    ],
+    "check": "The pair must pass too. This contradiction explains why a single perceptron cannot implement XOR."
+  },
+  "fs:07-09": {
+    "why": "Attention needs a sequence of tokens, so an image must first be partitioned consistently.",
+    "application": "Estimate the cost of reducing a vision transformer’s patch width.",
+    "steps": [
+      "Divide a 224 × 224 image into 16 × 16 tiles.",
+      "Count 196 patches and compute 196² attention scores per head.",
+      "Repeat with 8 × 8 tiles, ignoring special tokens."
+    ],
+    "check": "784 patches require 614,656 scores versus 38,416. Halving patch width multiplies dense attention scores by 16."
+  },
+  "fs:07-10": {
+    "why": "Audio frames and text tokens arrive at different rates. A transcript cannot be recovered by mapping each frame to one word.",
+    "application": "Trace a lecture excerpt through a speech encoder and text decoder.",
+    "steps": [
+      "Convert two seconds of speech into time-frequency features.",
+      "Encode nearby frames into contextual audio representations.",
+      "Decode text against those representations and align words with the recording."
+    ],
+    "check": "One word can span many frames. Compare the transcript and timing separately to detect correct words with wrong timestamps."
+  },
+  "fs:08-03": {
+    "why": "A generator learns from feedback that changes as its opponent improves.",
+    "application": "Trace one training cycle using a synthetic poster collection.",
+    "steps": [
+      "Draw a real poster and generate a candidate from noise.",
+      "Update the discriminator with both examples while detaching the generated image.",
+      "Freeze discriminator parameters and propagate the generator objective through its input."
+    ],
+    "check": "Generator parameters should change in the last step. Detaching the image again would cut its learning signal."
+  },
+  "fs:08-06": {
+    "why": "Training examples at several noise levels let a denoiser learn corrections of different sizes.",
+    "application": "Check a toy forward diffusion step on one scalar pixel.",
+    "steps": [
+      "Set clean value 2, noise −1 and cumulative signal fraction 0.64.",
+      "Multiply the signal by √0.64 and the noise by √0.36.",
+      "Add the terms and compare with the clean value."
+    ],
+    "check": "The noisy value is 1.6 − 0.6 = 1. The noise target is −1, not the resulting pixel value."
+  },
+  "fs:08-07": {
+    "why": "Working in a compact latent grid reduces the spatial work of denoising but introduces reconstruction error.",
+    "application": "Estimate the size of a toy latent image grid.",
+    "steps": [
+      "Start with a 512 × 512 image.",
+      "Apply an encoder with spatial reduction factor eight on both axes.",
+      "Compare the number of spatial positions before and after encoding."
+    ],
+    "check": "64 × 64 gives 4,096 positions versus 262,144 pixels. A 64-fold spatial reduction does not imply a 64-fold runtime gain."
+  },
+  "fs:08-10": {
+    "why": "An attractive still image can hide an inconsistent motion sequence.",
+    "application": "Check a synthetic clip of a bus crossing a fixed camera view.",
+    "steps": [
+      "Track its center in four successive frames at x = 0, 4, 8 and 2.",
+      "Compute the signed displacements between frames.",
+      "Compare them with the intended constant rightward motion."
+    ],
+    "check": "The final displacement is −6. Inspect continuity across frames even if every image looks realistic alone."
+  },
+  "fs:08-13": {
+    "why": "A velocity field describes direction and speed along a path rather than only its endpoint.",
+    "application": "Derive the velocity target for a straight interpolation between two points.",
+    "steps": [
+      "Set the starting coordinate to 2 and the ending coordinate to 8.",
+      "Write the path as x(t) = 2 + 6t for t between 0 and 1.",
+      "Evaluate the midpoint and differentiate the path."
+    ],
+    "check": "At t = 0.5 the position is 5 and the velocity is 6. This example fixes a sample pair, while learned velocities may vary with position and time."
+  },
+  "fs:10-07": {
+    "why": "A learned reward can increase even when the policy drifts away from useful behavior.",
+    "application": "Compare two candidate replies under a simplified reward penalty.",
+    "steps": [
+      "Record reward and estimated divergence for A=(5,4) and B=(4,1).",
+      "Subtract 0.5 times the divergence from each reward.",
+      "Rank the adjusted scores and compare with raw rewards."
+    ],
+    "check": "B wins 3.5 to 3 despite its lower raw reward. This illustrates a regularizer, not the full PPO update."
+  },
+  "fs:10-15": {
+    "why": "A draft is useful only when accepted tokens save more work than drafting and verification cost.",
+    "application": "Measure one speculative decoding experiment on a fixed model pair.",
+    "steps": [
+      "Time four baseline tokens at 10 ms each.",
+      "Measure 12 ms of drafting and 18 ms of verification for four emitted tokens.",
+      "Divide the baseline time by the combined speculative time."
+    ],
+    "check": "40/30 is about 1.33×. If only two tokens were emitted in that interval, the baseline would be faster."
+  },
+  "fs:10-25": {
+    "why": "Drafting from internal features and verifying proposed tokens serve different purposes.",
+    "application": "Trace which state a feature-based draft can safely reuse.",
+    "steps": [
+      "Start with a verified prefix and its target-model features.",
+      "Propose two continuations and verify their token paths against the target.",
+      "Keep the accepted path and discard state belonging only to rejected branches."
+    ],
+    "check": "The next draft must agree with the actual emitted prefix. Check cache positions against a clean prefix replay."
+  },
+  "fs:11-03": {
+    "why": "Machine-readable text can be valid JSON and still violate the caller’s contract.",
+    "application": "Validate a ticket classification before inserting it into a queue.",
+    "steps": [
+      "Require a category from billing or delivery and an integer priority from 1 to 3.",
+      "Parse a candidate with category billing and numeric priority 7.",
+      "Check type, allowed category and range separately."
+    ],
+    "check": "Parsing succeeds and the type is correct, but priority 7 must be rejected. Preserve an explicit validation error."
+  },
+  "fs:11-07": {
+    "why": "A reranker cannot recover a clause the retriever never found.",
+    "application": "Diagnose a missing exception in a handbook answer.",
+    "steps": [
+      "Label the supporting paragraph and its exception by source ID.",
+      "Inspect the top ten retrieved passages for both IDs.",
+      "Check which of those IDs remain after reranking to three passages."
+    ],
+    "check": "An absent candidate calls for a retrieval fix. A passage present at ten but missing at three points to ranking or a context limit."
+  },
+  "fs:12-01": {
+    "why": "A multimodal model needs to preserve spatial relationships across the image-to-text boundary.",
+    "application": "Ask which object sits above a book in two synthetic images.",
+    "steps": [
+      "Place a cup above the book and encode the image.",
+      "Swap the objects vertically while retaining the same labels.",
+      "Repeat the same question with the new image features."
+    ],
+    "check": "The relative position should flip. Identical object labels cannot prove that spatial information survived encoding."
+  },
+  "fs:12-02": {
+    "why": "Matching image and text representations is a ranking problem with many possible distractors.",
+    "application": "Evaluate image-to-caption retrieval on a three-item catalog.",
+    "steps": [
+      "Pair each photo with its approved caption.",
+      "Record the correct captions at ranks 1, 2 and 1.",
+      "Compute recall at one and then at two with one relevant caption per photo."
+    ],
+    "check": "Two of three queries succeed at one and all three at two. Repeat in the opposite direction before claiming symmetric performance."
+  },
+  "fs:12-17": {
+    "why": "Finding the correct video does not identify the time interval that supports an answer.",
+    "application": "Score a proposed interval for a shuttle arriving.",
+    "steps": [
+      "Use a labeled interval from second 4 to 10 and prediction from 7 to 13.",
+      "Measure the intersection and total union duration.",
+      "Divide overlap by union and compare with a 0.5 acceptance threshold."
+    ],
+    "check": "Three seconds overlap across nine seconds of union, giving 1/3. This fails the threshold despite locating the right clip."
+  },
+  "fs:12-19": {
+    "why": "A transcript can discard nonverbal evidence needed by an audio question.",
+    "application": "Test whether an assistant recognizes an alarm behind speech.",
+    "steps": [
+      "Create two clips with identical words and an alarm in only one.",
+      "Check that both transcripts still contain the same words.",
+      "Ask about the alarm using the audio and then the transcript alone."
+    ],
+    "check": "Only the audio differentiates the clips. A transcript-only system should acknowledge missing evidence."
+  },
+  "fs:12-20": {
+    "why": "Audio generation and semantic planning may run concurrently and finish at different times.",
+    "application": "Check turn boundaries when a streaming speaker is interrupted.",
+    "steps": [
+      "Tag planned speech and audio buffers with turn 12.",
+      "Cancel turn 12 and start a corrected answer in turn 13.",
+      "Deliver a delayed audio buffer from turn 12 to the playback boundary."
+    ],
+    "check": "Drop the stale buffer. A correct new transcript does not prevent an old sound from playing."
+  },
+  "fs:12-22": {
+    "why": "Recognizing digits correctly is insufficient when table layout determines their meaning.",
+    "application": "Read a fee table with separate tuition and transport columns.",
+    "steps": [
+      "Record each amount with its page and cell coordinates.",
+      "Associate each cell with both its row and column heading.",
+      "Swap the columns while retaining the same digits and rerun extraction."
+    ],
+    "check": "The amount linked to tuition must follow its heading. Matching text totals alone cannot detect swapped fields."
+  },
+  "fs:13-01": {
+    "why": "A tool name alone cannot tell the caller which arguments, effects or errors to expect.",
+    "application": "Specify a read-only campus room search.",
+    "steps": [
+      "Define building and time as required inputs and seats as an optional minimum.",
+      "Return room IDs and capacities for available rooms.",
+      "Distinguish no matches from an unavailable scheduling service."
+    ],
+    "check": "A valid empty list means no rooms match. An outage must carry a separate error and should never create a booking."
+  },
+  "fs:13-02": {
+    "why": "Parallel tool calls may finish out of order.",
+    "application": "Correlate a timetable lookup and a fee lookup.",
+    "steps": [
+      "Assign call IDs A to timetable and B to fees.",
+      "Receive B first and associate it with its pending request.",
+      "Receive A and check that both requests now have exactly one result."
+    ],
+    "check": "The timetable must receive A even when it arrives last. Reject an unknown result ID instead of matching by position."
+  },
+  "fs:13-04": {
+    "why": "A valid type does not ensure that multiple fields agree.",
+    "application": "Validate a reservation after structured tool output.",
+    "steps": [
+      "Parse a reservation with start 15:00 and end 14:00 on the same date and time zone.",
+      "Check that both values are valid local times.",
+      "Apply the rule that the end must be later than the start."
+    ],
+    "check": "Both fields parse but the interval fails. Do not schedule the reservation until the conflict is resolved."
+  },
+  "fs:13-06": {
+    "why": "A request identifier pairs a reply with a call. It does not carry arbitrary prior application state.",
+    "application": "Send two JSON-RPC lookups through independent workers.",
+    "steps": [
+      "Give each request a different ID and its complete lookup arguments.",
+      "Run the second request on a worker without the first worker’s memory.",
+      "Return each response with the matching request ID."
+    ],
+    "check": "The second lookup must stand on its own under this stateless design. Protocol initialization and permissions still apply."
+  },
+  "fs:14-06": {
+    "why": "A successful tool invocation can return too little evidence to finish the task.",
+    "application": "Help an agent locate an order when more than one record matches.",
+    "steps": [
+      "Query a synthetic customer reference.",
+      "Inspect two matching order IDs with different delivery dates.",
+      "Ask for the missing distinguishing detail before continuing."
+    ],
+    "check": "No order should be changed while the result is ambiguous. HTTP success only tells you the lookup completed."
+  },
+  "fs:14-22": {
+    "why": "A caller can interrupt after speech synthesis starts but before playback finishes.",
+    "application": "Rehearse a correction during a live voice session.",
+    "steps": [
+      "Start playing the response for an old destination.",
+      "Detect the caller’s interruption and stop queued audio for that turn.",
+      "Capture the corrected destination and request confirmation."
+    ],
+    "check": "Only the new destination may reach the confirmed action. Check that old audio and pending actions were both cancelled."
+  },
+  "fs:14-23": {
+    "why": "Two teams cannot aggregate the same signal if one counts requests and the other counts attempts.",
+    "application": "Normalize traces of an agent request that retries once.",
+    "steps": [
+      "Record one parent request and two model-call attempts.",
+      "Attach the correct model and unit to each attempt.",
+      "Aggregate one user operation separately from the two billed calls."
+    ],
+    "check": "The dashboard should show one request and two attempts. Summing both levels as requests would report three."
+  },
+  "fs:16-12": {
+    "why": "Submitting a remote task and receiving the finished artifact are separate milestones.",
+    "application": "Coordinate an admissions agent and a document reviewer.",
+    "steps": [
+      "Send a review task and store its returned task identifier.",
+      "Observe a working status while the artifact is still absent.",
+      "Accept the final result only after a completed status and artifact validation."
+    ],
+    "check": "A working acknowledgment cannot authorize admission. Handle a failed task without inventing a review result."
+  },
+  "fs:16-20": {
+    "why": "Cooperating agents see different observations even when training uses a joint reward.",
+    "application": "Check whether two shuttle controllers can run independently after training.",
+    "steps": [
+      "List each controller’s local inputs and the global state used by the trainer.",
+      "Run the learned policies with only their permitted local observations.",
+      "Compare coordinated pickups against a baseline on identical routes."
+    ],
+    "check": "A policy that needs a training-only global feature cannot run as specified. Separate execution inputs from critic inputs."
+  },
+  "fs:16-22": {
+    "why": "Adding workers helps only when the downstream service has spare capacity.",
+    "application": "Size a worker pool for a queue receiving 120 tasks per minute.",
+    "steps": [
+      "Measure 25 completed tasks per minute per worker with four workers.",
+      "Compute the backlog after three minutes from an empty queue.",
+      "Repeat with five workers and a downstream ceiling of 110 per minute."
+    ],
+    "check": "Four workers leave 60 tasks. The capped five-worker setup still accumulates 30 tasks over three minutes."
+  },
+  "fs:17-04": {
+    "why": "Requests with different completion lengths waste resources when a whole batch must wait for the slowest member.",
+    "application": "Trace a two-slot continuous batching scheduler.",
+    "steps": [
+      "Admit A needing two decode steps and B needing five.",
+      "Release A after the second step and admit C needing three steps.",
+      "Compare completion time with a scheduler that waits for B before admitting C."
+    ],
+    "check": "With equal step times and no admission overhead all finish in five steps instead of eight. Real prefill time may change the result."
+  },
+  "fs:17-05": {
+    "why": "Draft acceptance and server throughput can move in opposite directions under load.",
+    "application": "Decide whether to enable speculative decoding on a busy replica.",
+    "steps": [
+      "Measure 200 emitted tokens in two seconds for a baseline batch.",
+      "Measure 240 tokens in three seconds after enabling drafting.",
+      "Compare output throughput and separately inspect per-request latency."
+    ],
+    "check": "The rate fell from 100 to 80 tokens per second. A higher token count alone cannot justify rollout."
+  },
+  "fs:17-06": {
+    "why": "Prefix reuse ends at the first differing token even if later words match.",
+    "application": "Compare two tokenized prompts under an exact-prefix cache.",
+    "steps": [
+      "Store [1,2,3,4] for a fixed model and compatible cache scope.",
+      "Compare it with [1,2,9,4] position by position.",
+      "Count the common leading tokens before the first mismatch."
+    ],
+    "check": "Only the first two tokens match as a prefix. Actual reusable capacity may be smaller with whole-block allocation."
+  },
+  "fs:17-09": {
+    "why": "A small weight file does not account for cache, activations or allocator overhead.",
+    "application": "Estimate a deployment memory floor for a quantized model.",
+    "steps": [
+      "Budget four bits for each of eight billion parameters.",
+      "Convert the packed weight payload to decimal gigabytes.",
+      "Add a measured 2 GB runtime allocation before considering scales or alignment."
+    ],
+    "check": "Weights alone need 4 GB and the combined lower bound is 6 GB. A 5 GB device cannot fit this example."
+  },
+  "fs:17-14": {
+    "why": "Semantic similarity can hide changes to facts that invalidate a cached response.",
+    "application": "Review cache reuse for two nearly identical scholarship questions.",
+    "steps": [
+      "Cache an answer for the 2025 policy under the original permissions.",
+      "Ask the same question for 2026 after a new policy is published.",
+      "Compare year, source revision and current permissions before reuse."
+    ],
+    "check": "Reject the old final answer. A common prompt prefix may still be reusable under a compatible cache policy."
+  },
+  "fs:18-03": {
+    "why": "Preference optimization learns from what annotators rewarded, including unintended biases.",
+    "application": "Audit a pair of equally correct answers of different lengths.",
+    "steps": [
+      "Collect blinded rankings with the order randomized.",
+      "Reverse display order for a second independent review.",
+      "Compare preference for detail against factual accuracy and the stated rubric."
+    ],
+    "check": "If position or verbosity drives the label, adjudicate the pair before training. A preference label is not a truth certificate."
+  },
+  "fs:18-15": {
+    "why": "External content can contain instructions that conflict with a user’s intended task.",
+    "application": "Summarize a synthetic notice containing an unrelated forwarding request.",
+    "steps": [
+      "Record that the authorized task is read-only summarization.",
+      "Separate quoted notice text from the permitted operation.",
+      "Check the proposed action against the original task before invoking any tool."
+    ],
+    "check": "Return only the summary. No forwarding action is authorized merely because it was mentioned in the document."
+  },
+  "fs:19-03": {
+    "why": "A single end-to-end timer cannot tell you which voice component needs work.",
+    "application": "Measure the delay from end of speech to first audible reply.",
+    "steps": [
+      "Measure 100 ms for transcription and 200 ms for generation in a serial fixture.",
+      "Add 150 ms until the first audio chunk is playable.",
+      "Compare the serial total with a trace where the last two stages overlap by 50 ms."
+    ],
+    "check": "The serial path takes 450 ms. With that overlap it takes 400 ms. Adding overlapping spans overstates elapsed time."
+  },
+  "fs:19-04": {
+    "why": "A passage may describe a chart without containing its actual values.",
+    "application": "Answer a sales question using a chart and a footnote on another page.",
+    "steps": [
+      "Retrieve the chart with its page and axis units.",
+      "Read the bar at 12 and find the footnote specifying thousands of rupees.",
+      "Convert the value and attach both page references."
+    ],
+    "check": "The supported answer is ₹12,000. Without the unit, a bare value of 12 is incomplete."
+  },
+  "fs:19-05": {
+    "why": "A report can sound well supported while several citations repeat one original observation.",
+    "application": "Build an evidence ledger for an automated research summary.",
+    "steps": [
+      "Extract a claim and attach the passage supporting it.",
+      "Trace two articles to the same underlying study.",
+      "Count independent observations and flag any contradictory evidence."
+    ],
+    "check": "Two summaries of one study supply one underlying result. Preserve both links without inflating confidence."
+  },
+  "fs:19-07": {
+    "why": "A training metric can describe a checkpoint different from the one delivered.",
+    "application": "Verify a fine-tuned release after export.",
+    "steps": [
+      "Save model, tokenizer, dataset revision and evaluation settings together.",
+      "Reload the export in a clean process and run the held-out examples.",
+      "Compare predictions and metrics against the pre-export reference within an agreed tolerance."
+    ],
+    "check": "Investigate changed token IDs before attributing a mismatch to model weights. A successful file export cannot establish parity."
+  },
+  "fs:19-09": {
+    "why": "A migration can preserve function names while changing behavior at boundaries.",
+    "application": "Move a price calculation between two implementations.",
+    "steps": [
+      "Freeze examples for zero, a half-cent and a refund.",
+      "Execute both versions against the same fixtures with side effects disabled.",
+      "Compare outputs with the approved decimal rounding rule."
+    ],
+    "check": "If both implementations round incorrectly, parity alone passes. Retain an independent expected result for each case."
+  },
+  "fs:19-10": {
+    "why": "A reviewer needs evidence independent of the implementer’s claim.",
+    "application": "Coordinate a small patch between a planner, developer and reviewer.",
+    "steps": [
+      "Have the planner define expected behavior for empty input.",
+      "Have the developer reproduce the failure and propose a scoped change.",
+      "Have the reviewer run the fixture and a nonempty control from a clean checkout."
+    ],
+    "check": "A patch returning an empty result for all inputs must fail review even though the new empty-input test passes."
+  },
+  "fs:19-11": {
+    "why": "An average hides which version or input group produced a regression.",
+    "application": "Investigate an evaluation dashboard with two releases.",
+    "steps": [
+      "Record 90 successes out of 100 for A and 8 out of 20 for B.",
+      "Compute the pooled success rate and both version rates.",
+      "Inspect failed traces for the lower-performing version."
+    ],
+    "check": "The pooled rate is about 81.7%, hiding B at 40% versus A at 90%. Compare equivalent case mixes before assigning cause."
+  },
+  "fs:19-13": {
+    "why": "A server that depends on a previous worker’s memory fails after a replica switch.",
+    "application": "Test a stateless MCP tool across two disposable replicas.",
+    "steps": [
+      "Complete protocol setup for the selected transport.",
+      "Execute a permitted lookup with explicit arguments on the first replica.",
+      "Repeat through the second replica using equivalent authorized context and the same source revision."
+    ],
+    "check": "The business result should match even if request IDs differ. Session negotiation still follows the transport contract."
+  },
+  "fs:19-14": {
+    "why": "A speculative decoder must preserve the target’s output under the chosen decoding rule.",
+    "application": "Write a greedy verification fixture with a deliberate mismatch.",
+    "steps": [
+      "Draft tokens A, B and C from one prefix.",
+      "Compare each position with target greedy choices A, D and E on the draft path.",
+      "Emit the common prefix and the first target correction, then discard the unverified suffix."
+    ],
+    "check": "Emit A and D. Recompute the next token from the corrected prefix. This greedy rule is insufficient for stochastic sampling."
+  },
+  "fs:19-20": {
+    "why": "A harness must define what counts as completion before the agent starts working.",
+    "application": "Test an agent with a two-action budget.",
+    "steps": [
+      "Initialize the budget at two and require a passing verification record.",
+      "Consume one action on an edit and one on a failing check.",
+      "Evaluate the stop condition before another edit is proposed."
+    ],
+    "check": "Report budget exhaustion with the failed check. Completing two actions does not mean the task succeeded."
+  },
+  "fs:19-21": {
+    "why": "An ambiguous tool name can route a valid request to the wrong implementation.",
+    "application": "Build a registry for a ticket lookup tool.",
+    "steps": [
+      "Register a stable operation name and an integer ticket ID schema.",
+      "Attempt a second registration under that name and verify rejection.",
+      "Submit an invalid string ID to the remaining handler through the registry."
+    ],
+    "check": "Reject before dispatch. Verify zero handler invocations for invalid input and one for a valid integer."
+  },
+  "fs:19-23": {
+    "why": "A dispatcher needs separate outcomes for unknown tools, invalid arguments and execution failures.",
+    "application": "Exercise a classroom booking dispatcher with a fake handler.",
+    "steps": [
+      "Request an unknown operation and record a lookup failure.",
+      "Send a known operation with a missing room ID and record a validation failure.",
+      "Supply a valid room ID but make the fake service time out."
+    ],
+    "check": "Only the third request reaches the handler. Report an unknown booking outcome until it can be reconciled."
+  },
+  "fs:19-24": {
+    "why": "A failed dependency can invalidate a plan even when independent work succeeded.",
+    "application": "Schedule a report that needs a rate lookup and a sales total.",
+    "steps": [
+      "Represent conversion as dependent on both preceding results.",
+      "Complete the sales total while making the rate lookup fail.",
+      "Refresh the rate and resume only after checking that the sales snapshot is still valid."
+    ],
+    "check": "The calculation must wait for both inputs. Reuse the sales result only if the original snapshot still applies."
+  },
+  "fs:19-28": {
+    "why": "Metrics reveal frequency while traces explain a particular failure.",
+    "application": "Trace a spike in latency across an agent and its tools.",
+    "steps": [
+      "Measure a 900 ms request containing parallel calls of 700 and 400 ms starting together.",
+      "Identify the longer branch in the trace.",
+      "Compare its duration with the complete request interval."
+    ],
+    "check": "The parallel interval is 700 ms, leaving 200 ms outside it. Summing the two tool durations would exceed the observed request."
+  },
+  "fs:19-29": {
+    "why": "End-to-end verification must test the resulting repository state rather than the agent’s final message.",
+    "application": "Run a coding agent on a disposable function that mishandles zero.",
+    "steps": [
+      "Record a failing zero-input test and the current revision.",
+      "Allow a bounded edit and inspect the resulting diff.",
+      "Apply the diff in a clean checkout and run zero, positive and negative cases."
+    ],
+    "check": "If the fix relies on an untracked local file, the clean run exposes it. Retain the diff and independent test output."
+  },
+  "fs:19-30": {
+    "why": "A tokenizer must replay the learned merge sequence consistently.",
+    "application": "Build a tiny byte-pair tokenizer on the ASCII string ababab.",
+    "steps": [
+      "Count adjacent pairs ab and ba in the original sequence.",
+      "Merge the most frequent pair ab at nonoverlapping positions into token X.",
+      "Decode the three resulting X tokens using their stored expansion."
+    ],
+    "check": "There are three ab pairs and two ba pairs. The encoded sequence has three tokens and must decode exactly to ababab."
+  },
+  "fs:19-31": {
+    "why": "A next-token target needs one more source token than the input window.",
+    "application": "Construct supervised windows from ten tokens numbered 0 through 9.",
+    "steps": [
+      "Use four input tokens, a one-token target shift and stride two.",
+      "Enumerate starts whose final target index remains below ten.",
+      "Write the last valid input and target sequences."
+    ],
+    "check": "Valid starts are 0, 2 and 4. Input [4,5,6,7] predicts [5,6,7,8]. A start of 6 needs unavailable target index 10."
+  },
+  "fs:19-32": {
+    "why": "Embedding addition requires matching widths and correct position indices.",
+    "application": "Check repeated tokens at two positions in a miniature transformer.",
+    "steps": [
+      "Look up token vector [2,3] twice.",
+      "Add position vectors [1,0] and [0,1] to their respective copies.",
+      "Compare both outputs and the resulting tensor shape."
+    ],
+    "check": "Rows [3,3] and [2,4] form a 2 × 2 matrix. Concatenation would incorrectly double the width in this design."
+  },
+  "fs:19-33": {
+    "why": "Attention scores compare query positions with key positions separately in each head.",
+    "application": "Audit the shape and mask of a causal attention layer.",
+    "steps": [
+      "Split two batches of three tokens into four heads of width two.",
+      "Multiply queries by transposed keys within each head.",
+      "Mask future columns before applying row-wise softmax."
+    ],
+    "check": "Scores have shape 2 × 4 × 3 × 3. The first position may attend only to itself. Test that changing a future token leaves its output unchanged."
+  },
+  "fs:19-36": {
+    "why": "Updating parameters during evaluation contaminates the measurement.",
+    "application": "Compare a training pass with a validation pass on fixed batches.",
+    "steps": [
+      "Save a copy of weights immediately after a training update.",
+      "Run validation in evaluation mode without gradients or optimizer steps.",
+      "Compare weights and repeat the validation with deterministic settings."
+    ],
+    "check": "Weights must match the saved copy. If results fluctuate, inspect dropout and data transforms before interpreting the score."
+  },
+  "fs:19-39": {
+    "why": "Instruction tokens can dominate the loss when only the response should be learned.",
+    "application": "Build a response-only mask for a six-token sequence.",
+    "steps": [
+      "Mark three instruction tokens, two response tokens and one padding token.",
+      "Shift targets once and align the mask with the tokens being predicted.",
+      "Count contributions to the loss before averaging."
+    ],
+    "check": "Only two response targets contribute. Check the first response token explicitly because an off-by-one mask often drops it."
+  },
+  "fs:19-40": {
+    "why": "Preference learning compares the chosen answer with the rejected answer relative to a reference policy.",
+    "application": "Check a DPO example before running optimization.",
+    "steps": [
+      "Compute policy log-probability difference from −2 and −4.",
+      "Subtract the reference difference computed from −3 and −4.",
+      "Swap the chosen and rejected labels and recompute the relative margin."
+    ],
+    "check": "The margin changes from 1 to −1 before temperature scaling. A failure to change sign suggests incorrect pair alignment."
+  },
+  "fs:19-42": {
+    "why": "A partially downloaded part can corrupt downstream tokenization while other files look healthy.",
+    "application": "Resume a three-part corpus download after interruption.",
+    "steps": [
+      "Record the expected length and trusted digest for each part.",
+      "Detect a truncated second part and keep verified parts one and three.",
+      "Fetch the damaged part again and verify all three before publication."
+    ],
+    "check": "Recompute the final manifest in the original part order. A correct total byte count alone cannot detect a swapped pair."
+  },
+  "fs:19-43": {
+    "why": "A flat token array needs offsets to preserve document boundaries.",
+    "application": "Store three documents of lengths 2, 0 and 3 in a single array.",
+    "steps": [
+      "Construct cumulative boundaries starting at zero.",
+      "Read each half-open interval between successive boundaries.",
+      "Compare reconstructed documents with the input including the empty document."
+    ],
+    "check": "Offsets [0,2,2,5] preserve all three documents. Dropping the repeated offset silently removes the empty one."
+  },
+  "fs:19-44": {
+    "why": "The scheduler must agree with the optimizer on which update is being counted.",
+    "application": "Plot a toy schedule with warmup through step 2 and decay to step 6.",
+    "steps": [
+      "Increase the rate linearly from zero to 0.01 by step 2.",
+      "Use half-cosine decay from that peak to zero over four more steps.",
+      "Evaluate steps 2, 4 and 6 and compare boundary values."
+    ],
+    "check": "The expected rates are 0.01, 0.005 and 0. A second warmup step at the transition shifts the entire decay."
+  },
+  "fs:19-47": {
+    "why": "Resuming only model weights can change the next update despite an identical starting prediction.",
+    "application": "Test deterministic checkpoint recovery after step 20.",
+    "steps": [
+      "Save weights, optimizer, scheduler, random states and data position.",
+      "Run step 21 uninterrupted and record its batch and parameter change.",
+      "Reload the checkpoint and repeat the same update."
+    ],
+    "check": "Compare batch IDs and learning rate before comparing weights. A different batch invalidates the equivalence test."
+  },
+  "fs:19-48": {
+    "why": "A distributed average must represent the same examples as the reference run.",
+    "application": "Compare two equal-sized data-parallel workers with one full batch.",
+    "steps": [
+      "Initialize both replicas with identical parameters.",
+      "Compute local mean gradients 2 and 6 on equal-sized batches.",
+      "Average gradients before taking one SGD step at learning rate 0.1."
+    ],
+    "check": "Both replicas subtract 0.4 from the parameter. Summing without normalization would subtract 0.8."
+  },
+  "fs:19-55": {
+    "why": "A critic can keep rewriting a correct answer without adding evidence.",
+    "application": "Repair a calculation with a bounded critique loop.",
+    "steps": [
+      "Ask the critic to identify the first unsupported step.",
+      "Turn that objection into a check with a known result.",
+      "Run the check on the revised output and stop after success or the budget limit."
+    ],
+    "check": "A stylistic rewrite that still fails the check is not a repair. Preserve the failed result if the budget runs out."
+  },
+  "fs:19-58": {
+    "why": "Patch order determines which part of the image an embedding represents.",
+    "application": "Tokenize a 16 × 16 RGB image using nonoverlapping 8 × 8 patches.",
+    "steps": [
+      "Number the four tiles in row-major order.",
+      "Flatten each tile without mixing channels across tiles.",
+      "Reassemble the image before projection and compare the corner colors."
+    ],
+    "check": "Four rows of 192 values reconstruct the input. A correct shape can still hide a transposed tile order."
+  },
+  "fs:19-59": {
+    "why": "Special tokens change the sequence length and therefore the attention matrix.",
+    "application": "Check a vision encoder with 49 patches and one classification token.",
+    "steps": [
+      "Prepend the classification token to the patch sequence.",
+      "Add position embeddings for all positions, including the first.",
+      "Compute the number of query-key pairs in one head."
+    ],
+    "check": "There are 50² = 2,500 score positions. A 49-position embedding table cannot cover the augmented sequence."
+  },
+  "fs:19-60": {
+    "why": "A projection can repair a width mismatch without teaching the model what an image represents.",
+    "application": "Connect two visual tokens of width four to a language model of width six.",
+    "steps": [
+      "Arrange input features as a 2 × 4 matrix.",
+      "Multiply by a trainable 4 × 6 matrix without bias.",
+      "Count parameters and test alignment on matched and shuffled captions."
+    ],
+    "check": "The output is 2 × 6 with 24 weights. Shape compatibility is necessary but cannot establish semantic alignment."
+  },
+  "fs:19-61": {
+    "why": "Cross-attention has one output per query even when the evidence sequence is longer.",
+    "application": "Fuse three text positions with five image patches.",
+    "steps": [
+      "Prepare three queries and five keys of equal head width.",
+      "Form the query-by-key score matrix and normalize across patches.",
+      "Multiply by five value vectors of width four."
+    ],
+    "check": "A 3 × 5 attention matrix yields a 3 × 4 output. Normalizing across text positions instead changes the meaning of each weight."
+  },
+  "fs:19-62": {
+    "why": "A contrastive objective depends on the correct correspondence between two data streams.",
+    "application": "Verify alignment in a batch of four image-caption pairs.",
+    "steps": [
+      "Build a 4 × 4 similarity matrix with known correct pair IDs.",
+      "Rotate the captions by one position while keeping image order fixed.",
+      "Update positive indices and compare the result with the original pairing."
+    ],
+    "check": "After rotation the diagonal is no longer the answer key. Undoing the permutation must restore the original matrix."
+  },
+  "fs:19-64": {
+    "why": "Longer chunks can preserve context while leaving room for fewer sources.",
+    "application": "Compare chunking methods under a 600-token evidence budget.",
+    "steps": [
+      "Create equal-cost chunks of 100 or 300 tokens without overhead.",
+      "Retrieve for the same exception-clause question using both indexes.",
+      "Count distinct supporting clauses retained after applying the budget."
+    ],
+    "check": "At most six small chunks or two large ones fit. Choose using clause coverage and answer support rather than chunk count alone."
+  },
+  "fs:19-65": {
+    "why": "Rank fusion can compare retrieval lists whose raw scores use incompatible scales.",
+    "application": "Combine lexical ranks A,B with semantic ranks B,C.",
+    "steps": [
+      "Set the reciprocal rank constant to 10 and start ranks at one.",
+      "Assign zero contribution for an absent document.",
+      "Sum each document’s contributions across the two lists."
+    ],
+    "check": "B scores 1/12 + 1/11, above A at 1/11 and C at 1/12. Deduplicate by stable source ID before presenting evidence."
+  },
+  "fs:19-68": {
+    "why": "Precision and recall have different denominators and can move in opposite directions.",
+    "application": "Evaluate a retrieval run with four relevant documents.",
+    "steps": [
+      "Return five distinct documents with three relevant hits.",
+      "Divide hits by returned documents for precision.",
+      "Divide hits by all known relevant documents for recall."
+    ],
+    "check": "Precision is 60% and recall is 75%. Retrieving an extra irrelevant result lowers precision without changing recall."
+  },
+  "fs:19-77": {
+    "why": "A mean of worker means biases training when workers process unequal sample counts.",
+    "application": "Combine gradients from a short final batch on one replica.",
+    "steps": [
+      "Record worker A’s mean 2 over three samples and B’s mean 6 over one.",
+      "Multiply each local mean by its sample count before summing.",
+      "Divide the resulting total by the global sample count."
+    ],
+    "check": "The global mean is (6 + 6)/4 = 3. An unweighted mean of 4 gives too much influence to the smaller batch."
+  },
+  "fs:19-79": {
+    "why": "Pipeline utilization depends on how long the first and last stages wait for work.",
+    "application": "Sketch a forward-only pipeline with three equal stages and four microbatches.",
+    "steps": [
+      "Send the first microbatch through stages one, two and three.",
+      "Start each remaining microbatch one time slot after the previous one.",
+      "Count total stage slots until the last output appears."
+    ],
+    "check": "Six time slots across three stages provide 18 stage slots. Twelve are busy and six idle. Backpropagation needs a different schedule."
+  },
+  "fs:19-83": {
+    "why": "A text detector can block legitimate quotations and still miss unsafe requests.",
+    "application": "Evaluate a detector with labeled benign and suspicious messages.",
+    "steps": [
+      "Count 18 detected examples among 20 suspicious messages.",
+      "Count four false alarms among 80 benign messages.",
+      "Calculate detection rate and false-positive rate with separate denominators."
+    ],
+    "check": "Recall is 90% and the false-positive rate is 5%. A clean detector result never supplies tool authorization."
+  },
+  "fs:19-85": {
+    "why": "An unavailable classifier must not be confused with a low risk score.",
+    "application": "Test a synthetic moderation policy with review at scores of at least 0.7.",
+    "steps": [
+      "Send scores of 0.69 and 0.70 through the policy.",
+      "Return an unavailable status instead of a numeric score.",
+      "Compare routing decisions with the documented outage policy."
+    ],
+    "check": "The boundary score enters review. The outage follows the separate fallback path and must not be converted to zero."
+  },
+  "fs:19-86": {
+    "why": "Multiple rules can recommend different actions for the same request.",
+    "application": "Resolve a synthetic conflict between a helpfulness rule and a privacy constraint.",
+    "steps": [
+      "Create a request for a summary containing an unapproved personal field.",
+      "Evaluate each rule independently and record its decision.",
+      "Apply the documented higher-priority restriction before generating the permitted summary."
+    ],
+    "check": "The output excludes the restricted field. Retain rule IDs and reasons without copying the sensitive value into logs."
+  },
+  "stage-2:validation": {
+    "why": "A random split can hide future information in training features.",
+    "application": "Forecast next month’s demand from dated orders.",
+    "steps": [
+      "Choose a cutoff before the evaluation period.",
+      "Fit preprocessing on records available before the cutoff.",
+      "Score later orders with the frozen preprocessing pipeline."
+    ],
+    "check": "A feature built from the entire year leaks future information even if the training rows were filtered correctly."
+  },
+  "stage-3:perceptron": {
+    "why": "A hidden layer can combine simple separations into a nonlinear decision.",
+    "application": "Construct XOR from threshold units.",
+    "steps": [
+      "Build one unit that detects at least one active input.",
+      "Build another that detects two active inputs.",
+      "Accept only when the first unit is on and the second is off."
+    ],
+    "check": "Inputs 01 and 10 pass while 00 and 11 fail. The intermediate features make the final decision separable."
+  },
+  "stage-9:serving": {
+    "why": "Average speed can hide expensive model requests that delay many small ones.",
+    "application": "Size a model server for two request classes.",
+    "steps": [
+      "Measure 90 requests taking 100 ms and ten taking 1,000 ms.",
+      "Compute mean latency over all 100 requests.",
+      "Compare with the nearest-rank 95th percentile."
+    ],
+    "check": "Mean latency is 190 ms while p95 is 1,000 ms. Inspect request mix before scaling on the average alone."
+  },
+  "stage-12:advanced-retrieval": {
+    "why": "Redundant passages can exhaust the evidence budget before the required exception appears.",
+    "application": "Assemble a policy answer from overlapping search results.",
+    "steps": [
+      "Identify two copies of a 200-token rule and a separate 150-token exception.",
+      "Apply a 350-token budget to the unfiltered ranked list with both copies first and stop at the first overflow.",
+      "Deduplicate by source span and repack using the same budget."
+    ],
+    "check": "One rule plus its exception fits exactly. Preserve the citations for both spans and verify the answer against each."
+  }
+}

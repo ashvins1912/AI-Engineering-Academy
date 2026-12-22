@@ -1,4 +1,5 @@
-import {auditSubjects} from './subject-audit'
+import { auditReasoning } from './reasoning-audit'
+import { auditSubjects } from './subject-audit'
 import focus from '../src/context/scratchFocus.json'
 import { orderedNotes, plan, prerequisites, explanations, items } from '../src/context/pathway'
 import field from '../src/context/bank/field.json'
@@ -214,6 +215,7 @@ assert.equal(
   200,
 )
 auditSubjects()
+auditReasoning()
 const lines = [
   '# Study context index',
   '',

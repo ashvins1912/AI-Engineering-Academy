@@ -2,7 +2,7 @@
 
 ## Study notes and practice games
 
-Use **Browse by subject** on the home screen to search topic titles and switch between lessons, tools and games. **Browse topics** combines related entries across source collections. Inside a lesson, expand **Related resources** to reach the other tools for that subject. [Subject and lesson review](docs/Subject-Review.md)
+Use **Browse by subject** on the home screen to search topic titles and switch between lessons, tools and games. **Browse topics** combines related entries across source collections. Inside a lesson, expand **Related resources** to reach the other tools for that subject. [Subject and lesson review](docs/Subject-Review.md) · [Reasoning and example review](docs/Reasoning-Review.md)
 
 Choose **FDE learning path** on the home screen for 36 forward deployed engineering cases, from operator discovery to a 5,000-user rollout. [Practice guide](docs/Study-Context.md#forward-deployed-engineering)
 

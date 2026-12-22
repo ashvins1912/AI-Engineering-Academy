@@ -1,3 +1,4 @@
+import { comparisonFor } from './comparison'
 import { topicSubject } from './topicSubject'
 import { subjects } from './subjects'
 import { notes, byId } from './catalog'
@@ -16,7 +17,10 @@ export const items = notes.map((n) => {
   const item = project(n)
   const depth = explanations.get(n.id)!
   item.content +=
-    ' ' + [depth.idea, depth.why, depth.trace, depth.when].map((text) => text.slice(0, 160)).join(' ')
+    ' ' +
+    [depth.idea, depth.why, depth.trace, depth.when, comparisonFor(n).example]
+      .map((text) => text.slice(0, 160))
+      .join(' ')
   return item
 })
 export const plan = createSearch(items, prerequisites).learningPlan()

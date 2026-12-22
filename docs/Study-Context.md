@@ -10,7 +10,7 @@ A [topic classification](../src/context/topicSubject.ts) assigns each study ID o
 
 The study reader presents **What it is**, **Why it matters**, **How the parts work together** and **When to use it**. Check the work using the verification prompt or FDE assignment. Open **Technical reference** for the original section structure, code and diagrams. [Editorial corrections](../src/context/editorial.ts) apply to the displayed snapshot before indexing, without editing the generated import.
 
-The [per-entry report](Subject-Review.md) shows subjects, reference depth, decision and game counts and repeated teaching fields. The checks flag exact text reuse within a collection. A shared analogy may be appropriate for several applications. This report cannot establish that every subject assignment or claim is correct. After edits regenerate both indexes with `node --import tsx scripts/check-study-context.ts --write`.
+The [per-entry report](Subject-Review.md) shows subjects, reference depth, decision and game counts and repeated teaching fields. The checks flag exact text reuse within a collection. A shared analogy may be appropriate for several applications. This report cannot establish that every subject assignment or claim is correct. After edits regenerate the reports with `node --import tsx scripts/check-study-context.ts --write`.
 
 ## Follow a learning path
 
@@ -107,3 +107,11 @@ npm run build
 ```
 
 Review changed links and answer explanations before publishing. The checker verifies IDs, destination closure, answer shape, source coverage, incident fixtures, ranking and review intervals. Those tests cannot establish the technical accuracy of every imported statement or demonstrate learner outcomes. New canonical lessons still follow [content authoring](CONTENT_AUTHORING.md) and the [topic contract](TOPIC_CONTENT_CONTRACT.md).
+
+## Reviewing examples
+
+The [reasoning report](Reasoning-Review.md) lists structural coverage, tested calculations and passages that need context. Review the final lesson after editorial changes. Preserve the imported snapshots so a refresh remains reproducible.
+
+- For an Academy reader, use its existing card mapping in `lessonReasoning.ts`. Add a lesson-specific application to `topicExercises.json` when the shared example misses a decision. Check that the ordered solution, answer and game agree.
+- For AI & ML and Handbook topics, pair the existing example with a limit in `exampleLimits.json`. Other imported topics use `comparisons.json`. A field game uses its linked FDE lesson.
+- For each change, verify what the comparison represents, which assumption breaks it, and what observation would change the decision. Update the calculation fixtures when changing the inputs. Review the detailed reference and feedback for conflicting advice.

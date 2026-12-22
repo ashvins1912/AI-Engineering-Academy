@@ -2,7 +2,7 @@
 
 The directory groups 33 destinations in 7 subjects. Study collections contain 978 entries. A studio and its associated notes can teach the same material, so destination counts are separate from lesson counts.
 
-148 entries share at least one teaching field with another entry in their collection. This is a structural review. Expert assessment of claims and learner testing are separate.
+0 entries share at least one teaching field with another entry in their collection. This is a structural review. Expert assessment of claims and learner testing are separate.
 
 | Subject | Study entries | Destinations |
 | --- | ---: | --- |
@@ -382,7 +382,7 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:00-06` | foundations | 7 | 1 | 2 | — |
 | `fs:00-07` | foundations | 7 | 1 | 2 | — |
 | `fs:00-08` | foundations | 7 | 1 | 2 | — |
-| `fs:00-09` | foundations | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:00-09` | foundations | 7 | 1 | 2 | — |
 | `fs:00-10` | foundations | 7 | 1 | 2 | — |
 | `fs:00-11` | foundations | 7 | 1 | 2 | — |
 | `fs:00-12` | foundations | 7 | 1 | 2 | — |
@@ -411,10 +411,10 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:01-22` | foundations | 7 | 1 | 2 | — |
 | `fs:02-01` | data | 7 | 1 | 2 | — |
 | `fs:02-02` | data | 7 | 1 | 2 | — |
-| `fs:02-03` | data | 7 | 1 | 2 | When |
+| `fs:02-03` | data | 7 | 1 | 2 | — |
 | `fs:02-04` | data | 7 | 1 | 2 | — |
-| `fs:02-05` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:02-06` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:02-05` | data | 7 | 1 | 2 | — |
+| `fs:02-06` | data | 8 | 1 | 2 | — |
 | `fs:02-07` | data | 7 | 1 | 2 | — |
 | `fs:02-08` | data | 7 | 1 | 2 | — |
 | `fs:02-09` | data | 7 | 1 | 2 | — |
@@ -429,8 +429,8 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:02-18` | data | 7 | 1 | 2 | — |
 | `fs:02-19` | data | 7 | 1 | 2 | — |
 | `fs:02-20` | data | 7 | 1 | 2 | — |
-| `fs:02-21` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:03-01` | data | 7 | 1 | 2 | When |
+| `fs:02-21` | data | 8 | 1 | 2 | — |
+| `fs:03-01` | data | 8 | 1 | 2 | — |
 | `fs:03-02` | data | 7 | 1 | 2 | — |
 | `fs:03-03` | data | 7 | 1 | 2 | — |
 | `fs:03-04` | data | 7 | 1 | 2 | — |
@@ -438,7 +438,7 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:03-06` | data | 7 | 1 | 2 | — |
 | `fs:03-07` | data | 7 | 1 | 2 | — |
 | `fs:03-08` | data | 7 | 1 | 2 | — |
-| `fs:03-09` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:03-09` | data | 7 | 1 | 2 | — |
 | `fs:03-10` | data | 7 | 1 | 2 | — |
 | `fs:03-11` | data | 7 | 1 | 2 | — |
 | `fs:03-12` | data | 7 | 1 | 2 | — |
@@ -451,26 +451,26 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:04-06` | data | 7 | 1 | 2 | — |
 | `fs:04-07` | data | 7 | 1 | 2 | — |
 | `fs:04-08` | data | 7 | 1 | 2 | — |
-| `fs:04-09` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:04-10` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:04-11` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:04-12` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:04-09` | data | 7 | 1 | 2 | — |
+| `fs:04-10` | data | 7 | 1 | 2 | — |
+| `fs:04-11` | data | 7 | 1 | 2 | — |
+| `fs:04-12` | data | 7 | 1 | 2 | — |
 | `fs:04-13` | data | 7 | 1 | 2 | — |
-| `fs:04-14` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:04-14` | data | 7 | 1 | 2 | — |
 | `fs:04-15` | data | 7 | 1 | 2 | — |
 | `fs:04-16` | data | 7 | 1 | 2 | — |
 | `fs:04-17` | data | 7 | 1 | 2 | — |
-| `fs:04-18` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:04-19` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:04-18` | data | 7 | 1 | 2 | — |
+| `fs:04-19` | data | 7 | 1 | 2 | — |
 | `fs:04-20` | data | 7 | 1 | 2 | — |
 | `fs:04-21` | data | 7 | 1 | 2 | — |
 | `fs:04-22` | data | 7 | 1 | 2 | — |
-| `fs:04-23` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:04-23` | data | 7 | 1 | 2 | — |
 | `fs:04-24` | data | 7 | 1 | 2 | — |
-| `fs:04-25` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:04-25` | data | 7 | 1 | 2 | — |
 | `fs:04-26` | data | 7 | 1 | 2 | — |
 | `fs:04-27` | data | 7 | 1 | 2 | — |
-| `fs:04-28` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:04-28` | data | 7 | 1 | 2 | — |
 | `fs:05-01` | models | 7 | 1 | 2 | — |
 | `fs:05-02` | models | 7 | 1 | 2 | — |
 | `fs:05-03` | models | 7 | 1 | 2 | — |
@@ -484,68 +484,68 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:05-11` | models | 7 | 1 | 2 | — |
 | `fs:05-12` | models | 7 | 1 | 2 | — |
 | `fs:05-13` | models | 7 | 1 | 2 | — |
-| `fs:05-14` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:05-14` | models | 7 | 1 | 2 | — |
 | `fs:05-15` | models | 7 | 1 | 2 | — |
 | `fs:05-16` | models | 7 | 1 | 2 | — |
 | `fs:05-17` | models | 7 | 1 | 2 | — |
 | `fs:05-18` | models | 7 | 1 | 2 | — |
 | `fs:05-19` | models | 7 | 1 | 2 | — |
-| `fs:05-20` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:05-20` | models | 7 | 1 | 2 | — |
 | `fs:05-21` | models | 7 | 1 | 2 | — |
 | `fs:05-22` | models | 7 | 1 | 2 | — |
-| `fs:05-23` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:05-23` | models | 7 | 1 | 2 | — |
 | `fs:05-24` | models | 7 | 1 | 2 | — |
 | `fs:05-25` | models | 7 | 1 | 2 | — |
 | `fs:05-26` | models | 7 | 1 | 2 | — |
-| `fs:05-27` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:05-27` | models | 7 | 1 | 2 | — |
 | `fs:05-28` | models | 7 | 1 | 2 | — |
 | `fs:05-29` | models | 7 | 1 | 2 | — |
 | `fs:06-01` | data | 7 | 1 | 2 | — |
 | `fs:06-02` | data | 7 | 1 | 2 | — |
 | `fs:06-03` | data | 7 | 1 | 2 | — |
 | `fs:06-04` | data | 7 | 1 | 2 | — |
-| `fs:06-05` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:06-05` | data | 7 | 1 | 2 | — |
 | `fs:06-06` | data | 7 | 1 | 2 | — |
 | `fs:06-07` | data | 7 | 1 | 2 | — |
 | `fs:06-08` | data | 7 | 1 | 2 | — |
 | `fs:06-09` | data | 7 | 1 | 2 | — |
-| `fs:06-10` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:06-11` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:06-12` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:06-10` | data | 7 | 1 | 2 | — |
+| `fs:06-11` | data | 7 | 1 | 2 | — |
+| `fs:06-12` | data | 7 | 1 | 2 | — |
 | `fs:06-13` | data | 7 | 1 | 2 | — |
 | `fs:06-14` | data | 7 | 1 | 2 | — |
-| `fs:06-15` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:06-15` | data | 7 | 1 | 2 | — |
 | `fs:06-16` | data | 7 | 1 | 2 | — |
 | `fs:06-17` | data | 7 | 1 | 2 | — |
 | `fs:07-01` | models | 7 | 1 | 2 | — |
 | `fs:07-02` | models | 7 | 1 | 2 | — |
-| `fs:07-03` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:07-04` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:07-03` | models | 7 | 1 | 2 | — |
+| `fs:07-04` | models | 7 | 1 | 2 | — |
 | `fs:07-05` | models | 7 | 1 | 2 | — |
 | `fs:07-06` | models | 7 | 1 | 2 | — |
 | `fs:07-07` | models | 7 | 1 | 2 | — |
 | `fs:07-08` | models | 7 | 1 | 2 | — |
-| `fs:07-09` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:07-10` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:07-09` | models | 8 | 1 | 2 | — |
+| `fs:07-10` | models | 8 | 1 | 2 | — |
 | `fs:07-11` | models | 7 | 1 | 2 | — |
-| `fs:07-12` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:07-12` | models | 7 | 1 | 2 | — |
 | `fs:07-13` | models | 7 | 1 | 2 | — |
 | `fs:07-14` | models | 7 | 1 | 2 | — |
 | `fs:07-15` | models | 7 | 1 | 2 | — |
-| `fs:07-16` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:07-16` | models | 7 | 1 | 2 | — |
 | `fs:08-01` | models | 7 | 1 | 2 | — |
 | `fs:08-02` | models | 7 | 1 | 2 | — |
-| `fs:08-03` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:08-03` | models | 8 | 1 | 2 | — |
 | `fs:08-04` | models | 7 | 1 | 2 | — |
 | `fs:08-05` | models | 7 | 1 | 2 | — |
-| `fs:08-06` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:08-07` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:08-06` | models | 8 | 1 | 2 | — |
+| `fs:08-07` | models | 8 | 1 | 2 | — |
 | `fs:08-08` | models | 7 | 1 | 2 | — |
 | `fs:08-09` | models | 7 | 1 | 2 | — |
-| `fs:08-10` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:08-10` | models | 8 | 1 | 2 | — |
 | `fs:08-11` | models | 7 | 1 | 2 | — |
 | `fs:08-12` | models | 7 | 1 | 2 | — |
-| `fs:08-13` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:08-13` | models | 8 | 1 | 2 | — |
 | `fs:08-14` | models | 7 | 1 | 2 | — |
 | `fs:08-19` | models | 7 | 1 | 2 | — |
 | `fs:09-01` | data | 7 | 1 | 2 | — |
@@ -556,54 +556,54 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:09-06` | data | 7 | 1 | 2 | — |
 | `fs:09-07` | data | 7 | 1 | 2 | — |
 | `fs:09-08` | data | 7 | 1 | 2 | — |
-| `fs:09-09` | data | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:09-10` | data | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:09-09` | data | 7 | 1 | 2 | — |
+| `fs:09-10` | data | 7 | 1 | 2 | — |
 | `fs:09-11` | data | 7 | 1 | 2 | — |
 | `fs:09-12` | data | 7 | 1 | 2 | — |
 | `fs:10-01` | models | 7 | 1 | 2 | — |
-| `fs:10-02` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:10-03` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:10-04` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:10-05` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:10-06` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:10-07` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:10-08` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:10-02` | models | 7 | 1 | 2 | — |
+| `fs:10-03` | models | 7 | 1 | 2 | — |
+| `fs:10-04` | models | 7 | 1 | 2 | — |
+| `fs:10-05` | models | 7 | 1 | 2 | — |
+| `fs:10-06` | models | 7 | 1 | 2 | — |
+| `fs:10-07` | models | 8 | 1 | 2 | — |
+| `fs:10-08` | models | 7 | 1 | 2 | — |
 | `fs:10-09` | models | 7 | 1 | 2 | — |
 | `fs:10-10` | models | 7 | 1 | 2 | — |
-| `fs:10-11` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:10-11` | models | 7 | 1 | 2 | — |
 | `fs:10-12` | models | 7 | 1 | 2 | — |
-| `fs:10-13` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:10-13` | models | 7 | 1 | 2 | — |
 | `fs:10-14` | models | 7 | 1 | 2 | — |
-| `fs:10-15` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:10-15` | models | 8 | 1 | 2 | — |
 | `fs:10-16` | models | 7 | 1 | 2 | — |
 | `fs:10-17` | models | 7 | 1 | 2 | — |
 | `fs:10-18` | models | 7 | 1 | 2 | — |
-| `fs:10-19` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:10-19` | models | 7 | 1 | 2 | — |
 | `fs:10-20` | models | 7 | 1 | 2 | — |
 | `fs:10-21` | models | 7 | 1 | 2 | — |
 | `fs:10-22` | models | 7 | 1 | 2 | — |
-| `fs:10-25` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:10-25` | models | 8 | 1 | 2 | — |
 | `fs:10-34` | models | 7 | 1 | 2 | — |
 | `fs:11-01` | models | 7 | 1 | 2 | — |
 | `fs:11-02` | models | 7 | 1 | 2 | — |
-| `fs:11-03` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:11-03` | models | 8 | 1 | 2 | — |
 | `fs:11-04` | models | 7 | 1 | 2 | — |
 | `fs:11-05` | models | 7 | 1 | 2 | — |
 | `fs:11-06` | models | 7 | 1 | 2 | — |
-| `fs:11-07` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:11-07` | models | 8 | 1 | 2 | — |
 | `fs:11-08` | models | 7 | 1 | 2 | — |
-| `fs:11-09` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:11-09` | agents | 7 | 1 | 2 | — |
 | `fs:11-10` | models | 7 | 1 | 2 | — |
 | `fs:11-11` | models | 7 | 1 | 2 | — |
 | `fs:11-12` | models | 7 | 1 | 2 | — |
 | `fs:11-13` | models | 7 | 1 | 2 | — |
-| `fs:11-14` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:11-15` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:11-14` | agents | 7 | 1 | 2 | — |
+| `fs:11-15` | models | 7 | 1 | 2 | — |
 | `fs:11-16` | agents | 7 | 1 | 2 | — |
 | `fs:11-17` | agents | 7 | 1 | 2 | — |
-| `fs:12-01` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:12-02` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:12-03` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:12-01` | models | 8 | 1 | 2 | — |
+| `fs:12-02` | models | 8 | 1 | 2 | — |
+| `fs:12-03` | models | 7 | 1 | 2 | — |
 | `fs:12-04` | models | 7 | 1 | 2 | — |
 | `fs:12-05` | models | 7 | 1 | 2 | — |
 | `fs:12-06` | models | 7 | 1 | 2 | — |
@@ -617,21 +617,21 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:12-14` | models | 7 | 1 | 2 | — |
 | `fs:12-15` | models | 7 | 1 | 2 | — |
 | `fs:12-16` | models | 7 | 1 | 2 | — |
-| `fs:12-17` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:12-17` | models | 8 | 1 | 2 | — |
 | `fs:12-18` | models | 7 | 1 | 2 | — |
-| `fs:12-19` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:12-20` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:12-19` | models | 8 | 1 | 2 | — |
+| `fs:12-20` | models | 8 | 1 | 2 | — |
 | `fs:12-21` | models | 7 | 1 | 2 | — |
-| `fs:12-22` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:12-22` | models | 8 | 1 | 2 | — |
 | `fs:12-23` | models | 7 | 1 | 2 | — |
-| `fs:12-24` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:12-24` | models | 7 | 1 | 2 | — |
 | `fs:12-25` | models | 7 | 1 | 2 | — |
-| `fs:13-01` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:13-02` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:13-01` | agents | 8 | 1 | 2 | — |
+| `fs:13-02` | agents | 8 | 1 | 2 | — |
 | `fs:13-03` | agents | 7 | 1 | 2 | — |
-| `fs:13-04` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:13-05` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:13-06` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:13-04` | agents | 8 | 1 | 2 | — |
+| `fs:13-05` | agents | 7 | 1 | 2 | — |
+| `fs:13-06` | agents | 8 | 1 | 2 | — |
 | `fs:13-07` | agents | 7 | 1 | 2 | — |
 | `fs:13-08` | agents | 7 | 1 | 2 | — |
 | `fs:13-09` | agents | 7 | 1 | 2 | — |
@@ -644,11 +644,11 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:13-16` | agents | 7 | 1 | 2 | — |
 | `fs:13-17` | agents | 7 | 1 | 2 | — |
 | `fs:13-18` | agents | 7 | 1 | 2 | — |
-| `fs:13-19` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:13-20` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:13-19` | agents | 7 | 1 | 2 | — |
+| `fs:13-20` | agents | 7 | 1 | 2 | — |
 | `fs:13-21` | agents | 7 | 1 | 2 | — |
 | `fs:13-22` | agents | 7 | 1 | 2 | — |
-| `fs:13-23` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:13-23` | agents | 7 | 1 | 2 | — |
 | `fs:13-24` | agents | 7 | 1 | 2 | — |
 | `fs:13-25` | agents | 7 | 1 | 2 | — |
 | `fs:13-26` | agents | 7 | 1 | 2 | — |
@@ -672,11 +672,11 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:13-44` | agents | 7 | 1 | 2 | — |
 | `fs:13-45` | agents | 7 | 1 | 2 | — |
 | `fs:14-01` | agents | 7 | 1 | 2 | — |
-| `fs:14-02` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:14-02` | agents | 7 | 1 | 2 | — |
 | `fs:14-03` | agents | 7 | 1 | 2 | — |
 | `fs:14-04` | agents | 7 | 1 | 2 | — |
 | `fs:14-05` | agents | 7 | 1 | 2 | — |
-| `fs:14-06` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:14-06` | agents | 8 | 1 | 2 | — |
 | `fs:14-07` | agents | 7 | 1 | 2 | — |
 | `fs:14-08` | agents | 7 | 1 | 2 | — |
 | `fs:14-09` | agents | 7 | 1 | 2 | — |
@@ -692,27 +692,27 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:14-19` | agents | 7 | 1 | 2 | — |
 | `fs:14-20` | agents | 7 | 1 | 2 | — |
 | `fs:14-21` | agents | 7 | 1 | 2 | — |
-| `fs:14-22` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:14-23` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:14-24` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:14-22` | agents | 8 | 1 | 2 | — |
+| `fs:14-23` | agents | 8 | 1 | 2 | — |
+| `fs:14-24` | agents | 7 | 1 | 2 | — |
 | `fs:14-25` | agents | 7 | 1 | 2 | — |
 | `fs:14-26` | agents | 7 | 1 | 2 | — |
-| `fs:14-27` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:14-27` | agents | 7 | 1 | 2 | — |
 | `fs:14-28` | agents | 7 | 1 | 2 | — |
 | `fs:14-29` | agents | 7 | 1 | 2 | — |
 | `fs:14-30` | agents | 7 | 1 | 2 | — |
 | `fs:14-31` | agents | 7 | 1 | 2 | — |
-| `fs:14-32` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:14-32` | agents | 7 | 1 | 2 | — |
 | `fs:14-33` | agents | 7 | 1 | 2 | — |
 | `fs:14-34` | agents | 7 | 1 | 2 | — |
 | `fs:14-35` | agents | 7 | 1 | 2 | — |
 | `fs:14-36` | agents | 7 | 1 | 2 | — |
-| `fs:14-37` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:14-37` | agents | 7 | 1 | 2 | — |
 | `fs:14-38` | agents | 7 | 1 | 2 | — |
 | `fs:14-39` | agents | 7 | 1 | 2 | — |
 | `fs:14-40` | agents | 7 | 1 | 2 | — |
-| `fs:14-41` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:14-42` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:14-41` | agents | 7 | 1 | 2 | — |
+| `fs:14-42` | agents | 7 | 1 | 2 | — |
 | `fs:14-43` | agents | 7 | 1 | 2 | — |
 | `fs:14-44` | agents | 7 | 1 | 2 | — |
 | `fs:14-45` | agents | 7 | 1 | 2 | — |
@@ -729,20 +729,20 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:15-02` | agents | 7 | 1 | 2 | — |
 | `fs:15-03` | agents | 7 | 1 | 2 | — |
 | `fs:15-04` | agents | 7 | 1 | 2 | — |
-| `fs:15-05` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:15-05` | agents | 7 | 1 | 2 | — |
 | `fs:15-06` | agents | 7 | 1 | 2 | — |
 | `fs:15-07` | agents | 7 | 1 | 2 | — |
 | `fs:15-08` | agents | 7 | 1 | 2 | — |
 | `fs:15-09` | agents | 7 | 1 | 2 | — |
 | `fs:15-10` | agents | 7 | 1 | 2 | — |
-| `fs:15-11` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:15-12` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:15-11` | agents | 7 | 1 | 2 | — |
+| `fs:15-12` | agents | 7 | 1 | 2 | — |
 | `fs:15-13` | agents | 7 | 1 | 2 | — |
 | `fs:15-14` | agents | 7 | 1 | 2 | — |
 | `fs:15-15` | agents | 7 | 1 | 2 | — |
-| `fs:15-16` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:15-17` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:15-18` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:15-16` | agents | 7 | 1 | 2 | — |
+| `fs:15-17` | agents | 7 | 1 | 2 | — |
+| `fs:15-18` | agents | 7 | 1 | 2 | — |
 | `fs:15-19` | agents | 7 | 1 | 2 | — |
 | `fs:15-20` | agents | 7 | 1 | 2 | — |
 | `fs:15-21` | agents | 7 | 1 | 2 | — |
@@ -754,11 +754,11 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:16-05` | agents | 7 | 1 | 2 | — |
 | `fs:16-06` | agents | 7 | 1 | 2 | — |
 | `fs:16-07` | agents | 7 | 1 | 2 | — |
-| `fs:16-08` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:16-08` | agents | 7 | 1 | 2 | — |
 | `fs:16-09` | agents | 7 | 1 | 2 | — |
 | `fs:16-10` | agents | 7 | 1 | 2 | — |
 | `fs:16-11` | agents | 7 | 1 | 2 | — |
-| `fs:16-12` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:16-12` | agents | 8 | 1 | 2 | — |
 | `fs:16-13` | agents | 7 | 1 | 2 | — |
 | `fs:16-14` | agents | 7 | 1 | 2 | — |
 | `fs:16-15` | agents | 7 | 1 | 2 | — |
@@ -766,26 +766,26 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:16-17` | agents | 7 | 1 | 2 | — |
 | `fs:16-18` | agents | 7 | 1 | 2 | — |
 | `fs:16-19` | agents | 7 | 1 | 2 | — |
-| `fs:16-20` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:16-20` | agents | 8 | 1 | 2 | — |
 | `fs:16-21` | agents | 7 | 1 | 2 | — |
-| `fs:16-22` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:16-22` | agents | 8 | 1 | 2 | — |
 | `fs:16-23` | agents | 7 | 1 | 2 | — |
 | `fs:16-24` | agents | 7 | 1 | 2 | — |
 | `fs:16-25` | agents | 7 | 1 | 2 | — |
 | `fs:17-01` | systems | 7 | 1 | 2 | — |
 | `fs:17-02` | systems | 7 | 1 | 2 | — |
 | `fs:17-03` | systems | 7 | 1 | 2 | — |
-| `fs:17-04` | systems | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:17-05` | systems | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:17-06` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:17-04` | systems | 8 | 1 | 2 | — |
+| `fs:17-05` | systems | 8 | 1 | 2 | — |
+| `fs:17-06` | systems | 8 | 1 | 2 | — |
 | `fs:17-07` | systems | 7 | 1 | 2 | — |
 | `fs:17-08` | systems | 7 | 1 | 2 | — |
-| `fs:17-09` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:17-09` | systems | 8 | 1 | 2 | — |
 | `fs:17-10` | systems | 7 | 1 | 2 | — |
 | `fs:17-11` | systems | 7 | 1 | 2 | — |
 | `fs:17-12` | systems | 7 | 1 | 2 | — |
 | `fs:17-13` | systems | 7 | 1 | 2 | — |
-| `fs:17-14` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:17-14` | systems | 8 | 1 | 2 | — |
 | `fs:17-15` | systems | 7 | 1 | 2 | — |
 | `fs:17-16` | systems | 7 | 1 | 2 | — |
 | `fs:17-17` | systems | 7 | 1 | 2 | — |
@@ -803,7 +803,7 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:17-29` | systems | 7 | 1 | 2 | — |
 | `fs:18-01` | systems | 7 | 1 | 2 | — |
 | `fs:18-02` | systems | 7 | 1 | 2 | — |
-| `fs:18-03` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:18-03` | systems | 8 | 1 | 2 | — |
 | `fs:18-04` | systems | 7 | 1 | 2 | — |
 | `fs:18-05` | systems | 7 | 1 | 2 | — |
 | `fs:18-06` | systems | 7 | 1 | 2 | — |
@@ -815,7 +815,7 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:18-12` | systems | 7 | 1 | 2 | — |
 | `fs:18-13` | systems | 7 | 1 | 2 | — |
 | `fs:18-14` | systems | 7 | 1 | 2 | — |
-| `fs:18-15` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:18-15` | systems | 8 | 1 | 2 | — |
 | `fs:18-16` | systems | 7 | 1 | 2 | — |
 | `fs:18-17` | systems | 7 | 1 | 2 | — |
 | `fs:18-18` | systems | 7 | 1 | 2 | — |
@@ -833,70 +833,70 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:18-30` | systems | 7 | 1 | 2 | — |
 | `fs:19-01` | agents | 7 | 1 | 2 | — |
 | `fs:19-02` | models | 7 | 1 | 2 | — |
-| `fs:19-03` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-04` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-05` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-03` | agents | 8 | 1 | 2 | — |
+| `fs:19-04` | models | 8 | 1 | 2 | — |
+| `fs:19-05` | agents | 8 | 1 | 2 | — |
 | `fs:19-06` | systems | 7 | 1 | 2 | — |
-| `fs:19-07` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-07` | models | 8 | 1 | 2 | — |
 | `fs:19-08` | models | 7 | 1 | 2 | — |
-| `fs:19-09` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-10` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-11` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-09` | agents | 8 | 1 | 2 | — |
+| `fs:19-10` | agents | 8 | 1 | 2 | — |
+| `fs:19-11` | systems | 8 | 1 | 2 | — |
 | `fs:19-12` | models | 7 | 1 | 2 | — |
-| `fs:19-13` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-14` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-13` | agents | 8 | 1 | 2 | — |
+| `fs:19-14` | models | 8 | 1 | 2 | — |
 | `fs:19-15` | systems | 7 | 1 | 2 | — |
 | `fs:19-16` | agents | 7 | 1 | 2 | — |
 | `fs:19-17` | agents | 7 | 1 | 2 | — |
-| `fs:19-20` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-21` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-20` | agents | 8 | 1 | 2 | — |
+| `fs:19-21` | agents | 8 | 1 | 2 | — |
 | `fs:19-22` | agents | 7 | 1 | 2 | — |
-| `fs:19-23` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-24` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-23` | agents | 8 | 1 | 2 | — |
+| `fs:19-24` | agents | 8 | 1 | 2 | — |
 | `fs:19-25` | agents | 7 | 1 | 2 | — |
 | `fs:19-26` | agents | 7 | 1 | 2 | — |
 | `fs:19-27` | agents | 7 | 1 | 2 | — |
-| `fs:19-28` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-29` | agents | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-30` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-31` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-32` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-33` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-28` | agents | 8 | 1 | 2 | — |
+| `fs:19-29` | agents | 8 | 1 | 2 | — |
+| `fs:19-30` | models | 8 | 1 | 2 | — |
+| `fs:19-31` | models | 8 | 1 | 2 | — |
+| `fs:19-32` | models | 8 | 1 | 2 | — |
+| `fs:19-33` | models | 8 | 1 | 2 | — |
 | `fs:19-34` | models | 7 | 1 | 2 | — |
 | `fs:19-35` | models | 7 | 1 | 2 | — |
-| `fs:19-36` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-36` | models | 8 | 1 | 2 | — |
 | `fs:19-37` | models | 7 | 1 | 2 | — |
 | `fs:19-38` | models | 7 | 1 | 2 | — |
-| `fs:19-39` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-40` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-39` | models | 8 | 1 | 2 | — |
+| `fs:19-40` | models | 8 | 1 | 2 | — |
 | `fs:19-41` | models | 7 | 1 | 2 | — |
-| `fs:19-42` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-43` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-44` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-42` | models | 8 | 1 | 2 | — |
+| `fs:19-43` | models | 8 | 1 | 2 | — |
+| `fs:19-44` | models | 8 | 1 | 2 | — |
 | `fs:19-45` | models | 7 | 1 | 2 | — |
 | `fs:19-46` | models | 7 | 1 | 2 | — |
-| `fs:19-47` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-48` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-47` | models | 8 | 1 | 2 | — |
+| `fs:19-48` | models | 8 | 1 | 2 | — |
 | `fs:19-49` | models | 7 | 1 | 2 | — |
 | `fs:19-50` | agents | 7 | 1 | 2 | — |
 | `fs:19-51` | agents | 7 | 1 | 2 | — |
 | `fs:19-52` | agents | 7 | 1 | 2 | — |
 | `fs:19-53` | agents | 7 | 1 | 2 | — |
 | `fs:19-54` | agents | 7 | 1 | 2 | — |
-| `fs:19-55` | agents | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-55` | agents | 8 | 1 | 2 | — |
 | `fs:19-56` | agents | 7 | 1 | 2 | — |
 | `fs:19-57` | agents | 7 | 1 | 2 | — |
-| `fs:19-58` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-59` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-60` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-61` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-62` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-58` | models | 8 | 1 | 2 | — |
+| `fs:19-59` | models | 8 | 1 | 2 | — |
+| `fs:19-60` | models | 8 | 1 | 2 | — |
+| `fs:19-61` | models | 8 | 1 | 2 | — |
+| `fs:19-62` | models | 8 | 1 | 2 | — |
 | `fs:19-63` | models | 7 | 1 | 2 | — |
-| `fs:19-64` | models | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-65` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-64` | models | 8 | 1 | 2 | — |
+| `fs:19-65` | models | 8 | 1 | 2 | — |
 | `fs:19-66` | models | 7 | 1 | 2 | — |
 | `fs:19-67` | models | 7 | 1 | 2 | — |
-| `fs:19-68` | models | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-68` | models | 8 | 1 | 2 | — |
 | `fs:19-69` | models | 7 | 1 | 2 | — |
 | `fs:19-70` | systems | 7 | 1 | 2 | — |
 | `fs:19-71` | systems | 7 | 1 | 2 | — |
@@ -905,16 +905,16 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `fs:19-74` | systems | 7 | 1 | 2 | — |
 | `fs:19-75` | systems | 7 | 1 | 2 | — |
 | `fs:19-76` | systems | 7 | 1 | 2 | — |
-| `fs:19-77` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-77` | systems | 8 | 1 | 2 | — |
 | `fs:19-78` | systems | 7 | 1 | 2 | — |
-| `fs:19-79` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-79` | systems | 8 | 1 | 2 | — |
 | `fs:19-80` | systems | 7 | 1 | 2 | — |
 | `fs:19-81` | systems | 7 | 1 | 2 | — |
 | `fs:19-82` | systems | 7 | 1 | 2 | — |
-| `fs:19-83` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-83` | systems | 8 | 1 | 2 | — |
 | `fs:19-84` | systems | 7 | 1 | 2 | — |
-| `fs:19-85` | systems | 7 | 1 | 2 | Why, How, When, Check |
-| `fs:19-86` | systems | 7 | 1 | 2 | Why, How, When, Check |
+| `fs:19-85` | systems | 8 | 1 | 2 | — |
+| `fs:19-86` | systems | 8 | 1 | 2 | — |
 | `fs:19-87` | systems | 7 | 1 | 2 | — |
 
 ## Agentic coding
@@ -962,9 +962,9 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `stage-1:optimization` | foundations | 7 | 1 | 2 | — |
 | `stage-1:python-core` | foundations | 7 | 1 | 2 | — |
 | `stage-1:numpy-pandas` | foundations | 7 | 1 | 2 | — |
-| `stage-1:data-quality` | foundations | 7 | 1 | 2 | Why, When |
+| `stage-1:data-quality` | foundations | 7 | 1 | 2 | — |
 | `stage-2:linear-regression` | data | 7 | 1 | 2 | — |
-| `stage-2:logistic-regression` | data | 7 | 1 | 2 | When |
+| `stage-2:logistic-regression` | data | 7 | 1 | 2 | — |
 | `stage-2:trees` | data | 7 | 1 | 2 | — |
 | `stage-2:svm-knn` | data | 7 | 1 | 2 | — |
 | `stage-2:clustering` | data | 7 | 1 | 2 | — |
@@ -979,11 +979,11 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `stage-2:gmm` | data | 7 | 1 | 2 | — |
 | `stage-2:anomaly-detection` | data | 7 | 1 | 2 | — |
 | `stage-2:feature-selection` | data | 7 | 1 | 2 | — |
-| `stage-2:validation` | data | 7 | 1 | 2 | Why, When |
+| `stage-2:validation` | data | 8 | 1 | 2 | — |
 | `stage-2:hyperparameter-tuning` | data | 7 | 1 | 2 | — |
 | `stage-2:ml-engineering` | data | 7 | 1 | 2 | — |
 | `stage-2:model-interpretability` | data | 7 | 1 | 2 | — |
-| `stage-3:perceptron` | data | 7 | 1 | 2 | When |
+| `stage-3:perceptron` | data | 8 | 1 | 2 | — |
 | `stage-3:forward` | data | 7 | 1 | 2 | — |
 | `stage-3:backprop` | data | 7 | 1 | 2 | — |
 | `stage-3:optimizers` | data | 7 | 1 | 2 | — |
@@ -997,12 +997,12 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `stage-4:decoder` | models | 7 | 1 | 2 | — |
 | `stage-4:sampling` | models | 7 | 1 | 2 | — |
 | `stage-4:finetuning` | models | 7 | 1 | 2 | — |
-| `stage-4:inference` | models | 7 | 1 | 2 | Why, When |
+| `stage-4:inference` | models | 7 | 1 | 2 | — |
 | `stage-5:ingestion` | models | 7 | 1 | 2 | — |
 | `stage-5:chunking` | models | 7 | 1 | 2 | — |
 | `stage-5:rag-embeddings` | models | 7 | 1 | 2 | — |
 | `stage-5:vector-db` | models | 7 | 1 | 2 | — |
-| `stage-5:retrieval` | models | 7 | 1 | 2 | Why, When |
+| `stage-5:retrieval` | models | 7 | 1 | 2 | — |
 | `stage-5:generation` | models | 7 | 1 | 2 | — |
 | `stage-5:reranking` | models | 7 | 1 | 2 | — |
 | `stage-6:agent-loop` | agents | 7 | 1 | 2 | — |
@@ -1040,7 +1040,7 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `stage-9:cicd` | systems | 7 | 1 | 2 | — |
 | `stage-9:infra` | systems | 7 | 1 | 2 | — |
 | `stage-9:kubernetes` | systems | 7 | 1 | 2 | — |
-| `stage-9:serving` | systems | 7 | 1 | 2 | Why, When |
+| `stage-9:serving` | systems | 8 | 1 | 2 | — |
 | `stage-9:rollouts` | systems | 7 | 1 | 2 | — |
 | `stage-10:prompt-injection` | systems | 7 | 1 | 2 | — |
 | `stage-10:tool-security` | systems | 7 | 1 | 2 | — |
@@ -1055,7 +1055,7 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `stage-11:capstone-delivery` | systems | 7 | 1 | 2 | — |
 | `stage-12:agent-orchestration` | systems | 7 | 1 | 2 | — |
 | `stage-12:protocol-interop` | systems | 7 | 1 | 2 | — |
-| `stage-12:advanced-retrieval` | systems | 7 | 1 | 2 | Why, When |
+| `stage-12:advanced-retrieval` | systems | 8 | 1 | 2 | — |
 | `stage-12:evaluation-scale` | systems | 7 | 1 | 2 | — |
 | `stage-12:ai-red-team` | systems | 7 | 1 | 2 | — |
 | `stage-12:inference-performance` | systems | 7 | 1 | 2 | — |
