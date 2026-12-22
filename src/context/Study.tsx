@@ -1,3 +1,6 @@
+import { comparisonFor } from './comparison'
+import { Analogy } from '../components/ReasoningPractice'
+import { reasoningFor } from '../data/lessonReasoning'
 import { topicSubject } from './topicSubject'
 import { type SubjectKey } from './subjects'
 import { TopicBrowser } from './TopicBrowser'
@@ -379,6 +382,8 @@ function Reader({
   const target = byId.get(n.link)!
   const modes = rounds(n)
   const depth = explanations.get(n.id)!
+  const reasoning = reasoningFor(n.id)
+  const comparison = comparisonFor(n)
   function jump(mode?: Round) {
     const url = new URL(location.href)
     url.searchParams.set('study', n.id)
@@ -445,7 +450,15 @@ function Reader({
         </details>
         <details>
           <summary>How the parts work together</summary>
-          <p>{depth.trace}</p>
+          {reasoning?.exercise ? (
+            <ol>
+              {n.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          ) : (
+            <p>{depth.trace}</p>
+          )}
         </details>
         <details>
           <summary>When to use it</summary>
@@ -456,7 +469,7 @@ function Reader({
               <p>{n.checks[0].prompt}</p>
             </>
           )}
-          {depth.boundary && (
+          {depth.boundary && !reasoning && (
             <>
               <strong>Limits and trade-offs</strong>
               <p>{depth.boundary}</p>
@@ -469,7 +482,20 @@ function Reader({
             <p>{depth.verify}</p>
           </details>
         )}
-        {n.group !== 'Patterns' &&
+        {reasoning ? (
+          <Analogy id={n.id} />
+        ) : (
+          <details className="reasoning-map">
+            <summary>
+              {n.group === 'Field game' ? 'Example from the linked FDE lesson' : 'Everyday example'}
+            </summary>
+            <p>{comparison.example}</p>
+            <strong>{comparison.label}</strong>
+            <p>{comparison.limit}</p>
+          </details>
+        )}
+        {!reasoning &&
+          n.group !== 'Patterns' &&
           ![depth.idea, depth.trace, depth.why, depth.when, depth.verify].includes(n.summary) && (
             <details>
               <summary>

@@ -1,3 +1,5 @@
+import { incidentReview } from './incidentReview'
+import { fieldReview } from './fieldReview'
 import { reviewed } from './editorial'
 import { fieldPath } from './fde'
 import { nearby, sharedExamples } from './routes'
@@ -10,7 +12,7 @@ import architecture from './bank/architectures.json'
 import scenarios from './bank/incidents.json'
 import kit from './bank/fieldKit.json'
 import cases from '../data/lessonCases.json'
-import cards from '../data/indianIntuitionLessons.json'
+import { reasoningFor } from '../data/lessonReasoning'
 
 import type { SystemCrisisScenario } from './simulation/types'
 
@@ -28,11 +30,10 @@ export type Note = {
   phase?: string
   incident?: string
 }
-export const incidents: SystemCrisisScenario[] = scenarios as SystemCrisisScenario[]
+export const incidents: SystemCrisisScenario[] = (scenarios as SystemCrisisScenario[]).map(incidentReview)
 const architectures: Record<string, string> = architecture
-const byLesson = new Map(cards.flatMap((c) => c.targets.map((id) => [id, c] as const)))
 const originals: Note[] = Object.entries(cases).map(([id, c]) => {
-  const card = byLesson.get(id)
+  const { analogy: card, exercise } = reasoningFor(id)!
   const group = id.startsWith('fs:') ? 'From Scratch' : id.startsWith('agentic:') ? 'Agentic coding' : 'Core'
   return {
     id,
@@ -50,9 +51,12 @@ const originals: Note[] = Object.entries(cases).map(([id, c]) => {
           ['Failure and recovery', card.failures.map((f) => f.join(' → ')).join('\n')],
           ['Practice', card.practice],
           ['Limits', card.limits],
+          ...(exercise
+            ? [['Applied exercise', [exercise.application, ...exercise.steps, exercise.check].join('\n')]]
+            : []),
         ]
       : [],
-    steps: card?.steps ?? [],
+    steps: exercise?.steps ?? card.steps,
     checks: [{ prompt: c.question, options: [c.correct, c.alternative], correct: 0, why: c.why }],
   }
 })
@@ -127,7 +131,7 @@ const decisions = kit.scenarios.map((s) => ({
   ],
 }))
 const fieldNotes = new Map(field.map((n) => [n.id, n]))
-export const notes: Note[] = [
+const sourceNotes: Note[] = [
   ...academy,
   ...fieldPath.map((lesson) => {
     const n = fieldNotes.get(lesson.id)!
@@ -152,6 +156,9 @@ export const notes: Note[] = [
   },
   ...originals,
 ]
+export const notes = sourceNotes.map((n) =>
+  n.group === 'FDE' || n.group === 'Field game' ? fieldReview(n) : n,
+)
 export const byId = new Map(notes.map((n) => [n.id, n]))
 export function sections(n: Note) {
   const system = n.phase && architectures[n.phase]

@@ -43,12 +43,74 @@ export const edits: Record<string, Record<string, string>> = {
   },
 }
 
+import comparisons from './comparisons.json'
+
+const definitions: Record<string, string> = {
+  'hub:mod-01-chatclient':
+    'ChatClient builds a model request from instructions, user input and options. A ChatModel adapter sends it to a provider. Swapping adapters can change supported features, token limits and output.',
+  'hub:mod-02-prompt-template':
+    'A prompt template fills named slots before a model call. Keep application instructions separate from untrusted data. A system message guides the model but cannot enforce a permission check.',
+  'hub:mod-03-structured-outputs':
+    'A structured output converter maps a response into Java values. Check parsing, required fields, ranges and business rules separately. A valid record can still describe the wrong order.',
+  'hub:mod-04-advisors':
+    'Advisors intercept a request or response around a model call. Their order determines which information each one sees. Redact sensitive data before a logging advisor receives it.',
+  'hub:mod-05-session-memory':
+    'Conversation memory supplies relevant earlier messages to a later turn. Bind the conversation ID to an authorized user and tenant, then bound the history by time and token budget.',
+  'hub:mod-06-embeddings-etl':
+    'An ingestion pipeline reads documents, splits them into passages and stores embeddings with source IDs and access metadata. Refresh changed passages and remove obsolete versions.',
+  'hub:mod-07-rag-qa-advisor':
+    'A retrieval advisor searches for passages and adds selected evidence to a question. Check access and relevance before generation. Compare the answer to the cited passage and handle missing evidence.',
+  'hub:mod-08-tool-calling':
+    'A model can propose a function name and arguments. The application validates the request, checks permissions and runs approved code. Track the result so a retry can avoid repeating a side effect.',
+  'hub:mod-09-mcp-protocol':
+    'The Model Context Protocol defines how a client and server exchange capabilities and invoke tools. Agreeing on the message format leaves authorization and input checks to the systems handling the call.',
+  'hub:mod-10-observability-eval':
+    'Observability records events such as model calls, latency and failures. Evaluation compares outputs with expected behavior. A fast response can still cite the wrong document.',
+}
+for (const [id, summary] of Object.entries(definitions)) {
+  edits[id] = { summary, Analogy: comparisons[id as keyof typeof comparisons].example }
+}
+
+const corrections: Record<string, [string, string][]> = {
+  'hub:phase-4-genai-rag': [['(100% Free)', '(local compute and hosted API costs vary)']],
+  'hub:mod-01-chatclient': [['100% local execution', 'local inference with a locally configured endpoint']],
+  'hub:mod-02-prompt-template': [
+    [
+      'Policy adherence: 100% (system constraints enforced)',
+      'Verify permissions independently before allowing any action.',
+    ],
+  ],
+  'hub:mod-03-structured-outputs': [
+    [
+      'Verdict v = review.verdict(); // Enum guaranteed valid',
+      'Verdict v = java.util.Objects.requireNonNull(review.verdict()); // Check business rules next.',
+    ],
+  ],
+  'hub:mod-08-tool-calling': [
+    [
+      'All database credentials and SQL execution remained 100% inside the Spring Boot JVM.',
+      'The application uses its database connection. The database executes SQL. Keep credentials out of model input.',
+    ],
+  ],
+  'hub:llm-self-attention': [
+    [
+      '100% parallelizable on GPUs during training via matrix multiplication.',
+      'Training can process many positions together within a layer. Autoregressive decoding still depends on earlier tokens.',
+    ],
+  ],
+  'hub:harness-observability-eval': [
+    ['100% deterministic unit tests', 'unit tests with fixed inputs and simulated dependencies'],
+  ],
+}
+
 export function reviewed<T extends { id: string; summary: string; blocks: string[][] }>(n: T): T {
-  const edit = edits[n.id]
+  const edit = edits[n.id] ?? (corrections[n.id] ? {} : undefined)
   if (!edit) return n
+  const correct = (value: string) =>
+    (corrections[n.id] ?? []).reduce((text, [before, after]) => text.replaceAll(before, after), value)
   return {
     ...n,
     summary: edit.summary ?? n.summary,
-    blocks: n.blocks.map(([heading, body]) => [heading, edit[heading] ?? body]),
+    blocks: n.blocks.map(([heading, body]) => [heading, correct(edit[heading] ?? body)]),
   }
 }

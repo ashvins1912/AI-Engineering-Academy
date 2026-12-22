@@ -1,3 +1,4 @@
+import { reasoningFor } from '../data/lessonReasoning'
 import {
   patternReasons,
   incidentRisks,
@@ -106,7 +107,7 @@ function mechanism(n: Note) {
     case 'Agent interviews':
       return { idea: n.blocks[2][1], trace: read('Takeaways'), verify: n.blocks[3].join('\n') }
     case 'Spring AI':
-      return { idea: read('Analogy'), trace: read('Walkthrough'), verify: read('Experiment') }
+      return { idea: n.summary, trace: read('Walkthrough'), verify: read('Experiment') }
     case 'Field game': {
       const prep = fieldById.get(n.link)!
       return {
@@ -162,5 +163,14 @@ function context(n: Note) {
   }
 }
 export function theory(n: Note) {
-  return { ...mechanism(n), ...context(n) }
+  const base = { ...mechanism(n), ...context(n) }
+  const practice = reasoningFor(n.id)?.exercise
+  if (!practice) return base
+  return {
+    ...base,
+    why: practice.why,
+    when: practice.application,
+    trace: practice.steps.join('\n'),
+    verify: practice.check,
+  }
 }

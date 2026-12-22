@@ -1,0 +1,442 @@
+{
+  "hub:pat-vectorization": {
+    "example": "A supermarket cashier scans a tray of identical items in one operation. The tray represents an array and the shared operation is the price calculation.",
+    "limit": "Packing the tray also costs time. Measure conversion and memory costs before assuming a speedup."
+  },
+  "hub:pat-scaling": {
+    "example": "A sports judge converts times and distances to comparable scores before combining them. Scaling gives differently measured features a common reference.",
+    "limit": "Equal numerical ranges do not imply equal importance. Learn scaling only from training data."
+  },
+  "hub:pat-cosine": {
+    "example": "Two compass arrows can point east even if one is twice as long. Cosine compares their directions.",
+    "limit": "A zero-length arrow has no direction. If size matters, cosine alone discards useful information."
+  },
+  "hub:pat-imputation": {
+    "example": "A clerk pencils in a typical fare on a damaged receipt and marks it as estimated.",
+    "limit": "The estimate is not an observation. Missing records can differ systematically from complete ones."
+  },
+  "hub:pat-linear-margin": {
+    "example": "A loan worksheet combines several values into a score. A boundary divides possible decisions.",
+    "limit": "A score, a calibrated probability and a distance from a boundary are different outputs."
+  },
+  "hub:pat-tree-ensembles": {
+    "example": "Independent examiners vote on a script in a forest. In boosting, each new examiner concentrates on mistakes left by the previous team.",
+    "limit": "An ensemble can inherit shared bias. More trees cannot recover a missing signal."
+  },
+  "hub:pat-distance-cluster": {
+    "example": "A shop recommends an item based on nearby shoppers, while a city planner groups addresses into service areas.",
+    "limit": "Prediction from labeled neighbors differs from discovering clusters. Both depend on the meaning of distance."
+  },
+  "hub:pat-dim-reduction": {
+    "example": "A metro map compresses geography so travel connections become easier to see.",
+    "limit": "Distances on a diagram can be distorted. Check whether relevant neighborhoods survive the projection."
+  },
+  "hub:pat-mlp": {
+    "example": "A second accountant adds a correction to an existing estimate. The original estimate travels along the residual path.",
+    "limit": "The correction is learned and may be harmful. Check the dimensions before adding it."
+  },
+  "hub:pat-cnn": {
+    "example": "A stencil slides across a printed page looking for the same stroke at different locations.",
+    "limit": "The stencil analogy describes shared weights. A learned filter need not correspond to a recognizable object."
+  },
+  "hub:pat-transformer": {
+    "example": "While reading a timetable, you decide which earlier station names help interpret “there”. Attention gives relevant positions different weights.",
+    "limit": "Weights are learned interactions. They do not by themselves explain a decision or prove causation."
+  },
+  "hub:pat-transfer": {
+    "example": "A trained violinist starts learning a related instrument with prior knowledge of rhythm and pitch.",
+    "limit": "Prior knowledge can interfere when the tasks differ. Test against a baseline trained for the new task."
+  },
+  "hub:pat-hybrid-rag": {
+    "example": "One librarian searches for an exact catalog number while another searches by subject. A reviewer merges the lists.",
+    "limit": "A high position on both lists is evidence of relevance, not proof that a passage supports a claim."
+  },
+  "hub:pat-lora": {
+    "example": "An editor keeps a textbook intact and records a compact set of changes that can be applied to it.",
+    "limit": "The correction consists of learned matrix factors. It is not an explicit list of facts or a permission system."
+  },
+  "hub:pat-react-agent": {
+    "example": "A travel assistant checks a timetable, reads the result and decides whether another query is needed.",
+    "limit": "The service must enforce spending limits and permissions. A sensible-looking plan does not authorize a booking."
+  },
+  "hub:pat-ragas-eval": {
+    "example": "A teacher checks whether the student found the right passage and separately whether the answer follows from it.",
+    "limit": "An automated judge can make mistakes. Compare with human labels before using its scores to release a system."
+  },
+  "hub:pat-quantization": {
+    "example": "A paint chart represents many shades with a small palette. Several original shades can map to one code.",
+    "limit": "The lost detail may matter. Test the compressed model on tasks sensitive to small changes."
+  },
+  "hub:pat-model-router": {
+    "example": "A help desk reuses an approved answer when valid and sends harder questions to a specialist.",
+    "limit": "Similar questions can belong to different accounts. Check access, freshness and intent before sharing an answer."
+  },
+  "hub:pat-canary-shadow": {
+    "example": "A trainee drafts a reply that nobody sends. In a supervised pilot the trainee actually handles a few cases.",
+    "limit": "Even an unsent draft can consume resources or expose information. Isolate side effects and restrict data access."
+  },
+  "hub:pat-drift": {
+    "example": "A canteen notices that more commuters arrive in the evening. Separately, the same regulars may change what they buy.",
+    "limit": "Changing visitor counts alone does not show that predictions are worse. Compare labeled outcomes when available."
+  },
+  "hub:phase-1-foundations": {
+    "example": "A produce depot checks crates, converts weights to kilograms and records damaged stock before sale.",
+    "limit": "Standardizing units does not establish that every shipment arrived. Reconcile the manifest too."
+  },
+  "hub:phase-2-classical-ml": {
+    "example": "A practice exam trains a student while a sealed final exam measures performance on unfamiliar questions.",
+    "limit": "Looking at final answers while tuning the model makes the estimate optimistic."
+  },
+  "hub:phase-3-deep-learning": {
+    "example": "A coach reviews an error and adjusts several parts of a routine according to how much each contributed.",
+    "limit": "Gradients give local sensitivities. A large correction can increase the loss."
+  },
+  "hub:phase-4-genai-rag": {
+    "example": "An open-book exam lets a student fetch paragraphs before writing an answer.",
+    "limit": "Access to a book does not mean the student found or used the correct passage."
+  },
+  "hub:phase-5-mlops": {
+    "example": "A restaurant tracks orders, preparation time and returned meals after a recipe change.",
+    "limit": "Serving more meals does not prove better quality. Track latency and correctness separately."
+  },
+  "hub:weights": {
+    "example": "A recipe gives each ingredient a quantity. A linear model gives each feature a multiplier.",
+    "limit": "A learned coefficient depends on feature scaling and other features. It does not prove cause."
+  },
+  "engine:game": {
+    "example": "A driving test has a route, a time limit and mandatory safety checks. Finishing quickly cannot excuse a missed stop.",
+    "limit": "Game outcomes use predefined rules and simulated metrics. They cannot certify a real deployment."
+  },
+  "engine:intelligence": {
+    "example": "A librarian recommends related books, while a syllabus puts prerequisites first. Search and study order answer different questions.",
+    "limit": "Text similarity cannot create a prerequisite or establish that a learner mastered the topic."
+  },
+  "hub:mod-01-chatclient": {
+    "example": "A standard socket lets several appliances connect to one supply. ChatClient gives the application a common way to make requests.",
+    "limit": "Providers can still differ in model features, latency, costs and error handling."
+  },
+  "hub:mod-02-prompt-template": {
+    "example": "A restaurant fills the customer’s order into a standard kitchen form. Fixed instructions and variable content have different roles.",
+    "limit": "The form guides behavior but cannot enforce authorization. Validate any consequential action separately."
+  },
+  "hub:mod-03-structured-outputs": {
+    "example": "A form has boxes for a date, amount and choice. The converter maps the returned fields to a Java object.",
+    "limit": "An object can have the right types and still contain an impossible date range or an invalid business decision."
+  },
+  "hub:mod-04-advisors": {
+    "example": "A request passes through a series of desks. Each desk can add context or inspect a result.",
+    "limit": "The actual order depends on configuration and control flow. Check what happens when an earlier desk stops the request."
+  },
+  "hub:mod-05-session-memory": {
+    "example": "A doctor reads selected notes from earlier visits before continuing a consultation.",
+    "limit": "The application decides which history to store, retrieve and delete. Context capacity and permissions limit what can be supplied."
+  },
+  "hub:mod-06-embeddings-etl": {
+    "example": "A librarian places similar topics on nearby shelves. An embedding index uses vectors and a similarity rule to find candidates.",
+    "limit": "The coordinates are not physical distances. Similar meaning does not imply equal dates, permissions or truth."
+  },
+  "hub:mod-07-rag-qa-advisor": {
+    "example": "A tutor supplies selected pages before the student answers. The advisor retrieves passages and adds them to the request.",
+    "limit": "The student may still misread them. Verify citation support and handle missing evidence explicitly."
+  },
+  "hub:mod-08-tool-calling": {
+    "example": "A receptionist writes a proposed refund on a slip. A separate cashier checks authority and processes it.",
+    "limit": "The proposal is not proof of execution. Use a receipt and reconcile unknown outcomes."
+  },
+  "hub:mod-09-mcp-protocol": {
+    "example": "A shared service catalog tells clients which operations a department offers and what inputs each accepts.",
+    "limit": "Discovery does not grant access. Capabilities, versions and permissions still need to match."
+  },
+  "hub:mod-10-observability-eval": {
+    "example": "A flight recorder captures observable events. An examiner uses them alongside a checklist to assess a flight.",
+    "limit": "Logs cannot show private model reasoning. Limit recorded data and evaluate answers with independent evidence."
+  },
+  "hub:ch-01-intro": {
+    "example": "A clerk following a fixed checklist differs from a coordinator who chooses the next action after every phone call.",
+    "limit": "Adaptation is useful only when observations change the decision. A fixed process can be easier to verify."
+  },
+  "hub:ch-02-architecture": {
+    "example": "A service desk has a case file, a decision maker and a set of approved services. These correspond to state, policy and tools.",
+    "limit": "A role on a diagram does not enforce a permission boundary. Identify the component making each check."
+  },
+  "hub:ch-03-llms-reasoning": {
+    "example": "A colleague can propose an approach while a calculator supplies the arithmetic.",
+    "limit": "A confident explanation is not a calculation trace. Recompute important values independently."
+  },
+  "hub:ch-04-planning": {
+    "example": "A cook can prepare a sauce while water heats but must wait for cooked pasta before plating.",
+    "limit": "Independent work can run concurrently only if the tasks do not contend for the same limited resource."
+  },
+  "hub:ch-05-memory": {
+    "example": "A short shopping list serves the current trip while a household ledger lasts longer.",
+    "limit": "Persistence requires a storage policy. Being useful once is insufficient reason to retain personal data."
+  },
+  "hub:ch-06-tools": {
+    "example": "A signed request form specifies an operation and the fields a clerk needs.",
+    "limit": "The service checks the caller and validates the actual request. A completed form alone grants no authority."
+  },
+  "hub:ch-07-rag": {
+    "example": "A student looks up a rule in the current handbook instead of relying on memory.",
+    "limit": "The handbook can be stale, inaccessible or incomplete. Verify the quoted rule and effective date."
+  },
+  "hub:ch-08-langchain-langgraph": {
+    "example": "A train route with interchanges illustrates a graph of steps, branches and return paths.",
+    "limit": "A graph describes possible transitions. It cannot decide whether an actual tool call succeeded."
+  },
+  "hub:ch-09-multi-agent": {
+    "example": "A team divides research, implementation and review among different desks.",
+    "limit": "Separate roles may repeat the same mistake. Require evidence and a way to resolve disagreement."
+  },
+  "hub:ch-10-observability-eval": {
+    "example": "Tracking a delayed parcel finds the slow checkpoint. Sampling delivered parcels tests whether the right contents arrived.",
+    "limit": "A clean trace does not establish answer quality. Include independent expected outcomes."
+  },
+  "hub:ch-11-safety-guardrails": {
+    "example": "A museum has a public map, restricted rooms and staff checks at each entrance.",
+    "limit": "A warning sign does not lock a door. Enforce permissions where the action occurs."
+  },
+  "hub:ch-12-applied-tools-mcp": {
+    "example": "A reception directory lists services and the forms needed to use each one.",
+    "limit": "Availability can change between discovery and execution. Handle revoked rights and incompatible schemas."
+  },
+  "hub:ch-13-production-rag": {
+    "example": "An updated handbook must replace obsolete copies on shelves, in indexes and in desk drawers.",
+    "limit": "Deleting one source does not automatically invalidate derived passages, summaries or caches."
+  },
+  "hub:ch-14-production-memory": {
+    "example": "A library keeps a borrowing record separate from its public catalog.",
+    "limit": "A shared catalog is not a shared personal history. Scope stored memories and their retrieval by owner."
+  },
+  "hub:ch-15-applied-planning": {
+    "example": "A journey planner reroutes around a cancelled train while keeping a completed leg.",
+    "limit": "Reusing completed steps depends on their inputs still being valid and effects being recorded."
+  },
+  "hub:ch-16-applied-mas": {
+    "example": "A team checks a document revision before accepting edits from two reviewers.",
+    "limit": "A revision number detects a stale edit but cannot decide whose correction is right."
+  },
+  "hub:ch-17-deployment-cost": {
+    "example": "A taxi fare combines a base charge and usage. A model request can involve several separately billed calls.",
+    "limit": "Measure retries and tool charges too. Token count alone cannot predict end-to-end cost or latency."
+  },
+  "hub:ch-18-use-cases-future": {
+    "example": "A lift follows fixed controls while a concierge chooses how to handle an unfamiliar request.",
+    "limit": "More flexibility can increase error costs. A bounded workflow is often adequate for predictable tasks."
+  },
+  "hub:ch-19-project-design": {
+    "example": "An architect checks a floor plan against who uses each room and what happens during a failure.",
+    "limit": "A diagram alone cannot demonstrate working integration. Show a tested path and a recovery case."
+  },
+  "hub:ch-20-summary-interview": {
+    "example": "Two chefs prepare the same order under the same budget before their work is compared.",
+    "limit": "One comparison cannot establish universal superiority. Report the workload and remaining uncertainties."
+  },
+  "incident:flash-1m-ticket-drop": {
+    "example": "A public display shows available seats while the booking counter assigns each actual ticket.",
+    "limit": "A cached display can be stale. The booking system must prevent duplicate commitments."
+  },
+  "incident:db-primary-crash-checkout": {
+    "example": "A cashier loses contact after sending a payment request. The receipt may still exist elsewhere.",
+    "limit": "A lost reply cannot distinguish a failed charge from a completed charge."
+  },
+  "incident:viral-fanout-herd": {
+    "example": "Printing a circular separately for every subscriber overloads the press when the audience grows suddenly.",
+    "limit": "Preparing everything on demand can shift the bottleneck to readers. Measure both paths."
+  },
+  "incident:poison-retry-loop": {
+    "example": "A defective parcel circles the sorting belt until a worker sets it aside for inspection.",
+    "limit": "A quarantine needs an owner, a reason and safe replay. Removing the parcel is not recovery."
+  },
+  "incident:upi-timeout-reconcile": {
+    "example": "Two ledgers must agree on the same transaction reference after a delayed acknowledgment.",
+    "limit": "Do not infer settlement from a client screen. Check the authoritative payment status."
+  },
+  "incident:uber-gps-ingestion-flood": {
+    "example": "A dispatcher needs the latest bus location rather than a long queue of old announcements.",
+    "limit": "History may still matter for audit. Separate real-time location needs from retention requirements."
+  },
+  "incident:whatsapp-ws-crash": {
+    "example": "A receptionist tracks which extension currently reaches each caller.",
+    "limit": "A routing entry may be stale after reconnect. Delivery confirmation is a separate concern."
+  },
+  "incident:video-cdn-spike": {
+    "example": "Several local depots distribute copies of the same newspaper instead of sending every reader to the press.",
+    "limit": "Cold or personalized content can still reach the origin. Measure misses and concurrent demand."
+  },
+  "incident:distributed-rate-limit-ddos": {
+    "example": "Several entrances admit visitors to a hall with one capacity limit.",
+    "limit": "Per-door counters alone may exceed the combined allowance. Check coordination and failure policy."
+  },
+  "incident:llm-gpu-oom-crisis": {
+    "example": "A desk has room for books and expanding notebooks. Every active reader may need more space as work continues.",
+    "limit": "Model weights are only one allocation. Measure cache growth, batch shape and temporary buffers."
+  },
+  "incident:pg-pool-lock-storm": {
+    "example": "Customers occupy every counter while waiting for the same supervisor’s signature.",
+    "limit": "Adding counters does not free the supervisor. Identify the blocking transaction first."
+  },
+  "incident:url-shortener-cache-penetration": {
+    "example": "A librarian keeps a temporary list of missing catalog numbers to avoid repeated shelf searches.",
+    "limit": "A new item may appear during the waiting period. Expire or invalidate negative entries."
+  },
+  "incident:fde-rag-acl-leak": {
+    "example": "A librarian checks membership before placing restricted pages on a reading desk.",
+    "limit": "Removing the cover after disclosure cannot undo exposure. Check derived answers as well."
+  },
+  "incident:fde-legacy-erp-sync": {
+    "example": "A warehouse reconciles its unloading register against the dispatch manifest.",
+    "limit": "A matching total can hide missing and duplicated items. Compare the actual keys."
+  },
+  "incident:fde-airgap-vpc-cutover": {
+    "example": "A remote clinic needs a complete equipment kit before transport stops.",
+    "limit": "A parts list cannot demonstrate operability. Rehearse installation and recovery offline."
+  },
+  "incident:fde-webhook-replay-storm": {
+    "example": "A courier delivers two copies of one numbered order. The shop records one business action.",
+    "limit": "Different delivery references can still describe the same order. Protect the business operation separately."
+  },
+  "hub:fde-role-mindset": {
+    "example": "A station manager counts late departures alongside tickets sold. The number of delays needs a denominator.",
+    "limit": "Two days can have different traffic mixes. Compare similar shifts before attributing an improvement."
+  },
+  "hub:fde-stakeholder-shadowing-notes": {
+    "example": "A route map shows planned stops. Riding the bus reveals actual detours.",
+    "limit": "One trip cannot establish how often a detour occurs. Observe several shifts."
+  },
+  "hub:fde-discovery-scoping": {
+    "example": "A screening desk flags claims but only a few reviewers can inspect them.",
+    "limit": "A higher alert rate can overload staff. Evaluate the subset they can actually review."
+  },
+  "hub:fde-rapid-prototype-48h": {
+    "example": "A sample order goes from a paper menu through the kitchen to the customer.",
+    "limit": "A demonstration with a substitute kitchen cannot prove production capacity."
+  },
+  "hub:fde-messy-data-ingestion": {
+    "example": "A receiving clerk checks a shipment against the manifest before stocking shelves.",
+    "limit": "Intact packaging says nothing about whether the contents match the purchase order."
+  },
+  "hub:fde-ontology-semantic-layer": {
+    "example": "Two departments use different names for the same depot. A dated directory connects each name to the site.",
+    "limit": "A shared address need not mean a shared entity. Record changes over time."
+  },
+  "hub:fde-entity-resolution-fuzzy": {
+    "example": "Two businesses with similar names share a building. A clerk compares their registration records.",
+    "limit": "Similarity proposes a candidate. Contradictory verified identities require review."
+  },
+  "hub:fde-api-resilience-webhooks": {
+    "example": "A sender retries a numbered delivery after losing a receipt.",
+    "limit": "A receipt confirms only the agreed stage of processing. Check the final effect separately."
+  },
+  "hub:fde-cdc-idempotency-dq": {
+    "example": "A register keeps dated corrections and cancellations beside the original entry.",
+    "limit": "A newer page does not prove earlier pages are present. Check gaps and late arrivals."
+  },
+  "hub:fde-batch-backfill-reconciliation": {
+    "example": "A library copies its catalog shelf by shelf while keeping a log of new loans.",
+    "limit": "A copied shelf becomes stale as soon as changes occur. Replay changes to the same comparison point."
+  },
+  "hub:fde-data-lineage-reconciliation": {
+    "example": "An accountant follows a total from individual receipts through discounts and tax.",
+    "limit": "Two matching totals can conceal offsetting mistakes. Trace the individual entries too."
+  },
+  "hub:fde-enterprise-sso-rbac": {
+    "example": "A visitor badge establishes identity. Room permissions determine where the visitor can enter.",
+    "limit": "A valid badge does not grant every room or reflect a recent revocation automatically."
+  },
+  "hub:fde-sql-rls-audit": {
+    "example": "A clerk can inspect only an assigned ledger and signs each approved change.",
+    "limit": "A visibility rule does not produce a complete audit record. Test denied and failed writes."
+  },
+  "hub:fde-resilient-ux-offline": {
+    "example": "Two supervisors edit separate paper copies of the same stock count.",
+    "limit": "Replaying a unique form can still overwrite a newer count. Check the base revision."
+  },
+  "hub:fde-enterprise-rag-pipelines": {
+    "example": "A legal assistant finds an original agreement and checks later amendments before replying.",
+    "limit": "A related passage can be obsolete. Verify the version and exact supporting words."
+  },
+  "hub:fde-acl-aware-retrieval": {
+    "example": "A reading room checks the visitor’s rights before handing out any pages.",
+    "limit": "A copied excerpt can remain sensitive after the original document is locked."
+  },
+  "hub:fde-agents-hitl-guardrails": {
+    "example": "A reviewer signs a payment slip naming the recipient and amount.",
+    "limit": "A changed beneficiary requires new approval even if the amount stays the same."
+  },
+  "hub:fde-mcp-connector-patterns": {
+    "example": "A service counter offers separate forms for looking up a ticket and changing it.",
+    "limit": "Permission to read one system gives no rights in another system."
+  },
+  "hub:fde-evals-flywheel": {
+    "example": "Two teachers grade the same papers against one rubric and compare disagreements.",
+    "limit": "Reusing known answers to tune the system weakens the independence of the test."
+  },
+  "hub:fde-contract-testing-shadow": {
+    "example": "A trainee calculates a duplicate invoice without sending it to the customer.",
+    "limit": "Both calculations may contain the same mistake. Check an independently approved example."
+  },
+  "hub:fde-live-coding-field-kit": {
+    "example": "A mechanic isolates one fault while keeping a second working part as a control.",
+    "limit": "A fix for one symptom can hide another. Retest a different failure path."
+  },
+  "hub:fde-vpc-privatelink-egress": {
+    "example": "A private road reaches the bank entrance. A separate badge controls access inside.",
+    "limit": "Network reachability cannot establish identity or grant a service operation."
+  },
+  "hub:fde-iac-terraform-envs": {
+    "example": "One building plan can serve many plots, each with its own ownership register.",
+    "limit": "Changing the address on a plan alone cannot isolate the actual resources."
+  },
+  "hub:fde-containers-k8s-helm": {
+    "example": "A shop can be open for preparation while its order counter remains closed.",
+    "limit": "A temporary loss of readiness does not mean a restart will fix the problem."
+  },
+  "hub:fde-airgapped-compliance": {
+    "example": "A field team packs supplies using an approved checklist before leaving town.",
+    "limit": "A cached spare can hide an incomplete kit. Test on a clean disconnected target."
+  },
+  "hub:fde-otel-slos-drift": {
+    "example": "A canteen tracks orders completed on time and whether the correct meal arrived.",
+    "limit": "Fast delivery and correct contents are different measures. Define the denominator for each."
+  },
+  "hub:fde-feature-flags-rollouts": {
+    "example": "A cashier pilots a new rule at a few counters while others retain the old rule.",
+    "limit": "Turning off the rule does not reverse transactions already completed."
+  },
+  "hub:fde-live-incident-triage": {
+    "example": "A station diverts new passengers while staff clear an existing queue.",
+    "limit": "A clear entrance does not prove earlier passengers reached their destination."
+  },
+  "hub:fde-disaster-recovery-backups": {
+    "example": "After a ledger is damaged, staff time reopening and count how many recent entries are missing.",
+    "limit": "Restoration speed and the age of recovered data are separate targets."
+  },
+  "hub:fde-scale-cost-tuning": {
+    "example": "A ticket counter measures arrivals, waiting time and completed sales per hour.",
+    "limit": "Average queue size cannot predict a holiday peak. Test burst demand independently."
+  },
+  "hub:fde-custom-to-platform": {
+    "example": "A single billing machine accepts different approved tax tables for each branch.",
+    "limit": "A common calculation engine cannot decide which policy is legally or commercially correct."
+  },
+  "hub:fde-multi-customer-branching": {
+    "example": "A publisher issues an erratum and checks which offices replaced the old manual.",
+    "limit": "Publishing the fix does not establish that every installation received it."
+  },
+  "hub:fde-exec-storytelling-roi": {
+    "example": "A faster billing desk frees staff time for other duties.",
+    "limit": "Released capacity becomes cash savings only if actual expenditure falls."
+  },
+  "hub:fde-customer-enablement": {
+    "example": "A new operator conducts the drill while the trainer observes silently.",
+    "limit": "Watching a demonstration cannot establish independent recovery ability."
+  },
+  "hub:fde-interview-cases": {
+    "example": "A doctor asks what changed and when before choosing a test. An engineer similarly clarifies inputs and timing before designing a pipeline.",
+    "limit": "An interview assumption is provisional. Explain how the design changes if it proves false."
+  },
+  "hub:fde-capstone-rollout": {
+    "example": "A new service opens to one branch before expanding across a region.",
+    "limit": "A date alone does not earn expansion. Each wave requires quality, access and recovery evidence."
+  }
+}
