@@ -72,6 +72,7 @@ for (const [id, summary] of Object.entries(definitions)) {
 }
 
 const corrections: Record<string, [string, string][]> = {
+  'hub:phase-4-genai-rag': [['(100% Free)', '(local compute and hosted API costs vary)']],
   'hub:mod-01-chatclient': [['100% local execution', 'local inference with a locally configured endpoint']],
   'hub:mod-02-prompt-template': [
     [
@@ -103,7 +104,7 @@ const corrections: Record<string, [string, string][]> = {
 }
 
 export function reviewed<T extends { id: string; summary: string; blocks: string[][] }>(n: T): T {
-  const edit = edits[n.id]
+  const edit = edits[n.id] ?? (corrections[n.id] ? {} : undefined)
   if (!edit) return n
   const correct = (value: string) =>
     (corrections[n.id] ?? []).reduce((text, [before, after]) => text.replaceAll(before, after), value)

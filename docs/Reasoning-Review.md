@@ -2,19 +2,19 @@
 
 All 978 study entries have a comparison or applied example and a limit or practical failure check. Shared scenarios are counted once per collection. Field games use their linked FDE example. AI & ML and Handbook entries pair the imported example with a specific caveat. The original method limitations remain available separately.
 
-The validator scanned 58769 nonblank line occurrences (28288 distinct trimmed lines) in the resolved study data. This includes titles, summaries, reference blocks, code, walkthroughs, questions, options, steps, comparisons, field guides and incident data. A line is newline-delimited within a field. Shared and projected text can occur more than once. The scan excludes separate reader pages and external resources.
+The validator scanned 58769 nonblank line occurrences (28289 distinct trimmed lines) in the resolved study data. This includes titles, summaries, reference blocks, code, walkthroughs, questions, options, steps, comparisons, field guides and incident data. A line is newline-delimited within a field. Shared and projected text can occur more than once. The scan excludes separate reader pages and external resources.
 
 | Collection | Entries | Distinct examples | Lines | Review hits |
 |---|---:|---:|---:|---:|
 | AI & ML | 157 | 157 | 13154 | 199 |
-| FDE | 36 | 36 | 4173 | 90 |
-| AI systems | 6 | 6 | 1398 | 27 |
+| FDE | 36 | 36 | 4173 | 78 |
+| AI systems | 6 | 6 | 1398 | 25 |
 | Patterns | 20 | 20 | 949 | 12 |
 | Handbook | 24 | 24 | 1235 | 37 |
 | Agent interviews | 20 | 20 | 1521 | 7 |
 | Spring AI | 10 | 10 | 1803 | 6 |
 | Field game | 9 | 9 | 285 | 8 |
-| Incident game | 16 | 16 | 1186 | 50 |
+| Incident game | 16 | 16 | 1186 | 19 |
 | Engine notes | 2 | 2 | 60 | 2 |
 | From Scratch | 542 | 464 | 27010 | 326 |
 | Agentic coding | 30 | 30 | 1336 | 18 |
@@ -34,7 +34,7 @@ The validator scanned 58769 nonblank line occurrences (28288 distinct trimmed li
 
 ## Claims for human review
 
-The scan found 888 occurrences across 559 distinct lines mentioning always, never, guarantees, exactly once or 100%. Each row shows the first occurrence of a distinct line. Search the topic ID and inspect the field in context. Field line numbers start at one and array indexes at zero. Check assumptions, counterexamples and whether the analogy preserves the mechanism. Negations, sample measurements and deliberate wrong answers may be valid. Unflagged statements still need subject review.
+The scan found 843 occurrences across 528 distinct lines mentioning always, never, guarantees, exactly once or 100%. Each row shows the first occurrence of a distinct line. Search the topic ID and inspect the field in context. Field line numbers start at one and array indexes at zero. Check assumptions, counterexamples and whether the analogy preserves the mechanism. Negations, sample measurements and deliberate wrong answers may be valid. Unflagged statements still need subject review.
 
 | Topic / field | Excerpt |
 |---|---|
@@ -181,10 +181,7 @@ The scan found 888 occurrences across 559 distinct lines mentioning always, neve
 | hub:fde-rapid-prototype-48h / Tradeoffs L2 | 2. Always timebox prototypes and mark throwaway mocks explicitly so they don’t silently enter prod. |
 | hub:fde-rapid-prototype-48h / steps.1 L1 | … customer rows through your parser and logic—never fake perfect strings. |
 | hub:fde-rapid-prototype-48h / checks.0.why L1 | Messy enterprise data almost always breaks clean assumptions; discovering those issues in 48 hours saves weeks later. |
-| hub:fde-messy-data-ingestion / simulation.mitigations.0.why L1 | Guarantees deterministic backfills after any parser fix. |
-| hub:fde-messy-data-ingestion / simulation.mitigations.2.why L1 | Replays and out-of-order deliveries never duplicate rows or revert newer state. |
 | hub:fde-messy-data-ingestion / simulation.mitigations.4.trapReason L1 | Silent corruption trap! Never truncate live tables without staging validation and versioned upserts. |
-| hub:fde-messy-data-ingestion / simulation.testCases.1.name L1 | Guarantee Replay-Safe Upserts |
 | hub:fde-ontology-semantic-layer / checks.1.options.1 L1 | Always prefer the newest mapping |
 | hub:fde-entity-resolution-fuzzy / Code L3 | …nd threshold are illustrative. This function never merges records. |
 | hub:fde-entity-resolution-fuzzy / checks.1.prompt L1 | A known match never enters the candidate set. Which change can recover it? |
@@ -199,8 +196,6 @@ The scan found 888 occurrences across 559 distinct lines mentioning always, neve
 | hub:fde-resilient-ux-offline / steps.1 L1 | Always distinguish "Loading", "Empty (No Exceptions)", "Stale Data (last sync 2h ago)", and "Actionable Error" states. |
 | hub:fde-enterprise-rag-pipelines / checks.1.prompt L1 | The gold page never appears among candidates. What should you inspect first? |
 | hub:fde-enterprise-rag-pipelines / checks.1.why L1 | Generation cannot reliably cite evidence it never received. |
-| hub:fde-enterprise-rag-pipelines / simulation.mitigations.0.why L1 | Guarantees unauthorized chunks never enter top-K or the LLM context window. |
-| hub:fde-enterprise-rag-pipelines / simulation.testCases.0.passReason L1 | Secret executive slides never enter top-K or prompt context. |
 | hub:fde-acl-aware-retrieval / Code L3 | …r ACL BEFORE vector ranking so secret chunks never enter top-K or LLM context |
 | hub:fde-acl-aware-retrieval / guide.steps.1.expected L1 | …ilt. Check allowed document IDs and ensure P never enters the intern’s context. |
 | hub:fde-agents-hitl-guardrails / Practical Steps L2 | …, emails, and tool outputs as untrusted data—never concatenate them into system privilege rules. |
@@ -245,7 +240,6 @@ The scan found 888 occurrences across 559 distinct lines mentioning always, neve
 | hub:phase-2-classical-ml / checks.1.options.3 L1 | Because 99.9% accuracy automatically guarantees zero false negatives |
 | hub:phase-3-deep-learning / Data Flow L20 | Production Tip — Always call &#96;optimizer.zero_grad()&#96; and clip gradient norms (&#96;clip_grad_norm_(params, 1.0)&#96;). |
 | hub:phase-4-genai-rag / Concepts L13 | …utput, and repeating until the task finishes—always capped by max_steps. |
-| hub:phase-4-genai-rag / Lab L1 | …"Chat with Docs" Hybrid Search + Ollama RAG (100% Free) |
 | hub:phase-4-genai-rag / Lab L23 | ("doc-2", "SLA Guarantee: Enterprise API uptime SLA is 99.95% measured monthly."), |
 | hub:phase-4-genai-rag / checks.1.why L1 | …ghts (expensive to retrain weekly and cannot guarantee citations), whereas RAG retrieves fresh ground truth on every call. |
 | hub:phase-5-mlops / Data Flow L15 | Production Tip — Never grant an LLM raw admin DB write access; enforce least-privilege read scopes. |
@@ -313,42 +307,17 @@ The scan found 888 occurrences across 559 distinct lines mentioning always, neve
 | field-exam / 48-Hour Vertical Slice Readiness L2 | Uses 50+ real anonymized customer records (never synthetic clean mock arrays). |
 | field-exam / checks.0.options.1 L1 | …ns can be bypassed; unauthorized chunks must never enter the LLM context |
 | field-exam / walkthrough.trace L4 | …-minute freshness. → An hourly source cannot guarantee it. Negotiate a more frequent source or revise the promise and expose … |
-| incident:flash-1m-ticket-drop / walkthrough.trace L7 | …TTP traffic from DB transactions so bookings never oversell or deadlock. |
-| incident:flash-1m-ticket-drop / simulation.mitigations.3.why L1 | …TTP traffic from DB transactions so bookings never oversell or deadlock. |
-| incident:flash-1m-ticket-drop / simulation.testCases.3.failReason L1 | Overselling risk! Never disable locks; serialize seat booking via a queue/lock. |
-| incident:flash-1m-ticket-drop / simulation.testCases.3.passReason L1 | Queued serialization guarantees zero double-booked seats. |
-| incident:db-primary-crash-checkout / walkthrough.trace L3 | …pute · Idempotency-Key Ledger (Redis + DB) — Guarantees a customer card is charged at most once even across 10 network retrie… |
 | incident:db-primary-crash-checkout / walkthrough.verify L2 | Retries must never double-charge a card. |
-| incident:db-primary-crash-checkout / walkthrough.verify L4 | Payments recover to near-100% reliability. |
-| incident:db-primary-crash-checkout / simulation.mitigations.1.why L1 | Guarantees a customer card is charged at most once even across 10 network retries. |
-| incident:db-primary-crash-checkout / simulation.mitigations.4.trapReason L1 | …20x retries slam the recovering database and guarantee cascading failure. |
-| incident:db-primary-crash-checkout / simulation.testCases.1.name L1 | Exactly-Once Payment Safety |
-| incident:poison-retry-loop / walkthrough.trace L3 | …rict Schema Validation at Gateway — Bad data never enters internal event streams in the first place. |
 | incident:poison-retry-loop / walkthrough.why L1 | A malformed message that never succeeds can occupy every worker. Isolating it lets healthy messages proceed while preserving … |
 | incident:poison-retry-loop / simulation.flashAlert L1 | WORKER FLEET 100% SATURATED — 1 CORRUPTED ORDER JSON LOOPING FOREVER |
-| incident:poison-retry-loop / simulation.mitigations.1.why L1 | Bad data never enters internal event streams in the first place. |
 | incident:poison-retry-loop / simulation.mitigations.3.why L1 | Never nuke valid customer data just to silence one bad message. |
-| incident:upi-timeout-reconcile / walkthrough.trace L1 | compute · Atomic txn_id Idempotency Guard — Guarantees at-most-once bank debit even if a user taps Pay 5 times on shaky 4G. |
 | incident:upi-timeout-reconcile / walkthrough.trace L3 | …r & Bulkhead Pool — One degraded issuer must never exhaust the global orchestrator thread pool. |
 | incident:upi-timeout-reconcile / walkthrough.trace L5 | …ue · Append-Only Ledger + Async Reconciler — Never guess success/failure on a network timeout; reconcile deterministically. |
-| incident:upi-timeout-reconcile / simulation.mitigations.0.why L1 | Guarantees at-most-once bank debit even if a user taps Pay 5 times on shaky 4G. |
 | incident:upi-timeout-reconcile / simulation.mitigations.1.why L1 | One degraded issuer must never exhaust the global orchestrator thread pool. |
 | incident:upi-timeout-reconcile / simulation.mitigations.2.why L1 | Never guess success/failure on a network timeout; reconcile deterministically. |
-| incident:upi-timeout-reconcile / simulation.testCases.0.name L1 | Zero Double-Debit Guarantee |
-| incident:whatsapp-ws-crash / walkthrough.trace L3 | …Durable Offline Inbox Queue + Sequence IDs — Guarantees zero lost chats and preserves exact chronological order on reconnect. |
-| incident:whatsapp-ws-crash / simulation.mitigations.1.why L1 | Guarantees zero lost chats and preserves exact chronological order on reconnect. |
 | incident:video-cdn-spike / walkthrough.trace L7 | … Analytics & Telemetry Buffer — Viewing must never pause just because analytics storage is busy. |
 | incident:video-cdn-spike / simulation.mitigations.3.why L1 | Viewing must never pause just because analytics storage is busy. |
-| incident:llm-gpu-oom-crisis / simulation.mitigations.4.trapReason L1 | …AM explosion trap! Unbounded context windows guarantee cascading OOM kills. |
-| incident:url-shortener-cache-penetration / walkthrough.trace L1 | …eway · Bloom Filter Gate Before Redis & DB — Guaranteed zero false negatives — if the filter says absent, it definitely does … |
-| incident:url-shortener-cache-penetration / walkthrough.trace L5 | … Cache — Hot links like launch announcements never even touch origin. |
-| incident:url-shortener-cache-penetration / simulation.mitigations.0.why L1 | Guaranteed zero false negatives — if the filter says absent, it definitely does not exist. |
-| incident:url-shortener-cache-penetration / simulation.mitigations.2.why L1 | Hot links like launch announcements never even touch origin. |
 | incident:url-shortener-cache-penetration / simulation.mitigations.4.shortEffect L1 | Sends 100% of reads and bogus enumerations directly to SQL! |
-| incident:url-shortener-cache-penetration / simulation.mitigations.4.why L1 | Guaranteed primary DB meltdown under scraper traffic. |
-| incident:fde-rag-acl-leak / walkthrough.trace L1 | …lter ACL Principals Inside Retrieval Query — Guarantees unauthorized chunks never enter top-K or the LLM context window. |
-| incident:fde-legacy-erp-sync / walkthrough.trace L1 | …Immutable Raw Storage + SHA-256 File Dedup — Guarantees deterministic backfills after any parser fix. |
-| incident:fde-legacy-erp-sync / walkthrough.trace L5 | …Upsert — Replays and out-of-order deliveries never duplicate rows or revert newer state. |
 | engine:intelligence / Represent L1 | …er resolves IDs directly. Search suggestions never rewrite those links. |
 | fs:00-07 / questions.1.0 L1 | Does an image guarantee security? |
 | fs:00-12 / questions.0.0 L1 | Does the slowest function always dominate user latency? |

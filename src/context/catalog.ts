@@ -1,3 +1,4 @@
+import { incidentReview } from './incidentReview'
 import { fieldReview } from './fieldReview'
 import { reviewed } from './editorial'
 import { fieldPath } from './fde'
@@ -29,7 +30,7 @@ export type Note = {
   phase?: string
   incident?: string
 }
-export const incidents: SystemCrisisScenario[] = scenarios as SystemCrisisScenario[]
+export const incidents: SystemCrisisScenario[] = (scenarios as SystemCrisisScenario[]).map(incidentReview)
 const architectures: Record<string, string> = architecture
 const originals: Note[] = Object.entries(cases).map(([id, c]) => {
   const { analogy: card, exercise } = reasoningFor(id)!
