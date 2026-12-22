@@ -1,3 +1,4 @@
+import { Probe } from '../src/context/Probe'
 import { GuidedPuzzle } from '../src/context/GuidedPuzzle'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -17,15 +18,17 @@ for (const note of notes) {
       },
     }
     const view =
-      mode === 'puzzle'
-        ? createElement(GuidedPuzzle, props)
-        : mode === 'decision'
-          ? createElement(Recall, props)
-          : mode === 'sequence'
-            ? createElement(Sequence, props)
-            : mode === 'interview'
-              ? createElement(InterviewCards, props)
-              : createElement(Incident, props)
+      mode === 'probe'
+        ? createElement(Probe, props)
+        : mode === 'puzzle'
+          ? createElement(GuidedPuzzle, props)
+          : mode === 'decision'
+            ? createElement(Recall, props)
+            : mode === 'sequence'
+              ? createElement(Sequence, props)
+              : mode === 'interview'
+                ? createElement(InterviewCards, props)
+                : createElement(Incident, props)
     const html = renderToStaticMarkup(view)
     const controls = html.match(mode === 'incident' ? /<input /g : /<button/g) ?? []
     const expected =

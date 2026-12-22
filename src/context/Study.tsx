@@ -1,3 +1,4 @@
+import { Probe } from './Probe'
 import { GuidedPuzzle } from './GuidedPuzzle'
 import type { Evidence } from './intelligence/skillPractice'
 import { comparisonFor } from './comparison'
@@ -165,8 +166,8 @@ export default function Study({
       setStatus('Related search unavailable. Showing keyword matches.')
     }
   }
-  function save(pass: boolean, puzzle?: Evidence) {
-    const updated = record(history, id, pass, Date.now(), puzzle)
+  function save(pass: boolean, puzzle?: Evidence, probe = false) {
+    const updated = record(history, id, pass, Date.now(), puzzle, probe)
     setHistory(updated)
     try {
       localStorage.setItem(historyKey, JSON.stringify(updated))
@@ -391,7 +392,7 @@ function Reader({
   choose: (id: string) => void
   open: (id: string) => void
   evidence?: Evidence
-  save: (pass: boolean, puzzle?: Evidence) => void
+  save: (pass: boolean, puzzle?: Evidence, probe?: boolean) => void
 }) {
   const target = byId.get(n.link)!
   const modes = rounds(n)
@@ -556,7 +557,9 @@ function Reader({
       )}
       {modes.map((m) => (
         <div key={m} className="ctx-play" id={'play-' + m} tabIndex={-1}>
-          {m === 'puzzle' ? (
+          {m === 'probe' ? (
+            <Probe note={n} save={(pass) => save(pass, undefined, true)} />
+          ) : m === 'puzzle' ? (
             <GuidedPuzzle note={n} evidence={evidence} save={save} />
           ) : m === 'interview' ? (
             <InterviewCards note={n} />

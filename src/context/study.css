@@ -443,3 +443,58 @@
     transition: left 0.45s ease;
   }
 }
+.ctx .probe {
+  border: 1px solid #b5d7de;
+  padding: clamp(12px, 2vw, 24px);
+  background: #f0f8f8;
+  border-radius: 16px;
+}
+.ctx .probe nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ctx .probe a {
+  color: #075677;
+  text-decoration: underline;
+}
+.ctx .probe-path {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  list-style: none;
+}
+.ctx .probe-path li {
+  text-align: center;
+  background: white;
+  border-radius: 10px;
+  padding: 8px 0;
+}
+.ctx .probe-path [aria-current] {
+  background: #085b62;
+  color: white;
+}
+.ctx .probe-path [aria-current] small {
+  color: white;
+}
+.ctx .probe-options button,
+.ctx .probe-compare {
+  display: block;
+  margin: 10px 0;
+  width: 100%;
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+}
+.ctx .probe-compare[data-picked='true'] {
+  border-left: 4px solid #085b62;
+}
+.ctx .probe-report {
+  padding: 12px;
+  background: #fff;
+  border-radius: 10px;
+}
+.ctx .probe li {
+  margin-bottom: 8px;
+}

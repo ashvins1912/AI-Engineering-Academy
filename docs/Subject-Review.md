@@ -60,7 +60,7 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `hub:deep-learning-regularization` | data | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:tokens-embeddings` | models | 12 | 1 | 3 | 7 | 3 | 15 | Prompt budget | — |
 | `hub:prompting-structured-output` | models | 12 | 1 | 3 | 6 | 3 | 15 | — | — |
-| `hub:rag-pipeline` | models | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
+| `hub:rag-pipeline` | models | 12 | 1 | 4 | 6 | 4 | 16 | — | — |
 | `hub:rag-evaluation-security` | models | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:agents-tools` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:vector-databases-embeddings` | models | 12 | 1 | 3 | 6 | 3 | 15 | — | — |
@@ -99,14 +99,14 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `hub:rt-rag-hyde-query-transformation` | models | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:agentic-system-fundamentals` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:agent-loop-control` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
-| `hub:agent-tool-contracts` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
+| `hub:agent-tool-contracts` | agents | 12 | 1 | 4 | 6 | 4 | 16 | — | — |
 | `hub:agent-planning-decomposition` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:agent-workflows-state-machines` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:agent-memory-context` | agents | 12 | 1 | 3 | 7 | 4 | 16 | Prompt budget | — |
 | `hub:multi-agent-coordination` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:agent-human-approval` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:agent-security-prompt-injection` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
-| `hub:agent-evaluation-tracing` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
+| `hub:agent-evaluation-tracing` | agents | 12 | 1 | 4 | 6 | 4 | 16 | — | — |
 | `hub:agent-production-architecture` | agents | 12 | 1 | 3 | 7 | 4 | 16 | Queue under load | — |
 | `hub:agent-protocols-interoperability` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |
 | `hub:agentic-capstone` | agents | 12 | 1 | 3 | 6 | 4 | 16 | — | — |

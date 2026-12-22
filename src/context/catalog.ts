@@ -198,7 +198,15 @@ for (const [id, r] of nearby) {
 for (const ids of sharedExamples) for (const a of ids) for (const b of ids) connect(a, b)
 export type History = Record<
   string,
-  { attempts: number; streak: number; due: number; passed: boolean; puzzle?: Evidence; lastPuzzle?: boolean }
+  {
+    attempts: number
+    streak: number
+    due: number
+    passed: boolean
+    puzzle?: Evidence
+    lastProbe?: boolean
+    lastPuzzle?: boolean
+  }
 >
 export const historyKey = 'academy.study-practice.v1'
 export function loadHistory(): History {
@@ -233,6 +241,7 @@ export function record(
   passed: boolean,
   now: number,
   puzzle?: Evidence,
+  probe = false,
 ): History {
   const old = previous[id]
   const streak = passed ? Math.min(3, (old?.streak || 0) + (old?.passed && old.due > now ? 0 : 1)) : 0
@@ -244,6 +253,7 @@ export function record(
       streak,
       due,
       passed,
+      ...(probe ? { lastProbe: true } : {}),
       ...(puzzle || old?.puzzle ? { puzzle: puzzle ?? old?.puzzle, lastPuzzle: !!puzzle } : {}),
     },
   }

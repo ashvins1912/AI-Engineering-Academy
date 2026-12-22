@@ -206,6 +206,48 @@ export async function testStudyContext(browser, base) {
     await practice.getByText('Next practice point').click()
     assert.equal(await practice.locator('textarea').inputValue(), '')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+    await page.goto(base)
+    await page.getByRole('button', { name: 'P.R.O.B.E. simulator', exact: true }).click()
+    const probe = reader.locator('#play-probe')
+    await page.locator('#play-probe:focus').waitFor()
+    const best = [
+      /Compare lookup/,
+      /Test filtered hybrid/,
+      /Resolve office/,
+      /Measure retrieval/,
+      /Recheck access end/,
+    ]
+    for (const retry of [false, true]) {
+      for (const [stage, action] of best.entries()) {
+        await probe
+          .locator('.probe-options')
+          .getByRole('button', { name: !retry && stage === 1 ? /Use only dense/ : action })
+          .click()
+        assert.equal(await probe.locator('.probe-compare').count(), 3)
+        if (stage < 4) await probe.getByRole('button', { name: 'Next decision' }).click()
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+      if (!retry) {
+        await probe.getByText('Revise the design · 8/10').waitFor()
+        assert.equal(
+          await probe.getByText(/Practise the weakest decision/).getAttribute('href'),
+          '?study=hub%3Arag-bm25-hybrid-search&play=puzzle',
+        )
+        await probe.getByText('Replay and compare').click()
+      }
+    }
+    await probe.getByText('Practice passed · 10/10').waitFor()
+    await probe.getByText('Previous run · 8/10').waitFor()
+    await probe.getByText(/Reading path/).click()
+    assert.equal(await probe.locator('a[href^="https://"]').count(), 6)
+    const saved = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('academy.study-practice.v1'))['hub:rag-pipeline'],
+    )
+    assert.ok(saved.passed && saved.lastProbe && saved.attempts === 2)
+    await probe.getByRole('link', { name: 'Refund assistant' }).click()
+    await probe.getByText(/Decision 1 of 5/).waitFor()
+    await probe.getByRole('link', { name: 'Incident investigator' }).click()
+    await probe.getByText(/An on-call team/).waitFor()
     assert.deepEqual(errors, [])
     console.log('Study context routes, practice, ranked retrieval and canonical labs passed.')
   } finally {

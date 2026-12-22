@@ -1,3 +1,4 @@
+import { evaluateProbe, probeCases } from '../src/context/probeCases'
 import assert from 'node:assert/strict'
 import { audit, challenges, practicePoints, tracePoints, frames } from '../src/context/practice'
 import { observe, prioritize, validEvidence } from '../src/context/intelligence/skillPractice'
@@ -5,6 +6,34 @@ import { byId, notes, record } from '../src/context/catalog'
 import { plan } from '../src/context/pathway'
 import { experiments, labByTopic } from '../src/context/experiments'
 export function checkPractice() {
+  let paths = 0
+  assert.equal(probeCases.size, 3)
+  for (const [id, scenario] of probeCases) {
+    assert.ok(byId.has(id))
+    assert.equal(scenario.stages.length, 5)
+    for (const [topic, observation, options] of scenario.stages) {
+      assert.ok(byId.has('hub:' + topic), topic)
+      assert.ok(observation.trim() && options.every(([action, reason]) => action.trim() && reason.trim()))
+      assert.equal(new Set(options.map((o) => o[0])).size, 3)
+    }
+    for (let i = 0; i < 3 ** 5; i++) {
+      const picks = i.toString(3).padStart(5, '0').split('').map(Number)
+      const result = evaluateProbe(picks)
+      const good = picks.filter((v) => v === 1).length
+      const best = picks.filter((v) => v === 2).length
+      assert.equal(result.score, good + 2 * best)
+      assert.equal(result.pass, best >= 3 && best + good === 5)
+      assert.equal(picks[result.review], picks.slice().sort()[0])
+      paths++
+    }
+    const history = record({}, id, true, 1000, undefined, true)
+    assert.equal(history[id].lastProbe, true)
+    assert.ok(!record(history, id, false, 2000)[id].lastProbe)
+  }
+  assert.throws(() => evaluateProbe([2, 2, 2, 2]))
+  assert.throws(() => evaluateProbe([2, 2, 2, 2, 3]))
+  console.log('P.R.O.B.E. simulation paths checked', paths)
+
   let points = 0,
     steps = 0
   const histogram = new Map<number, number>()

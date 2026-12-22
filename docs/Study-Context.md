@@ -35,10 +35,11 @@ The [content mapping](../src/context/theory.ts) uses source fields and curated e
 
 ## Find a game
 
-Every entry has at least one game. The index lists each available mode. There are 2,854 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
+Every entry has at least one game. The index lists each available mode. There are 2,857 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
 
 | Mode | Topic routes | Activity |
 | --- | ---: | --- |
+| P.R.O.B.E. | 3 | Compare five design decisions, review trade-offs and replay the case. |
 | Guided puzzle | 978 | Walk through a process, predict, solve three checkpoints and explain a new case. |
 | Decision | 942 | Choose between competing responses and inspect the reason. These rounds contain 998 questions in total. |
 | Sequence | 898 | Rebuild a published walkthrough and locate the first mismatched step. |
@@ -136,3 +137,24 @@ Rate confidence before each answer. Completing all three checkpoints saves the f
 - The [W3C guidance on motion](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) informed manual playback controls and reduced-motion styles. Text and numeric values remain available without transitions.
 - The experiments isolate one variable at a time. Compare the causal mask with [Attention Is All You Need](https://arxiv.org/abs/1706.03762), the low-rank parameter count with [LoRA](https://arxiv.org/abs/2106.09685), the memory estimate with the [KV cache guide](https://huggingface.co/docs/transformers/en/cache_explanation), and denominators with [Google’s classification metrics guide](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall).
 - Run `node --import tsx scripts/check-study-context.ts` for source mappings, complete routes, answer bounds, step counts, numerical settings and review priorities. The browser test also exercises confidence, mistakes, reload, experiment input changes and teach-back. Expert review and learner outcome studies remain separate.
+
+## PROBE decision simulator
+
+Use the home button or append one of these routes to the Academy URL.
+
+| Case | Route | Decision to defend |
+|---|---|---|
+| Policy search | `?study=hub%3Arag-pipeline&play=probe` | When is reranking worth more than routing exact codes separately? |
+| Refund assistant | `?study=hub%3Aagent-tool-contracts&play=probe` | Which decisions must remain under application control? |
+| Incident investigator | `?study=hub%3Aagent-evaluation-tracing&play=probe` | When does a bounded loop improve on a runbook? |
+
+The five checkpoints use the proposed P.R.O.B.E. mnemonic. Each checkpoint supplies a new observation from a fictional pilot. Observations stay fixed so you can compare approaches on the same evidence. Choices change the score, review and recommended puzzle. No model or external tool executes. All quantities are teaching fixtures.
+
+For each decision, OK for exploration earns zero, Good earns one and Best fit earns two. The rubric favors the stated brief and constraints. Pass with at least eight points and no zero. Only the final decision records a result under the current study ID. The planner returns to this mode after a missed simulator run. A replay compares with the prior run while the panel remains open. Open the project in the panel to practise building a baseline, injecting a failure and verifying the fix.
+
+Read in order. The teaching rubric and scenarios are specific to the Academy.
+
+1. [Chip Huyen on platform architecture](https://huyenchip.com/2024/07/25/genai-platform.html)
+2. [Eugene Yan on production patterns](https://eugeneyan.com/writing/llm-patterns/)
+3. Anthropic on [workflows and agents](https://www.anthropic.com/research/building-effective-agents) and [implementation practice](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)
+4. Hamel Husain on [evaluation](https://hamel.dev/blog/posts/evals/index.html) and [error analysis](https://hamel.dev/blog/posts/evals-faq/)

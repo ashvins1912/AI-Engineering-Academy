@@ -2,6 +2,8 @@
 
 ## Study notes and practice games
 
+Open **P.R.O.B.E. simulator** on the home screen to practise policy retrieval, refund approvals or read-only incident investigation. [Case links and scoring](docs/Study-Context.md#probe-decision-simulator)
+
 Open **Guided puzzle** on a topic to predict the next step, try an experiment where available, solve three checkpoints and explain the idea in your own words. [Practice guide and evidence](docs/Study-Context.md#guided-practice)
 
 Use **Browse by subject** on the home screen to search topic titles and switch between lessons, tools and games. **Browse topics** combines related entries across source collections. Inside a lesson, expand **Related resources** to reach the other tools for that subject. [Subject and lesson review](docs/Subject-Review.md) · [Reasoning and example review](docs/Reasoning-Review.md)

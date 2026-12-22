@@ -200,10 +200,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  function openStudy(id: string) {
+  function openStudy(id: string, play?: 'probe') {
     const url = new URL(location.href)
     url.searchParams.set('study', id)
-    url.searchParams.delete('play')
+    if(play)url.searchParams.set('play',play)
+    else url.searchParams.delete('play')
     window.history.replaceState(null, '', url)
     navigateWorkspace('study')
   }
@@ -403,6 +404,7 @@ export default function App() {
                 <button type="button" className="bc-btn-secondary ux-hero-secondary" onClick={() => openStudy('resume:FDE')}>
                   <BookOpen size={16}/> FDE learning path · 36 lessons
                 </button>
+                <button type="button" className="bc-btn-secondary ux-hero-secondary" onClick={()=>openStudy('hub:rag-pipeline','probe')}>P.R.O.B.E. simulator</button>
               </div>
             </section>
 
