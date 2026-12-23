@@ -1,0 +1,88 @@
+{
+  "train": [
+    [
+      "refund pending",
+      1
+    ],
+    [
+      "return money",
+      1
+    ],
+    [
+      "refund chahiye",
+      1
+    ],
+    [
+      "paise wapas",
+      1
+    ],
+    [
+      "money wapas",
+      1
+    ],
+    [
+      "refund status",
+      1
+    ],
+    [
+      "parcel pending",
+      0
+    ],
+    [
+      "order track",
+      0
+    ],
+    [
+      "delivery status",
+      0
+    ],
+    [
+      "parcel kab",
+      0
+    ],
+    [
+      "order kab",
+      0
+    ],
+    [
+      "delivery chahiye",
+      0
+    ]
+  ],
+  "holdout": [
+    [
+      "money pending",
+      1
+    ],
+    [
+      "paise wapas kab",
+      1
+    ],
+    [
+      "refund kab",
+      1
+    ],
+    [
+      "parcel status",
+      0
+    ],
+    [
+      "delivery kab",
+      0
+    ],
+    [
+      "order pending",
+      0
+    ]
+  ],
+  "challenge": [
+    [
+      "refund nahi delivery chahiye",
+      0
+    ],
+    [
+      "parcel refund chahiye",
+      1
+    ]
+  ]
+}

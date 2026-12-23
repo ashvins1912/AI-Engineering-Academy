@@ -52,3 +52,7 @@ docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges -e M
 ```
 
 Repeat the HTTP checks. Before a production release, add authenticated ingress, traffic limits, monitoring and a tested rollback to the previous image and digest. This repository provides a local and CI rehearsal. It provisions no hosted endpoint.
+
+## Measure the deployed router
+
+With the CPU environment above activated, Docker available and npm dependencies installed at the repository root, run `sh rehearse.sh` here. It retrains the model, replaces local training outputs, runs a disposable container on loopback port 18080, checks its digest and a known prediction, measures HTTP traffic and removes the container. Import support-http.json in the [playground](../../docs/System-Playground.md#real-experiments). CI also uploads metrics.json and support-http.json together.

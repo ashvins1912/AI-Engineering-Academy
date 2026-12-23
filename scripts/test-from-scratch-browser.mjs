@@ -1,3 +1,4 @@
+import {testRuntime} from './test-runtime.mjs'
 import {testPlayground} from './test-playground.mjs'
 import {testStudyContext} from './test-study-context-browser.mjs'
 import assert from 'node:assert/strict'
@@ -139,4 +140,5 @@ try {
  }
  await testStudyContext(browser,base)
  await testPlayground(browser,base)
+ await testRuntime(browser,base)
 }finally{await browser?.close();server.kill()}

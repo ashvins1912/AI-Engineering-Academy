@@ -93,3 +93,21 @@ Coverage contributes 60 points and each stress test contributes 10. The scale-re
 | Invoice extraction `?playground=invoice` | Intermediate | 140 / 1300 | 93% correct totals and currency | Validated API → Tiled encoder → Adapted visual head → Validated workflow → Policy checks → Held-out checks → Replica pool |
 | Video ad generator `?playground=video` | Advanced | 2 / 90000 | 87% clips passing brand review | Validated API → Tiled encoder → Conditional diffusion → Validated workflow → Policy checks → Held-out checks → Replica pool |
 | Product image generator `?playground=art` | Advanced | 8 / 15000 | 90% mockups preserving product features | Validated API → Tiled encoder → Conditional diffusion → Validated workflow → Policy checks → Held-out checks → Replica pool |
+
+## Real experiments
+
+Open `?playground=support`, `?playground=spam` or `?playground=fraud` and expand **Train a model and measure inference**. Other briefs link to these three baselines. Use only fictional examples. The data and case counts are deliberately small.
+
+1. Train for one step and inspect loss. Repeat at 150 steps. The browser fits a binary logistic classifier with full-batch gradient descent and binary token indicators. All 12 examples participate in each update. The model starts at zero and uses a learning rate of 0.8.
+2. Check the six holdout examples separately from the two deliberately hard cases. Raise the threshold to 99% and count unresolved examples. Unknown-only text and three explicit negations trigger review. This is a narrow teaching rule. Repeated tuning on the same examples invalidates their use for independent evaluation.
+3. Measure inference. One warmup and 30 timed batches of 200 predictions use the browser CPU. The displayed percentiles describe batch averages. Inspect the exported JSON weights alongside the vocabulary. Changing the threshold changes the decision policy only. The export contains weights, not that policy.
+4. For HTTP measurements, install the repository dependencies and run `npm run lab` with Node 22 or 24. Open [the local support lab](http://127.0.0.1:4198/?playground=support). The loopback service trains a separate 150-step support router at startup. Compare one and four clients. The fixed service uses a 65% threshold and does not accept model uploads.
+5. For the isolated PyTorch run, follow [the CPU setup](../examples/support-training/README.md) and run `sh examples/support-training/rehearse.sh` from the repository root with Docker available. CI runs the same command. Import the resulting support-http.json or extract it from the **support-router-measurements** CI artifact. Verify the model digest against metrics.json from the same run. The browser checks format and recomputes summaries. It cannot authenticate an imported file.
+
+The benchmark checks model identity before and after eight warmups and 120 timed requests. Six holdout and two challenge inputs repeat 15 times each. Client wall time drives successful requests per second. Nearest-rank p50 and p95 include successful responses, including review decisions. Failed calls remain in the task denominator. Repetition improves timing visibility without increasing the number of independent examples. The container uses PyTorch for training and a portable Python scorer for serving. Its initialization differs from the browser model.
+
+All lab results stay separate from architecture estimates and mastery scores. A real release still requires an approved environment, independent labeled data, representative traffic, sustained soak tests, resource and cost measurement, monitoring and rollback verification.
+
+### Optional model-assisted tutor
+
+With a local Ollama installation and a downloaded local model, set ACADEMY_TUTOR_MODEL to its installed model name before running `npm run lab`. Run stress tests in any brief, choose a stage hypothesis and request another question. The lab posts a server-constructed scenario and trace to the [local chat API](https://docs.ollama.com/api/chat) at 127.0.0.1 port 11434. Use a local-only model. The app excludes free-text search and example text. The generated question cannot assign grades or execute actions. If the endpoint is absent, slow, or returns an invalid question, the existing retrieval and diagnostic tutor remains available.

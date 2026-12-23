@@ -382,3 +382,17 @@
   border-radius: 8px;
   border: 1px solid #a7c2c9;
 }
+.pg input[type='text'],
+.pg input[type='file'],
+.pg input[type='range'] {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 10px 0;
+  padding: 8px;
+  font-size: 16px;
+  accent-color: var(--sea);
+}
+.pg details details {
+  margin: 12px 0;
+}

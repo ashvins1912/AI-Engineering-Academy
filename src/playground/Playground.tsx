@@ -1,3 +1,4 @@
+import { Runtime, OptionalTutor } from './Runtime'
 import { DesignCoach } from './DesignCoach'
 import { fixtures } from './fixtures'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
@@ -137,11 +138,12 @@ export default function Playground() {
             <p>{fixtures[s.id]}</p>
           </details>
           <small>
-            Illustrative designs and estimates. Named products are inspirations. No live models, traffic or
+            Architecture scores are illustrative. Named products are inspirations. No production traffic or
             provider prices.
           </small>
         </section>
       </div>
+      <Runtime key={'runtime-' + s.id} id={s.id} />
       <Builder
         key={s.id}
         s={s}
@@ -559,6 +561,9 @@ function Builder({
                   </label>
                   <DesignCoach key={fault} s={s} p={p} fault={fault} />
                   {guess >= 0 && tutor(s, p, fault, guess).map((t) => <p key={t}>{t}</p>)}
+                  {guess >= 0 && (
+                    <OptionalTutor key={fault + '-' + guess} id={s.id} p={p} fault={fault} guess={guess} />
+                  )}
                   <a
                     href={'?study=hub%3A' + reviewTopics[fault] + '&play=puzzle'}
                     target="_blank"
