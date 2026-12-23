@@ -15,11 +15,13 @@ export function PathBar({
   const { track, position, passed, prerequisites, suggestion, reason } = path
   const topic = byId.get(id)!
   const mode =
-    history[id]?.lastProbe && rounds(topic).includes('probe')
-      ? 'probe'
-      : history[id]?.lastPuzzle
-        ? 'puzzle'
-        : rounds(topic)[0]
+    history[id]?.lastCompany && rounds(topic).includes('company')
+      ? 'company'
+      : history[id]?.lastProbe && rounds(topic).includes('probe')
+        ? 'probe'
+        : history[id]?.lastPuzzle
+          ? 'puzzle'
+          : rounds(topic)[0]
   return (
     <section className="path-bar" aria-label="Learning path">
       <div className="path-head">

@@ -1,3 +1,4 @@
+import { CompanyLab } from './company/CompanyLab'
 import { Probe } from './Probe'
 import { GuidedPuzzle } from './GuidedPuzzle'
 import type { Evidence } from './intelligence/skillPractice'
@@ -166,8 +167,9 @@ export default function Study({
       setStatus('Related search unavailable. Showing keyword matches.')
     }
   }
-  function save(pass: boolean, puzzle?: Evidence, probe = false) {
-    const updated = record(history, id, pass, Date.now(), puzzle, probe)
+  function save(pass: boolean, puzzle?: Evidence, mode?: 'probe' | 'company') {
+    const updated = record(history, id, pass, Date.now(), puzzle, mode === 'probe')
+    if (mode === 'company') updated[id].lastCompany = true
     setHistory(updated)
     try {
       localStorage.setItem(historyKey, JSON.stringify(updated))
@@ -392,7 +394,7 @@ function Reader({
   choose: (id: string) => void
   open: (id: string) => void
   evidence?: Evidence
-  save: (pass: boolean, puzzle?: Evidence, probe?: boolean) => void
+  save: (pass: boolean, puzzle?: Evidence, mode?: 'probe' | 'company') => void
 }) {
   const target = byId.get(n.link)!
   const modes = rounds(n)
@@ -557,8 +559,10 @@ function Reader({
       )}
       {modes.map((m) => (
         <div key={m} className="ctx-play" id={'play-' + m} tabIndex={-1}>
-          {m === 'probe' ? (
-            <Probe note={n} save={(pass) => save(pass, undefined, true)} />
+          {m === 'company' ? (
+            <CompanyLab save={(pass) => save(pass, undefined, 'company')} />
+          ) : m === 'probe' ? (
+            <Probe note={n} save={(pass) => save(pass, undefined, 'probe')} />
           ) : m === 'puzzle' ? (
             <GuidedPuzzle note={n} evidence={evidence} save={save} />
           ) : m === 'interview' ? (

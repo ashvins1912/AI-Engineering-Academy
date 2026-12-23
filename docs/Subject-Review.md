@@ -955,7 +955,7 @@ The reuse column flags identical teaching fields within a collection. Review the
 | `agentic:27` | agents | 7 | 1 | 3 | 8 | 3 | 16 | Bounded workflow | — |
 | `agentic:28` | agents | 7 | 1 | 3 | 8 | 3 | 17 | Regression matrix | — |
 | `agentic:29` | agents | 7 | 1 | 3 | 8 | 3 | 17 | Regression matrix | — |
-| `agentic:30` | agents | 7 | 1 | 3 | 8 | 3 | 17 | Regression matrix | — |
+| `agentic:30` | agents | 7 | 1 | 4 | 8 | 3 | 17 | Regression matrix | — |
 
 ## Core
 

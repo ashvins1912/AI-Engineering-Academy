@@ -1,6 +1,6 @@
 # Study context index
 
-Open **Study notes & practice games** on the home screen. Search for an ID below or append `?study=<ID>` to the Academy URL. The target column identifies the linked reader or next note. Every entry supports `&play=puzzle` for guided practice. Append `&play=decision`, `&play=sequence`, `&play=interview` or `&play=incident` for the listed game. Each section includes a short context cue. Full explanations, code, questions and simulations are available inside the reader.
+Open **Study notes & practice games** on the home screen. Search for an ID below or append `?study=<ID>` to the Academy URL. The target column identifies the linked reader or next note. Every entry supports `&play=puzzle` for guided practice. Append `&play=decision`, `&play=sequence`, `&play=interview` or `&play=incident` for the listed game. Use `&play=company` for the team coding lab on `agentic:30`. Each section includes a short context cue. Full explanations, code, questions and simulations are available inside the reader.
 
 [How the content and engines connect](Study-Context.md)
 
@@ -950,7 +950,7 @@ Open **Study notes & practice games** on the home screen. Search for an ID below
 | `agentic:27` | Agent SDK, headless execution and structured outputs | A college helpdesk form accepts a room number and status in defined fields rather than free-form handwriting. | `agentic:27` | decision, sequence, puzzle |
 | `agentic:28` | Automated QA, review and evidence-based evaluation | A college exam paper is checked by a second teacher who did not write the answer key. | `agentic:28` | decision, sequence, puzzle |
 | `agentic:29` | GitHub Actions, CI/CD and release gates | A college fest printer checks a ticket proof, barcode and final batch before releasing tickets. | `agentic:29` | decision, sequence, puzzle |
-| `agentic:30` | Enterprise agentic SDLC engineering | A university launches a new registration service through requirements, design, isolated build, QA and controlled release. | `agentic:30` | decision, sequence, puzzle |
+| `agentic:30` | Enterprise agentic SDLC engineering | A university launches a new registration service through requirements, design, isolated build, QA and controlled release. | `agentic:30` | decision, sequence, puzzle, company |
 
 ## Core
 

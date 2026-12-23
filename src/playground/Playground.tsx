@@ -126,6 +126,11 @@ export default function Playground() {
           <small>{['', 'Beginner', 'Intermediate', 'Advanced'][s.level]} · Fictional workload</small>
           <h1>{s.title}</h1>
           <p>{s.goal}</p>
+          {s.id === 'engineer' && (
+            <a style={{ color: 'white' }} href="?study=agentic%3A30&amp;play=company">
+              Practice · Build a company coding agent
+            </a>
+          )}
           <strong>
             {s.rps} requests/s · {s.sla} ms deadline
           </strong>

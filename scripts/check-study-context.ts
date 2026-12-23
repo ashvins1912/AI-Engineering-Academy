@@ -1,3 +1,4 @@
+import { checkCompany } from './check-company'
 import { checkPlayground } from './check-playground'
 import { checkReview } from './review-evidence'
 import { checkPractice } from './check-practice'
@@ -224,10 +225,11 @@ auditReasoning()
 checkPractice()
 checkReview()
 checkPlayground()
+checkCompany()
 const lines = [
   '# Study context index',
   '',
-  'Open **Study notes & practice games** on the home screen. Search for an ID below or append `?study=<ID>` to the Academy URL. The target column identifies the linked reader or next note. Every entry supports `&play=puzzle` for guided practice. Append `&play=decision`, `&play=sequence`, `&play=interview` or `&play=incident` for the listed game. Each section includes a short context cue. Full explanations, code, questions and simulations are available inside the reader.',
+  'Open **Study notes & practice games** on the home screen. Search for an ID below or append `?study=<ID>` to the Academy URL. The target column identifies the linked reader or next note. Every entry supports `&play=puzzle` for guided practice. Append `&play=decision`, `&play=sequence`, `&play=interview` or `&play=incident` for the listed game. Use `&play=company` for the team coding lab on `agentic:30`. Each section includes a short context cue. Full explanations, code, questions and simulations are available inside the reader.',
   '',
   '[How the content and engines connect](Study-Context.md)',
   '',

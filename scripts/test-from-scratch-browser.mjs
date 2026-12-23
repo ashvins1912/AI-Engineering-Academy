@@ -1,3 +1,4 @@
+import {testCompany} from './test-company-browser.mjs'
 import {testRuntime} from './test-runtime.mjs'
 import {testPlayground} from './test-playground.mjs'
 import {testStudyContext} from './test-study-context-browser.mjs'
@@ -139,6 +140,7 @@ try {
   console.log(width+'x'+height+': responsive study, quiz, visualization, playground, evidence and lesson progress passed')
  }
  await testStudyContext(browser,base)
+ await testCompany(browser,base)
  await testPlayground(browser,base)
  await testRuntime(browser,base)
 }finally{await browser?.close();server.kill()}
