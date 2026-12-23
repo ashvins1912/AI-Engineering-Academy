@@ -8,18 +8,8 @@ from pathlib import Path
 import torch
 
 # Training and evaluation use different messages, with shared vocabulary.
-TRAIN = [
-    ("refund pending", 1), ("return money", 1), ("refund chahiye", 1),
-    ("paise wapas", 1), ("money wapas", 1), ("refund status", 1),
-    ("parcel pending", 0), ("order track", 0), ("delivery status", 0),
-    ("parcel kab", 0), ("order kab", 0), ("delivery chahiye", 0)
-]
-HOLDOUT = [
-    ("money pending", 1), ("paise wapas kab", 1), ("refund kab", 1),
-    ("parcel status", 0), ("delivery kab", 0), ("order pending", 0)
-]
-# Deliberately hard examples illustrate why the small holdout is insufficient.
-CHALLENGE = [("refund nahi delivery chahiye", 0), ("parcel refund chahiye", 1)]
+DATA = json.loads(Path(__file__).with_name("tickets.json").read_text())
+TRAIN, HOLDOUT, CHALLENGE = (DATA[k] for k in ("train", "holdout", "challenge"))
 
 
 def train(device, destination):

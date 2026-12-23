@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
+    "lab": "npm run build && node --import tsx scripts/playground-lab.ts",
     "start": "node server.ts",
     "build": "tsc -b && vite build",
     "preview": "node server.ts",

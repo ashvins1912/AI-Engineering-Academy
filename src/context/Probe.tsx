@@ -1,3 +1,4 @@
+import { ProbeLab } from './ProbeLab'
 import { useRef, useState } from 'react'
 import { byId, type Note } from './catalog'
 import { filters } from './probe'
@@ -36,6 +37,34 @@ const reading = [
     ['AI Evals FAQ', 'https://hamel.dev/blog/posts/evals-faq/'],
   ],
 ] as const
+const comparison = [
+  [
+    'Starting point',
+    'Launch a planner',
+    'Measure a rule or one grounded call first. Add a planner only for decisions that vary.',
+  ],
+  [
+    'Debugging',
+    'Edit a prompt after one miss',
+    'Locate the first wrong trace step. Save a failing case and rerun the suite.',
+  ],
+  [
+    'Retrieval',
+    'Embed every PDF',
+    'Check extraction and source permissions. Compare keyword, vector and hybrid recall before paying for reranking.',
+  ],
+  [
+    'Latency and cost',
+    'Send every request to a large model',
+    'Route easy requests to a cheaper path. Recheck permissions and freshness on cache hits. Compare p95 latency, quality and cost per success.',
+  ],
+]
+const readingTasks = [
+  'Sketch the shortest request path and label where context enters.',
+  'Pick a cache key and name a change that must invalidate the entry.',
+  'Draw the fixed workflow. Mark one decision that may need a tool loop and set its stop condition.',
+  'Label one failed trace. Write a deterministic check and identify a judgment that requires human calibration.',
+]
 const ratings = ['OK for exploration', 'Good', 'Best fit']
 function shuffle() {
   const ids = [0, 1, 2]
@@ -86,8 +115,15 @@ export function Probe({ note, save }: { note: Note; save: (passed: boolean) => v
         )}
       </nav>
       <p>{scenario.brief}</p>
+      <small>
+        AI-generated practice · Use fictional examples only. Keep sensitive information out of your project.
+      </small>
       <details>
         <summary>How to think through the five decisions</summary>
+        <p>
+          Model answers can vary. Put checks around the parts that must stay predictable, such as access
+          rights, budgets and writes. Guardrails can reduce risk but cannot guarantee a correct answer.
+        </p>
         <ol>
           {filters.map(([title, tip]) => (
             <li key={title}>
@@ -106,6 +142,17 @@ export function Probe({ note, save }: { note: Note; save: (passed: boolean) => v
           deployment.
         </p>
       </details>
+      <details>
+        <summary>From demo to production · Four trade-offs</summary>
+        {comparison.map(([label, shortcut, decision]) => (
+          <div className="probe-trace" key={label}>
+            <strong>{label}</strong>
+            <p>Demo · {shortcut}</p>
+            <p>Engineering check · {decision}</p>
+          </div>
+        ))}
+      </details>
+      <ProbeLab key={note.id} id={note.id} />
       <ol className="probe-path" aria-label="Decision path">
         {filters.map(([title], i) => (
           <li key={title} aria-current={i === step ? 'step' : undefined}>
@@ -115,7 +162,7 @@ export function Probe({ note, save }: { note: Note; save: (passed: boolean) => v
         ))}
       </ol>
       <div aria-live="polite">
-        <h4 ref={heading} tabIndex={-1} style={{scrollMarginTop: 160}}>
+        <h4 ref={heading} tabIndex={-1} style={{ scrollMarginTop: 160 }}>
           Decision {step + 1} of 5 · {filters[step][0]}
         </h4>
         <p>{prompt}</p>
@@ -208,9 +255,10 @@ export function Probe({ note, save }: { note: Note; save: (passed: boolean) => v
       <details>
         <summary>Reading path · Four steps</summary>
         <ol>
-          {reading.map(([label, ...links]) => (
+          {reading.map(([label, ...links], i) => (
             <li key={label}>
               <strong>{label}</strong>
+              <p>{readingTasks[i]}</p>
               {links.map(([name, url]) => (
                 <p key={url}>
                   <a href={url} target="_blank" rel="noreferrer">

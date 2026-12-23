@@ -150,6 +150,8 @@ Use the home button or append one of these routes to the Academy URL.
 
 The five checkpoints use the proposed P.R.O.B.E. mnemonic. Each checkpoint supplies a new observation from a fictional pilot. Observations stay fixed so you can compare approaches on the same evidence. Choices change the score, review and recommended puzzle. No model or external tool executes. All quantities are teaching fixtures.
 
+Open **Hands-on lab** and predict which designs meet the goal. Compare three traces, then change one input and replay. The policy fixture alternates pre-ranked keyword and vector candidates. Check why a two-passage limit loses the rule after removing its code. The refund fixture compares blind retries, worker memory and a scoped atomic ledger key after an acknowledgement loss. The incident fixture charges each timeout and routing call against the same six-call budget. Try two timeouts on a new failure and explain why routing can exhaust the budget before direct investigation. Replays do not update progress.
+
 For each decision, OK for exploration earns zero, Good earns one and Best fit earns two. The rubric favors the stated brief and constraints. Pass with at least eight points and no zero. Only the final decision records a result under the current study ID. The planner returns to this mode after a missed simulator run. A replay compares with the prior run while the panel remains open. Open the project in the panel to practise building a baseline, injecting a failure and verifying the fix.
 
 Read in order. The teaching rubric and scenarios are specific to the Academy.

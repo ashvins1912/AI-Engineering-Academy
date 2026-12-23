@@ -220,6 +220,20 @@ export async function testStudyContext(browser, base) {
     await page.getByRole('button', { name: 'P.R.O.B.E. simulator', exact: true }).click()
     const probe = reader.locator('#play-probe')
     await page.locator('#play-probe:focus').waitFor()
+    async function replayLab(before, after) {
+      const lab = probe.locator('.probe-lab')
+      await lab.locator('summary').click()
+      const run = lab.getByRole('button', { name: 'Compare three designs' })
+      await run.click()
+      assert.equal(await lab.locator('[data-picked="true"]').count(), before)
+      await lab.getByRole('checkbox').check()
+      assert.equal(await lab.locator('.probe-trace').count(), 0)
+      await run.click()
+      assert.equal(await lab.locator('[data-picked="true"]').count(), after)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+      await lab.locator('summary').click()
+    }
+    await replayLab(1, 0)
     const best = [
       /Compare lookup/,
       /Test filtered hybrid/,
@@ -256,8 +270,10 @@ export async function testStudyContext(browser, base) {
     assert.ok(saved.passed && saved.lastProbe && saved.attempts === 2)
     await probe.getByRole('link', { name: 'Refund assistant' }).click()
     await probe.getByText(/Decision 1 of 5/).waitFor()
+    await replayLab(2, 1)
     await probe.getByRole('link', { name: 'Incident investigator' }).click()
     await probe.getByText(/An on-call team/).waitFor()
+    await replayLab(3, 2)
     assert.deepEqual(errors, [])
     console.log('Study context routes, practice, ranked retrieval and canonical labs passed.')
   } finally {

@@ -1,3 +1,4 @@
+import { probeLabs } from '../src/context/probeLab'
 import { models } from '../src/context/numericalLabs'
 import { repair, evaluateTrials, trials } from '../src/context/applied'
 import { evaluateProbe, probeCases } from '../src/context/probeCases'
@@ -16,6 +17,40 @@ export function checkPractice() {
     new Set(mappings),
     new Set(byId.keys()),
     'Every study topic needs an explicit numerical lab',
+  )
+  assert.deepEqual([...probeLabs.keys()], [...probeCases.keys()])
+  for (const lab of probeLabs.values()) {
+    for (let n = lab.min; n <= lab.max; n++)
+      for (const stress of [false, true]) {
+        const results = lab.run(n, stress)
+        assert.equal(new Set(results.map((r) => r.name)).size, 3)
+        assert(results.every((r) => r.trace.length >= 2 && r.outcome.length))
+      }
+  }
+  const [search, refund, incident] = probeLabs.values()
+  assert.deepEqual(
+    search.run(2, false).map((r) => r.meetsGoal),
+    [false, false, true],
+  )
+  assert.deepEqual(
+    search.run(2, true).map((r) => r.meetsGoal),
+    [false, false, false],
+  )
+  assert.deepEqual(
+    refund.run(2, true).map((r) => r.outcome),
+    ['₹1500 credited', '₹1000 credited', '₹500 credited'],
+  )
+  assert.deepEqual(
+    refund.run(2, false).map((r) => r.meetsGoal),
+    [false, true, true],
+  )
+  assert.deepEqual(
+    incident.run(2, true).map((r) => r.meetsGoal),
+    [false, true, false],
+  )
+  assert.deepEqual(
+    incident.run(3, true).map((r) => r.meetsGoal),
+    [false, false, false],
   )
   let paths = 0
   assert.equal(probeCases.size, 3)
