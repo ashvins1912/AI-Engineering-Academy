@@ -235,6 +235,7 @@ export type History = Record<
     due: number
     passed: boolean
     puzzle?: Evidence
+    lastCompany?: boolean
     lastProbe?: boolean
     lastPuzzle?: boolean
   }

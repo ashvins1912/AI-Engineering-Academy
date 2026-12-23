@@ -29,6 +29,7 @@ export default function AgenticCodingMasterclass({initialId=''}:{initialId?:stri
         <div>
           <span className="dsde-kicker">30 lessons · beginner to enterprise · local-first</span>
           <h2>Agentic Coding &amp; Claude Code Masterclass</h2>
+          <a href="?study=agentic%3A30&amp;play=company">Practice · Build a company coding agent</a>
           <p>Learn why a component exists, what to configure, how to perform each action, what happens next, and how to verify it. Use synthetic projects only. The browser displays teaching traces, not actual Claude Code execution.</p>
           <p>Based on <a href="https://github.com/shanraisshan/claude-code-best-practice" target="_blank" rel="noreferrer">Claude Code Best Practice</a> and linked primary documentation. Client features vary by version, environment and subscription.</p>
         </div>

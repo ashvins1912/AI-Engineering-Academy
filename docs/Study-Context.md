@@ -35,10 +35,11 @@ The [content mapping](../src/context/theory.ts) uses source fields and curated e
 
 ## Find a game
 
-Every entry has at least one game. The index lists each available mode. There are 2,957 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
+Every entry has at least one game. The index lists each available mode. There are 2,958 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
 
 | Mode | Topic routes | Activity |
 | --- | ---: | --- |
+| Company coding agent | 1 | Build 13 decisions and predict three traces on `agentic:30`. |
 | P.R.O.B.E. | 3 | Compare five design decisions, review trade-offs and replay the case. |
 | Guided puzzle | 978 | Walk through a process, predict, solve three checkpoints and explain a new case. |
 | Decision | 962 | Choose between competing responses and inspect the reason. These rounds contain 1,018 questions in total. |

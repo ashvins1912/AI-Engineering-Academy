@@ -406,6 +406,7 @@ function Academy() {
                 </button>
                 <button type="button" className="bc-btn-secondary ux-hero-secondary" onClick={()=>openStudy('hub:rag-pipeline','probe')}>P.R.O.B.E. simulator</button>
                 <a className="bc-btn-secondary ux-hero-secondary" href="?playground=mini">Build an AI system · 50 labs</a>
+                <a className="bc-btn-secondary ux-hero-secondary" href="?study=agentic%3A30&amp;play=company">Practice · Build a company coding agent</a>
               </div>
             </section>
 

@@ -2,8 +2,9 @@ import { probeIds } from './probe'
 import { createContext } from 'react'
 import type { Note } from './catalog'
 
-export type Round = 'decision' | 'sequence' | 'incident' | 'interview' | 'puzzle' | 'probe'
+export type Round = 'decision' | 'sequence' | 'incident' | 'interview' | 'puzzle' | 'probe' | 'company'
 export const roundNames: Record<Round, string> = {
+  company: 'Company coding agent',
   probe: 'P.R.O.B.E. simulator',
   puzzle: 'Guided puzzle',
   decision: 'Decision game',
@@ -19,6 +20,7 @@ export function rounds(n: Note) {
   if (n.steps.length > 1) modes.push('sequence')
   modes.push('puzzle')
   if (probeIds.some((id) => id === n.id)) modes.push('probe')
+  if (n.id === 'agentic:30') modes.push('company')
   return modes
 }
 export function studyURL(id: string, play?: Round) {

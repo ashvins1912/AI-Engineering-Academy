@@ -2,6 +2,8 @@
 
 ## Study notes and practice games
 
+Open **Practice · Build a company coding agent** to assemble the logic behind a team agent and replay a failed approval. [Practice guide and implementation map](docs/Company-Agent-Practice.md)
+
 Open **Build an AI system · 50 labs** to assemble a seven-stage architecture, inject faults and export a Mermaid blueprint. [Playground guide and full catalog](docs/System-Playground.md)
 
 Run `npm run lab` for local classifier training, HTTP benchmarks and optional model-assisted tutoring. [Real experiments](docs/System-Playground.md#real-experiments)

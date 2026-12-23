@@ -507,9 +507,9 @@
 .ctx .probe-lab label,
 .ctx .probe-trace strong {
   display: block;
-  margin-block: .6rem;
+  margin-block: 0.6rem;
 }
-.ctx .probe-lab input[type="range"] {
+.ctx .probe-lab input[type='range'] {
   display: block;
   width: 100%;
   accent-color: #085b62;
@@ -520,7 +520,48 @@
   margin-top: 12px;
   background: #fff8ed;
 }
-.ctx .probe-trace[data-picked="true"] {
+.ctx .probe-trace[data-picked='true'] {
   border-color: #085b62;
   background: #eef9f6;
+}
+.ctx .company {
+  border: 1px solid #acd1cf;
+  background: #eef8f6;
+  padding: clamp(10px, 2vw, 24px);
+  border-radius: 16px;
+}
+.ctx .company-work {
+  margin-block: 12px;
+  padding: clamp(10px, 2vw, 20px);
+  background: white;
+  border-radius: 12px;
+  scroll-margin-top: 100px;
+}
+.ctx .company select,
+.ctx .company progress,
+.ctx .company-answers button,
+.ctx .company-blocks button {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+  accent-color: #07685e;
+}
+.ctx .company label,
+.ctx .company summary {
+  font-weight: 650;
+}
+.ctx .company a {
+  color: #005c72;
+  text-decoration: underline;
+}
+.ctx .company li {
+  margin-bottom: 8px;
+}
+.ctx .company pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border-radius: 8px;
+  background: #102f45;
+  color: white;
 }
