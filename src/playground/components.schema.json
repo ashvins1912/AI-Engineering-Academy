@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Playground component library by decision group",
+  "type": "object",
+  "minProperties": 1,
+  "additionalProperties": {
+    "type": "array",
+    "minItems": 3,
+    "maxItems": 4,
+    "items": { "$ref": "#/definitions/component" }
+  },
+  "definitions": {
+    "text": { "type": "string", "minLength": 1 },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "how", "use", "skip", "requires", "provides", "impact"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+        "label": { "$ref": "#/definitions/text" },
+        "how": { "$ref": "#/definitions/text" },
+        "use": { "$ref": "#/definitions/text" },
+        "skip": { "$ref": "#/definitions/text" },
+        "requires": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/text" } },
+        "provides": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/text" }
+        },
+        "impact": {
+          "description": "Quality points, latency units, cost units, capacity multiplier, reliability points, build effort",
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": { "type": "number" }
+        }
+      }
+    }
+  }
+}

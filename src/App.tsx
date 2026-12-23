@@ -95,7 +95,7 @@ const persistList = (key: string, value: string[]) => {
   }
 }
 
-export default function App() {
+function Academy() {
   const [workspace, setWorkspace] = useState<WorkspaceView>(studyId()?'study':'overview')
   const [origin,setOrigin]=useState<{lesson:string;url:string}|null>(null)
   const [sourceId,setSourceId]=useState('')
@@ -405,6 +405,7 @@ export default function App() {
                   <BookOpen size={16}/> FDE learning path · 36 lessons
                 </button>
                 <button type="button" className="bc-btn-secondary ux-hero-secondary" onClick={()=>openStudy('hub:rag-pipeline','probe')}>P.R.O.B.E. simulator</button>
+                <a className="bc-btn-secondary ux-hero-secondary" href="?playground=mini">Build an AI system · 50 labs</a>
               </div>
             </section>
 
@@ -840,4 +841,10 @@ export default function App() {
       )}
     </div>
   )
+}
+
+const Playground=lazy(()=>import('./playground/Playground'))
+export default function App(){
+  if(new URLSearchParams(location.search).has('playground')) return <Suspense fallback={<p role="status">Opening system playground…</p>}><Playground/></Suspense>
+  return <Academy/>
 }

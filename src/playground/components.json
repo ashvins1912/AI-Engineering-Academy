@@ -1,0 +1,758 @@
+{
+  "source": [
+    {
+      "id": "snapshot",
+      "label": "Frozen snapshot",
+      "how": "Read a fixed sample like a class register on day one.",
+      "use": "repeatable demos",
+      "skip": "new events matter",
+      "requires": [],
+      "provides": ["snapshot"],
+      "impact": [0, 1, 1, 1, 0, 1]
+    },
+    {
+      "id": "api",
+      "label": "Validated API",
+      "how": "Check types at entry like a ticket scanner.",
+      "use": "interactive requests",
+      "skip": "you need durable replay",
+      "requires": [],
+      "provides": ["api"],
+      "impact": [1, 2, 2, 5, 2, 2]
+    },
+    {
+      "id": "stream",
+      "label": "Kafka and validated snapshots",
+      "how": "Keep ordered events per partition and publish versioned views like a bank passbook.",
+      "use": "replay and bursts matter",
+      "skip": "a small batch suffices",
+      "requires": [],
+      "provides": ["stream"],
+      "impact": [2, 3, 3, 12, 2, 3]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "split",
+      "label": "Fixed token window",
+      "how": "Cut at a token limit like tearing pages at fixed lines.",
+      "use": "short samples",
+      "skip": "a boundary splits evidence",
+      "requires": [],
+      "provides": ["split"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "tokenize",
+      "label": "Tokenizer and masks",
+      "how": "Map text to IDs and hide padding like covering empty seats.",
+      "use": "variable lengths",
+      "skip": "token IDs differ from the checkpoint",
+      "requires": [],
+      "provides": ["tokenize"],
+      "impact": [2, 7, 2, 5, 1, 2]
+    },
+    {
+      "id": "pack",
+      "label": "Packed token batches",
+      "how": "Fit sequences together with boundary masks like sealed lunch boxes.",
+      "use": "throughput matters",
+      "skip": "packing delay breaks the deadline",
+      "requires": [],
+      "provides": ["pack"],
+      "impact": [3, 9, 3, 12, 2, 3]
+    }
+  ],
+  "search": [
+    {
+      "id": "bm25",
+      "label": "BM25",
+      "how": "Score distinctive matching words like an index of uncommon terms.",
+      "use": "identifiers dominate",
+      "skip": "wording varies widely",
+      "requires": [],
+      "provides": ["retriever", "bm25"],
+      "impact": [0, 3, 1, 1, 0, 1]
+    },
+    {
+      "id": "vector",
+      "label": "Vector DB",
+      "how": "Find nearby embeddings like stores near a map pin.",
+      "use": "paraphrases matter",
+      "skip": "exact codes are essential",
+      "requires": [],
+      "provides": ["retriever", "vector"],
+      "impact": [2, 6, 2, 5, 1, 2]
+    },
+    {
+      "id": "hybrid",
+      "label": "Filtered hybrid retrieval",
+      "how": "Fuse scoped lexical and vector ranks like combining two library indexes.",
+      "use": "codes and paraphrases coexist",
+      "skip": "one search already meets recall",
+      "requires": [],
+      "provides": ["retriever", "hybrid"],
+      "impact": [3, 10, 3, 12, 2, 3]
+    }
+  ],
+  "rag": [
+    {
+      "id": "first",
+      "label": "First-hit reader",
+      "how": "Extract the leading passage like opening the first result.",
+      "use": "one source resolves a query",
+      "skip": "evidence spans passages",
+      "requires": ["retriever"],
+      "provides": ["first"],
+      "impact": [0, 2, 1, 1, 0, 1]
+    },
+    {
+      "id": "cite",
+      "label": "Cited synthesis",
+      "how": "Draft from several passages with source IDs like annotated notes.",
+      "use": "answers need context",
+      "skip": "sources disagree without a resolution rule",
+      "requires": ["retriever"],
+      "provides": ["cite"],
+      "impact": [3, 8, 3, 5, 1, 2]
+    },
+    {
+      "id": "rerank",
+      "label": "Cross-encoder and cited reader",
+      "how": "Jointly score each query and passage before reading like a second examiner.",
+      "use": "candidate precision is low",
+      "skip": "retrieval missed the evidence",
+      "requires": ["retriever"],
+      "provides": ["rerank"],
+      "impact": [5, 14, 4, 12, 2, 3]
+    }
+  ],
+  "graph": [
+    {
+      "id": "edge",
+      "label": "One-hop lookup",
+      "how": "Read adjacent records like direct train connections.",
+      "use": "one edge answers the question",
+      "skip": "multiple hops matter",
+      "requires": ["retriever"],
+      "provides": ["edge"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "walk",
+      "label": "Bounded graph traversal",
+      "how": "Follow typed edges up to a cap like a limited transfer ticket.",
+      "use": "known relations connect sources",
+      "skip": "links are untrusted",
+      "requires": ["retriever"],
+      "provides": ["walk"],
+      "impact": [3, 7, 2, 5, 1, 2]
+    },
+    {
+      "id": "path",
+      "label": "Verified path reader",
+      "how": "Check each edge against evidence like verifying every transfer.",
+      "use": "indirect citations matter",
+      "skip": "a direct lookup suffices",
+      "requires": ["retriever"],
+      "provides": ["path"],
+      "impact": [5, 9, 3, 12, 2, 3]
+    }
+  ],
+  "text": [
+    {
+      "id": "small",
+      "label": "Compact decoder",
+      "how": "Predict successive tokens like completing a sentence one word at a time.",
+      "use": "cheap drafts suffice",
+      "skip": "hard cases fail",
+      "requires": [],
+      "provides": ["small"],
+      "impact": [0, 3, 1, 1, 0, 1]
+    },
+    {
+      "id": "adapter",
+      "label": "LoRA adapter",
+      "how": "Train low-rank weight updates like adding marginal corrections.",
+      "use": "a stable behavior needs tuning",
+      "skip": "facts change daily",
+      "requires": [],
+      "provides": ["adapter"],
+      "impact": [3, 6, 2, 5, 1, 2]
+    },
+    {
+      "id": "route",
+      "label": "Routed decoder pool",
+      "how": "Dispatch difficult prompts to a stronger decoder like a specialist desk.",
+      "use": "request difficulty varies",
+      "skip": "routing costs exceed savings",
+      "requires": [],
+      "provides": ["route"],
+      "impact": [5, 10, 5, 12, 2, 3]
+    }
+  ],
+  "train": [
+    {
+      "id": "pretrain",
+      "label": "Mini pretraining run",
+      "how": "Learn next-token predictions from licensed text like repeated cloze tests.",
+      "use": "checking a training loop",
+      "skip": "a full assistant is required",
+      "requires": [],
+      "provides": ["pretrain"],
+      "impact": [0, 4, 2, 1, 0, 1]
+    },
+    {
+      "id": "sft",
+      "label": "Supervised fine-tuning",
+      "how": "Train a base checkpoint on demonstrations like worked answers.",
+      "use": "desired examples exist",
+      "skip": "labels conflict",
+      "requires": [],
+      "provides": ["sft"],
+      "impact": [3, 7, 4, 5, 1, 2]
+    },
+    {
+      "id": "rlhf",
+      "label": "SFT and RLHF release",
+      "how": "Fit a preference model then optimize a supervised policy against it like coaching from ranked drafts.",
+      "use": "reviewers agree on preferences",
+      "skip": "reward shortcuts go unchecked",
+      "requires": [],
+      "provides": ["rlhf"],
+      "impact": [5, 9, 5, 12, 2, 3]
+    }
+  ],
+  "context": [
+    {
+      "id": "inline",
+      "label": "Inline state",
+      "how": "Pass a short task in memory like a sticky note.",
+      "use": "one turn is enough",
+      "skip": "work must resume",
+      "requires": [],
+      "provides": ["inline"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "state",
+      "label": "Typed session state",
+      "how": "Check fields on every transition like a case form.",
+      "use": "workers share progress",
+      "skip": "no state is needed",
+      "requires": [],
+      "provides": ["state"],
+      "impact": [2, 7, 2, 5, 1, 2]
+    },
+    {
+      "id": "journal",
+      "label": "Checkpoint journal",
+      "how": "Record transitions with task IDs like a shift handover log.",
+      "use": "jobs resume after failure",
+      "skip": "state retention is forbidden",
+      "requires": [],
+      "provides": ["journal"],
+      "impact": [3, 9, 3, 12, 2, 3]
+    }
+  ],
+  "agent": [
+    {
+      "id": "single",
+      "label": "One specialist",
+      "how": "Use one role and a fixed tool list like a single help desk.",
+      "use": "one skill suffices",
+      "skip": "multiple independent checks matter",
+      "requires": [],
+      "provides": ["single"],
+      "impact": [0, 6, 2, 1, 0, 1]
+    },
+    {
+      "id": "team",
+      "label": "Role-based workers",
+      "how": "Split tasks across named specialists like a newsroom.",
+      "use": "roles have distinct evidence",
+      "skip": "handoffs lose context",
+      "requires": [],
+      "provides": ["team"],
+      "impact": [3, 9, 5, 5, 1, 2]
+    },
+    {
+      "id": "supervise",
+      "label": "Supervisor and verifier",
+      "how": "Delegate bounded tasks and independently check returned evidence like an editor checking sources.",
+      "use": "complex work needs review",
+      "skip": "a fixed function already works",
+      "requires": [],
+      "provides": ["supervise"],
+      "impact": [5, 13, 9, 12, 2, 3]
+    }
+  ],
+  "features": [
+    {
+      "id": "batch",
+      "label": "Batch features",
+      "how": "Summarize yesterday’s events like a daily total.",
+      "use": "features change slowly",
+      "skip": "fresh velocity is essential",
+      "requires": [],
+      "provides": ["batch"],
+      "impact": [0, 1, 1, 1, 0, 1]
+    },
+    {
+      "id": "online",
+      "label": "Online feature store",
+      "how": "Read precomputed keyed values like a current balance lookup.",
+      "use": "low-latency reads matter",
+      "skip": "updates lag the decision",
+      "requires": [],
+      "provides": ["online"],
+      "impact": [2, 3, 2, 5, 1, 2]
+    },
+    {
+      "id": "fresh",
+      "label": "Streaming feature store",
+      "how": "Update keyed windows on new events like a rolling scoreboard.",
+      "use": "fresh velocity matters",
+      "skip": "late events lack a policy",
+      "requires": [],
+      "provides": ["fresh"],
+      "impact": [3, 4, 3, 12, 2, 3]
+    }
+  ],
+  "classify": [
+    {
+      "id": "linear",
+      "label": "Logistic baseline",
+      "how": "Map weighted inputs to a probability like a points card.",
+      "use": "effects are nearly additive",
+      "skip": "interactions dominate",
+      "requires": [],
+      "provides": ["linear"],
+      "impact": [0, 1, 1, 1, 0, 1]
+    },
+    {
+      "id": "trees",
+      "label": "Boosted trees",
+      "how": "Add trees that correct earlier errors like successive review passes.",
+      "use": "tabular interactions matter",
+      "skip": "latency rules out large ensembles",
+      "requires": [],
+      "provides": ["trees"],
+      "impact": [3, 3, 2, 5, 1, 2]
+    },
+    {
+      "id": "calibrate",
+      "label": "Calibrated tree ensemble",
+      "how": "Adjust scores on held-out labels like calibrating a weighing scale.",
+      "use": "threshold decisions matter",
+      "skip": "labels are scarce",
+      "requires": [],
+      "provides": ["calibrate"],
+      "impact": [5, 5, 3, 12, 2, 3]
+    }
+  ],
+  "rank": [
+    {
+      "id": "popular",
+      "label": "Popularity baseline",
+      "how": "Order by historical counts like a bestseller shelf.",
+      "use": "new users lack history",
+      "skip": "niche intent matters",
+      "requires": [],
+      "provides": ["popular"],
+      "impact": [0, 1, 1, 1, 0, 1]
+    },
+    {
+      "id": "two",
+      "label": "Two-tower scoring",
+      "how": "Compare separate session and item vectors like matching two profiles.",
+      "use": "catalogs are large",
+      "skip": "pairwise features dominate",
+      "requires": [],
+      "provides": ["two"],
+      "impact": [3, 5, 2, 5, 1, 2]
+    },
+    {
+      "id": "ranker",
+      "label": "Candidate ranker",
+      "how": "Rescore a shortlist with interactions like a final selection panel.",
+      "use": "context changes preferences",
+      "skip": "retrieval misses relevant items",
+      "requires": [],
+      "provides": ["ranker"],
+      "impact": [5, 8, 3, 12, 2, 3]
+    }
+  ],
+  "forecast": [
+    {
+      "id": "naive",
+      "label": "Historical baseline",
+      "how": "Reuse comparable past values like last Monday’s sales.",
+      "use": "seasonality is stable",
+      "skip": "the process changed",
+      "requires": [],
+      "provides": ["naive"],
+      "impact": [0, 1, 1, 1, 0, 1]
+    },
+    {
+      "id": "regress",
+      "label": "Feature regression",
+      "how": "Fit an outcome from available predictors like a fare calculator.",
+      "use": "features explain variation",
+      "skip": "future information leaks in",
+      "requires": [],
+      "provides": ["regress"],
+      "impact": [3, 4, 2, 5, 1, 2]
+    },
+    {
+      "id": "quantile",
+      "label": "Quantile ensemble",
+      "how": "Predict conditional ranges like weather forecast bands.",
+      "use": "decisions depend on downside risk",
+      "skip": "intervals cannot be validated",
+      "requires": [],
+      "provides": ["quantile"],
+      "impact": [5, 6, 3, 12, 2, 3]
+    }
+  ],
+  "pixels": [
+    {
+      "id": "resize",
+      "label": "Fixed resizing",
+      "how": "Fit media into one frame size like a passport photo.",
+      "use": "objects are large",
+      "skip": "small details disappear",
+      "requires": [],
+      "provides": ["resize"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "tiles",
+      "label": "Tiled encoder",
+      "how": "Process patches like examining a page through a grid.",
+      "use": "local detail matters",
+      "skip": "global layout is lost",
+      "requires": [],
+      "provides": ["tiles"],
+      "impact": [2, 7, 2, 5, 1, 2]
+    },
+    {
+      "id": "multi",
+      "label": "Multiscale encoder",
+      "how": "Combine overview and detail like switching microscope lenses.",
+      "use": "objects vary in size",
+      "skip": "compute is constrained",
+      "requires": [],
+      "provides": ["multi"],
+      "impact": [3, 9, 3, 12, 2, 3]
+    }
+  ],
+  "vision": [
+    {
+      "id": "embed",
+      "label": "Frozen visual features",
+      "how": "Feed a fixed encoder into a task head like reusing a trained eye.",
+      "use": "visual categories are familiar",
+      "skip": "domain shift is large",
+      "requires": [],
+      "provides": ["embed"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "tuned",
+      "label": "Adapted visual head",
+      "how": "Tune a task head on labeled images like learning local signs.",
+      "use": "labels match deployment",
+      "skip": "data is tiny",
+      "requires": [],
+      "provides": ["tuned"],
+      "impact": [3, 8, 2, 5, 1, 2]
+    },
+    {
+      "id": "fusion",
+      "label": "Visual and context fusion",
+      "how": "Combine visual features with task metadata like pairing a photograph with a brief.",
+      "use": "context resolves ambiguity",
+      "skip": "metadata is unreliable",
+      "requires": [],
+      "provides": ["fusion"],
+      "impact": [5, 12, 3, 12, 2, 3]
+    }
+  ],
+  "audioPrep": [
+    {
+      "id": "clip",
+      "label": "Clip buffer",
+      "how": "Collect fixed audio slices like timed recordings.",
+      "use": "offline speech is clean",
+      "skip": "words cross boundaries",
+      "requires": [],
+      "provides": ["clip"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "vad",
+      "label": "Voice activity detector",
+      "how": "Separate speech from pauses like an automatic microphone switch.",
+      "use": "silence is frequent",
+      "skip": "quiet speech gets clipped",
+      "requires": [],
+      "provides": ["vad"],
+      "impact": [2, 7, 2, 5, 1, 2]
+    },
+    {
+      "id": "overlap",
+      "label": "Overlapping speech windows",
+      "how": "Retain boundary audio and reconcile overlap like overlapping map tiles.",
+      "use": "live segments split words",
+      "skip": "extra buffering hurts latency",
+      "requires": [],
+      "provides": ["overlap"],
+      "impact": [3, 9, 3, 12, 2, 3]
+    }
+  ],
+  "audio": [
+    {
+      "id": "asr",
+      "label": "Transcript pipeline",
+      "how": "Transcribe then transform the text like a typist passing notes.",
+      "use": "batch output is fine",
+      "skip": "partial results are urgent",
+      "requires": [],
+      "provides": ["asr"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "partial",
+      "label": "Streaming ASR",
+      "how": "Revise partial text as frames arrive like live captioning.",
+      "use": "early results help",
+      "skip": "consumers cannot handle corrections",
+      "requires": [],
+      "provides": ["partial"],
+      "impact": [3, 7, 3, 5, 1, 2]
+    },
+    {
+      "id": "speaker",
+      "label": "Speaker-aware streaming",
+      "how": "Track speaker turns alongside partial text like named meeting minutes.",
+      "use": "turn changes matter",
+      "skip": "identity cues are unreliable",
+      "requires": [],
+      "provides": ["speaker"],
+      "impact": [5, 9, 4, 12, 2, 3]
+    }
+  ],
+  "generate": [
+    {
+      "id": "template",
+      "label": "Template renderer",
+      "how": "Fill approved layouts like a mail merge.",
+      "use": "consistency matters",
+      "skip": "novel scenes are needed",
+      "requires": [],
+      "provides": ["template"],
+      "impact": [0, 3, 1, 1, 0, 1]
+    },
+    {
+      "id": "diffusion",
+      "label": "Conditional diffusion",
+      "how": "Denoise a sample under a prompt like gradually clarifying a sketch.",
+      "use": "creative variety matters",
+      "skip": "exact lettering is required",
+      "requires": [],
+      "provides": ["diffusion"],
+      "impact": [3, 11, 7, 5, 1, 2]
+    },
+    {
+      "id": "control",
+      "label": "Reference-conditioned renderer",
+      "how": "Guide denoising with structure and approved assets like tracing a storyboard.",
+      "use": "appearance must stay consistent",
+      "skip": "reference rights are unclear",
+      "requires": [],
+      "provides": ["control"],
+      "impact": [5, 15, 9, 12, 2, 3]
+    }
+  ],
+  "flow": [
+    {
+      "id": "direct",
+      "label": "Direct call",
+      "how": "Pass results straight through like a single counter.",
+      "use": "a prototype has one step",
+      "skip": "errors need recovery",
+      "requires": [],
+      "provides": ["direct"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "chain",
+      "label": "Validated workflow",
+      "how": "Check transitions against a fixed schema like a packing line.",
+      "use": "the sequence is known",
+      "skip": "unbounded retries are possible",
+      "requires": [],
+      "provides": ["chain"],
+      "impact": [1, 7, 2, 5, 3, 2]
+    },
+    {
+      "id": "breaker",
+      "label": "Circuit breaker and fallback",
+      "how": "Stop calling a failing service and switch to a safe response like a tripped fuse.",
+      "use": "dependencies stall",
+      "skip": "fallbacks conceal errors",
+      "requires": [],
+      "provides": ["breaker"],
+      "impact": [2, 9, 3, 12, 4, 3]
+    }
+  ],
+  "controlFlow": [
+    {
+      "id": "serial",
+      "label": "Serial delegation",
+      "how": "Run roles one at a time like a relay race.",
+      "use": "steps depend on each other",
+      "skip": "independent tasks wait",
+      "requires": [],
+      "provides": ["serial"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "bounded",
+      "label": "Bounded tool loop",
+      "how": "Count calls and stop at a limit like prepaid travel credits.",
+      "use": "paths vary",
+      "skip": "a fixed workflow suffices",
+      "requires": [],
+      "provides": ["bounded"],
+      "impact": [1, 7, 2, 5, 3, 2]
+    },
+    {
+      "id": "checkpoint",
+      "label": "Resumable task graph",
+      "how": "Persist dependencies and deduplicate actions like numbered job tickets.",
+      "use": "retries may duplicate actions",
+      "skip": "a single read suffices",
+      "requires": [],
+      "provides": ["checkpoint"],
+      "impact": [2, 9, 3, 12, 4, 3]
+    }
+  ],
+  "guard": [
+    {
+      "id": "manual",
+      "label": "Spot review",
+      "how": "Inspect selected outputs like random bag checks.",
+      "use": "offline exploration",
+      "skip": "every action needs approval",
+      "requires": [],
+      "provides": ["manual"],
+      "impact": [0, 4, 1, 1, 0, 1]
+    },
+    {
+      "id": "rules",
+      "label": "Policy checks",
+      "how": "Validate permissions and output constraints like a boarding gate.",
+      "use": "rules are explicit",
+      "skip": "meaning needs evidence",
+      "requires": [],
+      "provides": ["rules"],
+      "impact": [1, 7, 2, 5, 3, 2]
+    },
+    {
+      "id": "gate",
+      "label": "Evidence and policy gate",
+      "how": "Check authority before access and verify results before release like a two-signature process.",
+      "use": "incorrect actions have consequences",
+      "skip": "evidence is unavailable so defer",
+      "requires": [],
+      "provides": ["gate"],
+      "impact": [2, 9, 3, 12, 4, 3]
+    }
+  ],
+  "evaluation": [
+    {
+      "id": "sample",
+      "label": "Example review",
+      "how": "Inspect a handful of outputs like tasting one serving.",
+      "use": "finding first errors",
+      "skip": "estimating rare failures",
+      "requires": [],
+      "provides": ["sample"],
+      "impact": [0, 0, 1, 2, 0, 1]
+    },
+    {
+      "id": "suite",
+      "label": "Held-out checks",
+      "how": "Replay labeled cases like a sealed exam.",
+      "use": "a stable target exists",
+      "skip": "new failure types are missing",
+      "requires": [],
+      "provides": ["suite"],
+      "impact": [0, 0, 2, 5, 2, 2]
+    },
+    {
+      "id": "monitor",
+      "label": "Slice tests and drift alerts",
+      "how": "Compare outcomes across cohorts and time like tracking section scores.",
+      "use": "traffic evolves",
+      "skip": "labels are stale",
+      "requires": [],
+      "provides": ["monitor"],
+      "impact": [0, 0, 3, 12, 2, 3]
+    },
+    {
+      "id": "judge",
+      "label": "Calibrated LLM judge",
+      "how": "Compare model grades to human labels by slice like moderating examiners.",
+      "use": "free text varies",
+      "skip": "a deterministic check is sufficient",
+      "requires": [],
+      "provides": ["judge"],
+      "impact": [0, 0, 6, 6, 1, 3]
+    }
+  ],
+  "deploy": [
+    {
+      "id": "host",
+      "label": "Single service",
+      "how": "Serve one instance like a single checkout.",
+      "use": "traffic is tiny",
+      "skip": "failover is required",
+      "requires": [],
+      "provides": ["host"],
+      "impact": [0, 22, 1, 0.65, 0, 1]
+    },
+    {
+      "id": "pool",
+      "label": "Replica pool",
+      "how": "Balance requests across workers like several checkout lines.",
+      "use": "load is predictable",
+      "skip": "a shared dependency limits throughput",
+      "requires": [],
+      "provides": ["pool"],
+      "impact": [0, 4, 2, 5, 2, 2]
+    },
+    {
+      "id": "scale",
+      "label": "Autoscaling and backpressure",
+      "how": "Add replicas and bound intake like opening counters while limiting queues.",
+      "use": "bursts are expected",
+      "skip": "cold starts outlast the burst",
+      "requires": [],
+      "provides": ["scale"],
+      "impact": [0, 2, 3, 12, 2, 3]
+    },
+    {
+      "id": "cache",
+      "label": "Scoped semantic cache",
+      "how": "Reuse equivalent approved responses like a versioned FAQ.",
+      "use": "permissions and versions can be rechecked",
+      "skip": "answers are personal or volatile",
+      "requires": ["gate"],
+      "provides": ["cache"],
+      "impact": [0, -4, 2, 14, 2, 3]
+    }
+  ]
+}

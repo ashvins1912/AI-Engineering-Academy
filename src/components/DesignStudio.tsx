@@ -11,6 +11,7 @@ export default function DesignStudio() {
   return <section className="design-studio" aria-label="AI system design lab">
     <small>Architecture · {designs.length} design studies</small>
     <h2>Ek request ka safar</h2>
+    <a href="?playground=mini">Build your own architecture · 50 systems</a>
     <p>Follow the data, break one component, then explain your recovery plan. These are teaching designs with illustrative timings. Named products are references. Their private implementations can differ.</p>
     <label>Choose a system
       <select value={index} onChange={e=>setIndex(Number(e.target.value))}>

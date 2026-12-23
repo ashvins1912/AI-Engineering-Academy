@@ -1,3 +1,4 @@
+import { checkPlayground } from './check-playground'
 import { checkReview } from './review-evidence'
 import { checkPractice } from './check-practice'
 import { auditReasoning } from './reasoning-audit'
@@ -222,6 +223,7 @@ auditSubjects()
 auditReasoning()
 checkPractice()
 checkReview()
+checkPlayground()
 const lines = [
   '# Study context index',
   '',

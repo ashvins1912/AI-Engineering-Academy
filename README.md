@@ -2,6 +2,7 @@
 
 ## Study notes and practice games
 
+Open **Build an AI system · 50 labs** to assemble a seven-stage architecture, inject faults and export a Mermaid blueprint. [Playground guide and full catalog](docs/System-Playground.md)
 Open **P.R.O.B.E. simulator** on the home screen to practise policy retrieval, refund approvals or read-only incident investigation. [Case links and scoring](docs/Study-Context.md#probe-decision-simulator)
 
 Open **Guided puzzle** on a topic to predict the next step, try an experiment where available, solve three checkpoints and explain the idea in your own words. [Practice guide and evidence](docs/Study-Context.md#guided-practice)
