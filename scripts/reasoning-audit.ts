@@ -137,6 +137,8 @@ export function auditReasoning() {
     '',
     '## Claims for human review',
     '',
+    '[Original 528-line triage](Claim-Triage.md) · [Independent review protocol](Review-Protocol.md)',
+    '',
     'The scan found ' +
       hits +
       ' occurrences across ' +

@@ -1,3 +1,5 @@
+import { models } from '../src/context/numericalLabs'
+import { repair, evaluateTrials, trials } from '../src/context/applied'
 import { evaluateProbe, probeCases } from '../src/context/probeCases'
 import assert from 'node:assert/strict'
 import { audit, challenges, practicePoints, tracePoints, frames } from '../src/context/practice'
@@ -6,6 +8,15 @@ import { byId, notes, record } from '../src/context/catalog'
 import { plan } from '../src/context/pathway'
 import { experiments, labByTopic } from '../src/context/experiments'
 export function checkPractice() {
+  const mappings = [...experiments.map((e) => e.ids), ...models.map((m) => m[0])].flatMap((keys) =>
+    keys.split(' '),
+  )
+  assert.equal(new Set(mappings).size, mappings.length, 'A topic must have only one primary lab')
+  assert.deepEqual(
+    new Set(mappings),
+    new Set(byId.keys()),
+    'Every study topic needs an explicit numerical lab',
+  )
   let paths = 0
   assert.equal(probeCases.size, 3)
   for (const [id, scenario] of probeCases) {
@@ -36,8 +47,35 @@ export function checkPractice() {
 
   let points = 0,
     steps = 0
+  let repairs = 0,
+    settings = 0
   const histogram = new Map<number, number>()
   for (const n of notes) {
+    assert.equal(audit(n).score, 8, n.id)
+    for (let i = 0; i < n.steps.length; i++) {
+      const task = repair(n, i)
+      assert.notDeepEqual(task.broken, n.steps)
+      task.broken[i] = task.restore
+      assert.deepEqual(task.broken, n.steps)
+      repairs++
+    }
+    for (const drift of [false, true]) {
+      const rows = trials(challenges(n, 0), drift)
+      assert.equal(rows.length, 6)
+      assert.equal(rows.filter((row) => row.valid).length, 3)
+      for (let cutoff = 0; cutoff <= 100; cutoff += 5) {
+        const out = evaluateTrials(rows, cutoff)
+        assert.equal(
+          out.cost,
+          rows.reduce(
+            (cost, r) => cost + (r.valid ? (r.confidence < cutoff ? 1 : 0) : r.confidence >= cutoff ? 3 : 0),
+            0,
+          ),
+        )
+        if (cutoff === 100) assert.equal(out.precision, null)
+        settings++
+      }
+    }
     const trace = tracePoints(n)
     assert.ok(trace.length >= 2 && trace.every((s) => s.trim()), n.id)
     steps += trace.length
@@ -86,6 +124,22 @@ export function checkPractice() {
       variants++
     }
   })
+  for (const [ids, title, , , inputs, , expected] of models) {
+    for (const id of ids.split(' ')) {
+      assert.ok(byId.has(id), id)
+      const lab = labByTopic.get(id)!
+      assert.equal(lab.title, title)
+      assert.deepEqual(lab.settings, inputs)
+      for (let i = 0; i < 3; i++) {
+        const row = lab.run(i)
+        assert.equal(row.value, expected[i])
+        assert.deepEqual(row.signed, expected)
+        assert.deepEqual(row.bars, expected.map(Math.abs))
+      }
+    }
+    variants += 3
+  }
+  console.log({ repairs, settings })
   const miss = observe(
     undefined,
     [

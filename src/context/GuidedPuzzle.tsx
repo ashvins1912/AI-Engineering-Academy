@@ -1,3 +1,4 @@
+import { Repair, ThresholdLab } from './AppliedPractice'
 import { explanations } from './pathway'
 import { useEffect, useState } from 'react'
 import type { Note } from './catalog'
@@ -135,9 +136,10 @@ function ExperimentPanel({ lab }: { lab: Experiment }) {
       <h4>{lab.title}</h4>
       <p>{lab.prompt}</p>
       <label>
-        {lab.variable} · {value}
+        {lab.variable} · {lab.settings?.[value] ?? value}
         <input
           type="range"
+          aria-valuetext={String(lab.settings?.[value] ?? value)}
           min={lab.min}
           max={lab.max}
           value={value}
@@ -183,7 +185,7 @@ function ExperimentPanel({ lab }: { lab: Experiment }) {
                 <div>
                   <i style={{ width: (bar / peak) * 100 + '%' }} />
                 </div>
-                <b>{bar}</b>
+                <b>{current.signed?.[i] ?? bar}</b>
               </div>
             ))}
           </div>
@@ -345,7 +347,7 @@ function Quiz({ note, evidence, save }: Props) {
 }
 
 export function GuidedPuzzle({ note, evidence, save }: Props) {
-  const lab = labByTopic.get(note.id)
+  const lab = labByTopic.get(note.id)!
   const [panel, show] = useState('Walkthrough')
   const [round, restart] = useState(0)
   const [started, begin] = useState(evidence)
@@ -382,18 +384,30 @@ export function GuidedPuzzle({ note, evidence, save }: Props) {
         </p>
       )}
       <div className="learn-switch">
-        {['Walkthrough', ...(lab ? ['Experiment'] : []), 'Solve puzzle', 'Teach back'].map((label) => (
+        {['Walkthrough', 'Experiment', 'Repair steps', 'Solve puzzle', 'Teach back'].map((label) => (
           <button key={label} aria-pressed={panel === label} onClick={() => show(label)}>
             {label}
           </button>
         ))}
       </div>
       {panel === 'Walkthrough' && <Walk note={note} />}
-      {lab && (
-        <div hidden={panel !== 'Experiment'}>
+      {panel === 'Experiment' && (
+        <>
           <ExperimentPanel lab={lab} />
-        </div>
+          <details>
+            <summary>Connect this calculation to {note.title}</summary>
+            <p>{explanations.get(note.id)!.when}</p>
+            <p>
+              Which input in this model would you measure in the case above? Identify one assumption that
+              would change the answer. Use the lesson’s check below to decide whether this simplified example
+              applies.
+            </p>
+            <p>{explanations.get(note.id)!.verify}</p>
+          </details>
+          <ThresholdLab checks={challenges(note, 0)} />
+        </>
       )}
+      {panel === 'Repair steps' && <Repair note={note} />}
       <div hidden={panel !== 'Solve puzzle'}>
         <Quiz key={round} note={note} evidence={started} save={save} />
         {started !== evidence && (

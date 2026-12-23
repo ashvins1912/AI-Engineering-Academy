@@ -35,14 +35,14 @@ The [content mapping](../src/context/theory.ts) uses source fields and curated e
 
 ## Find a game
 
-Every entry has at least one game. The index lists each available mode. There are 2,857 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
+Every entry has at least one game. The index lists each available mode. There are 2,957 direct game routes across 978 entries. These are routes into reusable game types, not a count of distinct lessons.
 
 | Mode | Topic routes | Activity |
 | --- | ---: | --- |
 | P.R.O.B.E. | 3 | Compare five design decisions, review trade-offs and replay the case. |
 | Guided puzzle | 978 | Walk through a process, predict, solve three checkpoints and explain a new case. |
-| Decision | 942 | Choose between competing responses and inspect the reason. These rounds contain 998 questions in total. |
-| Sequence | 898 | Rebuild a published walkthrough and locate the first mismatched step. |
+| Decision | 962 | Choose between competing responses and inspect the reason. These rounds contain 1,018 questions in total. |
+| Sequence | 978 | Rebuild a published walkthrough and locate the first mismatched step. |
 | Interview | 20 | Retrieve an answer aloud before revealing a reference. Each chapter includes ten cards. |
 | Incident | 16 | Select controls and inspect budget, trap and test outcomes. |
 
@@ -123,7 +123,7 @@ The [reasoning report](Reasoning-Review.md) lists structural coverage, tested ca
 Open `?study=fs%3A19-31&play=puzzle` for a complete example. The [topic audit](Subject-Review.md) lists each entry’s available formats. Practice uses existing explanations, cases, checkpoints, steps and reference sections. Distinct practice points count unique answer bodies per topic after excluding duration, level and navigation metadata. One point can cover several concepts.
 
 1. **Beginner** — Choose **Walkthrough**. Start with the definition and an everyday comparison. In **Process**, use the numbered player, predict the next step, reveal it and compare. Playback follows the authored order. Several engineering approaches may be valid.
-2. **Practitioner** — Choose **Experiment** where available. For ten tokens, width four and stride two, predict four input windows. Compare their coverage bars. A next-token target reduces the valid starts to three. Change the stride to five and identify which tokens are skipped. These are local mathematical models with explicit assumptions.
+2. **Practitioner** — Choose **Experiment**. For ten tokens, width four and stride two, predict four input windows. Compare their coverage bars. A next-token target reduces the valid starts to three. Change the stride to five and identify which tokens are skipped. These are local mathematical models with explicit assumptions.
 3. **Advanced** — Choose **Solve puzzle**. Match the topic to its example, make a decision and connect an example to its result or limit. The middle check uses a rotating question, a simulated trap or the published sequence. Two association checks measure recognition. A correct choice alone cannot demonstrate independent reasoning.
 4. **Expert practice** — Choose **Teach back**, pick a reference point, and give a new case, failure and recovery check before revealing the source. Demonstrate the claim in a separate implementation and ask a reviewer to challenge your result. Drafts and self-checks are ungraded.
 

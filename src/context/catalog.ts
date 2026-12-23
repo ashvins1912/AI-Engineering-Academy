@@ -1,3 +1,4 @@
+import { reviewedClaims } from './claimReview'
 import { validEvidence, type Evidence } from './intelligence/skillPractice'
 import { incidentReview } from './incidentReview'
 import { fieldReview } from './fieldReview'
@@ -157,9 +158,39 @@ const sourceNotes: Note[] = [
   },
   ...originals,
 ]
-export const notes = sourceNotes.map((n) =>
-  n.group === 'FDE' || n.group === 'Field game' ? fieldReview(n) : n,
-)
+// Use authored order for reading exercises. This does not impose an execution order on independent controls.
+function orderedNote(n: Note): Note {
+  if (n.steps.length > 1) return n
+  const field = fieldPath.find((f) => n.group === 'Field game' && f.id === n.link)
+  const incident = incidents.find((s) => s.id === n.incident)
+  const heading: Record<string, string> = {
+    'AI systems': 'Illustrative Layers',
+    Handbook: 'Method',
+    'Spring AI': 'Walkthrough',
+    'Agent interviews': 'Takeaways',
+  }
+  const text = n.blocks.find(([h]) => h === heading[n.group])?.[1]
+  const steps = field
+    ? field.steps.map((s) => s.action)
+    : incident
+      ? incident.mitigations.filter((m) => !m.isTrap).map((m) => m.name + ' — ' + m.why)
+      : text
+          ?.split(/\n(?=\d+\. )|\n\n/)
+          .map((s) => {
+            const lines = s
+              .replace(/^\d+\. /, '')
+              .trim()
+              .split('\n')
+            return n.group === 'Spring AI' ? lines[1].replace(/^Stage Label — /, '') : lines[0]
+          })
+          .filter(Boolean)
+  if (!steps || steps.length < 2) throw Error('Missing order for ' + n.id)
+  return { ...n, steps }
+}
+export const notes = sourceNotes
+  .map((n) => (n.group === 'FDE' || n.group === 'Field game' ? fieldReview(n) : n))
+  .map(reviewedClaims)
+  .map(orderedNote)
 export const byId = new Map(notes.map((n) => [n.id, n]))
 export function sections(n: Note) {
   const system = n.phase && architectures[n.phase]

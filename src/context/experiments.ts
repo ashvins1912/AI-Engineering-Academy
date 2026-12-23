@@ -1,13 +1,15 @@
+import { extraLabs } from './numericalLabs'
 // Fixed, explicit topic IDs keep experiments out of unrelated search matches.
 export type Experiment = {
   ids: string
+  settings?: number[]
   title: string
   prompt: string
   variable: string
   min: number
   max: number
   start: number
-  run: (x: number) => { value: number; math: string; bars: number[]; labels: string[] }
+  run: (x: number) => { value: number; math: string; bars: number[]; labels: string[]; signed?: number[] }
   test: string
 }
 function result(value: number, math: string, bars: number[], labels: string[]) {
@@ -201,4 +203,6 @@ export const experiments: Experiment[] = [
     test: 'Reserve twelve blocks. What would you shorten before adding a source passage?',
   },
 ]
-export const labByTopic = new Map(experiments.flatMap((l) => l.ids.split(' ').map((id) => [id, l] as const)))
+export const labByTopic = new Map(
+  [...experiments, ...extraLabs].flatMap((l) => l.ids.split(' ').map((id) => [id, l] as const)),
+)

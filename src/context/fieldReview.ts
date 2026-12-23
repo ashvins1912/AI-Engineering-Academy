@@ -88,6 +88,18 @@ COMMIT;`,
 }
 
 const steps: Record<string, Record<number, string>> = {
+  'hub:fde-rapid-prototype-48h': {
+    2: 'Exercise the parser using synthetic nulls, malformed encodings and duplicates based on the agreed data contract.',
+  },
+  'hub:fde-contract-testing-shadow': {
+    3: 'Cap shadow concurrency and timeouts. Measure live p99 and shed shadow traffic if the live path degrades.',
+  },
+  'hub:fde-interview-cases': {
+    3: 'Choose checks relevant to the case. For retrieval, test authorized recall and unsupported answers. For actions, verify permissions, approval scope and retries.',
+  },
+  'hub:fde-exec-storytelling-roi': {
+    2: 'Offer a scope or date trade-off when feasible. Refuse unsafe work and explain the constraint clearly.',
+  },
   'hub:fde-messy-data-ingestion': {
     1: 'Check the data policy. When retention is permitted, protect the original delivery and record the expiry date and source.',
     2: 'Identify a delivery by tenant, provider and delivery ID. Use the file digest to detect changed bytes under a reused ID.',

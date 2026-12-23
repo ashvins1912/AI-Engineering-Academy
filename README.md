@@ -6,7 +6,7 @@ Open **P.R.O.B.E. simulator** on the home screen to practise policy retrieval, r
 
 Open **Guided puzzle** on a topic to predict the next step, try an experiment where available, solve three checkpoints and explain the idea in your own words. [Practice guide and evidence](docs/Study-Context.md#guided-practice)
 
-Use **Browse by subject** on the home screen to search topic titles and switch between lessons, tools and games. **Browse topics** combines related entries across source collections. Inside a lesson, expand **Related resources** to reach the other tools for that subject. [Subject and lesson review](docs/Subject-Review.md) · [Reasoning and example review](docs/Reasoning-Review.md)
+Use **Browse by subject** on the home screen to search topic titles and switch between lessons, tools and games. **Browse topics** combines related entries across source collections. Inside a lesson, expand **Related resources** to reach the other tools for that subject. [Subject and lesson review](docs/Subject-Review.md) · [Reasoning and example review](docs/Reasoning-Review.md) · [Claim triage](docs/Claim-Triage.md) · [Independent review and interview evidence](docs/Review-Protocol.md)
 
 Choose **FDE learning path** on the home screen for 36 forward deployed engineering cases, from operator discovery to a 5,000-user rollout. [Practice guide](docs/Study-Context.md#forward-deployed-engineering)
 
