@@ -14,9 +14,9 @@ export const roundNames: Record<Round, string> = {
 export function rounds(n: Note) {
   const modes: Round[] = []
   if (n.checks.length) modes.push('decision')
-  if (n.steps.length > 1) modes.push('sequence')
   if (n.id.startsWith('incident:') && n.incident) modes.push('incident')
   if (n.group === 'Agent interviews') modes.push('interview')
+  if (n.steps.length > 1) modes.push('sequence')
   modes.push('puzzle')
   if (probeIds.some((id) => id === n.id)) modes.push('probe')
   return modes

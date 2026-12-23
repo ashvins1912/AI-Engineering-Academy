@@ -2,6 +2,10 @@ import type { SystemCrisisScenario, SystemMitigation, SystemTestCase } from './s
 
 // Preserve scenario scoring. Explain what a selected control can actually establish.
 const mitigations: Record<string, Partial<Pick<SystemMitigation, 'why' | 'shortEffect' | 'trapReason'>>> = {
+  'fde-trap-open-egress': {
+    trapReason:
+      'Unrestricted egress violates this deployment policy. Use an approved private path and check the tenant policy independently.',
+  },
   'queue-waiting-room': {
     shortEffect: 'Limits concurrent attempts to reserve seats.',
     why: 'A queue smooths bursts. Claim each seat with an atomic conditional write and reject a second claimant. Handle redelivery and retry aborted transactions safely.',
@@ -90,7 +94,9 @@ const tests: Record<
     name: 'Replay-safe upserts',
     passReason: 'The version guard is selected. Test duplicates, late versions and equal-version conflicts.',
   },
+  'fde-vpc-3': { description: 'Test the latency budget and rehearse reverting the canary.' },
   'fde-wh-2': {
+    description: 'Test atomic deduplication per provider and delivery ID. Verify invoice effects separately.',
     passReason:
       'A delivery key can suppress a repeated event. Protect the invoice operation too when separate events describe the same action.',
   },

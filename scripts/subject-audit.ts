@@ -63,9 +63,9 @@ export function auditSubjects() {
     '',
     '## Reading the results',
     '',
-    'Coverage counts eight features. Each earns one point for presence. The features are definition and reason, when and how, example and limit, verification prompt, a scored decision or incident, ordered practice, an experiment or incident simulation, and a dedicated applied exercise or field guide. Inspect missing features in the topic’s Guided puzzle. Format differences affect the total. Scores cannot establish factual accuracy, confidence or interview readiness.',
+    'Coverage counts eight features. Each earns one point for presence. The features are definition and reason, when and how, example and limit, verification prompt, a scored decision or incident, ordered practice, an experiment or incident simulation, and an applied repair exercise, dedicated worked exercise or field guide. Inspect missing features in the topic’s Guided puzzle. Format differences affect the total. Scores cannot establish factual accuracy, confidence or interview readiness.',
     '',
-    'Steps are player frames in the published walkthrough. Points are distinct teach-back prompts within a topic. The experiment column names adjustable numerical labs. Incident games have their own simulation. Personal results stay in browser storage and are excluded from this content audit.',
+    'Steps are player frames in the published walkthrough. Points are distinct teach-back prompts within a topic. All topics include a confidence-threshold simulation using lesson answers. The experiment column separately names domain formula labs. Incident games have their own simulation. Personal results stay in browser storage and are excluded from this content audit.',
     '',
     '',
     'Every row has five distinct populated teaching fields, a linked target and a practice route. Reference counts include expandable source sections. Scenarios can use linked preparation or simulation data without separate reference sections.',
@@ -114,12 +114,9 @@ export function auditSubjects() {
           ' | ' +
           rounds(n).length +
           ' | ' +
-          [
-            audit(n).score,
-            tracePoints(n).length,
-            practicePoints(n).length,
-            labByTopic.get(id)?.title ?? '—',
-          ].join(' | ') +
+          [audit(n).score, tracePoints(n).length, practicePoints(n).length, labByTopic.get(id)!.title].join(
+            ' | ',
+          ) +
           ' | ' +
           (reused.join(', ') || '—') +
           ' |',

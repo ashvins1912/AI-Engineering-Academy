@@ -1,3 +1,4 @@
+import { checkReview } from './review-evidence'
 import { checkPractice } from './check-practice'
 import { auditReasoning } from './reasoning-audit'
 import { auditSubjects } from './subject-audit'
@@ -51,10 +52,12 @@ for (const slug of records) {
 assert.equal(notes.length, byId.size)
 assert.deepEqual(new Set(labLinks.map((l) => l.file)), new Set(origin.services))
 for (const lab of labLinks) assert.ok(byId.has(lab.id), lab.file)
-const needsChecks = notes.filter((n) => ['Handbook', 'Spring AI', 'Agent interviews'].includes(n.group))
-assert.equal(needsChecks.length, 54)
+const needsChecks = notes.filter((n) =>
+  ['Handbook', 'Spring AI', 'Agent interviews', 'Patterns'].includes(n.group),
+)
+assert.equal(needsChecks.length, 74)
 assert.deepEqual(new Set(Object.keys(referenceChecks)), new Set(needsChecks.map((n) => n.id)))
-assert.equal(new Set(needsChecks.map((n) => n.checks[0].prompt)).size, 54)
+assert.equal(new Set(needsChecks.map((n) => n.checks[0].prompt)).size, 74)
 const roadmap = [...mlRoadmapTracksPart1, ...mlRoadmapTracksPart2]
 assert.equal(new Set(roadmap.flatMap((track) => track.topics.map((t) => t.id))).size, 157)
 function checkMatch(prompt: string, answer: string, pool: string[], why: string) {
@@ -218,6 +221,7 @@ assert.equal(
 auditSubjects()
 auditReasoning()
 checkPractice()
+checkReview()
 const lines = [
   '# Study context index',
   '',

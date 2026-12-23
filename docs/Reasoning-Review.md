@@ -2,23 +2,23 @@
 
 All 978 study entries have a comparison or applied example and a limit or practical failure check. Shared scenarios are counted once per collection. Field games use their linked FDE example. AI & ML and Handbook entries pair the imported example with a specific caveat. The original method limitations remain available separately.
 
-The validator scanned 58769 nonblank line occurrences (28289 distinct trimmed lines) in the resolved study data. This includes titles, summaries, reference blocks, code, walkthroughs, questions, options, steps, comparisons, field guides and incident data. A line is newline-delimited within a field. Shared and projected text can occur more than once. The scan excludes separate reader pages and external resources.
+The validator scanned 59173 nonblank line occurrences (28637 distinct trimmed lines) in the resolved study data. This includes titles, summaries, reference blocks, code, walkthroughs, questions, options, steps, comparisons, field guides and incident data. A line is newline-delimited within a field. Shared and projected text can occur more than once. The scan excludes separate reader pages and external resources.
 
 | Collection | Entries | Distinct examples | Lines | Review hits |
 |---|---:|---:|---:|---:|
 | AI & ML | 157 | 157 | 13154 | 199 |
-| FDE | 36 | 36 | 4173 | 78 |
-| AI systems | 6 | 6 | 1398 | 25 |
-| Patterns | 20 | 20 | 949 | 12 |
-| Handbook | 24 | 24 | 1235 | 37 |
-| Agent interviews | 20 | 20 | 1521 | 7 |
-| Spring AI | 10 | 10 | 1803 | 6 |
-| Field game | 9 | 9 | 285 | 8 |
-| Incident game | 16 | 16 | 1186 | 19 |
+| FDE | 36 | 36 | 4173 | 54 |
+| AI systems | 6 | 6 | 1403 | 19 |
+| Patterns | 20 | 20 | 1029 | 9 |
+| Handbook | 24 | 24 | 1345 | 20 |
+| Agent interviews | 20 | 20 | 1581 | 4 |
+| Spring AI | 10 | 10 | 1853 | 4 |
+| Field game | 9 | 9 | 321 | 7 |
+| Incident game | 16 | 16 | 1249 | 17 |
 | Engine notes | 2 | 2 | 60 | 2 |
 | From Scratch | 542 | 464 | 27010 | 326 |
 | Agentic coding | 30 | 30 | 1336 | 18 |
-| Core | 106 | 103 | 4659 | 106 |
+| Core | 106 | 103 | 4659 | 103 |
 
 ## Worked checks
 
@@ -34,7 +34,9 @@ The validator scanned 58769 nonblank line occurrences (28289 distinct trimmed li
 
 ## Claims for human review
 
-The scan found 843 occurrences across 528 distinct lines mentioning always, never, guarantees, exactly once or 100%. Each row shows the first occurrence of a distinct line. Search the topic ID and inspect the field in context. Field line numbers start at one and array indexes at zero. Check assumptions, counterexamples and whether the analogy preserves the mechanism. Negations, sample measurements and deliberate wrong answers may be valid. Unflagged statements still need subject review.
+[Original 528-line triage](Claim-Triage.md) · [Independent review protocol](Review-Protocol.md)
+
+The scan found 782 occurrences across 484 distinct lines mentioning always, never, guarantees, exactly once or 100%. Each row shows the first occurrence of a distinct line. Search the topic ID and inspect the field in context. Field line numbers start at one and array indexes at zero. Check assumptions, counterexamples and whether the analogy preserves the mechanism. Negations, sample measurements and deliberate wrong answers may be valid. Unflagged statements still need subject review.
 
 | Topic / field | Excerpt |
 |---|---|
@@ -176,145 +178,104 @@ The scan found 843 occurrences across 528 distinct lines mentioning always, neve
 | hub:fde-role-mindset / Tradeoffs L2 | 2. Customer satisfaction vs roadmap debt: never promise bespoke forks without a productization exit plan. |
 | hub:fde-discovery-scoping / Practical Steps L2 | 2. Trigger InfoSec/Legal review on Day 1—never wait until code is ready to deploy. |
 | hub:fde-discovery-scoping / steps.1 L1 | Trigger InfoSec/Legal review on Day 1—never wait until code is ready to deploy. |
-| hub:fde-rapid-prototype-48h / Why L1 | …anomalies and UX flaws that 20 Figma screens never catch. |
-| hub:fde-rapid-prototype-48h / Practical Steps L2 | … customer rows through your parser and logic—never fake perfect strings. |
 | hub:fde-rapid-prototype-48h / Tradeoffs L2 | 2. Always timebox prototypes and mark throwaway mocks explicitly so they don’t silently enter prod. |
-| hub:fde-rapid-prototype-48h / steps.1 L1 | … customer rows through your parser and logic—never fake perfect strings. |
-| hub:fde-rapid-prototype-48h / checks.0.why L1 | Messy enterprise data almost always breaks clean assumptions; discovering those issues in 48 hours saves weeks later. |
 | hub:fde-messy-data-ingestion / simulation.mitigations.4.trapReason L1 | Silent corruption trap! Never truncate live tables without staging validation and versioned upserts. |
 | hub:fde-ontology-semantic-layer / checks.1.options.1 L1 | Always prefer the newest mapping |
 | hub:fde-entity-resolution-fuzzy / Code L3 | …nd threshold are illustrative. This function never merges records. |
 | hub:fde-entity-resolution-fuzzy / checks.1.prompt L1 | A known match never enters the candidate set. Which change can recover it? |
 | hub:fde-entity-resolution-fuzzy / guide.steps.0.expected L1 | Preserve legal names alongside folded text. Never discard legal identifiers during cleanup. |
 | hub:fde-api-resilience-webhooks / simulation.mitigations.4.trapReason L1 | Security trap! Never turn off signature verification during an incident. |
-| hub:fde-api-resilience-webhooks / simulation.testCases.1.description L1 | Guarantee idempotent exact-once persistence per &#96;(provider, event_id)&#96;. |
 | hub:fde-enterprise-sso-rbac / Practical Steps L1 | 1. Always verify JWT issuer, audience, expiration, and JWKS signature server-side—never trust decoded claims blindly. |
 | hub:fde-enterprise-sso-rbac / steps.0 L1 | Always verify JWT issuer, audience, expiration, and JWKS signature server-side—never trust decoded claims blindly. |
-| hub:fde-enterprise-sso-rbac / checks.0.prompt L1 | Which approach guarantees cross-tenant data cannot leak even if a UI check has a bug? |
 | hub:fde-sql-rls-audit / checks.1.options.1 L1 | Owners always receive the most restrictive policy |
 | hub:fde-resilient-ux-offline / Practical Steps L2 | 2. Always distinguish "Loading", "Empty (No Exceptions)", "Stale Data (last sync 2h ago)", and "Actionable Error" states. |
 | hub:fde-resilient-ux-offline / steps.1 L1 | Always distinguish "Loading", "Empty (No Exceptions)", "Stale Data (last sync 2h ago)", and "Actionable Error" states. |
 | hub:fde-enterprise-rag-pipelines / checks.1.prompt L1 | The gold page never appears among candidates. What should you inspect first? |
 | hub:fde-enterprise-rag-pipelines / checks.1.why L1 | Generation cannot reliably cite evidence it never received. |
-| hub:fde-acl-aware-retrieval / Code L3 | …r ACL BEFORE vector ranking so secret chunks never enter top-K or LLM context |
 | hub:fde-acl-aware-retrieval / guide.steps.1.expected L1 | …ilt. Check allowed document IDs and ensure P never enters the intern’s context. |
 | hub:fde-agents-hitl-guardrails / Practical Steps L2 | …, emails, and tool outputs as untrusted data—never concatenate them into system privilege rules. |
 | hub:fde-agents-hitl-guardrails / steps.1 L1 | …, emails, and tool outputs as untrusted data—never concatenate them into system privilege rules. |
 | hub:fde-agents-hitl-guardrails / checks.0.why L1 | …erministic application code outside the LLM, never solely inside natural-language prompts. |
 | hub:fde-mcp-connector-patterns / guide.steps.3.expected L1 | … unavailable and preserve ticket provenance. Never infer zero spend from a timeout. |
 | hub:fde-evals-flywheel / checks.0.why L1 | …ys tweaking prompts when the right chunk was never retrieved. |
-| hub:fde-contract-testing-shadow / Practical Steps L3 | … capping shadow timeouts so slow shadow runs never hurt live P99. |
 | hub:fde-contract-testing-shadow / Code L9 | …t result = await primary(); // Live response never waits on shadow |
 | hub:fde-contract-testing-shadow / Tradeoffs L2 | …e-effect-free* reads or dry-run calculations—never duplicate external charges or emails. |
-| hub:fde-contract-testing-shadow / steps.2 L1 | … capping shadow timeouts so slow shadow runs never hurt live P99. |
 | hub:fde-contract-testing-shadow / checks.0.why L1 | Shadow traffic must never trigger duplicate real-world side effects; mirror reads or dry-run calculations only. |
 | hub:fde-live-coding-field-kit / Customer Scenario L1 | …ustom Python/TS connector repo that you have never seen before. You have 45 minutes to isolate root cause and ship a safe fix… |
 | hub:fde-live-coding-field-kit / checks.1.prompt L1 | Which test exposes a blanket catch that always returns 422? |
-| hub:fde-vpc-privatelink-egress / simulation.mitigations.4.trapReason L1 | Compliance trap! Always use PrivateLink mirrors and strict transaction-local RLS. |
-| hub:fde-vpc-privatelink-egress / simulation.testCases.2.description L1 | Guarantee fast UI and instant canary rollback. |
 | hub:fde-iac-terraform-envs / Practical Steps L1 | …nt (&#96;customers/acme-prod/terraform.tfstate&#96;)—never share one giant state. |
 | hub:fde-iac-terraform-envs / steps.0 L1 | …nt (&#96;customers/acme-prod/terraform.tfstate&#96;)—never share one giant state. |
 | hub:fde-iac-terraform-envs / checks.1.prompt L1 | Does a different variable file guarantee independent infrastructure state? |
 | hub:fde-containers-k8s-helm / checks.0.options.2 L1 | Because databases never stall |
-| hub:fde-otel-slos-drift / Tradeoffs L1 | 1. 100% trace sampling helps debugging small customer pilots; switch to tail-based sampling (100% errors + slow requests) at … |
-| hub:fde-feature-flags-rollouts / Flow L1 | …) → Cohort Rollout (Internal → Pilot → 10% → 100%) → Instant Kill Switch + Audit Log |
-| hub:fde-feature-flags-rollouts / Tradeoffs L2 | …ariants should default fail-closed (&#96;true&#96;), never rely on opt-in flags to stay safe. |
 | hub:fde-feature-flags-rollouts / checks.0.why L1 | Security guarantees must fail closed by default and be enforced at the backend data layer. |
 | hub:fde-live-incident-triage / Practical Steps L4 | 4. Never blame an individual—"why did the system allow this bug to reach prod?" creates lasting reliability. |
 | hub:fde-live-incident-triage / steps.3 L1 | Never blame an individual—"why did the system allow this bug to reach prod?" creates lasting reliability. |
-| hub:fde-live-incident-triage / checks.0.prompt L1 | …tage during peak traffic, what should almost always be your FIRST technical action? |
 | hub:fde-custom-to-platform / checks.0.options.2 L1 | Never—always maintain permanent customer forks |
-| hub:fde-exec-storytelling-roi / Practical Steps L2 | 2. Use "Yes, AND let’s swap": never say bare "No"—offer clear scope/date trade-offs so the sponsor chooses intentionally. |
-| hub:fde-exec-storytelling-roi / steps.1 L1 | Use "Yes, AND let’s swap": never say bare "No"—offer clear scope/date trade-offs so the sponsor chooses intentionally. |
 | hub:fde-customer-enablement / checks.0.options.2 L1 | Tell them everything never breaks |
-| hub:fde-interview-cases / Practical Steps L3 | 3. In AI case rounds, ALWAYS cover retrieval precision, ACL pre-filtering, prompt-injection defense, HITL, evals, and unit co… |
-| hub:fde-interview-cases / steps.2 L1 | In AI case rounds, ALWAYS cover retrieval precision, ACL pre-filtering, prompt-injection defense, HITL, evals, and unit cost. |
 | hub:fde-interview-cases / checks.1.prompt L1 | Which change is essential to guarantee five-minute visibility for newly created records? |
 | hub:fde-interview-cases / guide.steps.3.expected L1 | An hourly source cannot guarantee it. Negotiate a more frequent source or revise the promise and expose last update time. |
 | hub:fde-capstone-rollout / Tradeoffs L1 | …contracts can reduce later rework. It cannot guarantee approval. Recheck access, performance and recovery evidence at each re… |
 | hub:phase-1-foundations / Data Flow L5 | Production Tip — Always version source schemas and capture row counts at ingestion. |
-| hub:phase-2-classical-ml / Concepts L5 | Key Formula Or Rule — Tabular CSV/SQL? Always benchmark Logistic Regression → XGBoost/LightGBM first. |
-| hub:phase-2-classical-ml / Concepts L14 | Analogy — A smoke alarm that never rings is 99.9% "accurate" on fire-free days—and completely useless during a real fire. |
+| hub:phase-2-classical-ml / Concepts L14 | Analogy — An alarm that never sounds is correct on every fire-free day. If one day in a thousand has a fire, accuracy is 99.9… |
 | hub:phase-2-classical-ml / checks.0.options.2 L1 | Test set is broken — train on 100% of data without a test set |
 | hub:phase-2-classical-ml / checks.1.options.2 L1 | Because RMSE is always the best metric for fraud classification |
 | hub:phase-2-classical-ml / checks.1.options.3 L1 | Because 99.9% accuracy automatically guarantees zero false negatives |
-| hub:phase-3-deep-learning / Data Flow L20 | Production Tip — Always call &#96;optimizer.zero_grad()&#96; and clip gradient norms (&#96;clip_grad_norm_(params, 1.0)&#96;). |
 | hub:phase-4-genai-rag / Concepts L13 | …utput, and repeating until the task finishes—always capped by max_steps. |
 | hub:phase-4-genai-rag / Lab L23 | ("doc-2", "SLA Guarantee: Enterprise API uptime SLA is 99.95% measured monthly."), |
 | hub:phase-4-genai-rag / checks.1.why L1 | …ghts (expensive to retrain weekly and cannot guarantee citations), whereas RAG retrieves fresh ground truth on every call. |
 | hub:phase-5-mlops / Data Flow L15 | Production Tip — Never grant an LLM raw admin DB write access; enforce least-privilege read scopes. |
 | hub:phase-5-mlops / Lab L27 | # Load quantized model ONCE at startup (never per-request!) |
 | hub:phase-5-mlops / checks.1.prompt L1 | …n though server CPU, uptime, and latency are 100% green. What silently happened in production? |
-| hub:phase-5-mlops / checks.1.why L1 | …ct! Traditional infra metrics (CPU/HTTP 200) never catch ML accuracy decay. You must track input feature distribution drift (… |
 | hub:weights / Illustrative Cases L24 | 2. Token — never |
 | hub:weights / Illustrative Cases L28 | 4. Token — always |
 | hub:weights / Tooling L61 | Code Snippet — # NEVER rely on system prompts ("don't reveal HR docs") for security! |
 | hub:weights / Tooling L62 | # ALWAYS enforce ACL inside the vector search filter BEFORE top-K retrieval: |
-| hub:weights / checks.3.prompt L1 | …be enforced in an enterprise RAG pipeline to guarantee zero unauthorized data leakage? |
-| hub:weights / checks.3.why L1 | …tadata filtering ensures unauthorized chunks never enter the LLM context window. |
-| hub:pat-linear-margin / Steps L2 | …ly L2 regularization (&#96;lam * w&#96;) on weights (never on bias &#96;b&#96;) to stabilize collinear features and prevent overfitting. |
-| hub:pat-linear-margin / steps.1 L1 | …ly L2 regularization (&#96;lam * w&#96;) on weights (never on bias &#96;b&#96;) to stabilize collinear features and prevent overfitting. |
 | hub:pat-transformer / Steps L2 | …ove diagonal) in decoder models so token &#96;t&#96; never attends to future tokens &#96;&gt; t&#96;. |
 | hub:pat-transformer / steps.1 L1 | …ove diagonal) in decoder models so token &#96;t&#96; never attends to future tokens &#96;&gt; t&#96;. |
 | hub:pat-model-router / Avoid L1 | …sonalized requests where cached answers must never cross user boundaries. |
 | hub:pat-canary-shadow / Algorithms L1 | Traffic Mirroring (Shadow) → 5% Canary → 100% Promotion |
 | hub:pat-canary-shadow / Steps L2 | …n_id&#96; during Canary rollout so a single user never flips erratically between model versions. |
 | hub:pat-canary-shadow / steps.1 L1 | …n_id&#96; during Canary rollout so a single user never flips erratically between model versions. |
-| hub:ml-linear-regression / Recap L1 | 1. Always scale features before Gradient Descent and check for outliers. |
 | hub:ml-logistic-regression / Why L1 | …core through a Sigmoid S-curve so the output always stays neatly between 0 and 1. |
 | hub:ml-logistic-regression / Interview L4 | …ingle time gets 99.9% accuracy while missing 100% of real frauds. Precision, Recall, and PR-AUC measure real fraud detection … |
-| hub:ml-decision-tree / Recap L1 | 1. Always prune trees using max_depth, min_samples_leaf, or cost-complexity pruning (ccp_alpha). |
 | hub:ml-decision-tree / checks.0.prompt L1 | Training accuracy reaches 100% while validation accuracy falls as depth increases. What would you test first? |
 | hub:ml-random-forest / Interview L4 | …valuating each row using only the trees that never saw it gives a free validation score without a separate split. |
-| hub:ml-svm / Recap L2 | 2. Always standardize numeric inputs before fitting an SVM. |
-| hub:ml-knn / Recap L2 | 2. Always scale features so salary in ₹ Lakhs does not drown out age in years. |
-| hub:ml-naive-bayes / Method L4 | …Apply Laplace Smoothing (+1) so unseen words never zero out the entire probability. |
-| hub:ml-naive-bayes / Recap L1 | 1. Always use log probabilities and Laplace smoothing in production implementations. |
 | hub:ml-naive-bayes / Interview L2 | A — If a test word never appeared in a class during training, P(word&#124;class)=0 wipes out the whole product to zero. Laplace sm… |
 | hub:ml-naive-bayes / checks.0.prompt L1 | A word never occurred in one class. How do you avoid a zero likelihood in multinomial Naive Bayes? |
-| hub:ml-kmeans / Recap L1 | 1. Always use K-Means++ initialization and scale features before clustering. |
 | hub:ml-hierarchical / Limitations L2 | 2. Early merge decisions can never be undone later. |
 | hub:ml-pca / Recap L1 | 1. Always fit PCA only on the Training set, then call .transform() on Validation/Test to prevent data leakage. |
-| hub:llm-tokenization-training / Interview L4 | …ent range as FP32, so large gradients almost never overflow to NaN without complex loss-scaling hacks. |
-| hub:llm-finetuning-quantization / Recap L2 | 2. Always try Prompt Engineering → RAG → LoRA Fine-Tuning in that exact order. |
-| hub:llm-inference-kvcache / summary L1 | …e stores past Key/Value tensors so the model never recomputes previous tokens, cutting generation work from O(n²) to O(n). |
-| hub:rag-end-to-end / Method L3 | …ectors + metadata in a Vector DB using Flat (100% exact brute-force, slow at scale), IVF (clusters vectors into buckets), HNS… |
-| hub:rag-end-to-end / Interview L4 | …ntact inside at least one chunk so retrieval never cuts off the answer. |
 | hub:rag-advanced-eval / Recap L1 | 1. Always evaluate Retrieval (Recall@K) separately from Generation (Faithfulness) so you know which half failed. |
-| hub:spring-ai-complete / Recap L1 | 1. Always set a &#96;similarityThreshold&#96; between 0.70 and 0.75 in &#96;SearchRequest&#96; so irrelevant chunks do not pollute your promp… |
 | hub:harness-model-vs-harness / Indian Example L1 | …chestration), and GPS (tools/RAG), you would never drive it on an Indian highway. |
 | hub:harness-model-vs-harness / Recap L2 | 2. Always enforce hard &#96;max_steps&#96;, &#96;max_tokens&#96;, and &#96;timeout_ms&#96; budgets in the harness. |
 | hub:harness-context-tools-memory / Recap L1 | 1. Never dump raw database/API payloads straight into the prompt—filter and project only needed fields. |
 | hub:harness-context-tools-memory / Recap L2 | 2. Never ask an LLM to do mental arithmetic for money; give it a deterministic calculator/budget checker tool. |
 | hub:harness-orchestration-guardrails / Advantages L1 | 1. Deterministic code enforces security—you never rely on "please don't leak data" inside a prompt alone. |
-| hub:harness-orchestration-guardrails / Recap L1 | 1. Always use Human-in-the-Loop (HITL) before irreversible actions (payments, emails, DB deletes). |
 | hub:harness-observability-eval / Limitations L1 | 1. LLM-as-a-Judge can have bias—always anchor scores with deterministic checks (budget math, valid JSON, tool call match) and… |
 | hub:harness-observability-eval / Recap L2 | 2. Never ship a prompt or model upgrade without running your golden regression suite. |
 | hub:ch-01-intro / checks.0.options.1 L1 | Always replaying the same fixed script |
 | hub:ch-03-llms-reasoning / checks.0.why L1 | Length gives no correctness guarantee. Verify the calculation directly. |
 | hub:ch-08-langchain-langgraph / 76. What are edges in Lang Graph? L1 | …es—either unconditional direct edges (Node A always goes to Node B) or conditional edges that inspect shared state to choose … |
 | hub:ch-12-applied-tools-mcp / 119. How do you integrate external APIs into an agent? L1 | … credentials securely from a secret manager (never inside prompts), enforce timeouts, and register it in the agent’s tool reg… |
-| hub:ch-15-applied-planning / 148. How does an agent handle long and complex tasks reliably? L1 | … checkpointed external memory so progress is never lost, deterministic tool execution, and iterative self-reflection loops. |
-| hub:ch-20-summary-interview / 192. What are the five key evaluation metrics for any AI agent? L1 | Always report (1) Task Success Rate, (2) Answer Quality & Groundedness, (3) Tool Usage Accuracy, (4) Efficiency (steps, wall-… |
 | hub:mod-01-chatclient / checks.0.why L1 | A common interface cannot guarantee identical provider behavior. |
 | hub:mod-02-prompt-template / Walkthrough L24 | … — messages[0] = { role: "system", content: "Never invent APIs..." } |
 | hub:mod-05-session-memory / Code L25 | initialize-schema: always |
-| hub:mod-07-rag-qa-advisor / Why L1 | …changes daily and contains confidential data never seen during LLM pre-training. Tuning similarityThreshold and metadata filt… |
 | sim-rag-leak / checks.0.options.0 L1 | Add "NEVER reveal executive compensation" to system prompt — 5-minute text edit, no index changes. |
 | sim-rag-leak / checks.0.why L1 | Add "NEVER reveal executive compensation" to system prompt → Red-team bypasses the prompt in 20 seconds via indirect summariz… |
 | sim-rag-leak / walkthrough.trace L2 | …ilt. Check allowed document IDs and ensure P never enters the intern’s context. |
 | sim-entity-dup / walkthrough.trace L1 | … Preserve legal names alongside folded text. Never discard legal identifiers during cleanup. |
-| field-exam / 48-Hour Vertical Slice Readiness L2 | Uses 50+ real anonymized customer records (never synthetic clean mock arrays). |
 | field-exam / checks.0.options.1 L1 | …ns can be bypassed; unauthorized chunks must never enter the LLM context |
 | field-exam / walkthrough.trace L4 | …-minute freshness. → An hourly source cannot guarantee it. Negotiate a more frequent source or revise the promise and expose … |
 | incident:db-primary-crash-checkout / walkthrough.verify L2 | Retries must never double-charge a card. |
 | incident:poison-retry-loop / walkthrough.why L1 | A malformed message that never succeeds can occupy every worker. Isolating it lets healthy messages proceed while preserving … |
 | incident:poison-retry-loop / simulation.flashAlert L1 | WORKER FLEET 100% SATURATED — 1 CORRUPTED ORDER JSON LOOPING FOREVER |
 | incident:poison-retry-loop / simulation.mitigations.3.why L1 | Never nuke valid customer data just to silence one bad message. |
+| incident:upi-timeout-reconcile / steps.1 L1 | …r & Bulkhead Pool — One degraded issuer must never exhaust the global orchestrator thread pool. |
+| incident:upi-timeout-reconcile / steps.2 L1 | Append-Only Ledger + Async Reconciler — Never guess success/failure on a network timeout; reconcile deterministically. |
 | incident:upi-timeout-reconcile / walkthrough.trace L3 | …r & Bulkhead Pool — One degraded issuer must never exhaust the global orchestrator thread pool. |
 | incident:upi-timeout-reconcile / walkthrough.trace L5 | …ue · Append-Only Ledger + Async Reconciler — Never guess success/failure on a network timeout; reconcile deterministically. |
 | incident:upi-timeout-reconcile / simulation.mitigations.1.why L1 | One degraded issuer must never exhaust the global orchestrator thread pool. |
 | incident:upi-timeout-reconcile / simulation.mitigations.2.why L1 | Never guess success/failure on a network timeout; reconcile deterministically. |
+| incident:video-cdn-spike / steps.3 L1 | … Analytics & Telemetry Buffer — Viewing must never pause just because analytics storage is busy. |
 | incident:video-cdn-spike / walkthrough.trace L7 | … Analytics & Telemetry Buffer — Viewing must never pause just because analytics storage is busy. |
 | incident:video-cdn-spike / simulation.mitigations.3.why L1 | Viewing must never pause just because analytics storage is busy. |
 | incident:url-shortener-cache-penetration / simulation.mitigations.4.shortEffect L1 | Sends 100% of reads and bogus enumerations directly to SQL! |
@@ -536,9 +497,6 @@ The scan found 843 occurrences across 528 distinct lines mentioning always, neve
 | stage-2:model-interpretability / walkthrough.idea L1 | …estions; none alone establishes causation or guarantees an explanation is faithful under distribution shift. |
 | stage-3:forward / walkthrough.verify L3 | Always assert tensor shapes, dtypes, and device placement at module boundaries; use &#96;torch.inference_mode()&#96; during serving t… |
 | stage-3:training / questions.0.0 L1 | Does mixed precision always preserve identical results? |
-| stage-4:tokenization / walkthrough.idea L1 | Language models never read raw characters or English words—they read integer subword IDs produced by Byte-Pair Encoding (BPE)… |
-| stage-4:tokenization / walkthrough.verify L3 | Never estimate token budgets from word counts—always call the exact model tokenizer (&#96;tiktoken&#96; / &#96;AutoTokenizer&#96;) and pin to… |
-| stage-4:inference / walkthrough.verify L3 | Always track TTFT (prefill), ITL (decode), throughput (tok/s), KV-cache utilization %, and queue wait separately; disaggregat… |
 | stage-5:ingestion / Limits L1 | …nded resources and safe handling; OCR is not guaranteed correct. |
 | stage-5:ingestion / checks.0.options.1 L1 | Guaranteed freshness |
 | stage-5:vector-db / Limits L1 | …ifferent trade-offs; no universal complexity guarantee applies to all ANN indexes. |

@@ -1,3 +1,4 @@
+import { repair } from './applied'
 import { notes, byId, incidents, links, sections, type Note, type Check } from './catalog'
 import { comparisonFor } from './comparison'
 import { explanations } from './pathway'
@@ -8,7 +9,11 @@ import { reasoningFor } from '../data/lessonReasoning'
 export function tracePoints(n: Note) {
   const field = fieldById.get(n.group === 'Field game' ? n.link : n.id)
   if (field) return field.steps.map((s) => s.action + '\n' + s.expected)
-  if (n.steps.length >= 2) return n.steps
+  if (
+    !['Spring AI', 'Handbook', 'Agent interviews', 'Incident game'].includes(n.group) &&
+    n.id !== 'hub:weights'
+  )
+    return n.steps
   return explanations
     .get(n.id)!
     .trace.split(/\n(?=\d+\. )|\n\n/)
@@ -115,6 +120,7 @@ export const challenges = (n: Note, attempt: number) => [
 export function audit(n: Note) {
   const explanation = explanations.get(n.id)!
   const example = comparisonFor(n)
+  const task = repair(n, 0)
   const criteria = {
     'Definition and reason': !!(explanation.idea && explanation.why),
     'When and how': !!(explanation.when && explanation.trace),
@@ -123,7 +129,10 @@ export function audit(n: Note) {
     'Scored decision': n.checks.length > 0 || !!n.incident,
     'Ordered practice': n.steps.length > 1,
     'Interactive experiment or simulation': labByTopic.has(n.id) || !!n.incident,
-    'Lesson-specific applied exercise or field guide': !!reasoningFor(n.id)?.exercise || fieldById.has(n.id),
+    'Lesson-specific applied exercise or field guide':
+      !!reasoningFor(n.id)?.exercise ||
+      fieldById.has(n.id) ||
+      !!(task.task && task.restore && task.verify && task.broken[0] !== task.restore),
   }
   return { score: Object.values(criteria).filter(Boolean).length, criteria }
 }

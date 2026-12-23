@@ -2,6 +2,126 @@ import type { Check } from './catalog'
 
 // Prompt, correct choice, competing choice and distinction. The UI shuffles options.
 const cases: Record<string, [string, string, string, string]> = {
+  'pat-vectorization': [
+    'An array has 18 values and a vector operation handles eight lanes. How many full groups and leftover values?',
+    'Two groups and two remaining',
+    'Three full groups',
+    'Two times eight covers 16 values. Handle the tail explicitly or with a supported mask.',
+  ],
+  'pat-scaling': [
+    'Training bounds are 10 and 30. A test value is 40. What is its unclipped min–max value?',
+    '1.5',
+    '1',
+    'Compute (40−10)/(30−10). A held-out observation can exceed the fitted maximum.',
+  ],
+  'pat-cosine': [
+    'Multiply a nonzero vector by three. Its cosine with the original is what?',
+    '1',
+    '3',
+    'Both the dot product and product of lengths gain a factor of three.',
+  ],
+  'pat-imputation': [
+    'The training values are 2, missing, 4 and 99. What fills the missing value under median imputation?',
+    '4',
+    '35',
+    'The sorted observed values have middle value four. Fit on training rows only.',
+  ],
+  'pat-linear-margin': [
+    'With w=[2,−1], x=[1,3] and bias 2, which side of zero contains the linear score?',
+    'Positive',
+    'Negative',
+    '2−3+2 equals 1. The bias changes the sign.',
+  ],
+  'pat-tree-ensembles': [
+    'Five equally weighted trees cast hard votes A,A,B,B,B. Which label wins?',
+    'B',
+    'A',
+    'Three of five votes favor B. Averaging probabilities is a different rule.',
+  ],
+  'pat-distance-cluster': [
+    'Points at 0 and 6 form one cluster. Which center minimizes squared distances?',
+    '3',
+    '6',
+    'The mean gives total squared error 18. At six the error is 36.',
+  ],
+  'pat-dim-reduction': [
+    'PCA eigenvalues are 6, 3 and 1. How much variance do the first two retain?',
+    '90%',
+    '66.7%',
+    'Divide the retained sum 9 by the total 10. Component count alone is insufficient.',
+  ],
+  'pat-mlp': [
+    'A residual branch returns [1,3] for input [2,4]. What enters the next layer after addition?',
+    '[3,7]',
+    '[2,4,1,3]',
+    'Elementwise addition preserves width. Concatenation would double it.',
+  ],
+  'pat-cnn': [
+    'A width-seven input uses a valid width-three kernel, stride two and dilation one. What is the output width?',
+    '3',
+    '4',
+    'Complete windows start at zero, two and four.',
+  ],
+  'pat-transformer': [
+    'Three unmasked keys have identical logits. What weight does each receive after softmax?',
+    'One third',
+    'One',
+    'Equal exponentials divide equally across three positions.',
+  ],
+  'pat-transfer': [
+    'A frozen encoder feeds a trainable classifier. Which weights should change after an optimizer step?',
+    'Only classifier weights',
+    'All encoder weights',
+    'Exclude frozen parameters from optimization and compare snapshots before and after.',
+  ],
+  'pat-hybrid-rag': [
+    'The correct page appears in neither retrieval list. Can reranking their union recover it?',
+    'No',
+    'Yes',
+    'First improve candidate recall. Reordering cannot add the missing page.',
+  ],
+  'pat-lora': [
+    'Two rank-four factors adapt a 32 by 16 matrix. How many trainable entries, excluding bias?',
+    '192',
+    '512',
+    '4 × (32 + 16) counts the factors. The base matrix stays frozen.',
+  ],
+  'pat-react-agent': [
+    'Two tool calls return the same missing-input error. No new input is available. What should happen next?',
+    'Ask for the missing field or stop',
+    'Repeat unchanged until the budget runs out',
+    'A bounded loop should detect lack of progress before consuming its entire allowance.',
+  ],
+  'pat-ragas-eval': [
+    'A judge accepts 20 answers. Human review finds five unsupported. What fraction of accepted answers was unsupported?',
+    '25%',
+    '5%',
+    'Five divided by twenty measures errors among accepts. It says nothing about rejected answers.',
+  ],
+  'pat-quantization': [
+    'What is the minimum packed payload for 1,024 four-bit values before metadata?',
+    '512 bytes',
+    '4,096 bytes',
+    'Four bits per weight gives 4,096 bits. Divide by eight for bytes.',
+  ],
+  'pat-model-router': [
+    'A cached answer was prepared for another tenant. The new query is semantically identical. Which action respects access boundaries?',
+    'Recompute from permitted evidence',
+    'Return the nearest cached answer',
+    'Similarity cannot establish access rights. Scope reuse to the current permissions and revision.',
+  ],
+  'pat-canary-shadow': [
+    'A candidate must be evaluated on live inputs without sending its answers to users. Which approach fits?',
+    'Isolated shadow traffic',
+    'A 5% live canary',
+    'A canary exposes real responses. Isolate shadow effects and redact sensitive data.',
+  ],
+  'pat-drift': [
+    'The input distribution changed but labels are delayed. What can be concluded now?',
+    'Input drift is observable',
+    'Accuracy has certainly fallen',
+    'A distribution change merits investigation. Measure prediction errors when outcomes arrive.',
+  ],
   'ml-linear-regression': [
     'A line predicts 2 + 3x. At x = 4 the observed value is 11. What is observed minus predicted?',
     '−3',
