@@ -498,3 +498,29 @@
 .ctx .probe li {
   margin-bottom: 8px;
 }
+.ctx .probe-lab {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: white;
+  border-radius: 12px;
+}
+.ctx .probe-lab label,
+.ctx .probe-trace strong {
+  display: block;
+  margin-block: .6rem;
+}
+.ctx .probe-lab input[type="range"] {
+  display: block;
+  width: 100%;
+  accent-color: #085b62;
+}
+.ctx .probe-trace {
+  border-left: 4px solid #a65c13;
+  padding: 12px;
+  margin-top: 12px;
+  background: #fff8ed;
+}
+.ctx .probe-trace[data-picked="true"] {
+  border-color: #085b62;
+  background: #eef9f6;
+}
