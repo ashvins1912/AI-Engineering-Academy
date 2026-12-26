@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Search configurations within validation boundaries and calibrate on independent data.",
-    "plainLanguage": "Search configurations within validation boundaries and calibrate on independent data. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Parameters (weights, tree splits) are learned from data during training; hyperparameters (learning rate, depth, alpha, K) control HOW learning happens and must be set externally before training runs.\n\nINTERMEDIATE (Search Strategy & Calibration): Grid search wastes budget testing unimportant axes equally; random search explores continuous spaces far more efficiently. Bayesian optimization (Optuna/TPE) and Hyperband/ASHA prune weak trials early to focus GPU spend on promising regions. Afterwards, calibrate predicted probabilities (Platt/sigmoid or isotonic on a HELD-OUT calibration split!) so predicted 0.7 truly means 70%.\n\nADVANCED (Nested CV & Overfitting the Val Set): Tuning hundreds of configs against one small validation set overfits the validation set itself! Use nested CV or reserve a completely untouched final test set, log every trial with seed + data hash (MLflow/W&B), and optimize the exact business metric (e.g., Recall at 1% FPR, not default accuracy).",
     "mentalModel": "Treat Hyperparameter optimization and calibration as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Hyperparameter optimization and calibration as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Grid cost is product of candidate counts; random search uses a fixed trial budget.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Tuning a camera: the shutter/aperture/ISO dials (hyperparameters) set how the photo is captured; the pixels recorded on the sensor (parameters) are learned from the scene.",
+    "mathMadeSimple": "For 2 hyperparameters where only 1 matters: a 5x5 grid tests only 5 distinct values of the important dial in 25 runs; 25 random trials test 25 distinct values—5x better coverage for the exact same compute!",
+    "productionImpact": "Budget wall-clock time and trial count explicitly, separate tuning split from final test and calibration splits, record trial metadata reproducibly, and prefer simpler flat-plateau configs over brittle razor-sharp spikes."
   },
   "useCase": {
     "scenario": "An ML team applies Hyperparameter optimization and calibration to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "grid evaluates 30 configurations; random search evaluates 12",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Tuned parameters beat baseline on an untouched holdout set and calibration error (Brier/ECE) improves after Platt/isotonic scaling."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-hyperparameter-tuning.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why should probability calibration (e.g., isotonic regression) be fit on a separate validation/calibration split rather than the training set?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Training data has no labels",
+          "Fitting calibration on overconfident training predictions fails to correct real generalization miscalibration on unseen data",
+          "Isotonic regression only runs on GPU",
+          "Platt scaling requires K > 10 classes"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Unseen data probabilities are what need calibration; training-set predictions are already artificially sharp."
       },
       {
         "question": "What evidence is required before treating hyperparameter-tuning as mastered?",

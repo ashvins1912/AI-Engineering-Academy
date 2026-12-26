@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Split hidden representations into independent attention heads, concatenate their context vectors and follow attention with residual paths, normalization and a feed-forward network.",
-    "plainLanguage": "Split hidden representations into independent attention heads, concatenate their context vectors and follow attention with residual paths, normalization and a feed-forward network. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "plainLanguage": "Split hidden representations into independent attention heads, concatenate their context vectors and follow attention with residual paths, normalization and a feed-forward network. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & ARCHITECTURE: Multi-head attention splits d_model into H parallel subspaces (d_k = d_model / H) so different heads track syntax, coreference, induction patterns, and long-range facts simultaneously! Modern LLMs save huge KV-cache VRAM using GQA (Grouped-Query Attention: many Q heads share fewer K/V heads) or MLA. Pre-LN (LayerNorm/RMSNorm BEFORE attention & FFN) + SwiGLU FFN stabilizes deep transformer training far better than original Post-LN.",
     "mentalModel": "Treat Multi-head attention and transformer blocks as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
       "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
       "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
     ],
-    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "everydayAnalogy": "Having 8 editors read the same paragraph simultaneously—one checks grammar, one tracks pronouns, one checks numbers, and one flags tone—then merging their notes.",
     "mathMadeSimple": "dₖ=d_model/h. Each head computes softmax(QᵢKᵢᵀ/√dₖ)Vᵢ; concatenate head outputs and project. A transformer block combines attention and an FFN with residual additions and normalization.",
-    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+    "productionImpact": "Confirm d_model % num_heads == 0, monitor KV-cache head count (MHA vs GQA vs MQA) for serving concurrency, and track residual stream norm growth across layers."
   },
   "useCase": {
     "scenario": "An AI engineering team needs to explain, implement and verify Multi-head attention and transformer blocks before selecting a model, adaptation approach or serving configuration for a real application.",
@@ -70,7 +70,7 @@
       "Executable reference trace and regression tests",
       "Design decision with limitations and operational cost notes"
     ],
-    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+    "successMetric": "Split/merge head transposes preserve [B, T, d_model] equivalence and GQA K/V sharing matches head counts."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage4-multihead.mmd",
@@ -312,24 +312,26 @@
         "explanation": "The contract determines whether the token or tensor computation is valid."
       },
       {
-        "question": "Why is a causal mask required for next-token training?",
+        "question": "Why do modern open-weight LLMs (Llama, Qwen, Mistral) favor Grouped-Query Attention (GQA) over standard MHA?",
         "options": [
-          "To prevent a position from seeing future target tokens",
-          "To make tokenization faster",
-          "To increase vocabulary size"
+          "GQA removes the FFN layer",
+          "Sharing fewer K/V heads across Q-head groups slashes KV-cache VRAM and bandwidth during long-context inference with minimal quality loss",
+          "GQA doubles training loss",
+          "MHA cannot run on GPUs"
         ],
-        "correctIndex": 0,
-        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+        "correctIndex": 1,
+        "explanation": "Inference decoding is memory-bandwidth bound on the KV cache; GQA shrinks KV cache drastically."
       },
       {
-        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "question": "What is the main advantage of Pre-RMSNorm/Pre-LayerNorm over the original 2017 Post-LN Transformer?",
         "options": [
-          "A reproducible computation trace, not trained-model quality",
-          "Production factual accuracy",
-          "A complete provider integration"
+          "It removes residual connections",
+          "It keeps an unobstructed gradient highway through the residual stream, stabilizing deep training with less fragile warmup",
+          "It reduces parameter count by 50%",
+          "It eliminates positional encodings"
         ],
-        "correctIndex": 0,
-        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+        "correctIndex": 1,
+        "explanation": "Pre-LN preserves clean identity residual backpropagation across dozens or hundreds of layers."
       }
     ]
   },

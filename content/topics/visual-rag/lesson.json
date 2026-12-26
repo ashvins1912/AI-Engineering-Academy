@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Preserve page rendering, layout regions, OCR confidence, table/figure associations and page coordinates so retrieved visual evidence can be cited to the correct source region.",
-    "plainLanguage": "Preserve page rendering, layout regions, OCR confidence, table/figure associations and page coordinates so retrieved visual evidence can be cited to the correct source region. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Preserve page rendering, layout regions, OCR confidence, table/figure associations and page coordinates so retrieved visual evidence can be cited to the correct source region. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & MULTIMODAL DOCS: Charts, architecture diagrams, scanned invoices, and dense multi-column PDFs lose vital meaning under plain OCR! Modern Visual RAG either extracts rich structured captions/tables via Vision LLMs into text indexes OR embeds rendered page images directly using vision-language retrievers (ColPali / late-interaction multi-vector) so visual layout, arrows, and colors stay searchable. Always store page image thumbnails + bounding boxes for auditable visual citations.",
     "mentalModel": "Think of Visual RAG for PDFs and images as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "Checking an architectural blueprint by actually looking at the floor plan image—rather than reading a sloppy text description of where the doors probably are.",
     "mathMadeSimple": "pixels_width=page_width_inches×DPI; pixels_height=page_height_inches×DPI. A 2× DPI increase produces 4× pixel area. Region bounds must satisfy 0≤x0<x1≤W and 0≤y0<y1≤H.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Cache rendered page PNGs + OCR/VLM outputs keyed by file hash, cap DPI/page counts to bound GPU/VLM cost, verify chart numbers carefully (numeric reading errors happen!), and enforce identical ACLs on image assets."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Visual RAG for PDFs and images as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Chart/diagram queries retrieve the exact visual page image and ground numeric answers with page-level citations."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-visual-rag.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "Why can pure text-OCR RAG fail on executive slide decks and financial bar charts?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "Text vectors cannot store PNG URLs",
+          "Bar heights, axis scales, arrows, and spatial grouping disappear once flattened to raw OCR text",
+          "BM25 ignores uppercase headings",
+          "PDFs block vision encoders"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Late-interaction visual retrieval or VLM-indexed page snapshots preserve spatial and graphical semantics."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "How do you keep VLM ingestion costs bounded for a 10,000-page PDF library?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Re-run VLM on every user query",
+          "Cache per-page vision outputs by content hash and route text-only pages to cheap text extractors while reserving VLMs for visual/table pages",
+          "Drop every odd page",
+          "Disable page citations"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Content-hash caching + selective visual routing cuts VLM spend drastically without losing chart accuracy."
       }
     ]
   },

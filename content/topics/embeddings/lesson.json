@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Map discrete token IDs to learned dense vectors and add position information through absolute embeddings or rotary position transformations.",
-    "plainLanguage": "Map discrete token IDs to learned dense vectors and add position information through absolute embeddings or rotary position transformations. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "plainLanguage": "Map discrete token IDs to learned dense vectors and add position information through absolute embeddings or rotary position transformations. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & POSITIONAL ENCODING: Token embeddings look up learned vectors by ID; because attention is permutation-invariant (treats inputs like a bag of words!), models inject position via sinusoidal/learned vectors or modern RoPE (Rotary Position Embeddings), which rotates Q and K vectors by relative angle so attention decays/generalizes cleanly across context offsets. Watch norm scaling (multiply embeddings by sqrt(d_model) in classic transformers) and context-length extrapolation limits (YaRN / NTK-aware RoPE scaling).",
     "mentalModel": "Treat Embeddings and positional information as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
       "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
       "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
     ],
-    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "everydayAnalogy": "Giving every seat in an orchestra both a sheet-music note (token embedding) AND a seat number/beat marker (positional encoding) so the conductor knows which note came before which.",
     "mathMadeSimple": "E∈ℝᴠˣᵈ; lookup for IDs of shape (B,S) returns (B,S,d). Absolute positions add vectors. RoPE rotates each coordinate pair by a position-dependent angle and preserves pairwise Euclidean norm.",
-    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+    "productionImpact": "Validate embedding dimension & zero-NaN norms, test long-context retrieval across start/middle/end (\"lost in the middle\"), and match RoPE base/scaling config exactly between training and vLLM serving."
   },
   "useCase": {
     "scenario": "An AI engineering team needs to explain, implement and verify Embeddings and positional information before selecting a model, adaptation approach or serving configuration for a real application.",
@@ -70,7 +70,7 @@
       "Executable reference trace and regression tests",
       "Design decision with limitations and operational cost notes"
     ],
-    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+    "successMetric": "Positional injection preserves [B, T, d_model] shapes and distinguishes swapped token orders deterministically."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage4-embeddings.mmd",
@@ -312,24 +312,26 @@
         "explanation": "The contract determines whether the token or tensor computation is valid."
       },
       {
-        "question": "Why is a causal mask required for next-token training?",
+        "question": "Why do Transformers require positional encodings (like sinusoidal or RoPE)?",
         "options": [
-          "To prevent a position from seeing future target tokens",
-          "To make tokenization faster",
-          "To increase vocabulary size"
+          "To compress vocabulary size",
+          "Self-attention compares all pairs symmetrically and cannot distinguish word order without position signal",
+          "To remove the need for dropout",
+          "To convert floats to integers"
         ],
-        "correctIndex": 0,
-        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+        "correctIndex": 1,
+        "explanation": "Without positional information, \"dog bites man\" and \"man bites dog\" yield identical attention outputs."
       },
       {
-        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "question": "What key property makes RoPE (Rotary Position Embeddings) popular in modern LLMs?",
         "options": [
-          "A reproducible computation trace, not trained-model quality",
-          "Production factual accuracy",
-          "A complete provider integration"
+          "It eliminates Q and K projections",
+          "Rotating Q and K encodes RELATIVE token distance directly inside their dot product",
+          "It runs without matrix multiplication",
+          "It replaces softmax with ReLU"
         ],
-        "correctIndex": 0,
-        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+        "correctIndex": 1,
+        "explanation": "The dot product of rotated vectors depends on (pos_m - pos_n), aiding relative distance reasoning and length extension."
       }
     ]
   },

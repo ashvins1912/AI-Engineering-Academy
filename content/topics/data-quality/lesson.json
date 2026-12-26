@@ -34,14 +34,14 @@
   },
   "explanation": {
     "problem": "A model can achieve impressive validation metrics by using future information, duplicated entities or preprocessing statistics that should have remained unseen.",
-    "plainLanguage": "Data quality asks whether the dataset is complete, consistent, valid and fresh enough for its intended use. Leakage happens when training or evaluation receives information that would not exist at prediction time. Split data carefully and fit learned transformations only on training rows.",
-    "mentalModel": "Validate the raw data, split according to how the model will be used, fit transformations on training only, and apply the frozen transformation to validation and test.",
+    "plainLanguage": "BASIC (First Principles): Model quality is bounded by data quality—garbage in, confident garbage out. Check five core dimensions before training or RAG indexing: completeness (missingness), validity (types & ranges), uniqueness (duplicates), consistency (units/timezones), and timeliness (freshness).\n\nINTERMEDIATE (Silent Drift & Leakage): Data bugs rarely crash Python; instead they quietly degrade accuracy. Duplicate user rows bias metrics toward power users; future timestamps leak target answers into training; unmapped category typos split one class into five. Separate deterministic schema contracts (row-level assertions) from statistical drift checks (KS/PSI distributions).\n\nADVANCED (AI Data Contracts & Remediation): In production ML and RAG pipelines, run automated data-quality gates (Great Expectations / Pandera / custom Pydantic checks) before every retrain or embedding refresh. Quarantine failing batches instead of overwriting healthy indices, track data lineage versions, and monitor missingness and class-balance alerts over time so upstream schema changes never silently poison live predictions.",
+    "mentalModel": "Data quality = two-layer firewall: deterministic contract checks per row + statistical distribution checks per batch.",
     "limitations": [
       "No finite checklist catches every form of leakage; domain knowledge and point-in-time lineage are essential."
     ],
-    "everydayAnalogy": "A student cannot fairly take an exam after seeing the answer key. Validation and test data are held-out exams; fitting preprocessing on them is a subtler version of looking at the answers.",
-    "mathMadeSimple": "Train values [0,2,4] have mean 2. If validation value 1000 is included before fitting, the combined mean becomes (0+2+4+1000)/4=251.5, leaking validation information.",
-    "productionImpact": "Data contracts, lineage, freshness checks and split audits should run before model training. Monitor schema drift, missingness, delayed data and entity overlap after deployment."
+    "everydayAnalogy": "A chef checks every crate before cooking: are ingredients present (completeness), safe and fresh (validity/timeliness), unspoiled and correctly labeled (consistency), and not accidentally counted twice on the invoice (uniqueness)?",
+    "mathMadeSimple": "If 15% of rows in a 10,000-row table are exact duplicates that land in both train and test splits, reported test accuracy can appear artificially inflated by 5–12%—memorization disguised as generalization.",
+    "productionImpact": "Never overwrite a production model or vector index when upstream data quality drops below threshold. Emit structured quality scorecards, alert data producers with exact offending columns, and retain last-known-good snapshots for instant rollback."
   },
   "useCase": {
     "scenario": "A lending model is trained on customer histories. A future repayment status and duplicated customer records could leak target information across the evaluation split.",

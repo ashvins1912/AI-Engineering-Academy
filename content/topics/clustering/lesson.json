@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Discover structure without labels and distinguish centroid, density and noise.",
-    "plainLanguage": "Discover structure without labels and distinguish centroid, density and noise. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
-    "mentalModel": "Treat Clustering as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
+    "plainLanguage": "BASIC (First Principles): Clustering is unsupervised learning—there are no target labels. Algorithms group similar examples together based on distance or density so you can discover customer segments, document topics, or anomaly clusters automatically.\n\nINTERMEDIATE (Algorithm Choice): K-Means partitions data into K spherical clusters by alternating \"assign to nearest centroid\" and \"recompute centroid mean\" (fast, requires choosing K upfront, sensitive to scale and outliers). Hierarchical clustering builds a nested merge tree (dendrogram) requiring no preset K. DBSCAN groups dense regions and explicitly labels sparse outliers as noise (-1), handling arbitrary shapes.\n\nADVANCED (Evaluation & AI Embeddings): Evaluate with silhouette score (-1 to +1), Davies-Bouldin index, elbow inertia curves, and stability across random seeds (plus human interpretability!). In LLM/RAG systems, clustering dense embeddings reveals user intent gaps, near-duplicate knowledge-base articles, and hallucination failure buckets—always check cosine-normalized vectors and validate cluster labels with domain experts before acting.",
+    "mentalModel": "K-Means = K gravity centers pulling nearby points; Hierarchical = bottom-up family tree; DBSCAN = dense islands surrounded by noise ocean.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Clustering as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "K-means minimizes within-cluster squared distance; DBSCAN uses epsilon neighborhoods.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Sorting a giant pile of unlabeled support tickets onto conference tables: K-Means creates K table signs and moves tickets to the closest matching sign; DBSCAN naturally forms piles where lots of similar tickets land and flags rare one-off bugs aside as outliers.",
+    "mathMadeSimple": "Two clusters are healthy when intra-cluster distance a is small and nearest-other-cluster distance b is large: silhouette = (b - a) / max(a, b). If a=0.2 and b=0.8, silhouette = 0.6/0.8 = +0.75 (well-separated). If a=b, score = 0 (overlapping).",
+    "productionImpact": "Always standardize features before distance-based clustering, monitor cluster size drift and empty clusters over time, and treat clustering outputs as decision support rather than ground-truth labels until verified by downstream business KPIs."
   },
   "useCase": {
     "scenario": "An ML team applies Clustering to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "assignments=[0,0,1,1]; centers=[(1,1.5),(8.5,8)]",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Cluster assignments, silhouette separation, and seed stability reproduce without target labels or leakage."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-clustering.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "When should you prefer DBSCAN over K-Means for geographic or embedding clustering?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "When you always know exact K spherical clusters",
+          "When clusters have arbitrary non-spherical shapes and sparse outliers should be labeled noise",
+          "When features have zero variance",
+          "When you need strictly equal cluster sizes"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "DBSCAN discovers density-connected shapes automatically and flags isolated anomalies as noise (-1)."
       },
       {
         "question": "What evidence is required before treating clustering as mastered?",

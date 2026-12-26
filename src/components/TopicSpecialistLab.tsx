@@ -10,8 +10,10 @@ import HumanLoopVisualizer from './HumanLoopVisualizer'
 import HumanLoopLessonDetails from './HumanLoopLessonDetails'
 import AgentPatternsVisualizer from './AgentPatternsVisualizer'
 import AgentPatternsLessonDetails from './AgentPatternsLessonDetails'
+import MultiAgentLearningStudio from './MultiAgentLearningStudio'
 import GraphOrchestrationVisualizer from './GraphOrchestrationVisualizer'
 import GraphOrchestrationLessonDetails from './GraphOrchestrationLessonDetails'
+import DagVsCyclicGuide from './DagVsCyclicGuide'
 import FrameworkComparisonVisualizer from './FrameworkComparisonVisualizer'
 import FrameworkComparisonLessonDetails from './FrameworkComparisonLessonDetails'
 import AgentEvaluationVisualizer from './AgentEvaluationVisualizer'
@@ -70,8 +72,8 @@ export default function TopicSpecialistLab({stage,topicId}:Props) {
       case 'memory': return <><MemoryVisualizer/><MemoryLessonDetails/></>
       case 'state': return <><DurableStateVisualizer/><DurableStateLessonDetails/></>
       case 'human-loop': return <><HumanLoopVisualizer/><HumanLoopLessonDetails/></>
-      case 'patterns': return <><AgentPatternsVisualizer/><AgentPatternsLessonDetails/></>
-      case 'langgraph': return <><GraphOrchestrationVisualizer/><GraphOrchestrationLessonDetails/></>
+      case 'patterns': return <><MultiAgentLearningStudio embedded initialTab="overview"/><AgentPatternsVisualizer/><AgentPatternsLessonDetails/></>
+      case 'langgraph': return <><DagVsCyclicGuide embedded/><GraphOrchestrationVisualizer/><GraphOrchestrationLessonDetails/></>
       case 'frameworks': return <><FrameworkComparisonVisualizer/><FrameworkComparisonLessonDetails/></>
       case 'agent-eval': return <><AgentEvaluationVisualizer/><AgentEvaluationLessonDetails/></>
     }

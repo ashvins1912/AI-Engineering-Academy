@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Add bounded query decomposition, routing or corrective retrieval only when evidence coverage is insufficient, with explicit rounds, timeout, tool allowlist, cost budget and stop reason.",
-    "plainLanguage": "Add bounded query decomposition, routing or corrective retrieval only when evidence coverage is insufficient, with explicit rounds, timeout, tool allowlist, cost budget and stop reason. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Add bounded query decomposition, routing or corrective retrieval only when evidence coverage is insufficient, with explicit rounds, timeout, tool allowlist, cost budget and stop reason. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & CONTROL FLOW: Static RAG runs one fixed Retrieve -> Generate hop. Agentic RAG adds adaptive planning: decompose multi-part questions, choose between vector search / SQL / Graph / web tools, grade retrieved relevance (Corrective RAG), rewrite weak queries, and iterate ONLY inside a strict step/latency/cost budget! Huge production caveat: more autonomy raises tail latency and cost—always trigger agentic loops ONLY when confidence or query complexity justifies it.",
     "mentalModel": "Think of Adaptive and agentic RAG as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "A research analyst who checks the first folder, realizes Q4 data is missing, writes a sharper follow-up query to the SQL warehouse, cross-checks contradictions, and stops before deadline.",
     "mathMadeSimple": "Coverage=covered required facets/total required facets. The retrieval controller terminates after at most R rounds; total cost and latency are bounded by R and per-call limits.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Bound max_retrieval_hops (e.g., <=3), cache sub-query results to prevent duplicate tool calls, keep deterministic fallback when hop budget exhausts, and evaluate single-shot vs agentic lift carefully."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Adaptive and agentic RAG as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Adaptive rewrite/hop loops stay strictly within step/cost budgets and outperform single-shot RAG on multi-hop benchmarks."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-agentic-rag.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "When does single-shot Hybrid RAG beat Agentic RAG in production?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "Never—more agent loops are always better",
+          "For straightforward factual lookups where low p95 latency and predictable per-query token cost matter most",
+          "When the corpus has zero documents",
+          "When tool permissions are disabled"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Agentic hops multiply latency and cost; reserve them for ambiguous or multi-hop queries where single-shot retrieval falls short."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "What prevents an Agentic RAG query-rewriter from looping endlessly when a topic genuinely does NOT exist in the corpus?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Raising temperature to 1.5",
+          "A hard max_hops budget plus explicit abstention (\"not found in corpus\") when relevance grades stay low",
+          "Deleting BM25 indexes",
+          "Adding more parallel workers"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Unbounded self-correction loops waste credits chasing nonexistent documents."
       }
     ]
   },

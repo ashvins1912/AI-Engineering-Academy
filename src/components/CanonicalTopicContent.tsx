@@ -1,8 +1,11 @@
 import PatternLab, { rotateOptions } from './PatternLab'
 import {Paragraphs} from './ParagraphHelp'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Code2, ExternalLink, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Code2, ExternalLink, RotateCcw, Sparkles } from 'lucide-react'
 import MermaidDiagram from './MermaidDiagram'
+import { getStudyHrefForSlug, getTopicMasteryGuide } from '../data/topicMasteryGuides'
+import { getDomainForTopic } from '../data/aiTaxonomy'
+import './CompleteTopicGuideCard.css'
 
 type QuizQuestion = { question: string; options: string[]; correctIndex: number; explanation: string }
 type CanonicalProgress = { lastScore: number | null; quizTotal: number; quizCompleted: boolean; evidence: boolean[]; walkthroughCompleted: boolean; updatedAt: string }
@@ -117,6 +120,49 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
         <span className="canonical-state">{lesson.state}</span>
       </header>
       <button className="bc-btn-primary" type="button" onClick={()=>{const game=document.getElementById('scenario-'+topicId);game?.focus({preventScroll:true});game?.scrollIntoView()}}>Play topic scenarios</button>
+
+      {(() => {
+        const guide = getTopicMasteryGuide(topicId)
+        const domain = getDomainForTopic(topicId)
+        if (!guide) return null
+        return (
+          <section className="ctg-card" aria-label={`Complete mastery reference for ${lesson.topic.title}`}>
+            <div className="ctg-head">
+              <span className="ctg-kicker"><Sparkles size={13}/> Complete Topic Mastery Guide · {domain ? domain.label : `Stage ${lesson.topic.stage}`}</span>
+              {domain && <span className="ctg-badge">{domain.tier}</span>}
+            </div>
+            <div className="ctg-grid">
+              <div className="ctg-cell"><strong>What (Exact Definition)</strong><p>{guide.what}</p></div>
+              <div className="ctg-cell"><strong>When to Use (&amp; When Not)</strong><p>{guide.whenToUse}</p></div>
+              <div className="ctg-cell"><strong>How It Works (Flow)</strong><p>{guide.howItWorks}</p></div>
+              <div className="ctg-cell"><strong>Output / Deliverable</strong><p>{guide.output}</p></div>
+              <div className="ctg-cell"><strong>What to Know Before Thinking</strong><p>{guide.knowBeforeThinking}</p></div>
+              <div className="ctg-cell"><strong>Real-World Application</strong><p>{guide.realWorldApplication}</p></div>
+            </div>
+            <div className="ctg-origin">
+              <div className="ctg-origin-box is-before"><strong>Before This (Pain Point)</strong><p>{guide.originBeforeAfter.before}</p></div>
+              <div className="ctg-origin-box is-after"><strong>After This (Improvement)</strong><p>{guide.originBeforeAfter.after}</p></div>
+              <div className="ctg-origin-box is-why"><strong>Why It Was Made (Origin)</strong><p>{guide.originBeforeAfter.whyMade}</p></div>
+            </div>
+            <div className="ctg-config">
+              <strong>Code-Level Configuration &amp; Tuning Knobs</strong>
+              <code>{guide.configAndKnobs}</code>
+            </div>
+            <div className="ctg-links">
+              <span>Correlated Topics:</span>
+              {guide.correlatedTopics.map(slug => (
+                <a
+                  key={slug}
+                  className="ctg-link-chip"
+                  href={getStudyHrefForSlug(slug)}
+                >
+                  {slug}
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      })()}
 
       <section className="canonical-section">
         <h4><BookOpen size={16}/> First principles</h4>

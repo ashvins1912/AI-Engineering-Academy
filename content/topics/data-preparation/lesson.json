@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Fit imputation, scaling and category vocabularies on training data only.",
-    "plainLanguage": "Fit imputation, scaling and category vocabularies on training data only. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
-    "mentalModel": "Treat Leakage-safe data preparation as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
+    "plainLanguage": "BASIC (First Principles): Data preparation converts messy real-world records into clean, numeric, model-ready matrices: split train/validation/test first, handle missing values, encode categories, scale numeric magnitudes, and drop constant or leaked columns.\n\nINTERMEDIATE (Leakage-Free Pipelines): Fit every stateful transform (imputer medians, scaler mean/std, one-hot vocabularies, target encoders) ONLY on the training split—then call .transform() on validation and test. For time-series data, split chronologically so future behavior never leaks backward into past training rows.\n\nADVANCED (Serving Skew & Reproducibility): Wrap preprocessing and model inside a single versioned artifact (sklearn Pipeline / ColumnTransformer or feature-store spec) so offline training and online serving execute identical code. Record random seeds, split hashes, unknown-category fallback policies, and latency budgets—because silent train/serve skew is one of the top causes of production model regressions.",
+    "mentalModel": "Split FIRST -> Fit transforms on TRAIN only -> Transform VAL/TEST -> Bundle preprocessing + model as one indivisible artifact.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Leakage-safe data preparation as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "z=(x−mean_train)/std_train; fitted statistics use training rows only.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Taking a practice exam after peeking at the final exam answer key inflates your practice score but ruins your real performance. Fitting a scaler or imputer on the full dataset before splitting peeks at the test set.",
+    "mathMadeSimple": "Standard scaling computes z = (x - mu_train) / sigma_train. If train mean is 100 and std is 20, a test value of 140 becomes (140 - 100)/20 = +2.0—using ONLY train statistics so test distribution never leaks backward.",
+    "productionImpact": "Always handle unseen categories at inference (handle_unknown=\"ignore\"), cap extreme outliers explicitly, track NaN imputation rates as live metrics, and run golden-row parity tests comparing offline batch features to online serving features."
   },
   "useCase": {
     "scenario": "An ML team applies Leakage-safe data preparation to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "training median=2; unseen category handled by frozen vocabulary",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Train-only transformers fit without touching validation/test rows and reproduce golden serving features identically."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-data-preparation.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why must a StandardScaler be fit strictly on train and only .transform() applied to validation/test?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Calling fit on test raises a TypeError",
+          "Fitting on test leaks global mean and variance backward into training, inflating offline metrics",
+          "Validation sets do not have numeric columns",
+          "Scaling changes classification labels"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Unseen evaluation rows must never influence learned preprocessing statistics."
       },
       {
         "question": "What evidence is required before treating data-preparation as mastered?",

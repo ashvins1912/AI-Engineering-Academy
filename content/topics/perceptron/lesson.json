@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Understand how affine neurons, biases and nonlinear activations compose into a network that can represent decision boundaries a single linear classifier cannot.",
-    "plainLanguage": "Understand how affine neurons, biases and nonlinear activations compose into a network that can represent decision boundaries a single linear classifier cannot. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.",
+    "plainLanguage": "Understand how affine neurons, biases and nonlinear activations compose into a network that can represent decision boundaries a single linear classifier cannot. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & MODEL CHOICE: A single perceptron can solve AND/OR gates but fails on XOR because it draws only one straight hyperplane. Adding a hidden layer plus a nonlinear activation (ReLU, GELU, tanh) lets MLPs compose piecewise-linear regions into universal function approximators. Watch dead ReLU neurons (always <=0), vanishing sigmoids in deep stacks, and verify activation saturation histograms early in training.",
     "mentalModel": "Think of Perceptrons and multilayer networks as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
       "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
       "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
     ],
-    "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
+    "everydayAnalogy": "A single perceptron is one straight fence dividing a field; a multilayer network stacks multiple fences together to enclose any curvy garden shape like XOR.",
     "mathMadeSimple": "z=wᵀx+b; a=φ(z). Sigmoid derivative is σ(z)(1−σ(z)); ReLU derivative is 1 for z>0 and 0 for z<0 (subgradient convention at zero). A stack of affine maps without nonlinearities collapses to one affine map.",
-    "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
+    "productionImpact": "Use He initialization for ReLU/SiLU, Xavier for tanh/sigmoid, verify hidden-layer activation distributions aren’t dead (all zeros) or saturated (+/-1), and export exact layer shapes in model cards."
   },
   "useCase": {
     "scenario": "An engineering team needs to understand, implement and verify Perceptrons and multilayer networks before using a larger training framework or packaging the operation into a repeatable ML workflow.",
@@ -69,7 +69,7 @@
       "Runnable reference output and regression evidence",
       "Failure analysis with limitations and next steps"
     ],
-    "successMetric": "The fixture is reproduced, shape/value contracts are tested, and at least one negative case is correctly rejected or diagnosed."
+    "successMetric": "Forward MLP shapes, nonlinearity behavior, and XOR separability pass deterministic assertions."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage3-perceptron.mmd",
@@ -311,24 +311,26 @@
         "explanation": "The input contract determines whether each operation and its output are meaningful."
       },
       {
-        "question": "Why compare an analytic gradient with a finite difference?",
+        "question": "What causes a \"dead ReLU\" neuron during multilayer network training?",
         "options": [
-          "It provides an independent numerical check of the derivative",
-          "It guarantees generalization",
-          "It replaces the training dataset"
+          "Learning rate equal to zero",
+          "Inputs consistently pushing pre-activation <= 0 so both forward output and gradient stay permanently 0",
+          "Too many hidden layers using tanh",
+          "Batch size exceeding 16"
         ],
-        "correctIndex": 0,
-        "explanation": "Gradient checks catch implementation mistakes; they do not prove the model generalizes."
+        "correctIndex": 1,
+        "explanation": "Using He init, LeakyReLU/GELU, and sane learning rates prevents neurons from locking permanently at zero."
       },
       {
-        "question": "What does a passing synthetic fixture prove?",
+        "question": "Which activation initialization pairing prevents activations from exploding or collapsing across deep MLPs?",
         "options": [
-          "Correct behavior for the specified example",
-          "Production accuracy and fairness",
-          "That a GPU is required"
+          "All zeros with sigmoid",
+          "He (Kaiming) init for ReLU/SiLU and Xavier (Glorot) init for tanh/sigmoid",
+          "Constant 1.0 init for all layers",
+          "Random [-100, 100] uniform init"
         ],
-        "correctIndex": 0,
-        "explanation": "A fixture verifies a narrow deterministic contract, not real-world quality."
+        "correctIndex": 1,
+        "explanation": "Proper variance-scaled initialization keeps forward signal and backward gradients steady across layers."
       }
     ]
   },

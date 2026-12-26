@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Combine lexical and semantic retrieval so exact identifiers, domain terms, paraphrases and typo-tolerant queries can all surface relevant evidence under server-side ACL constraints.",
-    "plainLanguage": "Combine lexical and semantic retrieval so exact identifiers, domain terms, paraphrases and typo-tolerant queries can all surface relevant evidence under server-side ACL constraints. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Combine lexical and semantic retrieval so exact identifiers, domain terms, paraphrases and typo-tolerant queries can all surface relevant evidence under server-side ACL constraints. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & HYBRID ARCHITECTURE: Dense vectors capture semantic paraphrases (\"heart attack\" ↔ \"myocardial infarction\") but struggle with exact IDs, SKUs, error codes, and rare acronyms (\"ERR-4091-B\"). BM25 lexical search nails exact matches! Combine both using Hybrid Search + Reciprocal Rank Fusion (RRF: sum 1 / (k + rank_i)) so scale differences between cosine and BM25 scores never break fusion. Add query rewriting/HyDE only when evals prove lift.",
     "mentalModel": "Think of Retrieval strategies as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "Using BOTH a smart librarian who understands concepts (dense vectors) AND an exact Ctrl+F card catalog for serial numbers and quotes (BM25), then merging both shortlists fairly.",
     "mathMadeSimple": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Enforce ACL filters identically across BOTH dense and lexical indexes, log retrieved doc IDs + ranks per query for offline evals, and gracefully fall back if one retriever times out."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Retrieval strategies as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Hybrid RRF beats dense-only and BM25-only baselines on a mix of semantic and exact-identifier queries."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-retrieval.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "Why is Reciprocal Rank Fusion (RRF) preferred over naively adding raw BM25 and cosine similarity scores?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "BM25 cannot return integers",
+          "BM25 is unbounded while cosine sits in [-1,1]; RRF combines rank positions robustly without fragile score calibration",
+          "RRF eliminates vector indexes",
+          "Cosine similarity is slower to add"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Rank-based fusion (1/(k+rank)) handles mismatched score scales cleanly across heterogeneous retrievers."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "Which query type most strongly exposes the weakness of dense-only vector search?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Broad conceptual summaries",
+          "Exact error codes, product SKUs, function names, or invoice IDs like \"INV-8841-XZ\"",
+          "Paraphrased FAQ questions",
+          "Short greeting messages"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Dense embeddings smooth rare literal strings; BM25/keyword search excels at exact token hits."
       }
     ]
   },

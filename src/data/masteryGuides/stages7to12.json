@@ -1,0 +1,677 @@
+{
+  "mcp-architecture": {
+    "what": "Open client-host-server standard (JSON-RPC) decoupling AI applications from external tools/data via versioned capability discovery.",
+    "whenToUse": "Use whenever multiple AI hosts (IDEs, copilots, agents) need standardized reusable connectors instead of N×M bespoke tool adapters.",
+    "howItWorks": "Host launches client per server -> negotiate protocol version & capabilities -> discover typed schemas -> proxy authorized requests w/ metadata.",
+    "output": "Decoupled stateless/sessioned JSON-RPC integration exposing verified capabilities cleanly across hosts.",
+    "knowBeforeThinking": "Distinction between Host (owns permissions/UI), Client (protocol peer), and Server (exposes bounded tools/resources).",
+    "realWorldApplication": "Building one Jira/Postgres/Slack MCP server reused across Claude, VS Code coding agents, and internal enterprise copilots.",
+    "originBeforeAfter": {
+      "before": "Every AI app hand-coded custom integrations for every SaaS API (M×N brittle glue matrix).",
+      "after": "One standard protocol turns M×N custom connectors into M+N interoperable servers and hosts.",
+      "whyMade": "Creating 'USB-C for AI tools' with clean host-enforced trust boundaries."
+    },
+    "configAndKnobs": "protocolVersion negotiated, stateless request metadata, tenant_id from verified host context, capability allow-list.",
+    "correlatedTopics": ["mcp-primitives", "mcp-transport", "mcp-security", "protocol-interop"]
+  },
+  "mcp-primitives": {
+    "what": "Three core MCP building blocks: Tools (model-invoked side-effect/action functions), Resources (read-only URI data), and Prompts (reusable structured templates).",
+    "whenToUse": "Expose reads/context as Resources, mutations/operations as typed Tools, and vetted repeatable workflows as Prompts.",
+    "howItWorks": "Register strict JSON Schemas (reject extra/wrong fields!) -> separate read vs write annotations -> cap response payload sizes -> validate URI schemes.",
+    "output": "Typed discoverable server contract rejecting malformed inputs cleanly before touching backends.",
+    "knowBeforeThinking": "MCP architecture roles and why giant unbounded tool responses silently overflow LLM context windows.",
+    "realWorldApplication": "Read-only `orders://status/{id}` resource paired with scoped `create_ticket` tool and `refund_review` prompt template.",
+    "originBeforeAfter": {
+      "before": "Ad-hoc tool blobs mixed static documents, prompts, and mutating SQL actions without standardized discovery or input schemas.",
+      "after": "Clean three-primitive separation enforces least privilege, reusable context, and strict input typing.",
+      "whyMade": "Distinguishing readable context, executable actions, and reusable prompt instructions cleanly."
+    },
+    "configAndKnobs": "additionalProperties=false schemas, max_result_bytes, readOnlyHint/destructiveHint annotations, URI template allow-list.",
+    "correlatedTopics": ["mcp-architecture", "mcp-advanced", "tooling"]
+  },
+  "mcp-advanced": {
+    "what": "Optional negotiated MCP features: progress notifications, cooperative cancellation, roots scoping, server-requested sampling, and user elicitation.",
+    "whenToUse": "Use for long-running enterprise tools (>2s), IDE workspace scoping, or workflows needing structured follow-up input mid-execution.",
+    "howItWorks": "Check peer capability bit before calling optional RPC -> emit progress tokens -> honor cancellation signals promptly -> bound sampling/elicitation turns.",
+    "output": "Responsive, cancellable, host-scoped MCP interactions with zero orphaned background work.",
+    "knowBeforeThinking": "Capability negotiation rules—never assume every MCP client supports sampling or elicitation!",
+    "realWorldApplication": "Multi-minute repo indexers streaming live % progress, cancellable warehouse queries, and interactive migration wizards.",
+    "originBeforeAfter": {
+      "before": "Long tool calls froze UIs blindly and wasted compute even after users closed tabs or hit Cancel.",
+      "after": "Negotiated progress, cooperative cancellation, and workspace roots keep UX responsive and compute bounded.",
+      "whyMade": "Supporting rich real-world async tool lifecycles safely across diverse clients."
+    },
+    "configAndKnobs": "progressToken tracking, cancel deadline_ms, allowed_roots URI prefix list, sampling max_tokens approval.",
+    "correlatedTopics": ["mcp-primitives", "mcp-observability", "mcp-transport"]
+  },
+  "mcp-transport": {
+    "what": "Wire protocols carrying MCP JSON-RPC messages: local STDIO pipes (dev/desktop) vs remote stateless Streamable HTTP (cloud services).",
+    "whenToUse": "Use STDIO for host-spawned local processes; Streamable HTTP behind TLS + OAuth for multi-tenant cloud microservices.",
+    "howItWorks": "STDIO reserves stdout strictly for JSON-RPC (logs -> stderr!); Streamable HTTP enforces Host/Origin allow-lists, auth per request, and bounded bodies.",
+    "output": "Reliable message delivery preserving identical domain authorization across local and remote deployments.",
+    "knowBeforeThinking": "Why printing debug logs to stdout breaks STDIO framing immediately, and CORS ≠ authorization.",
+    "realWorldApplication": "Local IDE MCP plugins (STDIO) vs horizontally auto-scaled Kubernetes MCP APIs (Streamable HTTP).",
+    "originBeforeAfter": {
+      "before": "Early HTTP+SSE designs required sticky sessions and fragile dual endpoints; stray stdout prints crashed local servers.",
+      "after": "Clean STDIO stderr hygiene + stateless Streamable HTTP scale cleanly behind standard load balancers.",
+      "whyMade": "Running the same MCP server securely on both laptops and auto-scaled cloud clusters."
+    },
+    "configAndKnobs": "stderr logging only (STDIO), TLS 1.3, max_body_bytes, Host/Origin allow-list, request_timeout_s.",
+    "correlatedTopics": ["mcp-transports", "mcp-security", "containers"]
+  },
+  "mcp-transports": {
+    "what": "Production hardening of remote Streamable HTTP MCP gateways: proxy unbuffering, DNS-rebinding defense, mTLS, backpressure, and graceful pod-drain shutdowns.",
+    "whenToUse": "Apply before putting ANY remote MCP server behind NGINX, Envoy, ALB, or Kubernetes Ingress.",
+    "howItWorks": "Disable proxy buffering (`X-Accel-Buffering: no`) -> set drain timeout >= max stream duration -> enforce per-request authz + jittered reconnect backoff.",
+    "output": "Zero-buffer streaming HTTP gateway passing DNS-rebinding, oversized-payload, and rolling-deploy drain tests.",
+    "knowBeforeThinking": "Companion production layer to `mcp-transport`: load-balancer idle timeouts silently kill long tool streams.",
+    "realWorldApplication": "Enterprise multi-replica MCP fleets serving hundreds of concurrent SSE streams through corporate proxies.",
+    "originBeforeAfter": {
+      "before": "Local HTTP servers stalled SSE behind NGINX buffers, allowed DNS rebinding, and severed 33% of streams on K8s rollouts.",
+      "after": "Unbuffered streaming, strict Host/Origin rules, and aligned drain timeouts keep production deploys seamless.",
+      "whyMade": "Hardening remote MCP transport edges against real cloud proxy and attack realities."
+    },
+    "configAndKnobs": "X-Accel-Buffering=no, terminationGracePeriodSeconds >= max_stream+10s, idle_timeout > keepalive, backoff w/ jitter.",
+    "correlatedTopics": ["mcp-transport", "mcp-security", "kubernetes", "slos"]
+  },
+  "mcp-security": {
+    "what": "Threat modeling and hard controls for MCP: OAuth/PKCE scopes, confused-deputy prevention, least-privilege tokens, schema validation, and immutable audit logs.",
+    "whenToUse": "Mandatory before exposing ANY authenticated SaaS, database, or write-capable MCP tool.",
+    "howItWorks": "Authenticate caller per request -> avoid passing raw upstream tokens to downstream tools -> enforce narrow scopes & user consent -> audit actor+tool+args hash.",
+    "output": "Threat-modeled MCP integration blocking cross-tenant spoofing, confused-deputy abuse, and SSRF/injection.",
+    "knowBeforeThinking": "Confused-deputy attacks (server uses its high-privilege service token for a low-privilege caller) and token passthrough dangers.",
+    "realWorldApplication": "SOC2/ISO enterprise tool gateways connecting copilots to Salesforce, GitHub, and financial ERPs.",
+    "originBeforeAfter": {
+      "before": "Static shared API keys in MCP configs let any prompt-injected user exfiltrate every tenant's private records.",
+      "after": "Per-user OAuth scopes, explicit consent, and strict server-side authorization lock down blast radius.",
+      "whyMade": "Making standardized tool connectivity safe under zero-trust enterprise security."
+    },
+    "configAndKnobs": "OAuth2 PKCE + audience validation, short-lived scoped tokens, forbid token passthrough, structured audit_log sink.",
+    "correlatedTopics": ["tool-security", "tenant-security", "prompt-injection", "mcp-architecture"]
+  },
+  "mcp-observability": {
+    "what": "Structured tracing, metrics, and health telemetry across MCP client-server RPC calls (correlation IDs, latency histograms, error codes, redacted payloads).",
+    "whenToUse": "Required on production MCP fleets to debug slow tools, timeout storms, or unauthorized call spikes.",
+    "howItWorks": "Propagate W3C `traceparent` in RPC metadata -> emit per-tool latency/status/retry spans -> redact PII/secrets before exporting to OTel.",
+    "output": "End-to-end waterfall traces tying user prompt -> agent node -> exact MCP tool call -> downstream SQL/API span.",
+    "knowBeforeThinking": "Cardinality traps (never put raw user IDs/queries in metric labels!) and secret/PII redaction before log shipping.",
+    "realWorldApplication": "Pinpointing whether a 6-second copilot stall came from LLM decoding, MCP proxy queueing, or a slow CRM API.",
+    "originBeforeAfter": {
+      "before": "Black-box JSON-RPC failures returned vague errors with zero correlation to the parent agent run.",
+      "after": "Distributed OTel context joins agent reasoning directly to exact tool latency, rate limits, and error codes.",
+      "whyMade": "Giving on-call engineers instant root-cause visibility across decoupled tool servers."
+    },
+    "configAndKnobs": "W3C traceparent header, metric label allow-list (low cardinality), payload PII scrubber, p95/error alert rules.",
+    "correlatedTopics": ["tracing", "slos", "mcp-transports"]
+  },
+  "a2a": {
+    "what": "Agent2Agent (A2A) protocol enabling independent, opaque remote agents to discover capabilities via Agent Cards, exchange tasks/artifacts, stream updates, and enforce auth.",
+    "whenToUse": "Use across organizational or framework boundaries (e.g. LangGraph billing agent talking to vendor HR agent); prefer simple in-process graphs inside one service!",
+    "howItWorks": "Publish signed Agent Card JSON -> negotiate task lifecycle (`submitted->working->input-required->completed`) -> stream SSE/push updates w/ correlation IDs.",
+    "output": "Interoperable task-artifact exchange preserving opaque internal prompts/tools behind agent boundaries.",
+    "knowBeforeThinking": "A2A (agent-to-agent delegation) vs MCP (agent-to-tool/data)! Don't mix them up in interviews or design.",
+    "realWorldApplication": "Multi-vendor enterprise networks where finance, legal, and logistics teams expose governed autonomous services.",
+    "originBeforeAfter": {
+      "before": "Cross-team agents required exposing fragile internal code/prompts or custom ad-hoc webhook glue.",
+      "after": "Standard Agent Cards and task lifecycles let heterogeneous vendor agents collaborate safely across networks.",
+      "whyMade": "Unlocking interoperable peer collaboration between autonomous black-box agents."
+    },
+    "configAndKnobs": "Agent Card schema + auth schemes, task_id + context_id, push webhook HMAC signature, streaming timeout.",
+    "correlatedTopics": ["mcp-architecture", "ibm-acp", "protocol-interop", "patterns"]
+  },
+  "ibm-acp": {
+    "what": "Historical IBM/BeeAI Agent Communication Protocol concepts and clean migration path mapping legacy ACP workflows onto the converged A2A 1.0 ecosystem.",
+    "whenToUse": "Study when maintaining/migrating legacy BeeAI/ACP integrations or distinguishing historical ACP from IDE Client ACP.",
+    "howItWorks": "Map ACP agent manifests -> A2A Agent Cards, run/session payloads -> A2A tasks/artifacts, preserving auth and replay invariants.",
+    "output": "Clear migration ADR and compatibility adapter mapping old ACP endpoints cleanly to A2A.",
+    "knowBeforeThinking": "Name collision alert! IBM/BeeAI ACP (agent-to-agent, merged into A2A) ≠ Zed/IDE Agent Client Protocol (`client-acp`).",
+    "realWorldApplication": "Enterprise platform migrations consolidating overlapping agent protocols onto one long-term standard.",
+    "originBeforeAfter": {
+      "before": "Fragmented overlapping protocols confused teams and split OSS connector ecosystems.",
+      "after": "Convergence onto A2A removes duplicated maintenance while preserving clean adapter migration paths.",
+      "whyMade": "Maintaining historical accuracy and safe migration hygiene across evolving AI specs."
+    },
+    "configAndKnobs": "adapter compatibility shim, deprecation headers, contract conformance tests against A2A 1.0.",
+    "correlatedTopics": ["a2a", "client-acp", "protocol-interop"]
+  },
+  "client-acp": {
+    "what": "Agent Client Protocol connecting code editors/IDEs (clients) to autonomous coding agents over structured JSON-RPC sessions, updates, and user permission prompts.",
+    "whenToUse": "Use when building editor-agnostic coding agents or plugging external reasoning agents cleanly into IDE workspaces.",
+    "howItWorks": "Client creates scoped session -> streams user prompt -> agent requests file reads/edits/terminal commands -> IDE enforces interactive permission dialog.",
+    "output": "Auditable, workspace-confined coding session with live diff streaming and client-owned approval gates.",
+    "knowBeforeThinking": "Distinct from MCP (tools) and A2A (peer agents): `client-acp` standardizes IDE-to-coding-agent UX & permissions.",
+    "realWorldApplication": "Plugging interchangeable Claude/Codex/open-weight coding agents into Zed, JetBrains, or custom enterprise IDEs.",
+    "originBeforeAfter": {
+      "before": "Every coding agent built proprietary IDE extensions duplicating diff panes, terminal sandboxes, and approval UIs.",
+      "after": "One session protocol lets editors render unified diffs and enforce workspace boundaries across any agent.",
+      "whyMade": "Decoupling coding-agent intelligence from editor workspace UX and safety prompts."
+    },
+    "configAndKnobs": "workspace_root sandbox, permission mode ('ask'|'allow-read'), streaming chunk updates, cancel RPC.",
+    "correlatedTopics": ["protocol-interop", "mcp-architecture", "tool-security"]
+  },
+  "tooling": {
+    "what": "Production hardening of external API/code tools called by agents: typed Pydantic schemas, rate limits, timeouts, idempotency keys, retries, and circuit breakers.",
+    "whenToUse": "Apply to EVERY function exposed to an LLM—whether standalone, LangGraph node, or MCP server.",
+    "howItWorks": "Validate args against strict schema -> derive tenant/auth from server context -> apply rate-limit + timeout + circuit breaker -> return compact structured errors.",
+    "output": "Resilient tool adapter returning typed `ok/data/error_code` results without crashing agents or double-writing.",
+    "knowBeforeThinking": "Idempotency keys for writes, jittered retry ONLY on transient 429/503, and failing fast when downstream outages trip breakers.",
+    "realWorldApplication": "Payment refund adapters, CRM updaters, SQL read-only runners, and flaky third-party shipping tracker wrappers.",
+    "originBeforeAfter": {
+      "before": "Raw Python wrappers let LLMs pass negative refund amounts, hang forever on slow sockets, and duplicate writes on retry.",
+      "after": "Hardened adapters isolate downstream instability and turn raw exceptions into clean agent-readable error contracts.",
+      "whyMade": "Treating every model-callable tool like a privileged public API endpoint."
+    },
+    "configAndKnobs": "timeout_s, max_retries (transient only), circuit_breaker threshold, per_tenant_rpm, idempotency_key header.",
+    "correlatedTopics": ["mcp-primitives", "agent-loop", "tool-security", "slos"]
+  },
+  "workflow-patterns": {
+    "what": "Deterministic orchestration patterns (Sequential, Parallel Fan-out/In, Branching, Map-Reduce, Saga compensation) modeled as validated acyclic DAGs.",
+    "whenToUse": "Use whenever dependencies and transitions are known upfront—safer, cheaper, and faster than autonomous agent loops; embed cyclic sub-graphs only at uncertain nodes.",
+    "howItWorks": "Validate acyclicity via topological sort -> schedule ready tasks inside bounded pool -> journal every step -> compensate completed effects in reverse order on saga failure.",
+    "output": "Auditable workflow run completing once OR landing explicitly in `compensated` / `compensation_required` recovery state.",
+    "knowBeforeThinking": "A saga is NOT an ACID DB rollback—compensation is a new business action that can itself fail! Check DAG vs Cyclic vs Hybrid.",
+    "realWorldApplication": "E-commerce order fulfillment (reserve->charge->ship), KYC onboarding pipelines, nightly ETL, and bulk document processing.",
+    "originBeforeAfter": {
+      "before": "Nested imperative scripts hid partial failures, leaked inventory on crashed checkouts, and ran independent APIs serially.",
+      "after": "Validated DAGs parallelize safely, persist step journals, and reverse completed side effects cleanly on failure.",
+      "whyMade": "Making multi-service business processes reliable without distributed 2-phase locks."
+    },
+    "configAndKnobs": "max_workers pool, workflow deadline_s, per-step idempotency_key, partial_failure policy, compensation_required alert.",
+    "correlatedTopics": ["langgraph", "durable", "event-driven", "agent-orchestration"]
+  },
+  "event-driven": {
+    "what": "Asynchronous workflows triggered by durable domain events, queues, and webhooks with strict tenant-scoped deduplication and ordering checks.",
+    "whenToUse": "Use to decouple slow AI jobs (ingestion, refunds, alerts) from fast user HTTP requests and handle bursty traffic smoothly.",
+    "howItWorks": "Write DB state + Outbox event atomically -> broker delivers at-least-once -> consumer checks unique `(tenant_id, event_id)` -> execute idempotently or send to DLQ.",
+    "output": "Exactly-once logical effects under at-least-once delivery, plus replayable dead-letter queues for poison messages.",
+    "knowBeforeThinking": "Why distributed brokers NEVER give free exactly-once delivery, outbox pattern, and out-of-order aggregate version guards.",
+    "realWorldApplication": "Processing uploaded PDFs on S3 events, Slack/Stripe webhooks triggering agent triage, and nightly anomaly batches.",
+    "originBeforeAfter": {
+      "before": "Synchronous HTTP chains timed out during spikes, dropped events on DB/broker split-writes, and double-processed retries.",
+      "after": "Transactional outbox + unique `(tenant, event_id)` dedup + DLQs survive bursts and duplicate deliveries cleanly.",
+      "whyMade": "Absorbing asynchronous real-world spikes without losing or duplicating business effects."
+    },
+    "configAndKnobs": "unique(tenant_id, event_id), outbox poll interval, visibility_timeout, max_receive_count -> DLQ, version check.",
+    "correlatedTopics": ["workflow-patterns", "durable", "automation-tools", "data-pipeline"]
+  },
+  "durable": {
+    "what": "Crash-proof workflow engines (Temporal, Prefect, Dagster, Airflow) persisting event history so multi-hour/day jobs replay deterministically past restarts.",
+    "whenToUse": "Use when workflows wait hours/days for approvals, retry flaky SaaS jobs across deploys, or coordinate expensive multi-step AI pipelines.",
+    "howItWorks": "Separate deterministic orchestrator logic from side-effecting activities -> journal activity results -> replay history transparently on worker restart.",
+    "output": "Fault-tolerant long-running execution surviving worker crashes, deployments, and multi-day human waits.",
+    "knowBeforeThinking": "Determinism rule: never call `datetime.now()`, `random()`, or network I/O directly inside replayable workflow code!",
+    "realWorldApplication": "Multi-day compliance onboarding, large corpus RAG backfill DAGs, billing renewal sagas, and durable agent supervision.",
+    "originBeforeAfter": {
+      "before": "Stateless containers killed mid-deploy left 4-hour jobs stranded with corrupted partial state and manual cleanup.",
+      "after": "Event-sourced activity replay resumes instantaneously right where the last worker died.",
+      "whyMade": "Treating multi-step distributed business processes as indestructible execution objects."
+    },
+    "configAndKnobs": "activity start_to_close_timeout, retry backoff policy, heartbeat timeout, workflow versioning patch IDs.",
+    "correlatedTopics": ["workflow-patterns", "state", "event-driven", "agent-orchestration"]
+  },
+  "automation-tools": {
+    "what": "Integrating low-code/connector platforms (n8n, Zapier, browser automation, webhooks) safely alongside code-owned AI guardrails and approval gates.",
+    "whenToUse": "Great for rapid internal back-office prototyping and SaaS connectors; move core security/logic into tested services as volume and risk grow.",
+    "howItWorks": "Trigger webhook w/ HMAC verification -> validate payload schema -> call typed AI microservice (never embed secrets in shared flows!) -> route approvals.",
+    "output": "Rapid end-to-end automated business flow preserving version control, audit logs, and least-privilege scopes.",
+    "knowBeforeThinking": "Shadow-IT risk: visual workflows drift quickly without git export, staging tests, rate caps, and secret vaults.",
+    "realWorldApplication": "Rapid FDE client pilots syncing Gmail -> CRM -> Slack triage before investing in custom enterprise integrations.",
+    "originBeforeAfter": {
+      "before": "Engineering teams spent weeks building trivial SaaS webhook glue before validating whether users even wanted the workflow.",
+      "after": "Controlled connector platforms prove ROI in days while keeping sensitive AI policies inside hardened APIs.",
+      "whyMade": "Accelerating pilot delivery without sacrificing security or testability."
+    },
+    "configAndKnobs": "webhook HMAC secret, JSON schema gate, max runs/hour cap, git workflow export, credential vault rotation.",
+    "correlatedTopics": ["event-driven", "workflow-patterns", "capstone-build"]
+  },
+  "experiment": {
+    "what": "Systematic logging of datasets, hashes, prompts, hyperparameters, seeds, metrics, and artifacts (MLflow, W&B) for 100% reproducible AI comparisons.",
+    "whenToUse": "Use on EVERY model fine-tune, embedding switch, prompt rewrite, or hyperparameter sweep—never rely on memory or spreadsheet screenshots.",
+    "howItWorks": "Tag run w/ git SHA + data hash + prompt version + seed -> log train/eval/slice metrics + cost/latency -> link winning artifacts to registry.",
+    "output": "Searchable comparable experiment table proving exactly which single change caused lift.",
+    "knowBeforeThinking": "Always change ONE variable at a time when attributing metric lift, and record negative failed runs too!",
+    "realWorldApplication": "Comparing LoRA rank sweeps, RAG chunking experiments, and frontier vs open-weight prompt evaluations.",
+    "originBeforeAfter": {
+      "before": "'Wait—which prompt/seed gave 0.89 last Tuesday?' led to un-reproducible models and wasted duplicate GPU runs.",
+      "after": "Immutable tracked runs make every benchmark auditable, reproducible, and instantly comparable.",
+      "whyMade": "Bringing scientific version-control rigor to iterative ML/LLM experimentation."
+    },
+    "configAndKnobs": "git_sha, dataset_version_hash, random_seed, hyperparams dict, slice_metrics, artifact URI.",
+    "correlatedTopics": ["registry", "hyperparameter-tuning", "training", "eval-ci"]
+  },
+  "registry": {
+    "what": "Central catalog versioning promoted models, LoRA adapters, tokenizers, and prompts separately from raw training runs with approval stages and rollback pointers.",
+    "whenToUse": "Required before deploying models/prompts across staging -> prod so rollback takes seconds instead of emergency retraining.",
+    "howItWorks": "Assign semantic version + immutable checksum -> attach model card/eval scores/lineage -> require human+CI promotion gate -> serve by alias (`@prod`).",
+    "output": "Auditable versioned release bundle (`weights + tokenizer + prompt + eval report`) with instant rollback alias.",
+    "knowBeforeThinking": "Version prompt templates AND tokenizer configs TOGETHER with model weights—mismatches silently break production!",
+    "realWorldApplication": "Regulated banking/healthcare model governance, multi-region serving sync, and instant bad-prompt rollback.",
+    "originBeforeAfter": {
+      "before": "Overwrite-in-place S3 blobs (`model_latest.pkl`) made rollbacks impossible and erased compliance audit trails.",
+      "after": "Immutable aliased versions + signed promotion checks make prod releases traceable and reversible in seconds.",
+      "whyMade": "Separating messy R&D experiments from strict production release identity."
+    },
+    "configAndKnobs": "alias ('@champion'|'@challenger'), SHA-256 digest, approval sign-off, paired tokenizer/prompt version, retention policy.",
+    "correlatedTopics": ["experiment", "eval-ci", "rollouts", "supply-chain"]
+  },
+  "eval-ci": {
+    "what": "Automated GitHub Actions CI gates running golden + negative AI test suites on every PR and blocking merges when quality, safety, or cost regresses.",
+    "whenToUse": "Mandatory once any LLM prompt, retriever, tool schema, or model reaches real users.",
+    "howItWorks": "Trigger on PR touching prompts/code/data -> run deterministic checks + retrieval MRR + calibrated judge -> compare vs baseline delta -> fail closed below gate.",
+    "output": "Automated PR scorecard diff highlighting regressed query IDs, latency deltas, and pass/fail merge status.",
+    "knowBeforeThinking": "Keep fast deterministic suites on every commit; run expensive full LLM-judge suites on PR/nightly with cost caps!",
+    "realWorldApplication": "Preventing silent prompt-edit regressions in customer copilots, RAG portals, and coding agents.",
+    "originBeforeAfter": {
+      "before": "One-line prompt tweaks fixed demo #3 while silently breaking 18 existing customer workflows in production.",
+      "after": "Fail-closed CI regression gates catch quality, abstention, and cost drops before merge.",
+      "whyMade": "Bringing unit-test-grade release safety to probabilistic AI systems."
+    },
+    "configAndKnobs": "min_recall@5, min_faithfulness, zero_schema_fail, max_p95_delta_pct, nightly_full_suite budget.",
+    "correlatedTopics": ["rag-eval", "agent-eval", "cicd", "evaluation-scale"]
+  },
+  "data-pipeline": {
+    "what": "Automated, lineage-tracked ETL/feature pipelines delivering fresh, validated, reproducible datasets and vector indexes with drift monitoring.",
+    "whenToUse": "Use whenever models or RAG corpora depend on recurring updates rather than one-off static CSV files.",
+    "howItWorks": "Ingest incrementally -> validate schemas & drift -> materialize versioned tables/features/embeddings -> atomic swap pointer -> retain rollback snapshot.",
+    "output": "Fresh validated dataset/index version with full column lineage and producer failure alerts.",
+    "knowBeforeThinking": "Idempotent backfills (re-running Tuesday shouldn't double Tuesday's rows!) and point-in-time feature correctness.",
+    "realWorldApplication": "Nightly SharePoint RAG syncs, real-time fraud feature stores, and scheduled churn retraining DAGs.",
+    "originBeforeAfter": {
+      "before": "Manual ad-hoc scripts stalled silently, served stale docs for weeks, and drifted between offline/online features.",
+      "after": "Scheduled lineage-backed pipelines detect stale/broken feeds immediately and keep indices fresh atomically.",
+      "whyMade": "Sustaining AI accuracy continuously as real-world data evolves."
+    },
+    "configAndKnobs": "schedule cron, incremental watermark, schema_gate fail-closed, atomic index alias swap, freshness SLA alert.",
+    "correlatedTopics": ["data-quality", "feature-engineering", "durable", "ingestion"]
+  },
+  "containers": {
+    "what": "Reproducible OCI/Docker packaging using multi-stage builds, pinned base digests, non-root users, minimal attack surfaces, and vulnerability scanning.",
+    "whenToUse": "Standard deployment unit for every FastAPI gateway, RAG worker, MCP server, or vLLM inference service.",
+    "howItWorks": "Build deps in builder stage -> copy minimal runtime artifacts -> run as non-root UID -> scan CVEs (Trivy) -> pass graceful SIGTERM + health probes.",
+    "output": "Lean immutable signed container image running identically on laptop, CI, staging, and production clusters.",
+    "knowBeforeThinking": "Never bake `.env` secrets or raw API keys into Docker image layers (they persist permanently in history!).",
+    "realWorldApplication": "Air-gapped VPC AI deployments, FastAPI gateways, sandboxed Python execution workers, and GPU serving pods.",
+    "originBeforeAfter": {
+      "before": "'Works on my laptop' CUDA/Python version mismatches broke deployments and inflated 12GB bloated root images.",
+      "after": "Pinned multi-stage non-root images guarantee parity, faster cold starts, and dramatically smaller CVE surfaces.",
+      "whyMade": "Guaranteeing byte-identical runtime environments from dev to production."
+    },
+    "configAndKnobs": "multi-stage Dockerfile, pinned SHA digest, USER nonroot, .dockerignore, --read-only FS where possible, Trivy gate.",
+    "correlatedTopics": ["cicd", "kubernetes", "supply-chain", "ml-engineering"]
+  },
+  "cicd": {
+    "what": "Automated GitHub Actions delivery pipelines executing lint, typecheck, unit/security scans, AI eval gates, signed container builds, and staged promotion.",
+    "whenToUse": "Use on every repository shipping AI APIs, prompts, agents, or frontend learning platforms.",
+    "howItWorks": "PR runs tests+typecheck+evals+SCA -> merge builds immutable SHA-tagged image -> push to registry -> auto-deploy staging -> gated prod promotion.",
+    "output": "Verified, traceable green release pipeline with zero manual laptop deploys.",
+    "knowBeforeThinking": "Pin third-party GitHub Actions SHAs, scope OIDC cloud tokens minimally, and NEVER echo secrets in workflow logs.",
+    "realWorldApplication": "Shipping SaaS AI backends safely 10×/day with full auditability for SOC2 compliance.",
+    "originBeforeAfter": {
+      "before": "Manual SSH pushes skipped tests, forgot migrations, and deployed untracked dirty laptop code.",
+      "after": "Immutable automated pipelines enforce consistent quality, security, and eval gates on every single merge.",
+      "whyMade": "Increasing release velocity while cutting human deployment errors toward zero."
+    },
+    "configAndKnobs": "concurrency cancel-in-progress, OIDC short-lived creds, Trivy/Bandit scan, eval gate threshold, environment approvals.",
+    "correlatedTopics": ["containers", "eval-ci", "rollouts", "infra"]
+  },
+  "infra": {
+    "what": "Declarative Infrastructure as Code (Terraform/OpenTofu) defining VPCs, databases, Redis, GPU nodes, IAM least-privilege roles, and secrets reproducibly.",
+    "whenToUse": "Use for every staging/prod cloud stack or customer VPC delivery so environments stay identical and drift-free.",
+    "howItWorks": "Author modular HCL -> store remote locked state -> run `plan` review in PR -> apply via CI -> detect drift regularly.",
+    "output": "Version-controlled, peer-reviewed, repeatable cloud/VPC architecture with zero click-ops surprises.",
+    "knowBeforeThinking": "Never store plaintext API keys inside Terraform variables or state files—reference Secret Manager ARNs/IDs!",
+    "realWorldApplication": "Provisioning isolated single-tenant hospital/bank VPC stacks in hours instead of weeks of manual console clicking.",
+    "originBeforeAfter": {
+      "before": "Console click-ops created mysterious undocumented prod firewall rules nobody could replicate for staging or DR.",
+      "after": "Reviewed HCL modules recreate full isolated AI stacks deterministically with tracked state and instant diffing.",
+      "whyMade": "Making cloud networking, IAM, and data infrastructure as testable and versioned as app code."
+    },
+    "configAndKnobs": "remote encrypted state + locking, module pinning, IAM least privilege, zero-egress subnets, drift detection cron.",
+    "correlatedTopics": ["kubernetes", "containers", "cicd", "capstone-delivery"]
+  },
+  "kubernetes": {
+    "what": "Container orchestration managing AI service deployments, readiness/liveness probes, GPU scheduling, resource limits, ingress, HPA autoscaling, and safe drains.",
+    "whenToUse": "Use at multi-service/GPU scale; for tiny 1-container MVPs, managed Cloud Run/ECS Fargate saves operational overhead!",
+    "howItWorks": "Define Deployment+Service+NetworkPolicy -> wire readiness vs liveness probes -> set CPU/RAM/GPU requests=limits -> drain gracefully on SIGTERM.",
+    "output": "Self-healing, horizontally scalable AI serving cluster isolating tenant/workload blast radius.",
+    "knowBeforeThinking": "Never put slow LLM checks inside livenessProbe (causes crash loops!) and align `terminationGracePeriodSeconds` to active streams.",
+    "realWorldApplication": "Auto-scaling GPU vLLM pools, isolated code-runner sandboxes, and enterprise private-VPC deployments.",
+    "originBeforeAfter": {
+      "before": "Single-VM daemons died permanently on OOMs, couldn't balance traffic bursts, and dropped active streams during deploys.",
+      "after": "Declarative orchestrators auto-restart, autoscale, isolate networks, and roll versions cleanly with zero downtime.",
+      "whyMade": "Operating distributed stateless and GPU AI microservices reliably at cloud scale."
+    },
+    "configAndKnobs": "requests/limits, nvidia.com/gpu nodeSelector/taints, readinessProbe, HPA target/queue metric, PodDisruptionBudget, gracePeriod.",
+    "correlatedTopics": ["containers", "serving", "mcp-transports", "infra"]
+  },
+  "serving": {
+    "what": "Operating high-throughput low-latency model servers (vLLM, SGLang, TGI, Ollama) leveraging continuous batching, PagedAttention, prefix caching, and quantization.",
+    "whenToUse": "Use when self-hosting open-weight LLMs/embeddings for privacy (VPC), cost control at high steady volume, or custom LoRA adapters.",
+    "howItWorks": "Benchmark with realistic concurrent prompt lengths -> enable FP8/AWQ quant + prefix caching + continuous batching -> autoscale on KV-cache pressure/queue depth.",
+    "output": "Measured production serving stack meeting TTFT, TPOT, and $/1M-token SLOs under burst concurrency.",
+    "knowBeforeThinking": "Always compare self-hosted GPU idle burn cost against pay-per-token APIs at your ACTUAL traffic curve!",
+    "realWorldApplication": "Private air-gapped medical LLMs, high-volume ticket routing fleets, and multi-adapter enterprise serving.",
+    "originBeforeAfter": {
+      "before": "Naive HuggingFace `.generate()` served 1 user at a time with terrible GPU utilization and brutal tail latency.",
+      "after": "Dedicated serving engines pack dozens of concurrent requests cleanly via PagedAttention and shared prompt prefixes.",
+      "whyMade": "Saturating expensive GPU HBM bandwidth efficiently under live user traffic."
+    },
+    "configAndKnobs": "max_model_len, gpu_memory_utilization, tensor_parallel_size, quantization (FP8/AWQ), enable_prefix_caching, queue timeout.",
+    "correlatedTopics": ["inference", "inference-performance", "kubernetes", "cost"]
+  },
+  "rollouts": {
+    "what": "Progressive release strategies (Shadow, Canary, Blue-Green, A/B) and zero-downtime vector-index migrations paired with automated KPI rollback gates.",
+    "whenToUse": "Use for every high-impact model, prompt, embedding, or architecture swap in production.",
+    "howItWorks": "Mirror live requests in Shadow -> route 5% to Canary -> watch error/p99/abstention/feedback KPIs -> ramp 25->100% or instant alias rollback.",
+    "output": "Verified zero-downtime promotion minimizing user blast radius to near zero on regressions.",
+    "knowBeforeThinking": "Feature flags + backward-compatible DB/index migrations are mandatory so instant rollback never hits old-schema crashes!",
+    "realWorldApplication": "Switching GPT-4o -> smaller distilled model, re-embedding RAG corpora blue-green, and safely deploying prompt v2.",
+    "originBeforeAfter": {
+      "before": "Big-bang 100% cutovers hit every customer instantly whenever a prompt or index upgrade regressed.",
+      "after": "Shadow/canary ramps catch latency, schema, and drift surprises on tiny slices with 1-command rollback.",
+      "whyMade": "De-risking changes to stochastic AI systems in live production traffic."
+    },
+    "configAndKnobs": "shadow_mirror_pct, canary_steps (1/5/25/100%), bake_time_min, auto_rollback p99/5xx/abstention thresholds.",
+    "correlatedTopics": ["registry", "cicd", "incidents", "slos"]
+  },
+  "prompt-injection": {
+    "what": "Direct (user input) and indirect (poisoned PDFs/emails/web pages) attacks hijacking LLM instructions to leak secrets, bypass policy, or trigger unauthorized tools.",
+    "whenToUse": "Assume EVERY untrusted text entering a model—user chat, scraped web, RAG chunk, tool output—is potentially adversarial.",
+    "howItWorks": "Defense in depth: delimit untrusted data -> keep secrets OUT of prompts -> enforce server-side RBAC/tool allow-lists -> require HITL for high-risk egress/writes.",
+    "output": "Layered injection-resistant system verified against adversarial indirect exfiltration fixtures.",
+    "knowBeforeThinking": "NO prompt wording ('please ignore hackers!') is 100% immune—security lives in deterministic code boundaries!",
+    "realWorldApplication": "RAG assistants reading external vendor PDFs, email-summarizing agents, and browser-navigating copilots.",
+    "originBeforeAfter": {
+      "before": "LLMs mixed instructions and untrusted data inside one flat token stream—letting white-text invoice attacks email out data.",
+      "after": "XML fencing + egress allow-lists + least-privilege tools + HITL keep blast radius strictly bounded.",
+      "whyMade": "Closing the fundamental instruction/data confusion vulnerability inherent to LLMs."
+    },
+    "configAndKnobs": "untrusted delimiter tags, egress domain allow-list, no secrets in system prompt, tool confirm gates, adversarial test pack.",
+    "correlatedTopics": ["tool-security", "generation", "ai-red-team", "mcp-security"]
+  },
+  "tool-security": {
+    "what": "Least-privilege authorization, sandboxed execution (containers/WebWorkers/gVisor), strict argument validation, and approval gates protecting agent tools.",
+    "whenToUse": "Mandatory for ANY tool executing code, shell commands, SQL, filesystem writes, payments, or external HTTP calls.",
+    "howItWorks": "Verify caller RBAC server-side -> enforce strict Pydantic arg bounds -> run code in isolated ephemeral no-net sandbox -> cap CPU/RAM/time -> audit.",
+    "output": "Contained tool execution boundary where even a fully compromised prompt cannot escalate privileges.",
+    "knowBeforeThinking": "Never trust model-supplied `user_id`, `tenant_id`, file paths (`../`), or raw interpolated SQL strings!",
+    "realWorldApplication": "Python sandbox evaluators, read-only SQL analytics copilots, coding agents, and refund-action gateways.",
+    "originBeforeAfter": {
+      "before": "Naive `exec()` or string-concatenated SQL gave prompt-injected LLMs full server RCE and database write power.",
+      "after": "Ephemeral sandboxes, parameterized queries, and server-side RBAC contain execution tightly.",
+      "whyMade": "Limiting the real-world blast radius of probabilistic tool calls."
+    },
+    "configAndKnobs": "seccomp/no-network sandbox, cpu/ram/timeout caps, read-only DB roles, SQL parameterization, path canonicalization.",
+    "correlatedTopics": ["prompt-injection", "mcp-security", "tooling", "human-loop"]
+  },
+  "tenant-security": {
+    "what": "Strict multi-tenant data, vector-namespace, cache, checkpoint, and RBAC isolation guaranteeing Tenant A can NEVER see or infer Tenant B's records.",
+    "whenToUse": "Non-negotiable Day-1 architecture requirement for EVERY B2B SaaS AI platform.",
+    "howItWorks": "Derive `tenant_id` strictly from verified JWT/session -> apply SQL Row-Level Security (RLS) + vector pre-filters + scoped Redis/cache/thread keys.",
+    "output": "Zero cross-tenant leakage verified by automated negative adversarial isolation tests.",
+    "knowBeforeThinking": "Semantic caches and shared `thread_id` checkpoints are sneaky cross-tenant leak vectors just as dangerous as SQL!",
+    "realWorldApplication": "Multi-tenant RAG SaaS, legal/HR enterprise copilots, shared multi-customer MCP gateways.",
+    "originBeforeAfter": {
+      "before": "Optional app-layer `WHERE` clauses and un-scoped semantic caches accidentally served Tenant A answers to Tenant B.",
+      "after": "Defense-in-depth RLS + pre-filtered indexes + tenant-prefixed cache/thread keys seal every read path.",
+      "whyMade": "Preventing catastrophic data-breach incidents in shared cloud AI platforms."
+    },
+    "configAndKnobs": "Postgres RLS mandatory, cache key=`{tenant}:{acl_hash}:{query}`, vector pre-filter, non-leaky 404 errors.",
+    "correlatedTopics": ["vector-db", "memory", "mcp-security", "enterprise-governance"]
+  },
+  "supply-chain": {
+    "what": "Verifying provenance and integrity across AI dependencies: model weight hashes (safetensors vs pickle!), packages, Docker images, and secret hygiene.",
+    "whenToUse": "Check on every repo, open-weight model pull, MCP package install, and CI build pipeline.",
+    "howItWorks": "Prefer `safetensors` over executable PyTorch `.bin`/pickle -> pin lockfiles + image digests -> generate SBOM -> scan secrets/CVEs in CI.",
+    "output": "Attested, pinned, secret-free software/model bill of materials passing security gates.",
+    "knowBeforeThinking": "Loading untrusted pickle `.pt`/`.pkl` files executes arbitrary Python code IMMEDIATELY on deserialization!",
+    "realWorldApplication": "Regulated enterprise model hubs, OSS HuggingFace model mirroring, and secure container build pipelines.",
+    "originBeforeAfter": {
+      "before": "Blindly downloading `latest` pip packages and raw pickle weights exposed build hosts to malware and silent drift.",
+      "after": "Pinned hashes, safetensors, SBOMs, and CI scanners verify every artifact end-to-end.",
+      "whyMade": "Securing the extended third-party AI model and package ecosystem."
+    },
+    "configAndKnobs": "use_safetensors=True, lockfile --frozen, Trivy/gitleaks CI, pinned SHA digests, private mirror registry.",
+    "correlatedTopics": ["containers", "registry", "cicd", "ai-red-team"]
+  },
+  "tracing": {
+    "what": "End-to-end distributed OpenTelemetry tracing connecting HTTP ingress -> RAG -> LLM calls -> LangGraph nodes -> MCP tools -> DB queries via correlation IDs.",
+    "whenToUse": "Instrument Day-1 on every multi-step RAG or agent app—you cannot debug p99 spikes or runaway loops blind.",
+    "howItWorks": "Propagate trace/span IDs across async calls -> attach token counts, USD cost, model, status & redacted metadata -> export to Langfuse/OTel backend.",
+    "output": "Visual waterfall flamegraph per request pinpointing exact slow/costly/failing node in seconds.",
+    "knowBeforeThinking": "Redact PII/API keys BEFORE exporting spans, and sample cleanly at high QPS while keeping 100% of error traces!",
+    "realWorldApplication": "Debugging 11-second agent stalls, attributing per-tenant token bills, and replaying failing customer trajectories.",
+    "originBeforeAfter": {
+      "before": "Unstructured `print()` logs scattered across services left engineers guessing which node burned 8s or $0.40.",
+      "after": "Joined OTel waterfalls + token/cost attributes expose exact root causes in under 2 minutes.",
+      "whyMade": "Making opaque non-deterministic multi-hop AI execution fully transparent."
+    },
+    "configAndKnobs": "W3C traceparent, tail-sampling (100% errors), gen_ai.* semantic attributes, PII masker, retention TTL.",
+    "correlatedTopics": ["mcp-observability", "slos", "cost", "incidents"]
+  },
+  "slos": {
+    "what": "Measurable reliability targets (Availability, TTFT p95, end-to-end p99, error budget, quality floor) paired with graceful degradation policies.",
+    "whenToUse": "Define jointly with product owners before production launch so paging reflects real user pain—not noisy vanity metrics.",
+    "howItWorks": "Pick SLIs (good/total requests within latency & schema target) -> set error budget -> alert on burn rate -> degrade gracefully (RRF fallback, smaller model) on spikes.",
+    "output": "Agreed SLO dashboard, burn-rate alert rules, and tested fallback paths under partial outage.",
+    "knowBeforeThinking": "Averages lie brutally in AI apps—always measure p95/p99 tail latency alongside task success and cost!",
+    "realWorldApplication": "Copilot availability guarantees, reranker/provider failover policies, and release-freeze gates when error budget drains.",
+    "originBeforeAfter": {
+      "before": "Mean latency looked 'fine' (1.2s) while 5% of users timed out at 25s and vague alerts caused on-call burnout.",
+      "after": "Tail-focused SLIs + burn-rate alerts focus engineering attention squarely on user-visible reliability.",
+      "whyMade": "Quantifying 'reliable enough' objectively to balance velocity against stability."
+    },
+    "configAndKnobs": "TTFT p95 target, end-to-end p99, success/schema SLI, burn-rate alerts (fast 2% / slow 5%), fallback timeout.",
+    "correlatedTopics": ["tracing", "incidents", "cost", "rollouts"]
+  },
+  "cost": {
+    "what": "AI FinOps optimizing **cost per successful task** (not raw $/token!) via model-tier routing, prefix/semantic caching, prompt trimming, parallel batching, and quotas.",
+    "whenToUse": "Model unit economics BEFORE scaling from 100 pilot users to 100,000 daily requests.",
+    "howItWorks": "Attribute input/output/retry tokens per tenant & workflow -> route easy steps to fast cheap models -> add tenant-safe prefix/semantic cache -> enforce hard USD caps.",
+    "output": "Unit-economics sheet (`$/task` at 1K/10K/100K/day), routing mix telemetry, and automated anomaly spend alarms.",
+    "knowBeforeThinking": "A cheaper model that fails 40% of tasks and retries 3× can cost MORE per success than a smarter model!",
+    "realWorldApplication": "Cutting SaaS copilot API bills 50-75% while keeping enterprise gross margins healthy and preventing denial-of-wallet.",
+    "originBeforeAfter": {
+      "before": "Sending every trivial classification through a frontier reasoning model crushed margins and exposed bills to loop attacks.",
+      "after": "Tiered routing + prefix/semantic caching + hard caps slash unit costs dramatically without sacrificing quality.",
+      "whyMade": "Turning promising AI prototypes into financially sustainable products."
+    },
+    "configAndKnobs": "per_tenant_daily_usd_cap, tier router thresholds, semantic_cache similarity (0.94-0.97 + tenant key!), max_tokens.",
+    "correlatedTopics": ["tokenization", "inference", "tracing", "slos"]
+  },
+  "incidents": {
+    "what": "Structured AI incident lifecycle: alert triage, failure-mode isolation (upstream API vs data vs prompt vs tool), fast rollback/mitigation, and blameless postmortem.",
+    "whenToUse": "Rehearse regularly BEFORE real production outages hit—AI incidents behave differently (silent hallucinations, drift, loops).",
+    "howItWorks": "Detect via SLO/abstention/cost alert -> stop bleeding (rollback/feature-flag/cap) -> inspect OTel trace IDs -> fix root cause -> add golden regression eval permanently.",
+    "output": "Concise runbook, restored SLA, blameless postmortem timeline, and new automated regression test.",
+    "knowBeforeThinking": "Always stabilize users FIRST (rollback/fallback!) before deep root-cause debugging on live traffic.",
+    "realWorldApplication": "Handling sudden provider 502 storms, upstream schema renames breaking RAG, prompt-injection reports, or loop cost spikes.",
+    "originBeforeAfter": {
+      "before": "Teams improvised panic edits straight in prod without trace IDs, forgetting to turn incidents into lasting eval tests.",
+      "after": "Rehearsed runbooks restore service in minutes and permanently strengthen CI eval coverage after every event.",
+      "whyMade": "Minimizing outage impact and converting failures into compounding reliability."
+    },
+    "configAndKnobs": "on-call runbook URL per alert, kill-switch flag, rollback SLA (<5 min), mandatory postmortem eval PR.",
+    "correlatedTopics": ["slos", "tracing", "rollouts", "eval-ci"]
+  },
+  "capstone-design": {
+    "what": "Translating ambiguous business goals into concrete AI Architecture Decision Records (ADRs), trust boundaries, threat models, SLOs, and cost envelopes before coding.",
+    "whenToUse": "Start of EVERY enterprise AI / FDE engagement—prevents building an expensive multi-agent system when SQL + rules suffice.",
+    "howItWorks": "Interview stakeholders -> map exact metric & non-goals -> pick simplest viable rung (Rules->ML->RAG->Agent->Multi-Agent) -> draw DFDs & threat model -> price unit economics.",
+    "output": "Approved 1-page ADR, data-readiness checklist, threat model, unit-economics table, and 2-week vertical-slice spec.",
+    "knowBeforeThinking": "Know what is OUT of scope and verify real dirty client data samples BEFORE promising accuracy targets!",
+    "realWorldApplication": "Week-1 FDE discovery scoping client copilots, healthcare triage platforms, or fintech document workflows.",
+    "originBeforeAfter": {
+      "before": "Teams jumped straight into coding flashy demos without threat models, data checks, or ROI math—killing projects months later.",
+      "after": "Crisp upfront ADRs expose data gaps and cost ceilings in week 1, steering teams toward shippable designs.",
+      "whyMade": "De-risking real-world AI investments before committing heavy engineering spend."
+    },
+    "configAndKnobs": "success KPI + baseline, max $/ticket, compliance scope (SOC2/HIPAA/GDPR), simplest-rung justification.",
+    "correlatedTopics": ["capstone-build", "enterprise-governance", "cost", "tenant-security"]
+  },
+  "capstone-build": {
+    "what": "Integrating the full vertical slice: ingestion, hybrid ACL-filtered RAG, visual/table parsing, hardened MCP tools, bounded LangGraph orchestration, and unit tests.",
+    "whenToUse": "Core execution phase proving real end-to-end client value on real messy documents and APIs.",
+    "howItWorks": "Wire clean API contracts (FastAPI + Pydantic) -> connect Postgres/pgvector + Redis -> add bounded cyclic repair sub-graphs only where needed -> trace w/ OTel.",
+    "output": "Working runnable vertical slice with passing integration, negative-ACL, and failure-injection tests.",
+    "knowBeforeThinking": "Resist gold-plating extra agents early—ship 1 narrow end-to-end path with real observability first!",
+    "realWorldApplication": "Two-week FDE customer pilots demonstrating verified value on actual client datasets.",
+    "originBeforeAfter": {
+      "before": "Disconnected toy notebooks never proved integration latency, ACL isolation, or messy-PDF failure behavior together.",
+      "after": "A cohesive end-to-end vertical slice surfaces real bottlenecks early while delivering demoable business value.",
+      "whyMade": "Turning architecture blueprints into verifiable working software quickly."
+    },
+    "configAndKnobs": "docker-compose local parity, strict typed contracts, bounded retries, ACL tests, OTel spans active Day-1.",
+    "correlatedTopics": ["capstone-design", "capstone-delivery", "retrieval", "langgraph"]
+  },
+  "capstone-delivery": {
+    "what": "Taking the vertical slice live with CI/CD eval gates, VPC/container hardening, shadow->canary rollout, cost alarms, runbooks, and clean client team handover.",
+    "whenToUse": "Final mile separating demos from production AI engineering—ensures systems run safely without hero dependency.",
+    "howItWorks": "Automate CI+evals+image scans -> deploy via IaC -> run shadow/canary w/ rollback drill -> train internal ops owners -> present verified ROI.",
+    "output": "Production live platform + incident runbook + cost dashboard + handover pack owned by the client team.",
+    "knowBeforeThinking": "Verify rollback and alert paging BEFORE full traffic cutover—never discover broken alerts during an outage!",
+    "realWorldApplication": "Production enterprise platform launches and FDE engagement transitions to customer engineering teams.",
+    "originBeforeAfter": {
+      "before": "90% of AI pilots stalled permanently in demo limbo with no CI, runbooks, monitoring, or internal owner.",
+      "after": "Disciplined delivery packs turn pilots into durable, auditable, ROI-proven production systems.",
+      "whyMade": "Closing the notorious prototype-to-production gap cleanly."
+    },
+    "configAndKnobs": "canary % ramp, rollback drill passed, runbook owner assigned, spend cap active, post-launch feedback API.",
+    "correlatedTopics": ["capstone-build", "cicd", "rollouts", "incidents"]
+  },
+  "agent-orchestration": {
+    "what": "Senior synthesis combining task DAGs, supervisor/worker fan-out, bounded concurrency, durable checkpoints, idempotency, retries, compensation, and cancellation.",
+    "whenToUse": "Use for mission-critical multi-agent platforms requiring predictable SLAs, crash recovery, and audit compliance.",
+    "howItWorks": "Compose outer DAG backbone + capped cyclic repair sub-graphs + Saga compensations + cooperative cancellation + tenant-scoped durable checkpoints.",
+    "output": "Production-grade task coordinator verified under injected timeouts, duplicates, crashes, and partial failures.",
+    "knowBeforeThinking": "Masters Stage 6 (`patterns`/`langgraph`) + Stage 8 (`workflow-patterns`/`durable`) together under adversarial fault injection.",
+    "realWorldApplication": "Enterprise ops automation, multi-step financial settlement agents, and resilient autonomous SWE pipelines.",
+    "originBeforeAfter": {
+      "before": "Combining agents, queues, and retries ad hoc created silent data corruption, deadlocks, and double executions.",
+      "after": "Unified durability + bounded concurrency + explicit partial-failure semantics survive production chaos.",
+      "whyMade": "Bridging agent intelligence with distributed-systems reliability guarantees."
+    },
+    "configAndKnobs": "max_workers, max_delegations, recursion_limit, idempotency_key, compensation_required escalation, deadline propagation.",
+    "correlatedTopics": ["langgraph", "workflow-patterns", "durable", "patterns"]
+  },
+  "protocol-interop": {
+    "what": "Architecting clean versioned boundaries across all three distinct protocols: MCP (agent↔tools/data), A2A (agent↔agent), and IDE Client ACP (editor↔coding agent).",
+    "whenToUse": "Use when designing multi-vendor agent platforms avoiding protocol confusion or legacy lock-in.",
+    "howItWorks": "Route each hop to its exact protocol boundary -> negotiate versions/capabilities -> preserve auth/tenant context across hops -> run conformance tests.",
+    "output": "Conforming multi-protocol integration layer cleanly migrating legacy IBM/BeeAI ACP into A2A 1.0.",
+    "knowBeforeThinking": "Keep names razor-sharp: MCP = tools/resources, A2A = peer agents, Client ACP = IDE coding sessions, IBM ACP = historical/merged into A2A.",
+    "realWorldApplication": "Enterprise AI hubs orchestrating internal MCP data servers, partner A2A agents, and developer IDE coding sessions.",
+    "originBeforeAfter": {
+      "before": "Teams misused one protocol for everything or built proprietary glue locking out partner agents and editors.",
+      "after": "Matching each boundary to its native standard keeps ecosystems composable, secure, and upgrade-friendly.",
+      "whyMade": "Establishing crystal-clear protocol interoperability across the modern agent stack."
+    },
+    "configAndKnobs": "version negotiation matrix, auth audience per hop, capability gating, offline conformance harness.",
+    "correlatedTopics": ["mcp-architecture", "a2a", "ibm-acp", "client-acp"]
+  },
+  "advanced-retrieval": {
+    "what": "Frontier retrieval engineering: multi-vector/late-interaction scoring, query planning, temporal freshness, ACL-before-ranking, context compression, and zero-downtime index migration.",
+    "whenToUse": "Apply when basic Hybrid RRF + Reranking plateaus on massive multi-tenant, fast-changing, or complex technical corpora.",
+    "howItWorks": "Filter ACL+time BEFORE ranking -> fuse RRF + late interaction -> compress redundant spans preserving citation lineage -> isolate semantic caches per tenant.",
+    "output": "High-recall, low-latency, security-verified retrieval service passing quality + leak + migration gates.",
+    "knowBeforeThinking": "Measure lift of every added layer against simpler Hybrid+Rerank baseline—complexity must earn its latency!",
+    "realWorldApplication": "Large multi-tenant SaaS search engines, financial news/filing freshness QA, and regulatory compliance discovery.",
+    "originBeforeAfter": {
+      "before": "Naive RAG served stale superseded policies, leaked un-scoped cache hits, and broke during vector index upgrades.",
+      "after": "Temporal weighting, ACL-before-ranking, cache partitioning, and blue-green swaps keep enterprise search trustworthy.",
+      "whyMade": "Sustaining peak retrieval precision without weakening security, freshness, or latency."
+    },
+    "configAndKnobs": "temporal_decay lambda, acl_before_rank=True, cache_key=tenant+acl+query, late_interaction top_k, dual-index migration.",
+    "correlatedTopics": ["retrieval", "graphrag", "reranking", "tenant-security"]
+  },
+  "evaluation-scale": {
+    "what": "Statistical AI evaluation at enterprise scale: versioned golden splits, judge calibration, pairwise evals, bootstrap confidence intervals, human agreement, and drift gating.",
+    "whenToUse": "Use when small 20-case spot checks produce noisy misleading wins and release decisions carry major revenue/risk stakes.",
+    "howItWorks": "Version leakage-free golden datasets -> calibrate LLM judge against human labels (Cohen's kappa) -> compute bootstrap 95% CIs -> gate CI on lower confidence bound.",
+    "output": "Statistically defensible release decision report preventing hype-driven regressions on noisy slices.",
+    "knowBeforeThinking": "A +2% lift on N=50 samples falls well inside random noise (~±7% CI!)—always compute confidence intervals!",
+    "realWorldApplication": "Frontier model-selection RFPs, regulated clinical/finance release approvals, and continuous online quality tracking.",
+    "originBeforeAfter": {
+      "before": "Teams promoted models off noisy 1-point jumps on tiny stale sets using uncalibrated verbose-biased LLM judges.",
+      "after": "Confidence-bound release gates + calibrated human-aligned judges separate real signal from statistical noise.",
+      "whyMade": "Making enterprise AI promotion decisions statistically rigorous and auditable."
+    },
+    "configAndKnobs": "min_sample_size, bootstrap_resamples=1000, min_lcb_threshold, judge_kappa>=0.7, slice_regression_cap.",
+    "correlatedTopics": ["eval-ci", "rag-eval", "agent-eval", "validation"]
+  },
+  "ai-red-team": {
+    "what": "Systematic adversarial testing across the full AI trust chain: prompt injection, retrieval poisoning, cross-tenant abuse, tool bypass, exfiltration, and denial-of-wallet.",
+    "whenToUse": "Run before major enterprise launches, tool-privilege expansions, and on recurring schedules as threat vectors evolve.",
+    "howItWorks": "Build attack trees mapped to OWASP LLM Top 10 -> run automated deterministic attack payloads -> verify controls block/contain -> retain every hit as regression.",
+    "output": "Reproducible adversarial scorecard, remediated control gaps, and permanent CI security regression fixtures.",
+    "knowBeforeThinking": "Red teaming validates DETERMINISTIC controls (RBAC, allow-lists, caps)—not whether a model sounds polite!",
+    "realWorldApplication": "Passing Fortune-500 InfoSec penetration testing before connecting agents to live finance, HR, or production repos.",
+    "originBeforeAfter": {
+      "before": "Teams shipped apps tested only on friendly happy-path prompts, discovering exfiltration and loop-billing holes post-launch.",
+      "after": "Automated adversarial suites break defenses internally first and lock fixes permanently into CI.",
+      "whyMade": "Proving security guarantees empirically against creative real-world attackers."
+    },
+    "configAndKnobs": "attack suite categories, max_spend denial-of-wallet probe, exfil sink canary, zero critical bypass gate.",
+    "correlatedTopics": ["prompt-injection", "tool-security", "tenant-security", "supply-chain"]
+  },
+  "enterprise-governance": {
+    "what": "Organizational AI controls: risk tiering, model cards, data residency/retention, RBAC ownership, human oversight policies, audit trails, and regulatory readiness.",
+    "whenToUse": "Required for regulated industries (banking, healthcare, insurance, gov) and multi-team enterprise AI platforms.",
+    "howItWorks": "Classify use-case risk tier -> bind approved data/model/prompt registry + retention/GDPR delete -> enforce HITL + immutable logs -> review quarterly.",
+    "output": "Complete compliance-ready governance package mapping policies directly to enforceable technical gates.",
+    "knowBeforeThinking": "Paper policies nobody enforces fail audits—every governance rule must map to an automated CI or runtime check!",
+    "realWorldApplication": "EU AI Act / SOC2 / HIPAA / SR 11-7 alignment across multi-product enterprise AI portfolios.",
+    "originBeforeAfter": {
+      "before": "Disconnected shadow-AI prototypes scattered customer data across unvetted vendors with zero auditability or owners.",
+      "after": "Risk-tiered technical guardrails let teams ship rapidly inside clear, auditable compliance lanes.",
+      "whyMade": "Scaling enterprise AI adoption safely without legal, privacy, or reputational blowups."
+    },
+    "configAndKnobs": "risk_tier (1-4), data_retention_days, model_card URI, approved_model_allowlist, audit_log immutability.",
+    "correlatedTopics": ["capstone-design", "tenant-security", "registry", "ai-red-team"]
+  },
+  "inference-performance": {
+    "what": "Advanced LLM/GPU optimization: TTFT/TPOT profiling, FlashAttention, FP8/INT4 quantization, speculative decoding, prefix caching, disaggregated prefill/decode, and SLA tuning.",
+    "whenToUse": "Use when high steady throughput or ultra-tight p99 streaming budgets justify deep serving optimization beyond basic API calls.",
+    "howItWorks": "Profile prefill vs decode bottlenecks -> quantize carefully checking accuracy evals -> enable prefix caching/chunked prefill -> tune speculative drafts & batching.",
+    "output": "Pareto frontier curve (quality vs TTFT/TPOT vs $/1M tokens) selecting optimal serving configuration.",
+    "knowBeforeThinking": "Never trade away silent accuracy on aggressive INT4 quantization without running your golden eval suite first!",
+    "realWorldApplication": "Cutting latency 3× and GPU spend 60% on high-QPS coding assistants, real-time voice bots, and batch pipelines.",
+    "originBeforeAfter": {
+      "before": "Average-latency snapshots hid severe prefill head-of-line blocking and burned 3× excess GPU capacity.",
+      "after": "Chunked prefill, FP8/AWQ, prefix caching, and speculative decoding push serving near hardware roofline.",
+      "whyMade": "Maximizing real concurrent user experience per dollar of GPU silicon."
+    },
+    "configAndKnobs": "chunked_prefill_tokens, kv_cache_dtype ('fp8'|'auto'), speculative_draft_len, concurrency_target, eval_loss_delta.",
+    "correlatedTopics": ["inference", "serving", "cost", "slos"]
+  },
+  "multimodal-systems": {
+    "what": "Architecting reliable pipelines blending text, PDFs/bounding boxes, images, audio, and video under strict provenance, cost caps, privacy, and fallback controls.",
+    "whenToUse": "Use for real enterprise workflows spanning scanned docs, diagrams, screenshots, voice calls, and UI automation.",
+    "howItWorks": "Normalize media deterministically -> preserve page/bbox/timestamp metadata -> route simple frames/pages cheaply -> run VLM/ASR selectively w/ hash cache.",
+    "output": "Auditable cross-modal application grounding outputs back to exact image regions, pages, or timecodes.",
+    "knowBeforeThinking": "Media token costs explode 10-50× faster than text—always downscale resolution and sample keyframes adaptively!",
+    "realWorldApplication": "Automated insurance damage-photo forensics (Order #8841), invoice visual extraction, and voice triage copilots.",
+    "originBeforeAfter": {
+      "before": "Text-only pipelines threw away screenshots, chart scales, EXIF authenticity clues, and spoken nuance.",
+      "after": "Bounded selective multimodal routing extracts richer truth while keeping media compute costs tightly controlled.",
+      "whyMade": "Bringing real-world visual and audio evidence reliably into production AI systems."
+    },
+    "configAndKnobs": "image_max_px, render_dpi, frame_sample_policy, exif_integrity_check, media_hash_cache, pii_blur_redact.",
+    "correlatedTopics": ["visual-rag", "multimodal-rag", "cnn", "cost"]
+  },
+  "advanced-practicum": {
+    "what": "End-to-end capstone defense integrating architecture ADRs, hybrid RAG/agents, protocols, security red-teaming, statistical evals, FinOps, and incident recovery drills.",
+    "whenToUse": "Final synthesis benchmark proving Principal/Senior AI Engineer readiness across real production constraints.",
+    "howItWorks": "Ship full scoped system -> pass live fault/security/load/eval drills -> defend trade-offs orally (why DAG vs Cyclic, why RAG vs LoRA, unit economics, rollback).",
+    "output": "Portfolio-ready production system package, signed rubric evidence, and interview-ready architecture defense.",
+    "knowBeforeThinking": "Every decision needs quantified trade-offs ('X saves 40% cost at +120ms p95'), never buzzword justifications!",
+    "realWorldApplication": "Senior/Staff AI Engineer & FDE hiring loops, internal architecture review boards, and production go-live sign-offs.",
+    "originBeforeAfter": {
+      "before": "Passing isolated toy quizzes didn't prove an engineer could compose security, evals, cost, and durability together.",
+      "after": "Integrated end-to-end defense verifies true judgment under messy competing production trade-offs.",
+      "whyMade": "Certifying holistic production mastery rather than fragmented topic trivia."
+    },
+    "configAndKnobs": "all production gates green: CI eval LCB, red-team 0 critical, p99 SLO, $/task budget, rollback <5 min.",
+    "correlatedTopics": ["capstone-delivery", "agent-orchestration", "evaluation-scale", "enterprise-governance"]
+  }
+}

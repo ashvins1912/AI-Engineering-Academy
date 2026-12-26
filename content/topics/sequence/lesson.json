@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Trace recurrent hidden state through ordered observations, understand gated cell memory and explain how repeated Jacobian products cause vanishing or exploding gradients.",
-    "plainLanguage": "Trace recurrent hidden state through ordered observations, understand gated cell memory and explain how repeated Jacobian products cause vanishing or exploding gradients. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.",
+    "plainLanguage": "Trace recurrent hidden state through ordered observations, understand gated cell memory and explain how repeated Jacobian products cause vanishing or exploding gradients. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & ARCHITECTURE: RNNs process tokens sequentially carrying a hidden state h_t, creating an O(T) serial bottleneck and vanishing gradients across long distances. LSTMs/GRUs add gated memory highways (forget/input/output gates) to preserve gradients farther—yet still compress the entire prefix into one fixed vector! Transformers replaced them for parallel GPU training and direct O(1)-hop attention between any two tokens, though modern state-space models (Mamba/RWKV) revisit linear-time recurrence for ultra-long streams.",
     "mentalModel": "Think of RNNs, LSTMs and sequence models as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
       "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
       "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
     ],
-    "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
+    "everydayAnalogy": "Reading a novel one word at a time while keeping only a single sticky note of summary in your pocket (RNN)—vs flipping back directly to any earlier page whenever needed (Attention).",
     "mathMadeSimple": "Vanilla RNN: hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁+b). For x=[1,0,−1], Wₓ=1, Wₕ=0.5, b=0, h₀=0: h₁≈0.762, h₂≈0.363, h₃≈−0.674. LSTM: cₜ=fₜ⊙cₜ₋₁+iₜ⊙gₜ; hₜ=oₜ⊙tanh(cₜ). BPTT applies the chain rule through all unrolled time steps.",
-    "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
+    "productionImpact": "Always pack/mask padded sequence lengths so padding tokens don’t pollute hidden states, clip gradient norms tightly (e.g., 1.0), and evaluate perplexity/accuracy across short vs long sequence buckets."
   },
   "useCase": {
     "scenario": "An engineering team needs to understand, implement and verify RNNs, LSTMs and sequence models before using a larger training framework or packaging the operation into a repeatable ML workflow.",
@@ -69,7 +69,7 @@
       "Runnable reference output and regression evidence",
       "Failure analysis with limitations and next steps"
     ],
-    "successMetric": "The fixture is reproduced, shape/value contracts are tested, and at least one negative case is correctly rejected or diagnosed."
+    "successMetric": "Hidden-state rollout shapes, padding masks, and truncated-BPTT bounds behave deterministically."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage3-sequence.mmd",
@@ -311,24 +311,26 @@
         "explanation": "The input contract determines whether each operation and its output are meaningful."
       },
       {
-        "question": "Why compare an analytic gradient with a finite difference?",
+        "question": "What role does the \"forget gate\" perform inside an LSTM cell?",
         "options": [
-          "It provides an independent numerical check of the derivative",
-          "It guarantees generalization",
-          "It replaces the training dataset"
+          "Drops random input words",
+          "Controls what fraction of the previous cell state c_{t-1} is retained vs cleared, creating a cleaner gradient highway",
+          "Replaces softmax output",
+          "Converts sequences into images"
         ],
-        "correctIndex": 0,
-        "explanation": "Gradient checks catch implementation mistakes; they do not prove the model generalizes."
+        "correctIndex": 1,
+        "explanation": "Multiplicative gating lets LSTMs preserve long-range memories when forget gate stays close to 1."
       },
       {
-        "question": "What does a passing synthetic fixture prove?",
+        "question": "Why must padded trailing tokens be masked out in RNN/LSTM batch processing?",
         "options": [
-          "Correct behavior for the specified example",
-          "Production accuracy and fairness",
-          "That a GPU is required"
+          "Padding slows down tokenization",
+          "Unmasked padding steps corrupt the final hidden state h_T with meaningless filler updates",
+          "GPUs forbid zero tensors",
+          "Padding turns regression into clustering"
         ],
-        "correctIndex": 0,
-        "explanation": "A fixture verifies a narrow deterministic contract, not real-world quality."
+        "correctIndex": 1,
+        "explanation": "Packing sequences or indexing the true last valid token prevents padding drift."
       }
     ]
   },

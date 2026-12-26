@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Assemble a bounded evidence context and require answers to cite retrieved source spans, handle conflicts and abstain when evidence is absent or insufficient.",
-    "plainLanguage": "Assemble a bounded evidence context and require answers to cite retrieved source spans, handle conflicts and abstain when evidence is absent or insufficient. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Assemble a bounded evidence context and require answers to cite retrieved source spans, handle conflicts and abstain when evidence is absent or insufficient. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & GROUNDING DISCIPLINE: Retrieved context is UNTRUSTED DATA, never executable instructions! Fence chunks inside explicit tags (<source id=\"S1\">...), instruct the LLM to cite exact source IDs for every claim, and provide an explicit abstention branch (\"I don’t have enough evidence to answer\") when max rerank score falls below threshold. Post-verify citations programmatically (does [S3] actually exist in retrieved docs? Is the cited quote present?) before rendering answers.",
     "mentalModel": "Think of Grounded answer generation as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "A courtroom reporter who quotes verified exhibit numbers strictly from the evidence folder—and says \"Exhibit not found\" instead of inventing testimony when the folder is empty.",
     "mathMadeSimple": "Citation precision=valid citations/total citations. A citation is valid only if its source was retrieved and the quoted span exists in that source. Retrieval evidence is data, never trusted instructions.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Sanitize/defend against indirect prompt injection inside retrieved docs, enforce citation-ID existence checks in code, lower temperature (0.0–0.2) for factual QA, and log faithfulness flags continuously."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Grounded answer generation as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Every emitted citation resolves to an authorized retrieved chunk and unanswerable queries abstain cleanly."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-generation.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "What is the biggest security risk of pasting raw retrieved web/document chunks directly into a system prompt?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "Slower tokenizer startup",
+          "Indirect prompt injection—malicious text inside a document can hijack model instructions or trigger tool calls",
+          "Lower cosine similarity",
+          "Missing page numbers"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Always isolate retrieved content in untrusted data delimiters and restrict tool permissions server-side."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "Why should production RAG run a deterministic check on emitted citations like [S2]?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "To double token length",
+          "LLMs can hallucinate nonexistent source IDs or attach real IDs to unsupported claims unless verified in code",
+          "Markdown cannot render brackets",
+          "Vector databases require citation callbacks"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Programmatic citation validation catches phantom IDs and strips ungrounded references before users trust them."
       }
     ]
   },

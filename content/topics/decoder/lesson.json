@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Understand next-token prediction, shifted training targets, lower-triangular causal visibility, prefill/decode and key-value cache growth.",
-    "plainLanguage": "Understand next-token prediction, shifted training targets, lower-triangular causal visibility, prefill/decode and key-value cache growth. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "plainLanguage": "Understand next-token prediction, shifted training targets, lower-triangular causal visibility, prefill/decode and key-value cache growth. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & AUTOREGRESSIVE MECHANICS: Decoder-only LLMs (GPT/Claude/Llama) execute next-token prediction via shifted targets (input tokens 0..T-2 predict labels 1..T-1) with a strictly causal mask. Inference runs in two distinct phases: (1) Prefill (compute-bound, processes whole prompt in parallel to populate KV cache, sets TTFT), and (2) Decode (memory-bandwidth-bound, generates 1 token/step reading weights + KV cache, sets TPOT/throughput). Mask loss on prompt tokens during SFT so models learn answers rather than repeating user questions!",
     "mentalModel": "Treat Decoder-only LLMs and causal masking as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
       "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
       "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
     ],
-    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "everydayAnalogy": "Writing an essay from left to right with a sheet of cardboard covering everything to the right—you can glance back at your draft (KV cache) without re-reading the whole prompt from scratch each word.",
     "mathMadeSimple": "At query position i, causal attention permits key positions j≤i. KV cache bytes≈2×layers×sequence×KV_heads×head_dim×bytes_per_value×batch.",
-    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+    "productionImpact": "Verify label shifting (-100 ignore_index on prompt/pad tokens), match chat template stop tokens cleanly, and optimize prefill (chunked prefill/prefix caching) separately from decode (KV quantization/continuous batching)."
   },
   "useCase": {
     "scenario": "An AI engineering team needs to explain, implement and verify Decoder-only LLMs and causal masking before selecting a model, adaptation approach or serving configuration for a real application.",
@@ -70,7 +70,7 @@
       "Executable reference trace and regression tests",
       "Design decision with limitations and operational cost notes"
     ],
-    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+    "successMetric": "Causal masking, shifted cross-entropy labels, and prompt-masking ignore_index=-100 pass negative tests."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage4-decoder.mmd",
@@ -312,24 +312,26 @@
         "explanation": "The contract determines whether the token or tensor computation is valid."
       },
       {
-        "question": "Why is a causal mask required for next-token training?",
+        "question": "During autoregressive LLM decoding (generating 1 new token), what hardware resource typically bottlenecks latency?",
         "options": [
-          "To prevent a position from seeing future target tokens",
-          "To make tokenization faster",
-          "To increase vocabulary size"
+          "Disk read speed",
+          "GPU HBM memory bandwidth (reading all model weights + KV cache for every single token)",
+          "CPU L1 cache size",
+          "Network DNS lookup"
         ],
-        "correctIndex": 0,
-        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+        "correctIndex": 1,
+        "explanation": "Decode arithmetic intensity is tiny (batch*1 token), making memory bandwidth the dominant bottleneck."
       },
       {
-        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "question": "When doing Supervised Fine-Tuning (SFT) on instruction-response pairs, why do engineers mask loss on the prompt tokens (-100)?",
         "options": [
-          "A reproducible computation trace, not trained-model quality",
-          "Production factual accuracy",
-          "A complete provider integration"
+          "To prevent causal masking from crashing",
+          "So gradient updates focus strictly on generating the assistant response instead of memorizing user prompts",
+          "To speed up tokenization by 10x",
+          "To allow future-token peeking"
         ],
-        "correctIndex": 0,
-        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+        "correctIndex": 1,
+        "explanation": "Masking prompt loss keeps optimization aligned with helpful response generation."
       }
     ]
   },

@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Choose splits that reflect deployment time, entities and dependence rather than random rows.",
-    "plainLanguage": "Choose splits that reflect deployment time, entities and dependence rather than random rows. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): A model’s training score measures memorization, NOT real-world ability. Split data into Train (fit weights), Validation (choose model/hyperparameters), and untouched Test (final honest report before shipping).\n\nINTERMEDIATE (Matching Split to Real Production): Use stratified K-fold for imbalanced classification; GroupKFold when the same user/patient/device appears in multiple rows (preventing identity leakage!); and TimeSeriesSplit (rolling/expanding window) for forecasting so future events NEVER leak into past training.\n\nADVANCED (Subtle Leakage Checklist): Audit for ALL five leakage traps: (1) preprocessing/scaling before splitting, (2) duplicate rows spanning train & test, (3) future timestamps or post-outcome columns, (4) target/feature-selection leakage outside CV folds, and (5) repeatedly tuning against the final test set. Rule of thumb: if offline CV looks \"too good to be true\" (+0.99 AUC overnight), assume leakage until disproven!",
     "mentalModel": "Treat Validation and leakage as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Validation and leakage as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "No group occurs in both partitions; training timestamps precede validation timestamps.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "If a restaurant inspects only the kitchen corner the chef knew they would check, the cleanliness score won’t reflect real Friday-night dinner service.",
+    "mathMadeSimple": "If 500 users each have 20 rows (10,000 total) and you use naive random split, the same user appears in BOTH train and test—letting a model memorize user IDs and overstate accuracy by 10–25%.",
+    "productionImpact": "Lock validation split definitions in version control, run automated overlap tests (user/group/date intersection == 0), and require CV standard deviation alongside mean score so noisy gains don’t get promoted."
   },
   "useCase": {
     "scenario": "An ML team applies Validation and leakage to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "group-aware split keeps all five records in one partition",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Zero group, duplicate, or temporal overlap exists between train and validation/test splits."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-validation.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "You predict next-week customer churn using monthly snapshots per user. Which split strategy avoids BOTH user-identity and future-time leakage?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Random 80/20 row shuffle",
+          "Chronological train cutoff + unseen-user/time evaluation matching how the model runs live",
+          "Stratified K-fold ignoring timestamps",
+          "Upsampling positives before splitting"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Random shuffling leaks both future behavior and the same user’s neighboring months across splits; always mirror production prediction timing."
       },
       {
         "question": "What evidence is required before treating validation as mastered?",

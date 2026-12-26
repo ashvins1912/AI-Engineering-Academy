@@ -34,14 +34,14 @@
   },
   "explanation": {
     "problem": "AI workflows often fail before model training because files, schemas, types and missing values are handled inconsistently.",
-    "plainLanguage": "A reliable data program has clear steps: read the file, parse rows, validate required fields, convert types, detect duplicates and report what happened. Keep these steps in small functions so they can be tested without repeatedly reading files.",
-    "mentalModel": "Treat every boundary as a contract: file input, parsed record, validated record and transformed output. Errors should say which row and field failed.",
+    "plainLanguage": "BASIC (First Principles): A reliable AI data program splits work into small, pure stages—read raw bytes, parse columns, validate required fields, cast explicit types, deduplicate keys, and emit a structured reject report—rather than burying everything inside one monolithic script.\n\nINTERMEDIATE (Engineering Contracts): Use dataclasses or TypedDicts with type hints to document shapes, pathlib.Path for portable file I/O, and generators (yield) so multi-gigabyte CSV/JSONL exports stream in O(1) memory instead of crashing containers with OOM. Wrap external parsing in narrow try/except blocks that attach the source row number and field name without swallowing unexpected bugs.\n\nADVANCED (Production Reliability): Treat every I/O boundary as an untrusted contract. Pair static type hints (checked by mypy/pyright) with runtime validation (Pydantic or explicit parsers), enforce deterministic exit codes for CI pipelines, redact PII before logging rejected rows, and make ingestion idempotent so re-running the same export produces zero duplicate records.",
+    "mentalModel": "Pipeline of typed checkpoints: Raw file -> Parsed row -> Validated schema -> Transformed output -> Explicit reject ledger (never silent drops).",
     "limitations": [
       "Type hints do not validate data at runtime; external files still require explicit parsing and validation."
     ],
-    "everydayAnalogy": "A customs checkpoint processes each package through separate gates: identity, contents, allowed format and duplicate tracking. A data pipeline should make each gate visible and explain why a record is rejected.",
-    "mathMadeSimple": "For a CSV value string '12.5', parsing produces the finite float 12.5. A blank value is not zero and must follow an explicit missing-value policy.",
-    "productionImpact": "Production ingestion needs bounded memory, structured logs, explicit schemas, idempotent processing and privacy-aware error reporting. Never log secrets or entire sensitive records by default."
+    "everydayAnalogy": "An airport customs checkpoint inspects every suitcase through separate gates: passport validity, declared contents, prohibited items, and duplicate visa stamps. If a bag fails gate 3, the inspector stamps why and routes it to secondary review instead of quietly throwing it in the trash.",
+    "mathMadeSimple": "Memory scales O(N) when reading an entire file with readlines(), vs. O(1) per row when streaming with a generator. Parsing \"12.5\" yields finite float 12.5; \"\", \"N/A\", and \"NaN\" are distinct missing/non-finite states—never silently coerce them to 0.0 (which biases means downward and breaks model training).",
+    "productionImpact": "Production ingestion pairs bounded streaming memory, explicit schema versions, dead-letter reject queues, structured JSON logs with secret/PII redaction, deterministic idempotency keys, and unit tests covering malformed rows, Unicode, huge files, and empty inputs."
   },
   "useCase": {
     "scenario": "An analytics team receives a CSV export with missing IDs, malformed numbers and duplicate records.",

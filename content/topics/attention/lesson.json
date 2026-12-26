@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Derive scaled dot-product attention and understand how query-key similarity creates a distribution over value vectors.",
-    "plainLanguage": "Derive scaled dot-product attention and understand how query-key similarity creates a distribution over value vectors. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "plainLanguage": "Derive scaled dot-product attention and understand how query-key similarity creates a distribution over value vectors. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & MATH: Scaled dot-product attention computes softmax((Q·K^T) / sqrt(d_k)) · V. Dividing by sqrt(d_k) prevents large dot products from pushing softmax into flat saturation regions where gradients vanish! Causal masking fills future upper-triangle positions with -inf BEFORE softmax so token t sees only <= t. Standard attention is O(T^2 * d) memory/compute—FlashAttention tiles matmuls in fast GPU SRAM to compute exact attention in O(T) HBM memory!",
     "mentalModel": "Treat Self-attention Q, K and V as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
       "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
       "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
     ],
-    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "everydayAnalogy": "Searching a library desk: your Query is the question on a sticky note, each book’s spine label is its Key, softmax picks how much attention to give each book, and Values are the actual passages you blend together.",
     "mathMadeSimple": "Q=XWQ, K=XWK, V=XWV. Attention(Q,K,V)=softmax(QKᵀ/√dₖ)V. Softmax normalizes over the key axis; scaling controls score magnitude as dₖ grows.",
-    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+    "productionImpact": "Check mask polarity carefully (additive -inf vs boolean True=mask!)—one inverted mask leaks future answers during training and produces catastrophic perplexity at inference. Watch quadratic memory growth as prompt length doubles."
   },
   "useCase": {
     "scenario": "An AI engineering team needs to explain, implement and verify Self-attention Q, K and V before selecting a model, adaptation approach or serving configuration for a real application.",
@@ -70,7 +70,7 @@
       "Executable reference trace and regression tests",
       "Design decision with limitations and operational cost notes"
     ],
-    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+    "successMetric": "Attention weights sum to 1.0 per row, causal masking zeroes all future weights (j > i), and scaling stabilizes variance."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage4-attention.mmd",
@@ -312,24 +312,26 @@
         "explanation": "The contract determines whether the token or tensor computation is valid."
       },
       {
-        "question": "Why is a causal mask required for next-token training?",
+        "question": "Why do we divide Q·K^T by sqrt(d_k) before applying softmax in self-attention?",
         "options": [
-          "To prevent a position from seeing future target tokens",
-          "To make tokenization faster",
-          "To increase vocabulary size"
+          "To convert cosine similarity to L2 distance",
+          "High-dimension dot products grow in variance proportional to d_k, saturating softmax and vanishing gradients without scaling",
+          "To enforce causal masking automatically",
+          "To double head count"
         ],
-        "correctIndex": 0,
-        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+        "correctIndex": 1,
+        "explanation": "Scaling by 1/sqrt(d_k) keeps dot-product variance near 1 so softmax stays sharp yet trainable."
       },
       {
-        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "question": "In causal self-attention, where must the upper-triangular mask (-inf) be applied?",
         "options": [
-          "A reproducible computation trace, not trained-model quality",
-          "Production factual accuracy",
-          "A complete provider integration"
+          "After multiplying by V",
+          "Before softmax on the raw attention logits so future token probabilities become exactly 0",
+          "Inside the tokenizer",
+          "Only during inference, never training"
         ],
-        "correctIndex": 0,
-        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+        "correctIndex": 1,
+        "explanation": "Setting logits j > i to -inf before softmax guarantees zero probability mass leaks from future tokens."
       }
     ]
   },

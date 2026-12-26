@@ -29,16 +29,16 @@
     ]
   },
   "explanation": {
-    "problem": "Control complexity with Ridge, Lasso and polynomial basis expansion.",
-    "plainLanguage": "Control complexity with Ridge, Lasso and polynomial basis expansion. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
-    "mentalModel": "Treat Regularized regression as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
+    "problem": "Ordinary least squares overfits noisy or correlated features by growing huge cancelling weights; Ridge, Lasso, and ElasticNet constrain coefficient complexity to keep predictions stable out-of-sample.",
+    "plainLanguage": "BASIC (First Principles): Ordinary regression can memorize noise by assigning huge positive and negative weights that cancel on training data but blow up on new inputs. Regularization adds a penalty on weight size to the loss, forcing simpler, smoother models that generalize better.\n\nINTERMEDIATE (L2 Ridge vs L1 Lasso vs ElasticNet): Ridge (L2) penalizes squared weights (w^2), shrinking correlated coefficients smoothly together toward zero—great when many features carry small signal. Lasso (L1) penalizes absolute weights (|w|), driving weak coefficients to exact zero for automatic feature selection. ElasticNet blends both penalties when correlated groups exist.\n\nADVANCED (Scaling, Cross-Validation & Bias-Variance): Because penalties punish raw weight magnitudes, you MUST standardize input features first—otherwise a feature measured in meters vs millimeters gets penalized unfairly. Select regularization strength alpha via cross-validation along a log grid (e.g., 1e-4 to 1e3), leaving the intercept b unpenalized. Increasing alpha raises bias slightly while sharply cutting variance on noisy/wide datasets.",
+    "mentalModel": "Regularization = weight budget tax: L2 shares the budget evenly across correlated features; L1 fires weak features to exact zero.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Regularized regression as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Ridge minimizes ||y−Xw||²+alpha||w||²; slope=Σxy/(Σx²+alpha).",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Packing for a trip with a strict suitcase weight limit: L2 keeps small travel-sized versions of everything; L1 leaves unnecessary jackets completely at home so only essentials make the cut.",
+    "mathMadeSimple": "Loss = MSE + alpha * Penalty. With alpha = 0.5: L2 adds 0.5*(3^2 + 0.1^2) = 4.505 (heavily punishes big weight 3); L1 adds 0.5*(|3| + |0.1|) = 1.55 (linearly pushes tiny weight 0.1 straight toward 0).",
+    "productionImpact": "Always wrap StandardScaler + Ridge/Lasso/ElasticNet inside one Pipeline before cross-validation. Monitor coefficient stability across rolling time windows to catch unstable collinear features early."
   },
   "useCase": {
     "scenario": "An ML team applies Regularized regression to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "OLS slope=2; Ridge slope=1",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Ridge/Lasso coefficient shrinkage and standardized penalty behavior match CV selection without intercept penalization."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-regularized-regression.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why must input features be standardized before applying Ridge (L2) or Lasso (L1) regularization?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Gradient descent only works on integers",
+          "Unscaled features measured in larger units get smaller raw weights and escape penalty unfairly",
+          "Standardization eliminates the need for alpha",
+          "L1 penalty only handles positive numbers"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Regularization penalizes coefficient magnitude directly; mismatched units distort which features get shrunk."
       },
       {
         "question": "What evidence is required before treating regularized-regression as mastered?",

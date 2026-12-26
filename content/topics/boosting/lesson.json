@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Build additive models sequentially so later weak learners focus on earlier errors.",
-    "plainLanguage": "Build additive models sequentially so later weak learners focus on earlier errors. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Boosting builds an ensemble sequentially: each new weak learner (typically a shallow decision tree) focuses specifically on correcting the errors made by all previous learners combined.\n\nINTERMEDIATE (AdaBoost vs Gradient Boosting): AdaBoost reweights misclassified examples so the next stump concentrates on hard rows. Gradient Boosting (XGBoost, LightGBM, CatBoost) fits each new tree to the negative gradient (pseudo-residuals) of a chosen loss function—MSE for regression, log-loss for classification. Lowering learning rate (shrinkage) while increasing n_estimators with early stopping reduces overfitting.\n\nADVANCED (Production & Interviews): On structured tabular data, tuned gradient-boosted trees routinely beat neural nets in accuracy, latency, and interpretability. Control overfitting with max_depth (3–8), min_child_weight, L1/L2 leaf penalties, row/col subsampling, and chronological validation folds; watch out for target-encoding leakage and extreme outliers that hijack squared-error gradients.",
     "mentalModel": "Treat Boosting algorithms as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Boosting algorithms as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "alpha=.5 ln((1−error)/error); misclassified samples receive more weight.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Like a study coach who grades your practice test, builds your next mini-quiz purely from the questions you got wrong, and combines every lesson into a weighted final review.",
+    "mathMadeSimple": "AdaBoost stage weight alpha = 0.5 * ln((1 - err) / err). If weighted error err = 0.20, alpha = 0.5 * ln(4) = 0.693. Worse than random (err = 0.5) gives alpha = 0 (ignored).",
+    "productionImpact": "Pin library version and random seed, cap tree depth/leaves, enforce early stopping on validation metric (never test!), handle missing values natively, and export exact feature-order contracts alongside SHAP diagnostics."
   },
   "useCase": {
     "scenario": "An ML team applies Boosting algorithms to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "AdaBoost coefficient=.5 ln(.8/.2)≈.693",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Sequential boosting weights/residuals match analytical values and early stopping halts before validation loss diverges."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-boosting.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "In Gradient Boosting, what does shrinking the learning rate (e.g., from 0.3 to 0.03) typically require and achieve?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Fewer trees and higher training error",
+          "More trees (with early stopping) to take smaller, smoother residual steps that reduce variance/overfitting",
+          "Removing the loss function gradient",
+          "Disabling regularization penalties"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Smaller step sizes prevent any single tree from over-correcting noisy residuals, improving generalization when paired with early stopping."
       },
       {
         "question": "What evidence is required before treating boosting as mastered?",

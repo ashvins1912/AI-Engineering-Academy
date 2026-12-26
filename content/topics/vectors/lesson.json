@@ -34,14 +34,14 @@
   },
   "explanation": {
     "problem": "AI models repeatedly transform batches of feature vectors. Shape mistakes can silently mix axes or cause matrix operations to fail.",
-    "plainLanguage": "A vector is a list of numbers with an order. A matrix is a grid of numbers that transforms vectors. A tensor is the same idea extended to more axes. In AI code, each axis has a job: examples, tokens, image height, image width or features. Write down those meanings before multiplying arrays.",
-    "mentalModel": "Read shapes as contracts. Matrix multiplication consumes the inner dimensions and preserves the outer dimensions; a dot product multiplies matching coordinates and adds them.",
+    "plainLanguage": "BASIC (First Principles): A vector is an ordered list of numbers representing a point or direction in space—such as [age, income, clicks] for a user or a 1,536-number semantic embedding for a sentence. Vector magnitude (norm) measures length; direction captures meaning or proportions.\n\nINTERMEDIATE (Similarity & Projections): The dot product u · v multiplies aligned coordinates and sums them, measuring how strongly two vectors point together. Dividing by both norms gives cosine similarity in [-1, 1], stripping out length so a short query and a long document about the same topic still score close to 1.0. Euclidean (L2) distance measures straight-line gap, which matters when scale is meaningful (e.g., dollar totals).\n\nADVANCED (AI Systems & Retrieval): Every LLM embedding search, RAG index, attention score (Q·K^T / sqrt(d)), and linear classifier decision boundary (w·x + b) is dot-product geometry. Normalize embeddings before using inner product indices (FAISS/HNSW), watch curse-of-dimensionality concentration in high dimensions, and guard against zero-norm vectors that cause NaN divisions in production retrieval.",
+    "mentalModel": "Magnitude = intensity/amount; Direction = meaning/topic. Cosine similarity compares angle; L2 distance compares position.",
     "limitations": [
       "Shape compatibility does not prove that axes have the intended semantic meaning; two wrongly ordered axes can still multiply successfully."
     ],
-    "everydayAnalogy": "Think of a matrix as a machine with one input socket for each feature and one output socket for each result. The number of input sockets must match the vector length, while the number of output sockets determines the result length.",
-    "mathMadeSimple": "For A=[[1,2],[3,4]] and x=[2,1], Ax=[1×2+2×1, 3×2+4×1]=[4,10]. The shapes are (2,2)×(2,)→(2,).",
-    "productionImpact": "Shape assertions at model boundaries prevent silent broadcasting and expensive runtime failures. The integrated pipeline demonstrates typed, reproducible transformations; it is a local teaching project, not a deployed service."
+    "everydayAnalogy": "Imagine two flashlights aimed at a wall: the dot product measures both how bright they are and how closely they aim at the same spot. Cosine similarity ignores brightness and asks only whether both beams point in the same direction.",
+    "mathMadeSimple": "For u = [3, 4] and v = [6, 8]: ||u|| = sqrt(9+16) = 5, ||v|| = 10, u·v = 18+32 = 50, so cosine(u,v) = 50 / (5*10) = 1.0 (identical direction, different scale). L2 distance = sqrt((6-3)^2 + (8-4)^2) = 5.0.",
+    "productionImpact": "In production RAG and recommendation services, mismatching distance metric and normalization (e.g., unnormalized L2 index vs cosine query) quietly destroys recall. Validate embedding dimensionality, L2 norm bounds, and NaN/Inf absence before indexing."
   },
   "useCase": {
     "scenario": "A tabular classifier receives a batch of two records with two numeric features and applies a 2×2 weight matrix.",

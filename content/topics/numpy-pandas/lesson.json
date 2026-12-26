@@ -34,14 +34,14 @@
   },
   "explanation": {
     "problem": "AI data preparation must process large tables efficiently without changing row meaning through accidental joins, missing values or dtype coercion.",
-    "plainLanguage": "NumPy gives Python fast arrays and mathematical operations. Pandas adds column names, row labels, joins, missing-value handling and grouping. These conveniences are powerful, but labelled indexes can align in ways that are not obvious and joins can multiply rows.",
-    "mentalModel": "Use arrays for numeric computation and labelled tables for data operations. After every filter or join, inspect shapes, indexes, dtypes and row counts.",
+    "plainLanguage": "BASIC (First Principles): NumPy stores homogeneous numbers in contiguous C-order memory buffers so arithmetic executes in compiled loops instead of slow Python byte-code loops. Pandas layers labeled Series and DataFrames on top for tabular joins, grouping, time-series resampling, and missing-value workflows.\n\nINTERMEDIATE (Vectorization & Shape Discipline): Think in array axes (axis=0 collapses rows per column; axis=1 collapses columns per row) and explicit broadcasting rules. Always assert expected shapes before matrix ops and avoid row-wise df.apply(axis=1) or iterrows() on large datasets—vectorized masks and groupby aggregations run 10–100x faster.\n\nADVANCED (Memory & Pipeline Hygiene): Watch silent dtype upcasts (an int column with a single NaN silently becomes float64 in classic pandas), SettingWithCopy ambiguities, and many-to-many merge explosions that silently multiply row counts and inflate revenue/loss metrics. Snapshot row counts before and after every join, enforce explicit join cardinality (validate=\"many_to_one\"), and split raw ETL transformations from train/test feature fitting to prevent leakage.",
+    "mentalModel": "NumPy = contiguous typed tensor math; Pandas = labeled relational table with explicit index alignment and join cardinality checks.",
     "limitations": [
       "Vectorized code can still be logically wrong; speed does not validate join cardinality, index alignment or missing-value policy."
     ],
-    "everydayAnalogy": "A boolean mask is a row-by-row admission list, and groupby is a set of labelled baskets that collect records by key. A join is matching two ledgers and must specify whether each key is unique.",
-    "mathMadeSimple": "Rows team=[A,A,B], score=[10,20,5], active=[true,false,true]. Filtering active rows and summing by team yields A=10 and B=5.",
-    "productionImpact": "Data pipelines should assert schema, join cardinality, row counts, null rates and memory use. Fit transformations on training data only and version the preprocessing code."
+    "everydayAnalogy": "Processing 1 million invoices one-by-one in a Python loop is like a clerk picking up each sheet, walking to a calculator, and writing the answer. Vectorizing in NumPy is feeding the whole stack through a high-speed bank sorting machine in one pass.",
+    "mathMadeSimple": "Broadcasting aligns shapes from the trailing axis: (1000, 4) + (4,) expands the row vector across all 1,000 samples with zero copy. A careless join of 100 rows against 3 matching keys produces 300 rows (3x inflation)—always verify len(after) == expected_count.",
+    "productionImpact": "Check dtypes, NaN ratios, duplicate keys, and join cardinality at every stage. For tables exceeding single-node RAM, graduate from pandas to Polars or DuckDB/Spark rather than letting containers silently swap or OOM."
   },
   "useCase": {
     "scenario": "An analytics engineer filters active records, joins customer attributes and calculates grouped metrics for a model feature pipeline.",

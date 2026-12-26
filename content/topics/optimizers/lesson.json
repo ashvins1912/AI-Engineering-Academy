@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Understand how gradient descent updates parameters and how momentum, adaptive moments, weight penalties, dropout and normalization change the training trajectory.",
-    "plainLanguage": "Understand how gradient descent updates parameters and how momentum, adaptive moments, weight penalties, dropout and normalization change the training trajectory. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.",
+    "plainLanguage": "Understand how gradient descent updates parameters and how momentum, adaptive moments, weight penalties, dropout and normalization change the training trajectory. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & MODEL TUNING: Know why AdamW replaces classic Adam+L2—decoupled weight decay shrinks parameters consistently regardless of adaptive gradient scaling! Pair AdamW with linear warmup (preventing huge cold-start steps when v_t estimates are noisy) + cosine decay. Apply weight decay ONLY to 2D+ weight matrices, NOT biases or LayerNorm scales. Regularize with dropout, label smoothing, and early stopping on validation loss.",
     "mentalModel": "Think of Optimizers and regularization as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
       "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
       "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
     ],
-    "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
+    "everydayAnalogy": "SGD walks straight down the slope; Momentum adds a heavy flywheel to roll smoothly through bumpy gullies; AdamW adds per-wheel adaptive shock absorbers plus gentle spring braking (weight decay).",
     "mathMadeSimple": "SGD: θₜ₊₁=θₜ−ηgₜ. Momentum: vₜ=βvₜ₋₁+gₜ. Adam tracks mₜ and vₜ² with bias correction. L1=λ₁Σ|w|; L2=½λ₂Σw². Dropout train-time inverted scaling divides retained activations by 1−p.",
-    "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
+    "productionImpact": "Separate weight-decay parameter groups (skip bias/norm), log learning rate and update-to-weight ratio per step, test loss descent on a tiny overfit batch, and save optimizer state inside checkpoints for seamless resume."
   },
   "useCase": {
     "scenario": "An engineering team needs to understand, implement and verify Optimizers and regularization before using a larger training framework or packaging the operation into a repeatable ML workflow.",
@@ -69,7 +69,7 @@
       "Runnable reference output and regression evidence",
       "Failure analysis with limitations and next steps"
     ],
-    "successMetric": "The fixture is reproduced, shape/value contracts are tested, and at least one negative case is correctly rejected or diagnosed."
+    "successMetric": "Optimizer update steps match formulas (SGD/Momentum/AdamW) and regularization measurably narrows the train-val gap."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage3-optimizers.mmd",
@@ -311,24 +311,26 @@
         "explanation": "The input contract determines whether each operation and its output are meaningful."
       },
       {
-        "question": "Why compare an analytic gradient with a finite difference?",
+        "question": "Which parameter groups should typically be EXCLUDED from weight decay in AdamW?",
         "options": [
-          "It provides an independent numerical check of the derivative",
-          "It guarantees generalization",
-          "It replaces the training dataset"
+          "All 2D attention projections",
+          "Biases and LayerNorm/RMSNorm scale/shift vectors (1D parameters)",
+          "Embedding matrices always",
+          "Classification head weights"
         ],
-        "correctIndex": 0,
-        "explanation": "Gradient checks catch implementation mistakes; they do not prove the model generalizes."
+        "correctIndex": 1,
+        "explanation": "Shrinking norm gain/bias parameters harms normalization calibration rather than reducing matrix capacity."
       },
       {
-        "question": "What does a passing synthetic fixture prove?",
+        "question": "Why do Transformer training runs pair AdamW with a linear learning-rate warmup?",
         "options": [
-          "Correct behavior for the specified example",
-          "Production accuracy and fairness",
-          "That a GPU is required"
+          "To erase initial random weights",
+          "Early variance estimates (v_t) are noisy; tiny initial LR prevents destabilizing gradient spikes in step 1–500",
+          "To disable cosine decay",
+          "To skip gradient clipping"
         ],
-        "correctIndex": 0,
-        "explanation": "A fixture verifies a narrow deterministic contract, not real-world quality."
+        "correctIndex": 1,
+        "explanation": "Warmup lets adaptive second-moment estimates stabilize before taking full-size parameter updates."
       }
     ]
   },

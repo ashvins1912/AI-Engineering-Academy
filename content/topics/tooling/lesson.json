@@ -470,15 +470,15 @@
         "explanation": "A timeout or 503 does not prove a write did not happen. Reconcile ambiguous outcomes and protect writes with stable idempotency."
       },
       {
-        "question": "Where should tenant identity come from?",
+        "question": "Why must tool-call authorization enforce schema bounds AND caller tenant scope server-side instead of inside the prompt?",
         "options": [
-          "Model-generated tool arguments",
-          "Verified auth context",
-          "Tool description",
-          "Provider response"
+          "Prompts cannot mention tenant IDs",
+          "LLMs can be prompt-injected or hallucinate arbitrary IDs; server middleware is the actual trust boundary",
+          "JSON schemas run slower in prompts",
+          "Tools only return booleans"
         ],
         "correctIndex": 1,
-        "explanation": "Identity is trusted context, not untrusted model output."
+        "explanation": "Never treat prompt instructions as a security boundary—derive tenant/permissions strictly from verified auth context."
       },
       {
         "question": "What does OPEN mean in a circuit breaker?",

@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Partition source text into retrieval units while balancing semantic completeness, recall, context cost and overlap without losing exact source offsets or parent relationships.",
-    "plainLanguage": "Partition source text into retrieval units while balancing semantic completeness, recall, context cost and overlap without losing exact source offsets or parent relationships. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Partition source text into retrieval units while balancing semantic completeness, recall, context cost and overlap without losing exact source offsets or parent relationships. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & TRADE-OFFS: Chunk size trades precision against context: tiny chunks (100 tokens) match exact phrases cleanly but lose surrounding caveats; huge chunks (2,000 tokens) dilute embeddings across multiple topics and waste prompt budget. Best practice: recursive/semantic splitting along headings & paragraphs (300–600 tokens, 10–15% overlap), prepend document/section breadcrumb headers (\"Contextual Retrieval\"), and keep tables/code blocks intact as atomic units.",
     "mentalModel": "Think of Chunking strategies as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "Cutting a textbook into index cards: snipping mid-sentence destroys meaning, while pasting an entire chapter onto one card hides the specific answer.",
     "mathMadeSimple": "For fixed windows of size C and overlap O, stride=C−O. Approximate chunk count for N tokens is ceil((N−O)/(C−O)) when N>O. Overlap improves boundary coverage but duplicates indexed/context tokens.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Store parent-child chunk IDs (retrieve precise small child chunk, feed richer parent section to LLM), preserve exact char/page offsets for citations, and re-benchmark Recall@K whenever chunk sizes change."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Chunking strategies as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Chunks honor semantic/table boundaries, retain overlap & citation offsets, and improve Recall@K over fixed slicing."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-chunking.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "Why do production RAG engineers prepend document title and section heading to every chunk before embedding?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "To double token billing",
+          "To keep pronouns and orphaned paragraphs anchored to their real subject (\"parent context\") during vector matching",
+          "To disable BM25 scoring",
+          "To remove overlap tokens"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Contextualized chunks stop phrases like \"It increased 12% in Q3\" from losing which company or metric \"It\" refers to."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "What trade-off arises when chunk size is set too large (e.g., 2,500 tokens)?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Zero tokens fit in context",
+          "One embedding averages multiple unrelated topics, diluting retrieval precision and eating LLM prompt budget",
+          "BM25 breaks on spaces",
+          "Citations lose page numbers"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Multi-topic embeddings drift toward an unhelpful average vector."
       }
     ]
   },

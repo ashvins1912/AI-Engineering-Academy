@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Trace how a batch moves through affine layers, broadcast biases and activations while preserving explicit batch, feature and class dimensions.",
-    "plainLanguage": "Trace how a batch moves through affine layers, broadcast biases and activations while preserving explicit batch, feature and class dimensions. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.",
+    "plainLanguage": "Trace how a batch moves through affine layers, broadcast biases and activations while preserving explicit batch, feature and class dimensions. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & VERIFICATION: Always trace tensor dimensions explicitly with batch-first shapes [B, ...] and assert intermediate shapes in unit tests (shape mismatches or silent broadcasting like [B,1]+[B] -> [B,B] are top PyTorch bugs!). Check for NaN/Inf activations, verify dtype alignment (bf16/fp16 vs fp32 accumulations in softmax/LayerNorm), and confirm eval() disables dropout and freezes BatchNorm running stats during inference.",
     "mentalModel": "Think of Forward propagation and tensor contracts as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
       "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
       "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
     ],
-    "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
+    "everydayAnalogy": "A precision conveyor line with physical sizing gauges between every station—if a part arrives sideways as (32,10) instead of (10,32), the gauge halts immediately instead of smashing downstream gear.",
     "mathMadeSimple": "For X∈ℝᴮˣᴰ and W∈ℝᴰˣᴴ, Z=XW+b has shape B×H. Bias b∈ℝᴴ broadcasts over the batch axis. Never apply softmax before a numerically stable logits-based cross-entropy loss unless the API explicitly requires probabilities.",
-    "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
+    "productionImpact": "Enforce strict shape assertions, guard eval() mode and torch.no_grad() in serving, check mixed-precision overflow, and log activation min/max norms on canary batches."
   },
   "useCase": {
     "scenario": "An engineering team needs to understand, implement and verify Forward propagation and tensor contracts before using a larger training framework or packaging the operation into a repeatable ML workflow.",
@@ -69,7 +69,7 @@
       "Runnable reference output and regression evidence",
       "Failure analysis with limitations and next steps"
     ],
-    "successMetric": "The fixture is reproduced, shape/value contracts are tested, and at least one negative case is correctly rejected or diagnosed."
+    "successMetric": "Every forward stage preserves documented tensor rank, shape, finite values, and dtype contracts."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage3-forward.mmd",
@@ -311,24 +311,26 @@
         "explanation": "The input contract determines whether each operation and its output are meaningful."
       },
       {
-        "question": "Why compare an analytic gradient with a finite difference?",
+        "question": "What silent bug occurs in PyTorch when adding tensor A of shape (32, 1) to tensor B of shape (32,)?",
         "options": [
-          "It provides an independent numerical check of the derivative",
-          "It guarantees generalization",
-          "It replaces the training dataset"
+          "Immediate RuntimeError",
+          "Broadcasting silently produces a (32, 32) matrix instead of a (32, 1) vector, corrupting loss math",
+          "Values clamp to 0",
+          "Dtypes cast to bool"
         ],
-        "correctIndex": 0,
-        "explanation": "Gradient checks catch implementation mistakes; they do not prove the model generalizes."
+        "correctIndex": 1,
+        "explanation": "Always assert output shapes explicitly after elementwise ops to catch unintentional broadcasting."
       },
       {
-        "question": "What does a passing synthetic fixture prove?",
+        "question": "Why should LayerNorm and Softmax accumulations run in fp32 even during bf16/fp16 forward passes?",
         "options": [
-          "Correct behavior for the specified example",
-          "Production accuracy and fairness",
-          "That a GPU is required"
+          "bf16 cannot store negative numbers",
+          "Low-precision rounding in sums/exp/sqrt causes overflow or numerical instability in probability & variance normalization",
+          "fp32 uses zero memory",
+          "GPUs refuse fp16 LayerNorm"
         ],
-        "correctIndex": 0,
-        "explanation": "A fixture verifies a narrow deterministic contract, not real-world quality."
+        "correctIndex": 1,
+        "explanation": "Mixed precision keeps heavy matmuls in bf16/fp16 while keeping reductions numerically stable in fp32."
       }
     ]
   },

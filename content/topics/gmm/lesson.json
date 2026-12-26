@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Represent data as weighted probability mixtures using soft assignments and iterative updates.",
-    "plainLanguage": "Represent data as weighted probability mixtures using soft assignments and iterative updates. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): A Gaussian Mixture Model (GMM) assumes data was generated from K overlapping bell curves (multivariate Gaussians). Unlike K-Means hard assignments, GMM assigns every point a soft probability (\"responsibility\") of belonging to each cluster.\n\nINTERMEDIATE (EM Algorithm): Expectation-Maximization (EM) alternates two steps until convergence: E-step computes each point’s posterior responsibility across the K Gaussians; M-step updates each Gaussian’s weight, mean, and covariance using those weighted responsibilities. Choose covariance_type (full, tied, diag, spherical) to balance elliptical flexibility vs parameter count; pick K using BIC/AIC.\n\nADVANCED (Degeneracy & Production): GMMs converge only to local optima—run multiple random initializations (n_init) and add reg_covar epsilon to prevent singular covariance matrices collapsing onto a single point (infinite likelihood spike!). Evaluate held-out log-likelihood and inspect soft probabilities for ambiguous boundary samples that deserve human review.",
     "mentalModel": "Treat Gaussian mixture models and EM as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Gaussian mixture models and EM as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Responsibility=prior×density divided by total density; EM alternates E and M steps.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Sorting mixed playlists by vibe: K-Means forces a jazz-rock song into strictly \"Jazz\" OR \"Rock\"; GMM says \"62% Jazz, 38% Rock\" so you capture overlap naturally.",
+    "mathMadeSimple": "With symmetric components N(-1,1) and N(+1,1) and equal priors 0.5, a point at x = 0 receives exact equal responsibilities [0.5, 0.5]—capturing genuine uncertainty right on the boundary.",
+    "productionImpact": "Add covariance regularization, run multi-start initialization, monitor log-likelihood drops for drift, and use BIC rather than raw training likelihood (which keeps rising as K grows toward N)."
   },
   "useCase": {
     "scenario": "An ML team applies Gaussian mixture models and EM to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "responsibilities=[.5,.5] by symmetry",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "EM responsibilities sum to 1.0, log-likelihood increases monotonically across iterations, and singular covariances are guarded."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-gmm.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why can raw training log-likelihood mislead you when choosing the number of clusters K in a GMM?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Log-likelihood is always negative",
+          "Adding more components almost always raises training likelihood even if components just memorize individual points (overfitting)",
+          "EM decreases likelihood each step",
+          "GMM only supports K = 2"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Use penalized criteria like BIC/AIC or held-out validation log-likelihood to balance fit against model complexity."
       },
       {
         "question": "What evidence is required before treating gmm as mastered?",

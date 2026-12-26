@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Select useful predictors without reusing held-out outcomes or implying causality.",
-    "plainLanguage": "Select useful predictors without reusing held-out outcomes or implying causality. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Feature selection keeps informative, non-redundant signals while dropping noisy, constant, or duplicated columns—reducing overfitting, training time, storage cost, and maintenance fragility.\n\nINTERMEDIATE (Filter, Wrapper, Embedded): Filter methods (variance threshold, correlation, mutual information) run fast before training. Wrapper methods (RFE, sequential forward selection) evaluate actual model CV scores but are compute-heavy. Embedded methods (Lasso L1 penalty, tree split importance, permutation importance) score usefulness naturally inside training.\n\nADVANCED (Leakage & Collinearity Traps): Always perform feature selection INSIDE each cross-validation fold! Selecting top-K features on the whole dataset before splitting leaks test labels and dramatically inflates reported CV scores. Also inspect permutation importance on validation data—MDI tree importance unfairly favors high-cardinality numeric/ID columns.",
     "mentalModel": "Treat Feature selection as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Feature selection as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Importance=baseline metric−metric after shuffling a feature.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Packing a backpack for a mountain climb: dropping heavy duplicates and useless gadgets lets you hike faster and safer than carrying everything you own.",
+    "mathMadeSimple": "Two collinear features x1 and x2 with correlation r = 0.99 carry virtually identical variance—splitting tree importance 50/50 makes each look half as important, hiding true signal.",
+    "productionImpact": "Dropping dead/high-cost API features lowers serving latency and break-surface area while preserving accuracy. Track removed-feature lists and verify no post-outcome leakage columns survived selection."
   },
   "useCase": {
     "scenario": "An ML team applies Feature selection to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "A has greater permutation importance for this model and population",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Selection happens strictly inside training folds and maintains or improves CV score with fewer features."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-feature-selection.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "What happens if you run mutual-information top-K feature selection on the ENTIRE dataset before k-fold cross-validation?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Training becomes mathematically impossible",
+          "Test-fold label information leaks into feature choices, causing optimistically biased CV scores",
+          "Tree models become immune to overfitting",
+          "Regularization stops working"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Selection must run inside each training fold so validation folds remain truly unseen."
       },
       {
         "question": "What evidence is required before treating feature-selection as mastered?",

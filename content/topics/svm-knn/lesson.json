@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Compare nearest-neighbor voting with maximum-margin classification; scaling changes geometry.",
-    "plainLanguage": "Compare nearest-neighbor voting with maximum-margin classification; scaling changes geometry. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Both KNN and SVM rely directly on geometric distances between examples. KNN is a lazy learner: it stores training rows and predicts by majority vote of the K nearest neighbors. SVM finds the widest-margin hyperplane separating classes using only the boundary \"support vectors\".\n\nINTERMEDIATE (Scaling, K & Kernel Trick): Distance-based models break completely without feature scaling (StandardScaler)! For KNN, small K overfits noise while huge K blurs boundaries; choose odd K for binary ties and weight votes by 1/distance. For SVM, small C allows wider softer margins (higher bias), while large C penalizes every violation (risking overfit). RBF kernels map nonlinear patterns smoothly using gamma.\n\nADVANCED (Compute & Production Trade-offs): KNN has O(1) training but O(N*d) inference—at millions of rows you need ANN indexes (HNSW/FAISS) rather than brute force! SVM trains in ~O(N^2–N^3), excels on clean medium-sized/high-dimensional text/bio datasets, and needs Platt scaling (probability=True) if you need calibrated probabilities.",
     "mentalModel": "Treat KNN and support vector machines as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of KNN and support vector machines as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Euclidean distance=√Σ(xⱼ−qⱼ)²; hinge loss=max(0,1−y(wᵀx+b)).",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "KNN asks \"what do the K closest houses on my block sell for?\"; SVM paints the widest possible safety lane between two rival sports teams using only the front-line players.",
+    "mathMadeSimple": "Query (0,0) vs A(1,1), A(1,-1), B(2,2): Euclidean distances are [sqrt(2), sqrt(2), sqrt(8)] ≈ [1.41, 1.41, 2.83]. With K=3, 2 votes A vs 1 vote B -> predict A.",
+    "productionImpact": "Always bundle feature scaling in the serving pipeline, benchmark KNN query latency at target N (switch to HNSW/IVF when slow), and validate SVM decision calibration before probability thresholding."
   },
   "useCase": {
     "scenario": "An ML team applies KNN and support vector machines to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "distances=[√2,√2,√8]; prediction=A",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Scaled distances, tie-breaking rules, margin/C sensitivity, and ANN/runtime bounds are verified on fixtures."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-svm-knn.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why does KNN inference slow down dramatically in production as your training table grows from 1k to 10M rows?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Feature scaling runs slower per column",
+          "KNN memorizes the training set and must measure distance against stored examples at query time unless indexed with ANN",
+          "K automatically increases with N",
+          "Support vectors double every epoch"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Brute-force KNN is O(N*d) per query; production scale requires Approximate Nearest Neighbor indexes (HNSW, IVF) or parametric models."
       },
       {
         "question": "What evidence is required before treating svm-knn as mastered?",

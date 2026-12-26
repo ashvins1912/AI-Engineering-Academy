@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Use Bayes' rule with conditional-independence assumptions for probabilistic classification.",
-    "plainLanguage": "Use Bayes' rule with conditional-independence assumptions for probabilistic classification. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Naive Bayes applies Bayes theorem assuming features are conditionally independent given the class—dramatically simplifying probability math into multiplying per-feature likelihoods.\n\nINTERMEDIATE (Variants & Smoothing): Choose Gaussian NB for continuous bell-shaped features, Multinomial NB for word/token counts (text classification, spam, routing), and Bernoulli NB for binary presence flags. ALWAYS use Laplace smoothing (alpha > 0) so a single unseen word in a test email never multiplies the entire class probability to zero! Always sum log-probabilities to avoid float64 underflow.\n\nADVANCED (Production & Interviews): Even though the independence assumption is literally false in natural language, Naive Bayes often ranks classes accurately and delivers sub-millisecond inference with tiny memory—making it an outstanding fast baseline, intent pre-router, or cold-start classifier before investing in fine-tuned transformers.",
     "mentalModel": "Treat Naive Bayes as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Naive Bayes as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "P(c|x) ∝ P(c)ΠP(xⱼ|c); normalize class scores to sum to one.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Judging whether a message is spam by checking clue words independently (\"free\", \"winner\", \"click\"): each clue nudges the odds even though real sentences actually correlate words together.",
+    "mathMadeSimple": "Laplace smoothing: P(word|class) = (count + alpha) / (total_words + alpha * V). Without alpha=1, an unseen word gives 0/100 = 0 and wipes out all other evidence; with alpha=1, it gives 1/(100+V) > 0.",
+    "productionImpact": "Note that Naive Bayes class rankings are often strong while its raw probabilities are overconfident (pushed near 0 or 1)—apply calibration if you threshold probabilities downstream."
   },
   "useCase": {
     "scenario": "An ML team applies Naive Bayes to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "scores=.224 and .012; spam posterior≈.949",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Log-probability sums and Laplace-smoothed unseen-token tests match exact hand calculations with zero underflow."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-naive-bayes.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why must production Naive Bayes sum log-probabilities instead of multiplying raw probabilities?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Multiplying raw values reverses class rankings",
+          "Multiplying hundreds of small probabilities underflows floating-point precision straight to 0.0",
+          "Log-probabilities remove the need for Laplace smoothing",
+          "Python cannot multiply floats inside loops"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Underflow collapses products of many small likelihoods to zero; log(a*b) = log(a) + log(b) stays numerically stable."
       },
       {
         "question": "What evidence is required before treating naive-bayes as mastered?",

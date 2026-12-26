@@ -459,6 +459,17 @@ export default function AllSimulatorsWall({
       <section className="vlab-wall-launchers">
         <div className="vlab-launcher-card">
           <div>
+            <strong>Multi-Agent Systems · Animated Studio &amp; Playground</strong>
+            <p>Explore Single vs Multi-Agent trade-offs, 4 animated topologies, the Order #8841 Refund &amp; Fraud simulator, custom playground, chaos labs, and LangGraph/CrewAI code.</p>
+          </div>
+          <a className="bc-btn-primary" href="?multi-agent=1">
+            <span>Open Multi-Agent Studio</span>
+            <ArrowRight size={14} />
+          </a>
+        </div>
+
+        <div className="vlab-launcher-card">
+          <div>
             <strong>4 Production Failure Injection Simulators</strong>
             <p>Break and diagnose Production RAG, Multi-Agent LangGraph, LoRA/QLoRA Fine-Tuning, and AWS ECS Canary Deployments.</p>
           </div>

@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Align transcript intervals with sampled keyframes using explicit time units and tolerances while retaining media provenance, access control and consent/retention constraints.",
-    "plainLanguage": "Align transcript intervals with sampled keyframes using explicit time units and tolerances while retaining media provenance, access control and consent/retention constraints. Treat the system as a sequence of auditable transformations. Record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Align transcript intervals with sampled keyframes using explicit time units and tolerances while retaining media provenance, access control and consent/retention constraints. Treat the system as a sequence of auditable transformations. Record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & TEMPORAL ALIGNMENT: Audio/video RAG aligns three streams onto one shared timestamp timeline: speech transcripts (Whisper + speaker diarization), sampled keyframe visual captions/embeddings (scene-change detection, not blind 1fps spam!), and chapter metadata. At query time, retrieve matching time windows (e.g., [04:12–04:58]) with playable deep-link citations so users can verify exact spoken quotes and on-screen slides immediately.",
     "mentalModel": "Think of Audio and video RAG as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace production speech recognition, video embeddings, trained embedding models or full RAG evaluation platforms.",
       "Retrieval scores are not truth probabilities. A synthetic fixture does not establish production security, relevance or fairness."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must find the right evidence, preserve where it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer.",
+    "everydayAnalogy": "Building a searchable DVD chapter index with timecodes, subtitles, and screen thumbnails—so asking \"when did the demo fail?\" jumps right to 14:22 on the video player.",
     "mathMadeSimple": "gap=min(|frame_time−segment_start|,|frame_time−segment_end|). Link only when gap≤max_gap_ms. Keep milliseconds explicit and never silently mix seconds with milliseconds.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, preserve source/time/page provenance, validate citations and abstention, bound media and retrieval resources, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Use VAD/scene-change sampling to cut duplicate video frames, preserve speaker IDs & exact millisecond timestamps, redact PII in transcripts, and handle long-recording chunk boundaries smoothly."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Audio and video RAG as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized sources or losing provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Audio/video queries return exact timestamped spans pointing cleanly to playable segments with speaker attribution."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-multimodal-rag.mmd",
@@ -322,14 +322,15 @@
         "explanation": "Provenance makes the evidence auditable and supports exact validation."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "Why is scene-change detection better than fixed uniform 1-fps sampling for indexing a 1-hour slide presentation video?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Uniform sampling skips audio",
+          "Static slides generate dozens of near-duplicate frames, bloating vector storage/VLM cost without adding visual information",
+          "Whisper requires scene cuts",
+          "Timestamps only work on keyframes"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Adaptive keyframe sampling captures transitions cleanly at a fraction of the compute and index cost."
       }
     ]
   },

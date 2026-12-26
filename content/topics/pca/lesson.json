@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Project correlated features onto directions of maximum variance and reuse a train-fitted transform.",
-    "plainLanguage": "Project correlated features onto directions of maximum variance and reuse a train-fitted transform. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Principal Component Analysis (PCA) projects high-dimensional correlated features onto fewer orthogonal axes (principal components) ordered by how much variance they preserve—compressing data and easing visualization.\n\nINTERMEDIATE (Scaling, SVD & Variance Budget): ALWAYS standardize features (mean 0, std 1) before PCA unless every column shares identical units—otherwise income in dollars completely dominates age in years! Pick component count k by cumulative explained variance (e.g., 95%) via SVD, and fit PCA strictly on training data to avoid leakage.\n\nADVANCED (Limitations & Interviews): PCA captures ONLY linear variance—not target separability! High-variance noise can drown out low-variance class boundaries (where supervised projections or nonlinear UMAP/autoencoders help). Components are linear blends of inputs, trading direct interpretability for compression and multicollinearity removal.",
     "mentalModel": "Treat Dimensionality reduction as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Dimensionality reduction as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Cov(X)=XcᵀXc/(n−1); explained variance ratio=λⱼ/Σλ.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Taking a photograph of a 3D sculpture from the angle that captures the widest, clearest silhouette—keeping maximum shape detail in 2D while discarding depth.",
+    "mathMadeSimple": "If eigenvalues are [6.0, 2.5, 1.0, 0.5] (sum = 10.0), keeping the top 2 components preserves (6.0 + 2.5) / 10.0 = 85% of total variance while cutting dimensionality in half.",
+    "productionImpact": "Store scaler + PCA projection matrix together in the inference pipeline, monitor reconstruction error for OOD drift detection, and check downstream task metrics (not just explained variance!)."
   },
   "useCase": {
     "scenario": "An ML team applies Dimensionality reduction to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "mean=(1.5,1.5); leading component follows anti-diagonal",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Components are orthonormal, explained-variance ratios sum to <= 1.0, and transform runs strictly out-of-sample."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-pca.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why can PCA hurt a supervised classifier even when preserving 95% of feature variance?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "PCA makes features correlated again",
+          "The discarded 5% low-variance direction might hold the exact signal separating the classes",
+          "PCA requires binary target labels",
+          "Explained variance cannot exceed 50%"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "PCA is unsupervised and maximizes variance—not class discrimination—so low-variance discriminative features can be dropped."
       },
       {
         "question": "What evidence is required before treating pca as mastered?",

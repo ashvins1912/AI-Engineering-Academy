@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Understand how text is normalized and split into subword units, how ordered byte-pair merges create token IDs, and why tokenizer vocabulary/version must match the model embedding table.",
-    "plainLanguage": "Understand how text is normalized and split into subword units, how ordered byte-pair merges create token IDs, and why tokenizer vocabulary/version must match the model embedding table. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "plainLanguage": "Understand how text is normalized and split into subword units, how ordered byte-pair merges create token IDs, and why tokenizer vocabulary/version must match the model embedding table. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & SUBTLE BUGS: Tokenizers (BPE, WordPiece, Unigram) trade vocabulary size against sequence length—larger vocab shrinks sequence length (faster attention!) while increasing embedding matrix VRAM. Remember tokenizers explain classic LLM quirks: poor arithmetic/spelling/character counting (numbers split arbitrarily), higher cost/latency for non-English scripts (more tokens per word!), and prompt-boundary bugs with special tokens (<|endoftext|>) or missing BOS/EOS during fine-tuning.",
     "mentalModel": "Treat Tokenization and vocabulary as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
       "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
       "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
     ],
-    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "everydayAnalogy": "Building sentences with Lego bricks instead of single alphabet letters: common words like \"ing\" or \"hello\" get single fast bricks, while rare words or code snap together from smaller fragments.",
     "mathMadeSimple": "At each BPE iteration, choose the adjacent pair with the smallest learned merge rank and replace it with its concatenation. Tokenization is a deterministic mapping from normalized text to IDs under a versioned vocabulary and merge table.",
-    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+    "productionImpact": "Version tokenizer files tightly with model weights—a mismatched vocab ID silently outputs gibberish! Count tokens (never raw characters/words!) for context caps, cost estimation, and rate limiting."
   },
   "useCase": {
     "scenario": "An AI engineering team needs to explain, implement and verify Tokenization and vocabulary before selecting a model, adaptation approach or serving configuration for a real application.",
@@ -70,7 +70,7 @@
       "Executable reference trace and regression tests",
       "Design decision with limitations and operational cost notes"
     ],
-    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+    "successMetric": "Encode/decode round-trip, special-token handling, and token-budget truncation preserve exact text boundaries."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage4-tokenization.mmd",
@@ -312,24 +312,26 @@
         "explanation": "The contract determines whether the token or tensor computation is valid."
       },
       {
-        "question": "Why is a causal mask required for next-token training?",
+        "question": "Why do LLMs often charge more and run slower on non-Latin scripts than equivalent English text?",
         "options": [
-          "To prevent a position from seeing future target tokens",
-          "To make tokenization faster",
-          "To increase vocabulary size"
+          "GPUs run slower on Unicode fonts",
+          "Many BPE vocabularies are English-heavy, splitting non-English words into far more subword tokens",
+          "Softmax ignores non-ASCII characters",
+          "Attention masks block non-Latin text"
         ],
-        "correctIndex": 0,
-        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+        "correctIndex": 1,
+        "explanation": "Higher tokens-per-word fertility multiplies both billed token count and KV-cache/context consumption."
       },
       {
-        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "question": "Why must a model’s tokenizer config be strictly pinned alongside its checkpoint weights?",
         "options": [
-          "A reproducible computation trace, not trained-model quality",
-          "Production factual accuracy",
-          "A complete provider integration"
+          "Tokenizers store GPU clock speeds",
+          "Swapping vocab mappings scrambles integer IDs so embeddings map to completely wrong tokens/meanings",
+          "Otherwise Python cannot read JSON",
+          "BOS tokens double batch size"
         ],
-        "correctIndex": 0,
-        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+        "correctIndex": 1,
+        "explanation": "Embedding lookup rows are indexed purely by tokenizer integer IDs."
       }
     ]
   },

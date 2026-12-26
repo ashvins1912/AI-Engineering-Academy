@@ -34,14 +34,14 @@
   },
   "explanation": {
     "problem": "AI decisions are made under uncertainty. Engineers need to reason about base rates, false positives, sampling variation and the reliability of measured metrics.",
-    "plainLanguage": "Probability starts by defining what can happen and how likely each outcome is. Conditional probability asks how likely an event is after learning another event occurred. Bayes' rule combines a prior belief with how likely the evidence is under competing explanations to calculate an updated belief.",
+    "plainLanguage": "BASIC (First Principles): Probability quantifies uncertainty on a [0, 1] scale; statistics turns observed samples into estimates of population behavior. Distributions (Bernoulli, Gaussian, Poisson) model how outcomes spread around an expectation (mean) with dispersion (variance).\n\nINTERMEDIATE (Inference & Bayes): Conditional probability P(A|B) updates belief after seeing evidence. Bayes theorem P(H|E) = P(E|H)P(H)/P(E) underpins spam filters, medical triage, and LLM calibration. Distinguish point estimates from confidence intervals, and beware base-rate neglect (a 95%-accurate test on a 0.1% rare event still yields mostly false positives!).\n\nADVANCED (AI Production & Interviews): Softmax turns logits into categorical probabilities; cross-entropy measures surprise against ground truth. Always check calibration (ECE / Brier score), sample size power before declaring A/B winners, and distribution shift (train vs live) because confident uncalibrated probabilities mislead automated thresholds and agent routing.",
     "mentalModel": "Separate prior, likelihood and evidence. Bayes' rule is prior×likelihood divided by the total probability of the evidence across all hypotheses.",
     "limitations": [
       "A probability model is only as trustworthy as its assumptions and data; an incorrect base rate or sampling process produces a misleading posterior."
     ],
-    "everydayAnalogy": "A medical screening test is like a smoke alarm. Even a sensitive alarm can produce many false alerts when actual fires are rare. To interpret one alarm, consider both its reliability and how common fires are.",
-    "mathMadeSimple": "With P(A)=0.2, P(B|A)=0.8 and P(B|not A)=0.1, P(B)=0.8×0.2+0.1×0.8=0.24. P(A|B)=0.16/0.24=0.667.",
-    "productionImpact": "Probability informs classification thresholds, alerting, anomaly detection and uncertainty communication. Production reports should include base rates, sample size, confidence intervals and segment-level checks."
+    "everydayAnalogy": "A weather app predicting \"80% chance of rain\" is well-calibrated only if it actually rains on roughly 8 of every 10 days it gives that forecast—not 4 of 10 or 10 of 10.",
+    "mathMadeSimple": "Base-rate example: 1% disease prevalence, 99% sensitivity, 5% false-positive rate. Per 1,000 people: 10 sick (~10 true positives) vs 990 healthy (~50 false positives). P(sick | positive) = 10 / 60 = 16.7%—not 99%!",
+    "productionImpact": "In production ML/AI, track probability calibration (Brier/ECE), alert on sample-size underpowering in A/B experiments, use log-probabilities to avoid float underflow, and verify base rates before thresholding rare-event classifiers."
   },
   "useCase": {
     "scenario": "A fraud detector flags a transaction. An operator needs the probability that the transaction is actually fraudulent given the flag.",
@@ -63,7 +63,7 @@
       "Evidence probability 0.24",
       "Posterior fraud probability approximately 0.667"
     ],
-    "successMetric": "Theoretical Bayes posterior matches the deterministic calculation and seeded simulation within a stated tolerance."
+    "successMetric": "Conditional probabilities, Bayes updates, and sampling variance match analytical formulas and base-rate traps are explicitly tested."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage1-probability.mmd",

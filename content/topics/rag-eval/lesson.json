@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Evaluate retrieval, answer grounding, citations, abstention, tenant isolation, latency and cost using a versioned golden set that includes answerable, conflicting and no-answer questions.",
-    "plainLanguage": "Evaluate retrieval, answer grounding, citations, abstention, tenant isolation, latency and cost using a versioned golden set that includes answerable, conflicting and no-answer questions. Treat the system as a sequence of auditable transformations. Record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Evaluate retrieval, answer grounding, citations, abstention, tenant isolation, latency and cost using a versioned golden set that includes answerable, conflicting and no-answer questions. Treat the system as a sequence of auditable transformations. Record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & SEPARATING FAILURE LAYERS: Never evaluate RAG only by vibes! Separate Retrieval metrics (Recall@K, Precision@K, MRR, NDCG@K — did we fetch the right evidence?) from Generation metrics (Faithfulness/Groundedness — did the answer stick to evidence? Answer Relevance & Correctness — did it answer the user?). Diagnose systematically: low Recall = fix chunking/embeddings/hybrid search; high Recall + low Faithfulness = tighten prompt/grounding/temperature/model! Gate every PR in CI with a golden regression dataset.",
     "mentalModel": "Think of RAG evaluation and optimization as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace production speech recognition, video embeddings, trained embedding models or full RAG evaluation platforms.",
       "Retrieval scores are not truth probabilities. A synthetic fixture does not establish production security, relevance or fairness."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must find the right evidence, preserve where it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer.",
+    "everydayAnalogy": "Grading an open-book exam in two separate parts: first check whether the student opened to the RIGHT page (Retrieval), then check whether they copied accurately without inventing facts (Generation).",
     "mathMadeSimple": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, preserve source/time/page provenance, validate citations and abstention, bound media and retrieval resources, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Include negative/unanswerable questions to measure abstention rate, slice evals by query type (exact ID, multi-hop, visual, ACL-restricted), calibrate LLM-as-a-judge against human labels, and monitor drift live."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements RAG evaluation and optimization as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized sources or losing provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Retrieval (Recall@K/MRR/NDCG) and Generation (Faithfulness/Correctness/Abstention) metrics isolate regressions cleanly."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-rag-eval.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source IDs and timestamps through RAG transformations?",
+        "question": "Why should an offline RAG regression suite include unanswerable (\"out-of-scope\") queries?",
         "options": [
-          "To trace evidence and validate citations",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "To inflate Recall@K",
+          "To verify the system abstains honestly instead of hallucinating confident answers from irrelevant chunks",
+          "To reduce vector DB size",
+          "To bypass citation validation"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the evidence auditable and supports exact validation."
+        "correctIndex": 1,
+        "explanation": "Measuring precision/abstention on negative queries ensures safety against fabricated answers."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "Your RAG eval shows Recall@5 = 0.96 but Faithfulness = 0.58. Where should you spend engineering time first?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Upgrade the HNSW vector index",
+          "Generation grounding — prompt constraints, lower temperature, citation verification, or a stronger synthesis model",
+          "Shrink chunk overlap to zero",
+          "Switch BM25 analyzer"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "High Recall means the right chunks ARE arriving; low Faithfulness means the generator is embellishing beyond them."
       }
     ]
   },

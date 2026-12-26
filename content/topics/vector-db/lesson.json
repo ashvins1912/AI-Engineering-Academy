@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Understand exact nearest-neighbor search as a ground truth and approximate nearest-neighbor indexes as a recall/latency/memory trade-off with metadata and tenant filters.",
-    "plainLanguage": "Understand exact nearest-neighbor search as a ground truth and approximate nearest-neighbor indexes as a recall/latency/memory trade-off with metadata and tenant filters. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Understand exact nearest-neighbor search as a ground truth and approximate nearest-neighbor indexes as a recall/latency/memory trade-off with metadata and tenant filters. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & INDEX INTERNALS: Exact brute-force scan is O(N*d)—accurate but slow past ~100k vectors. ANN indexes trade slight recall for millisecond speed: HNSW (hierarchical navigable small world graph: fast, high recall, RAM-heavy), IVF (inverted file clusters: smaller memory, tune nprobe), and PQ/SQ/binary quantization (compresses vectors 4–32x). Crucial production trap: pre-filtering vs post-filtering tenant/ACL metadata! Post-filtering AFTER Top-K drops authorized docs and returns empty results.",
     "mentalModel": "Think of Vector indexes and databases as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "Instead of checking every book in a 10-million-volume library (brute force), HNSW builds an express subway map of linked landmarks so queries zoom straight to the right neighborhood in milliseconds.",
     "mathMadeSimple": "Exact top-K computes similarity to all N vectors. ANN structures such as HNSW trade index memory/build time and search effort for lower query latency. Recall@K=|ANN_topK∩Exact_topK|/K.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Monitor index recall vs brute-force ground truth, enforce tenant/ACL pre-filtering (never post-filter security!), budget RAM for HNSW graphs, and track delete-tombstone bloat + compaction schedules."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Vector indexes and databases as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Recall@K vs exact baseline, p95 query latency, and strict tenant pre-filter isolation are all verified."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-vector-db.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "What security/recall bug happens with naive \"post-filtering\" when a user only has access to 1% of documents?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "Latency drops to zero",
+          "Top-K retrieves 99% unauthorized docs first and strips them afterwards, returning nearly zero valid results!",
+          "Vectors lose float precision",
+          "BM25 takes over automatically"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Apply tenant/ACL filters during candidate retrieval (pre-filter or iterative filtered HNSW) so authorized docs actually surface."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "In HNSW tuning, what does increasing efSearch trade off?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Lower memory for faster writes",
+          "Higher Recall@K in exchange for slightly higher query latency",
+          "Exact cosine to L1 distance",
+          "Fewer index layers"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Higher efSearch explores more graph neighbors per query—improving recall at modest latency cost."
       }
     ]
   },

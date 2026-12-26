@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Use a second-stage relevance model or scoring function to reorder retrieved candidates while preserving candidate recall and respecting latency and evidence-token budgets.",
-    "plainLanguage": "Use a second-stage relevance model or scoring function to reorder retrieved candidates while preserving candidate recall and respecting latency and evidence-token budgets. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Use a second-stage relevance model or scoring function to reorder retrieved candidates while preserving candidate recall and respecting latency and evidence-token budgets. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & BI-ENCODER VS CROSS-ENCODER: Bi-encoders embed query and doc separately (super fast O(1) dot product, great for scanning millions of candidates into Top-50). Cross-encoders read [query, doc] TOGETHER through full self-attention—far higher relevance precision, but O(N) forward passes per query! Standard two-stage funnel: Retrieve Top-50 via Hybrid Bi-Encoder/BM25 -> Rerank Top-50 with Cross-Encoder -> Pass Top-5–8 best chunks to the LLM (eliminating \"lost in the middle\" noise).",
     "mentalModel": "Think of Reranking and relevance optimization as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "Hiring funnel: fast keyword/vector screening narrows 1,000 resumes down to 30 finalists; an experienced manager (cross-encoder) reads those 30 side-by-side in depth before picking the top 5 interviews.",
     "mathMadeSimple": "DCG@K=Σᵢ(2^relᵢ−1)/log₂(i+1); nDCG=DCG/IDCG. Measure candidate Recall@K before reranking and p95 latency after it.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Cap rerank candidate pool (e.g., 30–50) to stay within p95 latency budgets; fail open to original RRF ranking on reranker timeout; monitor NDCG@5 and score distributions for abstain thresholds."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Reranking and relevance optimization as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Two-stage reranking lifts MRR/NDCG@5 over raw Top-5 while staying within configured latency SLA."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-reranking.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "Why don’t we run a Cross-Encoder directly across all 10 million documents at query time?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "Cross-Encoders cannot read text",
+          "Cross-Encoders require a full joint transformer pass per (query, doc) pair—far too slow without a fast Stage-1 candidate funnel",
+          "Bi-encoders are more accurate than cross-encoders",
+          "Cross-Encoders only work on images"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Two-stage retrieval pairs bi-encoder/BM25 speed (millions -> ~50) with cross-encoder accuracy (~50 -> ~5)."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "What is a safe production fallback if the external reranker API times out mid-request?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Crash with HTTP 500 immediately",
+          "Skip reranking and pass the Stage-1 hybrid/RRF Top-K results with a degraded-latency metric tag",
+          "Return random documents",
+          "Disable ACL filters"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Graceful degradation preserves answer availability while emitting alertable telemetry."
       }
     ]
   },

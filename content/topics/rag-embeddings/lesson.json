@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Represent queries and documents in a compatible vector space and understand how dimensions, normalization, model version and encoder choice affect nearest-neighbor ranking.",
-    "plainLanguage": "Represent queries and documents in a compatible vector space and understand how dimensions, normalization, model version and encoder choice affect nearest-neighbor ranking. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Represent queries and documents in a compatible vector space and understand how dimensions, normalization, model version and encoder choice affect nearest-neighbor ranking. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & ENGINEERING: Embedding models map text into dense semantic spaces where similar meanings sit nearby. CRITICAL RULE: ALWAYS embed index documents and search queries with the EXACT SAME model version (some asymmetric models also require distinct prefixes like \"query: \" vs \"passage: \"!). Track Recall@K when evaluating open vs hosted models, watch truncation limits (512 vs 8192 tokens silently dropping tails!), and plan blue-green re-indexing whenever upgrading embedding models.",
     "mentalModel": "Think of Embedding models and vector spaces as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "Filing books by meaning on a 3D map rather than alphabetical order—so \"car repair\" and \"automobile maintenance\" sit on adjacent shelves even though they share zero words.",
     "mathMadeSimple": "cos(a,b)=(a·b)/(||a||₂||b||₂). For normalized vectors, cosine equals dot product. Query and document vectors must share compatible model revision, dimension and normalization policy.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Pin embedding model ID + dimension + normalization metric in metadata; validate zero-NaN vectors; and run side-by-side blue-green re-indexing during model migrations (never mix vectors from two models!)."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Embedding models and vector spaces as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Query/document vectors share identical model version, dimension, and normalization, with recall verified on labeled pairs."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-rag-embeddings.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "What breaks immediately if you upgrade your embedding model for live queries WITHOUT re-embedding stored index documents?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "Disk space doubles",
+          "Old and new vector spaces are incompatible, destroying cosine similarity rankings and collapsing retrieval recall",
+          "BM25 stops matching keywords",
+          "HTTP 401 errors occur"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Different embedding models occupy unrelated coordinate systems—mixing them yields near-random neighbors."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "Why do asymmetric retrieval models (e.g., E5/BGE) specify prefixes like \"query:\" and \"passage:\"?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "For JSON formatting",
+          "Because short questions and long answers differ structurally; prefixes align them properly in the shared vector space",
+          "To encrypt tenant IDs",
+          "To bypass token limits"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Omitting expected instruction prefixes measurably lowers retrieval MRR/Recall@K."
       }
     ]
   },

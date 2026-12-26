@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Create useful features while respecting event time, entity boundaries and reproducibility.",
-    "plainLanguage": "Create useful features while respecting event time, entity boundaries and reproducibility. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Feature engineering transforms raw domain records into informative signals that make patterns easy for a model to separate—ratios (spend/visits), calendar cycles (hour sin/cos), lags (7-day rolling mean), and text/category aggregates.\n\nINTERMEDIATE (Domain Signal & Encoding): Good features often beat clever algorithms. Use one-hot encoding for low-cardinality categories, target/frequency encoding (strictly fit inside CV folds!) for high-cardinality IDs, log1p for right-tailed dollar amounts, and interaction terms for linear models. Avoid encoding ordinal categories arbitrarily as 0,1,2 unless true ordering exists.\n\nADVANCED (Point-in-Time & Serving Parity): Guard aggressively against target leakage: compute rolling lags strictly BEFORE the prediction timestamp (shift(1)), never aggregate future events, and materialize definitions in a shared offline/online feature pipeline so batch training and real-time inference match bit-for-bit.",
     "mentalModel": "Treat Feature engineering as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Feature engineering as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Count events with cutoff−window ≤ event_time < cutoff.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Giving a carpenter raw logs instead of milled planks forces them to do extra prep work; giving a model spend_per_day instead of separate raw invoice logs hands it the relationship cleanly.",
+    "mathMadeSimple": "Cyclical encoding maps hour h in [0,23] to (sin(2*pi*h/24), cos(2*pi*h/24)) so hour 23 and hour 0 sit right next to each other (distance ~0.26) instead of opposite ends of [0,23] (distance 23)!",
+    "productionImpact": "Version feature schemas, enforce point-in-time joins, monitor null-rate spikes and drift per feature, and verify online/offline parity with golden test fixtures before promoting models."
   },
   "useCase": {
     "scenario": "An ML team applies Feature engineering to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "prior seven-day window contains 23,24,29; count=3",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Engineered features improve CV metric without introducing future leakage or online/offline skew."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-feature-engineering.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why is mapping hour-of-day as sin/cos better than raw integers 0–23 for distance-based or linear models?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "It removes missing values automatically",
+          "It preserves circular wrap-around so 23:00 and 00:00 are adjacent instead of maximally far apart",
+          "It converts regression into classification",
+          "Trees cannot split integers between 0 and 23"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Raw integer distance puts 23:00 and 00:00 23 units apart; sin/cos embedding places them adjacent on the unit circle."
       },
       {
         "question": "What evidence is required before treating feature-engineering as mastered?",

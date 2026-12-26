@@ -1,0 +1,407 @@
+{
+  "python-core": {
+    "what": "Structuring data ingestion and AI utilities in Python using pure functions, explicit type hints, pathlib paths, streaming generators, and narrow exception handling.",
+    "whenToUse": "Use for every CSV/JSONL ingestion script, CLI tool, preprocessing helper, or FastAPI boundary; avoid monolithic untyped notebook cells for repeatable pipelines.",
+    "howItWorks": "Stream rows lazily via generator -> parse columns explicitly -> validate required keys/types -> separate valid rows from row-numbered rejects -> emit deterministic exit codes.",
+    "output": "Validated typed records (dataclass/TypedDict/Pydantic), structured reject-row report with source line numbers, and reproducible CLI exit status.",
+    "knowBeforeThinking": "Variables, loops, dicts/lists, file paths, and that static type hints check code before running—they do NOT validate untrusted runtime files.",
+    "realWorldApplication": "Bank/fintech ETL jobs ingesting nightly merchant exports, healthcare labs normalizing patient CSVs, and RAG document preprocessors quarantining malformed uploads.",
+    "originBeforeAfter": {
+      "before": "Ad-hoc scripts called readlines() into RAM, crashed mid-file on one bad string, or silently converted blank cells to 0.",
+      "after": "Streaming typed pipelines run in O(1) memory, isolate bad rows with line numbers, and preserve data integrity for downstream ML.",
+      "whyMade": "Preventing silent pre-training corruption before a single GPU dollar is spent."
+    },
+    "configAndKnobs": "batch_size/chunk_size (streaming memory cap), encoding='utf-8', strict=True validation flags, max_reject_ratio threshold (fail job if >5% rows fail).",
+    "correlatedTopics": ["data-quality", "numpy-pandas", "data-preparation"]
+  },
+  "numpy-pandas": {
+    "what": "Contiguous compiled numeric arrays (NumPy) paired with labeled relational DataFrames (Pandas) for vectorized math, grouping, joins, and time-series transforms.",
+    "whenToUse": "Use for tabular data exploration, feature pipelines, and matrix prototypes under single-node RAM; graduate to Polars/DuckDB/Spark when data exceeds memory.",
+    "howItWorks": "Align dimensions via explicit shapes/broadcasting (axis=0 down rows, axis=1 across columns), vectorize masks/groupby ops, and guard joins with cardinality assertions.",
+    "output": "Clean typed arrays/DataFrames with verified row counts, explicit dtypes, and zero unintended many-to-many join blowups.",
+    "knowBeforeThinking": "Python collections, indexing, and matrix row×column shapes; watch classic pandas silently upcasting ints with NaN to float64.",
+    "realWorldApplication": "Quant trading backtests, e-commerce churn tables, demand forecasting aggregates, and fast offline ML/RAG evaluation scorecards.",
+    "originBeforeAfter": {
+      "before": "Nested Python for-loops processed 1M rows in minutes and unguarded merges silently multiplied row counts and inflated KPIs.",
+      "after": "Compiled C-loop vectorization runs 10-100x faster while validate='many_to_one' and shape assertions catch bugs instantly.",
+      "whyMade": "Bridging interactive Python ergonomics with native numeric speed and relational discipline."
+    },
+    "configAndKnobs": "dtype explicit casting (Int64/float32), validate='one_to_one'|'many_to_one' on merge(), axis=0|1, copy_on_write=True, chunksize for large CSV reads.",
+    "correlatedTopics": ["python-core", "vectors", "data-quality", "feature-engineering"]
+  },
+  "vectors": {
+    "what": "Ordered numeric lists representing points/directions in space, plus dot product, L2 norm, cosine similarity, and matrix-vector projections.",
+    "whenToUse": "Use everywhere embeddings, RAG search, recommendation ranking, linear classifiers, or Transformer Q·K^T attention scores operate; check metric vs normalization.",
+    "howItWorks": "Compute dot product u·v (aligned products summed); divide by ||u||·||v|| for angle-only cosine similarity in [-1,1], or take ||u-v||_2 for magnitude-aware distance.",
+    "output": "Scalar similarity/distance scores or projected output vectors of verified shape (m,) with zero NaN/Inf values.",
+    "knowBeforeThinking": "Basic algebra, square roots, coordinate geometry, and why scale matters for L2 vs angle-only cosine.",
+    "realWorldApplication": "Semantic search over millions of PDF chunks, Netflix/Spotify user-item matching, image similarity, and every attention layer in modern LLMs.",
+    "originBeforeAfter": {
+      "before": "Pure keyword matching missed synonyms ('auto' vs 'car') and unnormalized dot products biased search toward long verbose documents.",
+      "after": "Normalized vector geometry aligns concepts by direction regardless of length, enabling fast inner-product ANN indexes.",
+      "whyMade": "Encoding meaning and linear transformations inside algebra that GPUs accelerate massively."
+    },
+    "configAndKnobs": "L2 normalization (eps=1e-12 zero-norm guard), metric='cosine'|'ip'|'l2' (must match index!), embedding_dim (e.g. 768/1536), float32 vs float16/int8.",
+    "correlatedTopics": ["numpy-pandas", "rag-embeddings", "attention", "pca"]
+  },
+  "calculus": {
+    "what": "Derivatives, partial derivatives, gradients, and the chain rule quantifying how small parameter nudges change model loss.",
+    "whenToUse": "Use to understand backpropagation, custom loss design, learning-rate sensitivity, and vanishing/exploding gradient bugs.",
+    "howItWorks": "Compute local derivative dL/dw at output; multiply upstream × local sensitivities backward (chain rule) to obtain every parameter's exact steepest-ascent gradient.",
+    "output": "Analytical gradient vectors verified against numerical finite differences within ~1e-5 relative error.",
+    "knowBeforeThinking": "Functions, slopes, polynomials, and basic composition f(g(x)); know derivative=0 signals a flat spot (minimum, maximum, or saddle).",
+    "realWorldApplication": "Training every neural network from ResNet to GPT, optimizing physics/control losses, and debugging NaN gradient spikes in custom PyTorch layers.",
+    "originBeforeAfter": {
+      "before": "Trial-and-error weight guessing scaled impossibly beyond a handful of parameters.",
+      "after": "Analytical gradients + chain rule guide billions of weights simultaneously downhill in a single backward sweep.",
+      "whyMade": "Giving optimization algorithms an exact local compass pointing toward lower loss."
+    },
+    "configAndKnobs": "finite-diff eps=1e-5 (float64 gradcheck), max_grad_norm=1.0 clipping, requires_grad flags, residual skip scaling.",
+    "correlatedTopics": ["optimization", "backprop", "vectors"]
+  },
+  "optimization": {
+    "what": "Iterative algorithms (SGD, Momentum, AdamW) that navigate a loss landscape along gradients to find low-error parameters.",
+    "whenToUse": "Use whenever fitting parametric models iteratively—logistic regression, deep nets, LoRA adapters, or embedding fine-tunes.",
+    "howItWorks": "Initialize weights -> evaluate mini-batch loss & gradient -> adjust step by learning rate (+ momentum/adaptive variance) -> decay LR via schedule until validation loss plateaus.",
+    "output": "Converged parameter checkpoint, reproducible train/val loss curve, and logged LR/gradient-norm telemetry.",
+    "knowBeforeThinking": "Vectors, gradients, and convex bowls vs non-convex ravines; know that LR too high diverges and LR too low stalls.",
+    "realWorldApplication": "Pretraining LLMs across thousands of GPUs with AdamW + cosine decay, tuning click-through models, and calibrating recommendation weights.",
+    "originBeforeAfter": {
+      "before": "Closed-form matrix inversion cost O(d^3) and failed on nonlinear losses or large streaming datasets.",
+      "after": "Stochastic adaptive optimizers train billion-parameter models in mini-batches with smooth warmup/cosine convergence.",
+      "whyMade": "Finding optimal parameters efficiently when exact analytical solving is intractable."
+    },
+    "configAndKnobs": "learning_rate (sweep log scale), weight_decay (decoupled AdamW), warmup_steps (3-10%), betas=(0.9,0.95/0.999), batch_size, early_stop_patience.",
+    "correlatedTopics": ["calculus", "optimizers", "hyperparameter-tuning", "training"]
+  },
+  "probability": {
+    "what": "Mathematical rules governing uncertainty ([0,1]), distributions, conditional probability, Bayes updates, expectation, and calibration.",
+    "whenToUse": "Use for rare-event classifiers, A/B testing sample sizes, spam/medical Bayesian reasoning, LLM softmax decoding, and confidence thresholding.",
+    "howItWorks": "Combine prior P(H) with likelihood P(E|H) normalized by P(E) to compute posterior belief; work in log-space to avoid float underflow on chained products.",
+    "output": "Calibrated probabilities, confidence intervals, p-values/power estimates, and cost-aware decision thresholds.",
+    "knowBeforeThinking": "Fractions, ratios, percentages, and independence vs correlation—crucially distinguishing P(A|B) from P(B|A).",
+    "realWorldApplication": "Fraud alert precision under 0.2% base rates, clinical diagnostic risk scores, online ad click prediction, and LLM token probability calibration.",
+    "originBeforeAfter": {
+      "before": "Hard yes/no rules hid uncertainty and ignored rare-event base rates, causing floods of false alarms.",
+      "after": "Calibrated Bayesian probabilities + expected-cost thresholds let teams trade false positives against missed critical cases explicitly.",
+      "whyMade": "Reasoning rigorously under incomplete noisy observations."
+    },
+    "configAndKnobs": "decision_threshold (cost-driven, rarely 0.5), log-prob arithmetic, Laplace smoothing alpha>0, calibration method ('sigmoid'|'isotonic'), alpha significance level.",
+    "correlatedTopics": ["naive-bayes", "logistic-regression", "metrics", "sampling"]
+  },
+  "data-quality": {
+    "what": "Deterministic schema contracts and statistical distribution checks validating completeness, validity, uniqueness, consistency, and freshness before AI consumes data.",
+    "whenToUse": "Use before every model retrain, feature-store write, or RAG index refresh—never assume upstream DB exports stay clean forever.",
+    "howItWorks": "Run row-level assertions (types, ranges, non-null IDs, duplicate keys) + batch-level drift tests (null spikes, PSI/KS) -> quarantine bad batches before overwriting production.",
+    "output": "Pass/fail quality scorecard, quarantined dead-letter batch, and actionable producer alerts identifying offending columns.",
+    "knowBeforeThinking": "Python parsing, basic distributions, and knowing silent nulls/duplicates distort metrics more dangerously than loud crashes.",
+    "realWorldApplication": "Blocking corrupted vendor feeds in credit scoring, preventing duplicate docs from flooding enterprise RAG, and catching timezone bugs in forecasting.",
+    "originBeforeAfter": {
+      "before": "Silent schema changes upstream poisoned trained models and RAG indices unnoticed for weeks until customer complaints hit.",
+      "after": "Automated fail-closed quality gates block bad batches upfront while keeping last-known-good snapshots live.",
+      "whyMade": "Model performance is strictly capped by input data integrity."
+    },
+    "configAndKnobs": "max_null_pct per column, allowed_enum sets, min/max numeric bounds, unique_key composite, max_freshness_lag_minutes, quarantine_on_fail=True.",
+    "correlatedTopics": ["python-core", "data-preparation", "data-pipeline", "validation"]
+  },
+  "data-preparation": {
+    "what": "Leakage-free transformation of raw records into numeric model matrices: splitting first, imputing, encoding categories, scaling, and bundling pipelines.",
+    "whenToUse": "Use on every tabular ML workflow; especially critical for distance-based/linear/regularized models sensitive to scale and missingness.",
+    "howItWorks": "Split train/val/test (or chronological/group) FIRST -> fit imputers/scalers/encoders strictly on TRAIN -> call .transform() on val/test/serving inside one serialized Pipeline.",
+    "output": "Versioned preprocessing+model artifact (sklearn Pipeline / ColumnTransformer) and deterministic transformed matrices.",
+    "knowBeforeThinking": "Data quality dimensions, train vs test separation, and why calling fit_transform() before splitting leaks future/test statistics.",
+    "realWorldApplication": "Credit underwriting pipelines matching offline batch training to online API scoring with zero train/serve skew.",
+    "originBeforeAfter": {
+      "before": "Notebook copy-paste scaled the full dataset before splitting and re-implemented transforms differently in production APIs.",
+      "after": "Atomic train-only Pipeline objects guarantee identical transformations offline and online with zero leakage.",
+      "whyMade": "Eliminating train/serve skew and optimistic validation leakage."
+    },
+    "configAndKnobs": "imputer strategy='median'|'most_frequent', OneHotEncoder(handle_unknown='ignore'), StandardScaler vs RobustScaler (outliers), random_state.",
+    "correlatedTopics": ["data-quality", "validation", "feature-engineering", "ml-engineering"]
+  },
+  "linear-regression": {
+    "what": "Predicting a continuous target as a weighted linear combination of features plus intercept (w·x + b) by minimizing mean squared error.",
+    "whenToUse": "Use as your first fast, interpretable baseline for continuous targets (price, demand, latency); avoid extrapolating far outside training range or fitting strongly curved data un-transformed.",
+    "howItWorks": "Solve closed-form normal equations/SVD (or iterative SGD for huge width) to find weights minimizing average squared residuals; inspect residual plots for curvature/funnel patterns.",
+    "output": "Learned weights/intercept, predicted continuous values, RMSE/MAE in business units, R^2, and residual diagnostic plots.",
+    "knowBeforeThinking": "Vectors, dot products, MSE/MAE, and that correlated features destabilize individual weight signs (multicollinearity).",
+    "realWorldApplication": "Real-estate valuation baselines, SaaS capacity/latency estimation, marketing mix attribution, and demand elasticity modeling.",
+    "originBeforeAfter": {
+      "before": "Stakeholders relied on rough averages or black-box rules without quantifying each factor's marginal effect.",
+      "after": "Closed-form regression gives interpretable weights ('+$250/sqft'), fast <0.1ms inference, and clear residual diagnostics.",
+      "whyMade": "Providing the simplest mathematically optimal linear baseline for continuous prediction."
+    },
+    "configAndKnobs": "fit_intercept=True, positive=False constraints, target log1p transform for skewed dollars, OOD input clipping bounds.",
+    "correlatedTopics": ["vectors", "regularized-regression", "metrics", "data-preparation"]
+  },
+  "regularized-regression": {
+    "what": "Linear regression augmented with coefficient penalties: Ridge (L2 squared), Lasso (L1 absolute), and ElasticNet (hybrid) to prevent overfitting.",
+    "whenToUse": "Use when features are noisy, numerous (d close to N), or collinear; always prefer over unregularized OLS for production stability.",
+    "howItWorks": "Standardize features first -> add alpha * penalty to MSE (leaving intercept b unpenalized) -> pick alpha via CV along a log grid -> L2 shrinks together, L1 zeros weak weights.",
+    "output": "Stabilized/sparse coefficient vector, tuned alpha + l1_ratio, and lower out-of-sample RMSE than OLS.",
+    "knowBeforeThinking": "Linear regression, bias-variance tradeoff, and why unscaled units (meters vs mm) distort penalty fairness.",
+    "realWorldApplication": "High-dimensional genomics, sparse pricing/churn models, and stable financial factor regressions under collinear market indicators.",
+    "originBeforeAfter": {
+      "before": "Unregularized OLS memorized noisy collinear inputs with huge opposing weights (+10,000 and -9,990) that blew up on new data.",
+      "after": "Constrained weight budgets yield smooth, sparse, reproducible coefficients generalizing cleanly to unseen rows.",
+      "whyMade": "Trading a tiny controlled bias for a dramatic drop in prediction variance."
+    },
+    "configAndKnobs": "StandardScaler inside Pipeline, alpha log grid [1e-4..1e3], l1_ratio (0=Ridge, 1=Lasso, 0.5=ElasticNet), max_iter=10000 for Lasso convergence.",
+    "correlatedTopics": ["linear-regression", "feature-selection", "validation", "optimization"]
+  },
+  "logistic-regression": {
+    "what": "Convex linear classifier applying the sigmoid function sigma(w·x + b) to output calibrated binary class probabilities minimized via log-loss.",
+    "whenToUse": "Use as your go-to binary/multiclass baseline, calibrated risk scorer, or linear probe on top of frozen LLM embeddings.",
+    "howItWorks": "Compute linear log-odds z = w·x+b -> squash via sigmoid into (0,1) -> optimize binary cross-entropy with L2/L1 penalty -> tune decision threshold by asymmetric business cost.",
+    "output": "Predicted class probability P(y=1|x), odds ratios exp(w_i), log-loss, PR-AUC/ROC-AUC, and cost-optimal threshold.",
+    "knowBeforeThinking": "Probability, odds vs log-odds, linear regression, and why threshold 0.5 is arbitrary under imbalanced costs.",
+    "realWorldApplication": "Email spam/phishing screening, credit default PD scoring, medical triage baselines, and fast content-moderation probes on LLM embeddings.",
+    "originBeforeAfter": {
+      "before": "Linear regression predicted impossible probabilities (<0 or >1) and got dragged severely by extreme outliers.",
+      "after": "Sigmoid + cross-entropy yields bounded calibrated probabilities with a unique convex global optimum.",
+      "whyMade": "Modeling probability outcomes cleanly with linear interpretability and fast serving."
+    },
+    "configAndKnobs": "C (inverse L2 strength), penalty='l2'|'l1'|'elasticnet', class_weight='balanced' (rare classes), custom decision_threshold (e.g. 0.05 for costly FN).",
+    "correlatedTopics": ["probability", "linear-regression", "metrics", "hyperparameter-tuning"]
+  },
+  "naive-bayes": {
+    "what": "Fast probabilistic classifier applying Bayes theorem with a simplifying conditional-independence assumption across features (Gaussian, Multinomial, Bernoulli).",
+    "whenToUse": "Use for ultra-fast text/spam/intent pre-routing baselines, tiny datasets, or streaming cold-start classification before deploying heavy transformers.",
+    "howItWorks": "Estimate class priors and per-feature likelihoods with Laplace smoothing (alpha>0) -> sum log-prior + log-likelihoods at inference to pick argmax class safely.",
+    "output": "Sub-millisecond class prediction and relative log-likelihood scores (calibrate if downstream thresholding needs true probabilities).",
+    "knowBeforeThinking": "Bayes theorem, word/token counts, and floating-point underflow when multiplying hundreds of small decimals.",
+    "realWorldApplication": "Edge spam filters, fast support-ticket triage routers feeding multi-agent pipelines, and baseline document categorization.",
+    "originBeforeAfter": {
+      "before": "Full joint probability tables grew exponentially with feature count and hit zero whenever one unseen word appeared.",
+      "after": "Independence factorizes complexity to linear O(d) while Laplace smoothing + log-sums keep unseen words numerically stable.",
+      "whyMade": "Delivering practical Bayesian classification on high-dimensional text with minimal compute."
+    },
+    "configAndKnobs": "alpha=1.0 (Laplace smoothing >0 mandatory), fit_prior=True, variant='multinomial'|'bernoulli'|'gaussian', probability calibration layer.",
+    "correlatedTopics": ["probability", "metrics", "tokenization"]
+  },
+  "svm-knn": {
+    "what": "Two geometry-driven learners: KNN predicts from votes/means of the K closest stored examples; SVM fits the widest-margin separating hyperplane via support vectors.",
+    "whenToUse": "Use KNN for small/medium retrieval baselines (or ANN-indexed similarity); use SVM on clean medium-sized high-dimensional classification. Avoid brute KNN on 10M+ rows.",
+    "howItWorks": "Standardize ALL features -> KNN scans distances to pick K neighbors (1/d weighted); SVM solves margin maximization with slack C and optional RBF kernel gamma.",
+    "output": "Neighbor-voted class/regression estimate (KNN) or max-margin hyperplane + support vector count (SVM).",
+    "knowBeforeThinking": "Euclidean/cosine distance, feature scaling necessity, and curse of dimensionality in wide spaces.",
+    "realWorldApplication": "Bioinformatics/text SVMs, cold-start recommender KNN, anomaly neighbor lookup, and conceptual foundation for HNSW/FAISS vector DBs.",
+    "originBeforeAfter": {
+      "before": "Arbitrary separating lines hugged training points tightly (poor generalization) and rigid parametric assumptions missed curvy islands.",
+      "after": "SVMs maximize safety margin robustly while KNN/kernels adapt smoothly to arbitrary local geometry.",
+      "whyMade": "Turning geometric closeness directly into flexible classification boundaries."
+    },
+    "configAndKnobs": "StandardScaler mandatory; KNN: n_neighbors (odd), weights='distance', metric, ANN switch >100k rows; SVM: C, kernel='linear'|'rbf', gamma, probability=True.",
+    "correlatedTopics": ["vectors", "data-preparation", "vector-db", "validation"]
+  },
+  "trees": {
+    "what": "Non-parametric models recursively partitioning feature space with greedy if/else rules maximizing child purity (Gini/Entropy) or minimizing MSE.",
+    "whenToUse": "Use shallow single trees for auditable policy rules and fast EDA; upgrade to Random Forest or GBDT when predictive accuracy/stability matters.",
+    "howItWorks": "Scan candidate feature thresholds -> pick split giving maximum impurity reduction -> recurse on children until max_depth or min_samples_leaf stops growth -> prune.",
+    "output": "Interpretable flowchart rule tree, split thresholds, leaf probabilities/values, and feature-interaction paths.",
+    "knowBeforeThinking": "Conditional logic, Gini/Entropy impurity, and that trees ignore monotonic scaling (no StandardScaler needed) yet suffer high variance when deep.",
+    "realWorldApplication": "Explainable loan/policy rules, deterministic fraud guardrails, healthcare decision aids, and building block of Random Forest/XGBoost.",
+    "originBeforeAfter": {
+      "before": "Linear models struggled with nonlinear thresholds ('age>65 AND balance<100') and required manual interaction features.",
+      "after": "Trees discover axis-aligned nonlinear interactions and mixed feature types automatically with readable rules.",
+      "whyMade": "Learning interpretable human-like decision rules directly from labeled tables."
+    },
+    "configAndKnobs": "max_depth (3-8), min_samples_leaf, criterion='gini'|'entropy'|'squared_error', ccp_alpha (cost-complexity pruning).",
+    "correlatedTopics": ["ensemble-learning", "boosting", "model-interpretability"]
+  },
+  "ensemble-learning": {
+    "what": "Combining diverse models via Bagging (parallel variance reduction, Random Forest), Boosting (sequential bias reduction), or Stacking (OOF meta-learner).",
+    "whenToUse": "Use when a single tree/model hits stability or accuracy ceilings; weigh modest metric lift against extra serving latency and complexity.",
+    "howItWorks": "Bagging averages trees trained on bootstrap rows + random feature subsets; Stacking fits a simple meta-learner strictly on out-of-fold (OOF) base predictions.",
+    "output": "Lower-variance/lower-bias ensemble prediction, per-model error correlation matrix, and OOF validation score.",
+    "knowBeforeThinking": "Bias-variance tradeoff, decision trees, and why in-sample stacking massively overfits the most memorizing base model.",
+    "realWorldApplication": "Tabular Kaggle/enterprise winners, fraud scoring combining linear+RF+GBDT signals, and risk ensembles with graceful model fallback.",
+    "originBeforeAfter": {
+      "before": "Single deep trees shifted wildly when just 2% of training rows changed, hurting reliability in production.",
+      "after": "Averaging decorrelated trees (Random Forest) and OOF stacking cut variance sharply with robust calibration.",
+      "whyMade": "Exploiting error diversity so one model's mistake is outvoted by independent peers."
+    },
+    "configAndKnobs": "RF: n_estimators (200-500), max_features='sqrt', max_depth, oob_score=True; Stacking: strict StratifiedKFold OOF, simple Ridge/LogReg meta-model.",
+    "correlatedTopics": ["trees", "boosting", "validation", "hyperparameter-tuning"]
+  },
+  "boosting": {
+    "what": "Sequential tree ensembles (AdaBoost, XGBoost, LightGBM, CatBoost) where each shallow tree explicitly fixes the residual errors of all prior trees.",
+    "whenToUse": "Default champion for structured tabular business data (churn, pricing, fraud, ranking); neural nets rarely beat tuned GBDTs on medium tables.",
+    "howItWorks": "Compute loss negative gradient (pseudo-residuals) -> fit shallow regularized tree -> add scaled by learning_rate (shrinkage) -> stop early when validation loss flattens.",
+    "output": "High-accuracy compact tree bundle, validation early-stop iteration, native missing-value paths, and SHAP feature attributions.",
+    "knowBeforeThinking": "Decision trees, gradients/loss functions, and why high LR + deep trees overfit noise rapidly.",
+    "realWorldApplication": "Stripe/fintech fraud detection, Airbnb/Uber ETA & pricing, search LTR ranking, and bank credit underwriting.",
+    "originBeforeAfter": {
+      "before": "Bagging reduced variance but left stubborn underfitting bias on subtle tabular interactions.",
+      "after": "Additive gradient residual fitting with L1/L2 leaf penalties delivers state-of-the-art tabular accuracy and fast CPU inference.",
+      "whyMade": "Turning many simple weak learners into one ultra-accurate regularized predictor."
+    },
+    "configAndKnobs": "learning_rate (0.01-0.1), max_depth (3-8), min_child_weight, subsample/colsample_bytree (0.7-0.9), reg_alpha/reg_lambda, early_stopping_rounds.",
+    "correlatedTopics": ["trees", "ensemble-learning", "hyperparameter-tuning", "model-interpretability"]
+  },
+  "clustering": {
+    "what": "Unsupervised grouping of unlabeled points by distance or density (K-Means spherical centroids, Hierarchical trees, DBSCAN arbitrary dense shapes + noise).",
+    "whenToUse": "Use for customer segmentation, RAG topic/failure discovery, and duplicate grouping when labels don't exist; validate clusters with business actionability.",
+    "howItWorks": "Standardize/normalize vectors -> K-Means iterates assign-to-centroid/update-mean; DBSCAN expands core points inside eps with min_samples, flagging sparse outliers -1.",
+    "output": "Cluster IDs/noise labels, centroid profiles, silhouette score (-1 to +1), and drift-monitored cluster size distributions.",
+    "knowBeforeThinking": "Distance metrics, feature scaling, and that clusters discovered without labels are hypotheses—not ground-truth categories.",
+    "realWorldApplication": "Clustering millions of LLM support transcripts to uncover missing KB docs, anomaly triage, and e-commerce cohort personalization.",
+    "originBeforeAfter": {
+      "before": "Engineers had to read thousands of raw tickets manually to guess common themes and segments.",
+      "after": "Unsupervised density/centroid clustering surfaces emerging topics and sparse outliers automatically in seconds.",
+      "whyMade": "Finding hidden structure when manual labeling is too expensive or premature."
+    },
+    "configAndKnobs": "K-Means: n_clusters K, n_init>=10, init='k-means++'; DBSCAN: eps, min_samples; verify silhouette + seed stability.",
+    "correlatedTopics": ["vectors", "pca", "gmm", "anomaly-detection"]
+  },
+  "gmm": {
+    "what": "Probabilistic clustering modeling data as K overlapping multivariate Gaussian bell curves, outputting soft membership probabilities via Expectation-Maximization (EM).",
+    "whenToUse": "Use when groups overlap elliptically and boundary uncertainty matters (soft probabilities) rather than K-Means hard spheres.",
+    "howItWorks": "Initialize K Gaussians -> E-step computes posterior responsibilities per point -> M-step updates weights/means/covariances -> repeat until log-likelihood converges; pick K via BIC/AIC.",
+    "output": "Soft probability matrix [N, K] summing to 1 per row, component params, BIC score, and held-out log-likelihood.",
+    "knowBeforeThinking": "Gaussians, covariance shapes, conditional probability, and that EM finds local optima requiring multiple restarts.",
+    "realWorldApplication": "Speaker diarization/audio modeling, ambiguous customer persona mixtures, and soft regime detection in financial time series.",
+    "originBeforeAfter": {
+      "before": "K-Means forced hybrid points (60% jazz / 40% rock) rigidly into one bucket and broke on stretched elliptical clusters.",
+      "after": "Full/diag covariance Gaussians capture orientation and expose genuine uncertainty via soft posterior scores.",
+      "whyMade": "Modeling overlapping probabilistic sub-populations rigorously."
+    },
+    "configAndKnobs": "n_components K (chosen via BIC), covariance_type='full'|'tied'|'diag'|'spherical', reg_covar=1e-6 (prevents singularity!), n_init>=5.",
+    "correlatedTopics": ["clustering", "probability", "anomaly-detection"]
+  },
+  "pca": {
+    "what": "Linear unsupervised dimensionality reduction projecting correlated features onto orthogonal principal components ordered by explained variance via SVD.",
+    "whenToUse": "Use for compressing redundant numeric columns, removing multicollinearity, 2D/3D inspection, or speeding downstream models; check task accuracy (not just variance!).",
+    "howItWorks": "Fit StandardScaler + mean-center on TRAIN -> compute SVD/eigenvectors of covariance -> keep top k components covering target variance (e.g. 95%) -> project unseen rows.",
+    "output": "Orthonormal projection matrix, reduced [N, k] coordinates, explained-variance ratios, and reconstruction error baseline.",
+    "knowBeforeThinking": "Vectors, variance, orthogonality, and that PCA ignores target labels—high-variance noise can drown low-variance signal.",
+    "realWorldApplication": "Visualizing dense embeddings, compressing industrial sensor feeds, removing collinear noise before regressions, and OOD reconstruction alerting.",
+    "originBeforeAfter": {
+      "before": "Feeding 500 correlated raw columns bloated compute, destabilized linear fits, and prevented visual debugging.",
+      "after": "Keeping top-k orthogonal directions shrinks dimensions drastically while retaining measurable variance ratios.",
+      "whyMade": "Finding the highest-variance linear coordinate system for compact representation."
+    },
+    "configAndKnobs": "StandardScaler mandatory before PCA; n_components (int k or float 0.95 variance); svd_solver='auto'|'randomized'; fit on TRAIN only.",
+    "correlatedTopics": ["vectors", "data-preparation", "feature-selection", "clustering"]
+  },
+  "anomaly-detection": {
+    "what": "Identifying rare, abnormal observations (fraud spikes, failing hardware, corrupt rows) when labeled anomaly examples are scarce or constantly evolving.",
+    "whenToUse": "Use when anomalies are <1% and novel; transition to supervised classifiers once analysts accumulate sufficient labeled true/false hits.",
+    "howItWorks": "Model normal baseline via Z-score/MAD (1D), Isolation Forest (random split depth), One-Class SVM, or Autoencoder reconstruction error -> threshold to analyst false-alarm budget.",
+    "output": "Continuous anomaly score, ranked top-K alert queue, and reason features—evaluated via PR-AUC / Precision@K (never raw accuracy!).",
+    "knowBeforeThinking": "Probability, base-rate fallacy, seasonality vs true drift, and alert-fatigue operational limits.",
+    "realWorldApplication": "Real-time payment fraud alerts, Kubernetes latency/CPU anomaly paging, IoT predictive maintenance, and corrupted ETL feed catching.",
+    "originBeforeAfter": {
+      "before": "Static hand-coded threshold rules missed novel attack shapes and flooded on-call engineers during normal holiday spikes.",
+      "after": "Adaptive unsupervised detectors isolate unusual multivariate patterns ranked cleanly by risk score.",
+      "whyMade": "Detecting rare unknown failures without waiting for historical labeled disasters."
+    },
+    "configAndKnobs": "contamination (expected anomaly rate), robust MAD vs mean/std, seasonal rolling window, dedup cooldown window, max alerts/shift SLA.",
+    "correlatedTopics": ["probability", "metrics", "clustering", "gmm"]
+  },
+  "feature-engineering": {
+    "what": "Creating high-signal numeric representations from raw domain data: ratios, rolling time lags, cyclical sin/cos dates, interactions, and CV-safe target encodings.",
+    "whenToUse": "Use on every tabular/time-series problem before chasing exotic model architectures—domain signal beats minor hyperparameter tweaks.",
+    "howItWorks": "Compute strictly point-in-time transforms (shift(1) before rolling means!) -> fit vocabulary/target encoders strictly inside CV folds -> share definitions offline/online.",
+    "output": "Versioned, point-in-time feature definitions passing offline/online parity tests and lifting CV scores.",
+    "knowBeforeThinking": "Data preparation, timestamp causality (no peeking into future rows), and cardinality blowup on raw user IDs.",
+    "realWorldApplication": "Real-time fraud velocity (`txns_last_5m`), retail demand seasonality lags, click-history CTR features, and pricing elasticity ratios.",
+    "originBeforeAfter": {
+      "before": "Raw timestamps and separate event rows forced models to spend huge capacity rediscovering simple domain relationships.",
+      "after": "Clean engineered ratios and lags unlock strong lifts even on compact fast models with full serving parity.",
+      "whyMade": "Encoding human domain physics cleanly into numbers algorithms separate easily."
+    },
+    "configAndKnobs": "shift(1) lag safety, cyclical sin/cos period, smoothing m for target encoding, log1p for heavy tails, max_cardinality bucket cap.",
+    "correlatedTopics": ["data-preparation", "feature-selection", "data-pipeline", "validation"]
+  },
+  "feature-selection": {
+    "what": "Pruning noisy, redundant, constant, or high-cost columns via Filter (variance/mutual info), Wrapper (RFE), or Embedded (Lasso/permutation) methods.",
+    "whenToUse": "Use when wide feature sets overfit, slow serving latency, inflate API costs, or break due to flaky upstream producers.",
+    "howItWorks": "Run selection strictly INSIDE each CV training fold -> inspect permutation importance on validation (not biased tree MDI!) -> drop zero-signal/collinear clones.",
+    "output": "Minimal high-signal feature allow-list achieving equal or better CV with lower latency and maintenance risk.",
+    "knowBeforeThinking": "Collinearity (r=0.99 splits importance 50/50) and why selecting top-K before CV leaks test labels.",
+    "realWorldApplication": "Trimming 400 telemetry columns down to 35 reliable signals in low-latency RTB ad serving and medical risk calculators.",
+    "originBeforeAfter": {
+      "before": "Kitchen-sink tables kept every column forever—increasing variance, storage bills, and pipeline break frequency.",
+      "after": "Principled fold-safe selection slashes latency/fragility while stabilizing predictions against drift.",
+      "whyMade": "Keeping only true non-redundant signal inside production models."
+    },
+    "configAndKnobs": "variance_threshold, correlation_cutoff (e.g. 0.95), L1 alpha, n_repeats for permutation_importance, top-K strictly inside Pipeline/CV.",
+    "correlatedTopics": ["feature-engineering", "regularized-regression", "pca", "model-interpretability"]
+  },
+  "validation": {
+    "what": "Designing train/validation/test splits (Stratified K-Fold, GroupKFold, TimeSeriesSplit) that honestly mirror real unseen production data without leakage.",
+    "whenToUse": "Mandatory on EVERY ML/AI project before evaluating a single metric or selecting a single hyperparameter.",
+    "howItWorks": "Match split axis to production reality (entity/user ID -> GroupKFold; forecasting -> chronological cutoff) -> assert zero row/group/time overlap -> log CV mean ± std.",
+    "output": "Locked reproducible split hashes, zero-overlap assertions, and honest generalization score estimates.",
+    "knowBeforeThinking": "Data prep, duplicates, future timestamps, and why naive random shuffles leak user identities across neighboring months.",
+    "realWorldApplication": "Preventing catastrophic production drops in churn, credit, forecasting, and LLM golden-eval suites.",
+    "originBeforeAfter": {
+      "before": "Teams celebrated 0.99 random-split AUC only to watch models collapse to 0.62 live because future/user rows leaked into training.",
+      "after": "Entity- and time-aware splits expose true deployment error before shipping.",
+      "whyMade": "Measuring future generalization honestly instead of accidental memorization."
+    },
+    "configAndKnobs": "n_splits (5 or 10), Stratified vs Group vs TimeSeriesSplit(gap=horizon), exact train/val/test cutoffs, overlap assertion tests.",
+    "correlatedTopics": ["data-preparation", "metrics", "hyperparameter-tuning", "evaluation-scale"]
+  },
+  "metrics": {
+    "what": "Quantitative evaluation measures aligned to real error costs: Precision, Recall, F1, PR-AUC/ROC-AUC (classification), MAE/RMSE/WAPE (regression), and cohort slices.",
+    "whenToUse": "Define BEFORE modeling begins—wrong metric choice guarantees optimizing the wrong business behavior.",
+    "howItWorks": "Compute TP/FP/TN/FN confusion counts -> use PR-AUC when positives <5%, MAE for outlier robustness, RMSE for big-miss penalties -> slice by cohort/region.",
+    "output": "Auditable metric scorecard across overall + subgroup slices, confidence intervals, and cost-weighted business impact.",
+    "knowBeforeThinking": "Class imbalance traps (99.9% accuracy on 0.1% fraud is useless), zero-division guards in MAPE, and probability calibration.",
+    "realWorldApplication": "Smoke alarms tuning Recall, OTP spam filters tuning Precision, supply-chain WAPE forecasting, and fairness slice audits.",
+    "originBeforeAfter": {
+      "before": "Default accuracy hid complete failure on rare critical classes and allowed overall averages to mask broken regional slices.",
+      "after": "Cost-weighted metrics + PR-AUC + slice reporting keep offline optimization locked to real user outcomes.",
+      "whyMade": "Translating business trade-offs into unambiguous optimization targets."
+    },
+    "configAndKnobs": "beta in F-beta score, PR-AUC vs ROC-AUC cutoff, WAPE vs MAPE, min_slice_size for cohort reporting, cost_fp vs cost_fn matrix.",
+    "correlatedTopics": ["validation", "probability", "logistic-regression", "eval-ci"]
+  },
+  "hyperparameter-tuning": {
+    "what": "Systematically searching external training controls (LR, depth, alpha, K) via Random/Bayesian/ASHA search, followed by held-out probability calibration.",
+    "whenToUse": "Use AFTER data quality, baseline, validation split, and features are solid—never tune hyperparameters to hide leakage or bad data.",
+    "howItWorks": "Define log/uniform search spaces -> run budgeted random or Optuna/TPE trials with early pruning -> evaluate winner ONCE on untouched test -> fit Platt/isotonic calibration on val.",
+    "output": "Logged trial ledger (MLflow/W&B), flat-plateau winning config, untouched test score, and calibrated probability wrapper.",
+    "knowBeforeThinking": "Parameters vs hyperparameters, nested CV to avoid overfitting the val set, and random beating grid when only few dials matter.",
+    "realWorldApplication": "Tuning XGBoost fraud models, LLM LoRA rank/LR sweeps, and HNSW efSearch latency/recall trade-offs.",
+    "originBeforeAfter": {
+      "before": "Manual guessing or dense Cartesian grids wasted 90% of GPU compute on irrelevant parameter axes and overfit one small val set.",
+      "after": "Budgeted Bayesian/pruned search + separate calibration split yields reliable gains reproducibly.",
+      "whyMade": "Finding robust configurations efficiently without overfitting validation noise."
+    },
+    "configAndKnobs": "n_trials budget, log-uniform LR space, Optuna Median/ASHA pruner, separate calibration split ('sigmoid'|'isotonic'), fixed seed.",
+    "correlatedTopics": ["optimization", "validation", "boosting", "experiment"]
+  },
+  "model-interpretability": {
+    "what": "Global (permutation importance, PDP) and local (SHAP, counterfactuals) tools explaining why a model predicted an outcome, paired with systematic error-slice analysis.",
+    "whenToUse": "Use during debugging to catch leakage/shortcuts, in regulated domains (credit/health) requiring reason codes, and before every major release.",
+    "howItWorks": "Inspect top 30 worst confident errors -> compute additive SHAP attributions (base + sum(phi_i) = pred) -> verify high-importance features exist legally at inference time.",
+    "output": "Global feature-importance chart, per-decision itemized reason codes, and prioritized error-slice remediation list.",
+    "knowBeforeThinking": "Correlation ≠ causation (SHAP explains model behavior, not world physics!) and collinear features dilute individual shares.",
+    "realWorldApplication": "Adverse-action loan denial explanations, hospital imaging watermark shortcut detection, and instant target-leakage catches.",
+    "originBeforeAfter": {
+      "before": "Black-box scores shipped unexplained—hiding target leakage columns like 'account_closed_date' and failing regulatory audits.",
+      "after": "Additive SHAP + slice error audits reveal shortcuts immediately and deliver actionable stakeholder reason codes.",
+      "whyMade": "Turning opaque model outputs into debuggable, auditable engineering evidence."
+    },
+    "configAndKnobs": "TreeSHAP background sample size, permutation n_repeats, top-K reason code count, PII redaction in logged explanations.",
+    "correlatedTopics": ["trees", "boosting", "feature-selection", "metrics"]
+  },
+  "ml-engineering": {
+    "what": "Packaging, versioning, serving, monitoring, and rolling out models reliably (FastAPI, containers, shadow/canary, rollback, artifact registry).",
+    "whenToUse": "Required whenever a notebook model leaves an individual laptop to serve live users or scheduled batch SLAs.",
+    "howItWorks": "Bundle preprocessing + model atomically -> enforce Pydantic API contract -> deploy via shadow -> 5% canary -> full rollout with latency/drift rollback alarms.",
+    "output": "Versioned deployable inference service with model card, golden-row parity test, SLO alerts, and verified rollback command.",
+    "knowBeforeThinking": "Software testing, HTTP APIs, Docker basics, and knowing training code is only ~15% of sustained production value.",
+    "realWorldApplication": "Real-time fraud scoring APIs (<50ms p99), scheduled churn batch scorers, and enterprise LLM microservice gateways.",
+    "originBeforeAfter": {
+      "before": "Pickle files emailed around broke on library mismatches, lacked rollback, and silently drifted when inputs changed.",
+      "after": "Immutable containerized services with golden tests, shadow/canary gates, and automated rollback operate safely at scale.",
+      "whyMade": "Making ML models dependable, maintainable software systems."
+    },
+    "configAndKnobs": "worker concurrency, p99 timeout_ms, schema strict=True, canary_pct (1-5-25-100%), rollback error/latency thresholds.",
+    "correlatedTopics": ["data-preparation", "containers", "cicd", "rollouts"]
+  }
+}

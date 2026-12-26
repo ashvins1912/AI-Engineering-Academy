@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Explain behavior through global, local and slice diagnostics without claiming causality.",
-    "plainLanguage": "Explain behavior through global, local and slice diagnostics without claiming causality. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Model interpretability explains WHY a model produced a specific prediction—critical for debugging bugs, earning stakeholder trust, meeting regulatory audits (credit, healthcare), and finding spurious shortcuts.\n\nINTERMEDIATE (Global vs Local Methods): Global methods (permutation importance, Partial Dependence Plots) show which features drive predictions across the whole dataset. Local methods (SHAP values, LIME, counterfactuals) break down one individual decision—e.g., \"income +$45, debt-ratio -$110\". Beware correlated features splitting importance or producing impossible PDP combinations.\n\nADVANCED (Error Analysis & Debugging): Before tuning hyperparameters, inspect your top 30 worst confident errors (slice by cohort, length, region, missingness). Interpretability isn’t just pretty charts—it reveals target leakage (e.g., a feature explaining 95% of predictions that isn’t available at inference time!), label noise, and distribution shortcuts like hospital watermarks in medical imaging.",
     "mentalModel": "Treat Model interpretation and error analysis as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Model interpretation and error analysis as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Subgroup recall=TP/(TP+FN); report support and uncertainty for each slice.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "A bank declining a loan shouldn’t just say \"Computer says no\"—SHAP acts like an itemized receipt showing exactly which factors raised or lowered approval odds.",
+    "mathMadeSimple": "Additive Shapley property: base_value + sum(SHAP_i) = exact_prediction. If baseline risk = 0.20, high_utilization = +0.35, long_history = -0.10, final predicted risk = 0.20 + 0.35 - 0.10 = 0.45.",
+    "productionImpact": "Remember explanations reveal model correlations, NOT true causality. Log top reason codes for high-stakes decisions, verify explanations don’t expose PII, and run systematic error-slice reviews after every release."
   },
   "useCase": {
     "scenario": "An ML team applies Model interpretation and error analysis to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "A is more relied upon; subgroup recall gap merits investigation",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Local additive explanations sum to model output, and error analysis isolates concrete slice/leakage failure causes."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-model-interpretability.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "You train a churn classifier and SHAP shows 92% importance on a single feature \"account_closed_date\". What did interpretability just catch?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "A brilliant domain feature to double down on",
+          "Severe target leakage — a post-outcome column unavailable at prediction time",
+          "Underfitting due to too much regularization",
+          "Perfect causal inference"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Interpretability checks are one of the fastest ways to detect target leakage before deploying a broken model."
       },
       {
         "question": "What evidence is required before treating model-interpretability as mastered?",

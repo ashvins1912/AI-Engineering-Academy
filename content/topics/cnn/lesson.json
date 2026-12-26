@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Understand local receptive fields, shared kernels, stride, padding, channels and pooling as structured operations over image-like tensors.",
-    "plainLanguage": "Understand local receptive fields, shared kernels, stride, padding, channels and pooling as structured operations over image-like tensors. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.",
+    "plainLanguage": "Understand local receptive fields, shared kernels, stride, padding, channels and pooling as structured operations over image-like tensors. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & ARCHITECTURE: Convolutions achieve translation equivariance and massive parameter savings through weight sharing across spatial locations. Know output size math: floor((H + 2P - K) / S) + 1. Modern vision backbones replace giant dense flattening heads with Global Average Pooling (cutting params & overfitting), and pair stride/residual blocks with augmentation (flips/crops/color jitter). For high-res documents/OCR, combine CNN/ViT visual encoders with layout awareness.",
     "mentalModel": "Think of Convolutional neural networks as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
       "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
       "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
     ],
-    "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
+    "everydayAnalogy": "Sliding one small magnifying glass template across a whole photo looking for vertical edges—reusing the exact same lens everywhere instead of learning a separate detector for every pixel.",
     "mathMadeSimple": "Hout=floor((H+2P−Kh)/S)+1 and Wout=floor((W+2P−Kw)/S)+1. Conv parameters=Cout×Cin×Kh×Kw plus Cout biases. Each output is a local multiply-accumulate over input channels and kernel positions.",
-    "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
+    "productionImpact": "Verify input color channel order (RGB vs BGR), normalization constants, dynamic spatial dimensions, and latency/VRAM under batch inference before deploying vision models."
   },
   "useCase": {
     "scenario": "An engineering team needs to understand, implement and verify Convolutional neural networks before using a larger training framework or packaging the operation into a repeatable ML workflow.",
@@ -69,7 +69,7 @@
       "Runnable reference output and regression evidence",
       "Failure analysis with limitations and next steps"
     ],
-    "successMetric": "The fixture is reproduced, shape/value contracts are tested, and at least one negative case is correctly rejected or diagnosed."
+    "successMetric": "Convolution output shapes, receptive fields, and pooling reductions match exact analytical formulas."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage3-cnn.mmd",
@@ -311,24 +311,26 @@
         "explanation": "The input contract determines whether each operation and its output are meaningful."
       },
       {
-        "question": "Why compare an analytic gradient with a finite difference?",
+        "question": "Why does weight sharing in a convolutional filter slash parameter count compared to a dense layer?",
         "options": [
-          "It provides an independent numerical check of the derivative",
-          "It guarantees generalization",
-          "It replaces the training dataset"
+          "It removes biases",
+          "The same KxK kernel weights slide across every spatial location instead of learning separate weights per pixel",
+          "It converts images to 1D vectors",
+          "It skips backpropagation"
         ],
-        "correctIndex": 0,
-        "explanation": "Gradient checks catch implementation mistakes; they do not prove the model generalizes."
+        "correctIndex": 1,
+        "explanation": "One 3x3x3 kernel uses only 27 weights regardless of whether the image is 32x32 or 1024x1024."
       },
       {
-        "question": "What does a passing synthetic fixture prove?",
+        "question": "Why do modern CNNs prefer Global Average Pooling over flattening a large feature map into a giant Linear layer?",
         "options": [
-          "Correct behavior for the specified example",
-          "Production accuracy and fairness",
-          "That a GPU is required"
+          "Flattening forbids ReLU",
+          "GAP sharply cuts overfitting parameters and supports variable input resolutions cleanly",
+          "GAP doubles VRAM usage",
+          "Pooling removes spatial channels"
         ],
-        "correctIndex": 0,
-        "explanation": "A fixture verifies a narrow deterministic contract, not real-world quality."
+        "correctIndex": 1,
+        "explanation": "A flattened 7x7x512 map needs >25k inputs per neuron; GAP collapses each channel cleanly to 1 scalar."
       }
     ]
   },

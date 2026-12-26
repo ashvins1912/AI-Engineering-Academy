@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Build a reproducible training loop that separates train, validation and test data, selects the best checkpoint and resumes with optimizer and scheduler state intact.",
-    "plainLanguage": "Build a reproducible training loop that separates train, validation and test data, selects the best checkpoint and resumes with optimizer and scheduler state intact. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.",
+    "plainLanguage": "Build a reproducible training loop that separates train, validation and test data, selects the best checkpoint and resumes with optimizer and scheduler state intact. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & SYSTEMS: Training reliability hinges on disciplined engineering: (1) overfit 1–2 tiny batches first to confirm 0 loss (proves wiring/labels/LR), (2) use mixed precision (bf16 preferred for wider dynamic range over fp16), (3) use gradient accumulation when GPU VRAM caps micro-batch size, and (4) checkpoint model + optimizer + scheduler + RNG + data cursor atomically! Diagnose generalization by comparing train vs val curves: both high = underfit (more capacity/features); train low + val rising = overfit (regularize/more data).",
     "mentalModel": "Think of Generalization and training systems as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
       "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
       "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
     ],
-    "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
+    "everydayAnalogy": "Like training a marathon runner with structured heart-rate logs, scheduled taper weeks (cosine LR decay), spare shoes (checkpoints), and mock race splits (validation eval) instead of running blind until collapse.",
     "mathMadeSimple": "Generalization gap=validation loss−training loss. Early stopping updates the best checkpoint only when validation loss improves by min_delta; otherwise patience increments until the stop condition is reached.",
-    "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
+    "productionImpact": "Log loss, LR, throughput (tokens/sec), VRAM peak, and eval slices continuously; verify checkpoint resume produces matching loss curves; enforce automated NaN-halt alerts to save wasted GPU spend."
   },
   "useCase": {
     "scenario": "An engineering team needs to understand, implement and verify Generalization and training systems before using a larger training framework or packaging the operation into a repeatable ML workflow.",
@@ -69,7 +69,7 @@
       "Runnable reference output and regression evidence",
       "Failure analysis with limitations and next steps"
     ],
-    "successMetric": "The fixture is reproduced, shape/value contracts are tested, and at least one negative case is correctly rejected or diagnosed."
+    "successMetric": "Reproducible seeds, atomic checkpoints, mixed-precision stability, and early-stopping curves pass verification."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage3-training.mmd",
@@ -311,24 +311,26 @@
         "explanation": "The input contract determines whether each operation and its output are meaningful."
       },
       {
-        "question": "Why compare an analytic gradient with a finite difference?",
+        "question": "Train loss drops steadily toward 0.05 while validation loss climbs from 0.40 to 1.25. What is happening and what fixes it?",
         "options": [
-          "It provides an independent numerical check of the derivative",
-          "It guarantees generalization",
-          "It replaces the training dataset"
+          "Underfitting — double model width",
+          "Overfitting — add regularization (dropout/weight decay), more/augmented data, or stop early at the best val checkpoint",
+          "Gradient vanishing — remove LayerNorm",
+          "Tokenizer mismatch"
         ],
-        "correctIndex": 0,
-        "explanation": "Gradient checks catch implementation mistakes; they do not prove the model generalizes."
+        "correctIndex": 1,
+        "explanation": "Diverging train vs val loss is classic overfitting; save best val checkpoint and regularize."
       },
       {
-        "question": "What does a passing synthetic fixture prove?",
+        "question": "What must an atomic training checkpoint save so resumed runs reproduce the exact trajectory?",
         "options": [
-          "Correct behavior for the specified example",
-          "Production accuracy and fairness",
-          "That a GPU is required"
+          "Only final validation accuracy",
+          "Model weights, optimizer states, LR scheduler state, RNG seeds, and dataset step/cursor",
+          "Only model.config JSON",
+          "Only the last batch of images"
         ],
-        "correctIndex": 0,
-        "explanation": "A fixture verifies a narrow deterministic contract, not real-world quality."
+        "correctIndex": 1,
+        "explanation": "Omitting AdamW moments or data cursor causes abrupt loss spikes and duplicate data reads on resume."
       }
     ]
   },

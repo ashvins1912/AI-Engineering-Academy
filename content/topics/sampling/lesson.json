@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Turn next-token logits into a controlled generation policy using temperature, top-k and nucleus top-p filtering with explicit stopping and reproducibility.",
-    "plainLanguage": "Turn next-token logits into a controlled generation policy using temperature, top-k and nucleus top-p filtering with explicit stopping and reproducibility. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "plainLanguage": "Turn next-token logits into a controlled generation policy using temperature, top-k and nucleus top-p filtering with explicit stopping and reproducibility. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & DECODING CONTROLS: Decoding turns next-token logits into text. Greedy (argmax) is deterministic but repetitive; Temperature T divides logits before softmax (T<1 sharpens high-confidence tokens for code/JSON, T>1 flattens for creativity). Top-K caps candidate count; Top-P (nucleus) keeps the smallest probability mass >= P—dynamically shrinking choices when confident and widening when uncertain! Use grammar-constrained decoding (JSON Schema / Outlines / structured outputs) rather than praying prompts emit valid JSON.",
     "mentalModel": "Treat Generation and decoding as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
       "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
       "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
     ],
-    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "everydayAnalogy": "Picking the next song on a playlist: greedy plays the #1 hit forever; Top-P picks randomly only from songs good enough to make the top 90% crowd-pleaser pool; T=0.1 sticks closely to favorites.",
     "mathMadeSimple": "pᵢ=softmax(logitsᵢ/T). Top-k keeps k highest probabilities; top-p keeps the shortest descending prefix whose cumulative probability reaches p, then renormalizes before sampling.",
-    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+    "productionImpact": "Set temperature=0 (plus schema constraints) for extraction/tool-calling/classification; set stop sequences explicitly; cap max_tokens to prevent runaway bills; and pin seed for reproducible eval comparisons (noting GPU nondeterminism)."
   },
   "useCase": {
     "scenario": "An AI engineering team needs to explain, implement and verify Generation and decoding before selecting a model, adaptation approach or serving configuration for a real application.",
@@ -70,7 +70,7 @@
       "Executable reference trace and regression tests",
       "Design decision with limitations and operational cost notes"
     ],
-    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+    "successMetric": "Temperature scaling, Top-K/Top-P renormalization, and stop-token termination match reference distributions."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage4-sampling.mmd",
@@ -312,24 +312,26 @@
         "explanation": "The contract determines whether the token or tensor computation is valid."
       },
       {
-        "question": "Why is a causal mask required for next-token training?",
+        "question": "Why is Top-P (nucleus) sampling generally preferred over fixed Top-K sampling for open-ended text?",
         "options": [
-          "To prevent a position from seeing future target tokens",
-          "To make tokenization faster",
-          "To increase vocabulary size"
+          "Top-P never uses softmax",
+          "Top-P adapts candidate count dynamically—keeping 1–2 tokens when confident and more when uncertain—avoiding junk tail tokens",
+          "Top-K crashes at T < 1",
+          "Top-P guarantees valid JSON schemas"
         ],
-        "correctIndex": 0,
-        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+        "correctIndex": 1,
+        "explanation": "A fixed K either includes absurd low-probability tokens on peaked distributions or cuts valid choices on flat ones."
       },
       {
-        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "question": "What is the most reliable way to guarantee an LLM returns strict valid JSON for a production tool call?",
         "options": [
-          "A reproducible computation trace, not trained-model quality",
-          "Production factual accuracy",
-          "A complete provider integration"
+          "Set temperature to 1.8 and beg in ALL CAPS",
+          "Use constrained decoding / structured output JSON Schema enforcement plus server-side validation",
+          "Use greedy decoding without max_tokens",
+          "Run the prompt three times and pick the longest"
         ],
-        "correctIndex": 0,
-        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+        "correctIndex": 1,
+        "explanation": "Constrained decoding masks invalid grammar tokens at each step, paired with Pydantic validation downstream."
       }
     ]
   },

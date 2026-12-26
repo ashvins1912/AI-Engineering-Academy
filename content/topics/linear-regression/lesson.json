@@ -29,16 +29,16 @@
     ]
   },
   "explanation": {
-    "problem": "Fit a continuous target by minimizing squared residuals.",
-    "plainLanguage": "Fit a continuous target by minimizing squared residuals. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
-    "mentalModel": "Treat Linear regression as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
+    "problem": "Models often need to predict continuous real-world values (prices, latency, demand) where stakeholders require interpretable feature weights and explicit residual diagnostics before jumping to black-box models.",
+    "plainLanguage": "BASIC (First Principles): Linear regression predicts a continuous number (price, latency, demand) as a weighted sum of input features plus a bias intercept: y_hat = w1*x1 + w2*x2 + ... + b. Training finds the weights that minimize average squared prediction error (MSE).\n\nINTERMEDIATE (Assumptions, Diagnostics & Baseline): Always fit a simple linear baseline before jumping to deep networks. Inspect residual plots (predicted - actual): random noise around zero means a linear fit is well-specified; U-shaped curves signal missing nonlinearity; funnel shapes indicate heteroscedasticity. Watch multicollinearity (correlated features destabilize coefficient signs).\n\nADVANCED (Closed-Form vs Iterative & Production Use): Small/medium problems solve exactly via normal equations/QR/SVD in O(n*d^2); wide high-dimensional tables converge faster with SGD/AdamW. Report RMSE/MAE in business units alongside R^2, inspect coefficient confidence intervals, and remember linear extrapolation beyond the training domain can explode catastrophically—clip or alert on out-of-distribution inputs.",
+    "mentalModel": "Each weight w_i tells you \"how much y changes for a +1 unit nudge in x_i, holding other features constant.\" Residuals reveal what the model missed.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Linear regression as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "MSE=mean((prediction−target)²); slope=covariance(x,y)/variance(x).",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Estimating a house price by starting with a base neighborhood value (intercept b), adding $250 per extra square foot (w1), adding $18k per bedroom (w2), and adjusting slightly for age (w3).",
+    "mathMadeSimple": "For y_hat = 2x + 1 and observed point (x=3, y=9): prediction = 7, residual = 9 - 7 = +2, squared error = 4. MSE averages squared errors across rows; RMSE = sqrt(MSE) restores the original target units.",
+    "productionImpact": "Linear models are ultra-fast (<0.1ms inference), transparent, and strong baselines on tabular problems. Guard against out-of-range numeric inputs, collinear drift, and skewed targets (log1p-transform heavy right-tailed targets when appropriate)."
   },
   "useCase": {
     "scenario": "An ML team applies Linear regression to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "slope=2, intercept=1, MSE=0",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "OLS coefficients, intercept, residuals, and MSE/RMSE reconcile exactly with analytical normal equations."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-linear-regression.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "What does a pronounced U-shaped residual plot (predicted vs actual - predicted) indicate for linear regression?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Perfect homoscedastic fit",
+          "Missing nonlinear relationship (e.g., quadratic curve or interaction term)",
+          "Too much L2 regularization",
+          "Zero target variance"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Random residuals around zero validate linearity; systematic curvature signals underfitting."
       },
       {
         "question": "What evidence is required before treating linear-regression as mastered?",

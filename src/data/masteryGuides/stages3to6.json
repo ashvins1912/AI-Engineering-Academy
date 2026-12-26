@@ -1,0 +1,542 @@
+{
+  "perceptron": {
+    "what": "Foundational neural unit computing sigma(w·x + b); stacked into MLPs with nonlinear activations (ReLU, GELU, tanh) to learn curved boundaries like XOR.",
+    "whenToUse": "Use to build core deep-learning intuition and small tabular/embedding heads; avoid deep unregularized MLPs on tiny raw tables where GBDTs win.",
+    "howItWorks": "Pass inputs through weighted affine layer -> apply nonlinear activation -> stack hidden layers -> map final logits to task loss with proper variance-scaled init.",
+    "output": "Layer-wise hidden representations and final class/regression logits passing shape and dead-neuron checks.",
+    "knowBeforeThinking": "Linear regression, dot products, and why stacking 10 linear layers without a nonlinearity collapses into 1 linear matrix.",
+    "realWorldApplication": "MLP/FFN blocks inside every Transformer (roughly 2/3 of LLM parameters!), classification heads on vision/text encoders, and click-rankers.",
+    "originBeforeAfter": {
+      "before": "Single linear perceptrons failed completely on non-separable logic like XOR, stalling early AI research.",
+      "after": "Hidden layers + nonlinearities (ReLU/GELU) unlock universal function approximation across arbitrary shapes.",
+      "whyMade": "Enabling machines to learn hierarchical nonlinear features end-to-end instead of hand-coding them."
+    },
+    "configAndKnobs": "activation='gelu'|'relu'|'silu', init='he_normal' (ReLU/SiLU) | 'xavier' (tanh/sigmoid), hidden_dim, dropout (0.0-0.3).",
+    "correlatedTopics": ["linear-regression", "forward", "backprop"]
+  },
+  "forward": {
+    "what": "Batch-first tensor execution passing inputs sequentially through network layers under strict shape, dtype, device, and eval-mode contracts.",
+    "whenToUse": "Verify on EVERY PyTorch/JAX model change before training or deploying—shape/broadcasting mismatches are the #1 silent deep-learning bug.",
+    "howItWorks": "Assert [B, ...] shapes at layer boundaries -> keep heavy matmuls in bf16/fp16 -> compute reductions (softmax/LayerNorm) in fp32 -> call model.eval() + no_grad() at inference.",
+    "output": "Finite output tensor of exact expected shape/dtype with zero accidental broadcasting or NaN/Inf contamination.",
+    "knowBeforeThinking": "Tensor rank/axes, NumPy broadcasting rules, and how Dropout/BatchNorm behave differently in train() vs eval().",
+    "realWorldApplication": "High-throughput vision/LLM serving containers, custom research layers, and CI smoke tests preventing silent batch corruption.",
+    "originBeforeAfter": {
+      "before": "Implicit broadcasting ([B,1]+[B]->[B,B]) and forgotten eval() calls caused silent accuracy drops without throwing exceptions.",
+      "after": "Explicit shape assertions, fp32 reduction hygiene, and eval() guards guarantee deterministic forward passes.",
+      "whyMade": "Making multi-stage GPU matrix computation bug-free and reproducible."
+    },
+    "configAndKnobs": "torch.no_grad()/inference_mode(), autocast dtype=torch.bfloat16, batch-first layouts, NaN/Inf assert checks.",
+    "correlatedTopics": ["perceptron", "backprop", "numpy-pandas"]
+  },
+  "backprop": {
+    "what": "Reverse-mode automatic differentiation computing exact loss gradients for all model parameters in one backward sweep via the chain rule.",
+    "whenToUse": "Use whenever writing custom PyTorch losses/layers or diagnosing vanishing, exploding, or detached (None) gradients.",
+    "howItWorks": "Cache forward intermediates in autograd graph -> propagate dL/dy backward multiplying local Jacobians -> verify custom ops via finite-difference gradcheck on float64.",
+    "output": "Exact parameter `.grad` tensors validated numerically within ~1e-5 relative error and bounded global norm.",
+    "knowBeforeThinking": "Chain rule calculus, computational graphs, and why accidental .detach() or Python int casts sever gradient flow.",
+    "realWorldApplication": "Every neural network training engine (PyTorch, JAX, TensorFlow) computing billions of gradients per second.",
+    "originBeforeAfter": {
+      "before": "Forward-mode finite differences required millions of extra forward passes—impossible for networks with millions of weights.",
+      "after": "Reverse-mode backprop computes ALL parameter gradients in ~1-2x a single forward pass regardless of parameter count.",
+      "whyMade": "Making deep gradient-based optimization computationally feasible at massive scale."
+    },
+    "configAndKnobs": "zero_grad(set_to_none=True), clip_grad_norm_(max_norm=1.0), gradcheck eps=1e-5, residual/norm stabilization.",
+    "correlatedTopics": ["calculus", "forward", "optimizers", "training"]
+  },
+  "optimizers": {
+    "what": "Neural training update rules (SGD+Momentum, Adam, AdamW) paired with LR schedules (warmup + cosine decay) and regularization (weight decay, dropout).",
+    "whenToUse": "Default to AdamW + linear warmup + cosine decay for Transformers/LLMs; SGD+Momentum still shines for classic CNN vision recipes.",
+    "howItWorks": "Track first moment (momentum mean) & second moment (variance) per weight -> apply decoupled weight decay strictly to 2D+ matrices (skip bias/norms!).",
+    "output": "Smoothly converging loss/validation curve with saved optimizer moment state enabling seamless crash resume.",
+    "knowBeforeThinking": "Gradient descent, variance vs bias, and why classic Adam+L2 distorts regularization scaling.",
+    "realWorldApplication": "Frontier LLM pretraining, LoRA fine-tuning, and production vision/audio model training loops.",
+    "originBeforeAfter": {
+      "before": "Vanilla SGD zig-zagged wildly in steep narrow loss ravines; classic Adam+L2 under-regularized high-gradient weights.",
+      "after": "AdamW decouples weight decay cleanly while warmup protects cold early moment estimates from divergence.",
+      "whyMade": "Accelerating stable convergence across ill-conditioned deep neural loss surfaces."
+    },
+    "configAndKnobs": "lr, weight_decay (0.01-0.1 on 2D+ only!), betas=(0.9,0.95), warmup (3-10% steps), cosine min_lr (10% peak), dropout.",
+    "correlatedTopics": ["optimization", "backprop", "training", "finetuning"]
+  },
+  "cnn": {
+    "what": "Spatial neural layers sliding shared K×K convolutional kernels across grids (images, spectrograms) to achieve translation equivariance and low parameter counts.",
+    "whenToUse": "Use for real-time edge vision, medical imaging, OCR/layout detectors, and audio spectrograms; compare against ViT/VLMs at large data/compute scale.",
+    "howItWorks": "Convolve K×K filter across spatial H×W -> floor((H+2P-K)/S)+1 -> add residuals/BatchNorm -> reduce via Global Average Pooling (avoiding bloated Flatten+Dense).",
+    "output": "Hierarchical spatial feature maps transitioning from edges -> textures -> semantic objects.",
+    "knowBeforeThinking": "Matrix ops, RGB vs BGR channel ordering, and receptive field growth across depth/stride.",
+    "realWorldApplication": "Document layout/table OCR in RAG ingestion, autonomous perception, factory defect cameras, and chest X-ray screening.",
+    "originBeforeAfter": {
+      "before": "Connecting a 1024×1024 image to a dense layer needed billions of unshared weights that memorized pixel coordinates.",
+      "after": "Weight-shared kernels detect the same feature anywhere in an image using tiny, fast parameter budgets.",
+      "whyMade": "Exploiting spatial locality and translation symmetry inside visual/grid signals."
+    },
+    "configAndKnobs": "kernel_size K (3/5/7), padding P, stride S, channels C, GlobalAvgPool head, augmentation flips/crops/jitter.",
+    "correlatedTopics": ["forward", "visual-rag", "multimodal-systems"]
+  },
+  "sequence": {
+    "what": "Recurrent architectures (RNN, LSTM, GRU) processing variable-length tokens sequentially via a carried hidden state h_t and gating highways.",
+    "whenToUse": "Use for streaming low-memory edge time series or understanding why Transformers replaced recurrence; avoid RNNs for massive parallel LLM pretraining.",
+    "howItWorks": "Step t updates h_t from (x_t, h_{t-1}) using LSTM forget/input/output gates -> pack/mask trailing pads -> clip gradients tightly against explosions.",
+    "output": "Per-step hidden sequence [B, T, H] or masked final summary vector h_T.",
+    "knowBeforeThinking": "Backprop through time (BPTT), vanishing gradients, and O(T) serial computation bottlenecks.",
+    "realWorldApplication": "Embedded wake-word/IoT telemetry monitors, speech streaming encoders, and conceptual bridge to Transformers/state-space models (Mamba).",
+    "originBeforeAfter": {
+      "before": "Feedforward nets required fixed-length inputs and discarded word order; vanilla RNNs forgot early tokens across >20 steps.",
+      "after": "LSTM/GRU cell-state gates preserve longer dependencies—yet remain serially bottlenecked, motivating Transformers.",
+      "whyMade": "Maintaining persistent context memory across arbitrary-length ordered streams."
+    },
+    "configAndKnobs": "hidden_size, num_layers, bidirectional=False (causal!), pack_padded_sequence, gradient clip=1.0.",
+    "correlatedTopics": ["backprop", "embeddings", "attention"]
+  },
+  "training": {
+    "what": "End-to-end engineering of reliable neural training systems: tiny-batch sanity checks, bf16 mixed precision, gradient accumulation, atomic checkpoints, and curve diagnostics.",
+    "whenToUse": "Mandatory discipline for every neural training, fine-tuning, or embedding-adaptation run costing GPU time.",
+    "howItWorks": "Overfit 4 samples to ~0 loss first -> train with bf16 + grad accum -> save weights+optimizer+scheduler+RNG+cursor atomically -> monitor train vs val divergence.",
+    "output": "Reproducible best-val checkpoint, telemetry curves (loss, LR, grad norm, tok/s, peak VRAM), and verified resume parity.",
+    "knowBeforeThinking": "Backprop, optimizers, GPU VRAM limits, and recognizing underfit (both high) vs overfit (train low, val rising).",
+    "realWorldApplication": "Multi-node LLM/ViT training runs, scheduled recommender retraining, and cost-controlled LoRA/QLoRA pipelines.",
+    "originBeforeAfter": {
+      "before": "Silent wiring bugs wasted 12-hour GPU runs; mid-run spot-instance preemptions destroyed progress and corrupted resumed loss curves.",
+      "after": "Tiny-batch overfit checks catch bugs in 30s and atomic full-state checkpoints resume bit-faithfully after preemption.",
+      "whyMade": "Turning fragile research scripts into fault-tolerant, budget-respecting GPU engineering."
+    },
+    "configAndKnobs": "mixed_precision='bf16', grad_accum_steps, save_every_N_steps, keep_top_k_checkpoints, max_grad_norm=1.0, global seed.",
+    "correlatedTopics": ["optimizers", "backprop", "experiment", "finetuning"]
+  },
+  "tokenization": {
+    "what": "Subword algorithms (BPE, WordPiece, Unigram) segmenting raw text into integer vocabulary IDs paired tightly with a model's embedding matrix.",
+    "whenToUse": "Use exact model tokenizers on EVERY prompt budget, truncation, cost estimate, and RAG chunking boundary—never approximate using characters or spaces.",
+    "howItWorks": "Normalize text -> iteratively merge frequent byte/char pairs into subword tokens -> inject exact chat template + BOS/EOS special tokens -> map to integer IDs.",
+    "output": "Reversible token ID sequence, exact token count, special-token positions, and verified token budget headroom.",
+    "knowBeforeThinking": "Byte/UTF-8 encoding, vocab-size vs sequence-length trade-off, and non-English fertility cost multipliers (2-4x).",
+    "realWorldApplication": "Per-tenant LLM billing, strict context truncation in RAG, and debugging why LLMs miscount letters or mangle rare serial numbers.",
+    "originBeforeAfter": {
+      "before": "Word-level dicts exploded on typos/OOV words; pure char-level streams stretched attention O(T^2) painfully long.",
+      "after": "Subword BPE compresses common phrases into 1 token while spelling rare terms losslessly with zero OOV errors.",
+      "whyMade": "Balancing compact vocabulary VRAM against short GPU-friendly sequence lengths."
+    },
+    "configAndKnobs": "vocab_size (32k-128k+), add_special_tokens, chat_template version pinned with weights, max_input_tokens budget.",
+    "correlatedTopics": ["embeddings", "chunking", "cost", "decoder"]
+  },
+  "embeddings": {
+    "what": "Dense learned vectors mapping discrete token IDs to continuous semantic space, enriched with position signals (sinusoidal or RoPE) because attention is order-blind.",
+    "whenToUse": "Core to every Transformer input/output layer and context-length scaling decision (e.g. extending 8k -> 128k context via RoPE scaling).",
+    "howItWorks": "Look up row vector by token ID -> inject position via vector addition or Rotary Q/K angle rotation encoding relative offset (m-n).",
+    "output": "Position-aware tensor [B, T, d_model] ready for Transformer blocks with preserved token ordering.",
+    "knowBeforeThinking": "Vectors, tokenization, and why 'dog bites man' equals 'man bites dog' without positional signals.",
+    "realWorldApplication": "Long-context enterprise LLM document analysis, cross-lingual representations, and retrieval encoder initialization.",
+    "originBeforeAfter": {
+      "before": "Attention treated text as an unordered bag of words; classic absolute embeddings degraded sharply beyond max trained length.",
+      "after": "RoPE encodes relative distance inside Q·K dot products, enabling cleaner generalization and YaRN/NTK context extension.",
+      "whyMade": "Restoring exact word order inside parallel order-invariant attention."
+    },
+    "configAndKnobs": "d_model, rope_theta/base (e.g. 10k->500k+ for long context), max_position_embeddings, scaling factor (match vLLM config!).",
+    "correlatedTopics": ["tokenization", "attention", "rag-embeddings", "vectors"]
+  },
+  "attention": {
+    "what": "Scaled dot-product mechanism softmax((Q·K^T) / sqrt(d_k)) · V letting every token dynamically attend to relevant tokens in parallel across any distance.",
+    "whenToUse": "Understand thoroughly for causal-mask debugging, quadratic O(T^2) context-cost reasoning, FlashAttention, and KV-cache sizing.",
+    "howItWorks": "Project inputs to Q, K, V -> score all pairs Q·K^T / sqrt(d_k) -> mask future logits to -inf (causal) -> softmax -> weighted sum of V.",
+    "output": "Contextualized token outputs [B, T, d_k] and row-normalized attention weights summing strictly to 1.0.",
+    "knowBeforeThinking": "Dot products, softmax saturation (why 1/sqrt(d_k) prevents vanishing gradients!), and upper-triangular mask polarity.",
+    "realWorldApplication": "Core reasoning engine of GPT/Claude/Llama, long-document synthesis, code cross-referencing, and FlashAttention tiled GPU kernels.",
+    "originBeforeAfter": {
+      "before": "RNNs squeezed entire sentences through 1 fixed bottleneck vector and stalled serially on GPUs.",
+      "after": "Direct O(1)-hop token-to-token paths compute in parallel; FlashAttention cuts HBM memory from O(T^2) to O(T).",
+      "whyMade": "Giving every token unrestricted, parallelizable access to every relevant earlier token."
+    },
+    "configAndKnobs": "scale=1/sqrt(d_k), causal_mask (-inf BEFORE softmax), attn_dropout, FlashAttention/SDPA backend.",
+    "correlatedTopics": ["embeddings", "multihead", "decoder", "inference"]
+  },
+  "multihead": {
+    "what": "Splitting d_model into H parallel attention subspaces (plus GQA shared K/V heads in modern LLMs), wrapped in Pre-RMSNorm residuals and SwiGLU FFNs.",
+    "whenToUse": "Essential for reading open-weight LLM configs (Llama/Qwen/Mistral) and estimating KV-cache concurrency in production serving.",
+    "howItWorks": "Reshape [B,T,d]->[B,H,T,d_k] -> attend independently per head (syntax, pronouns, induction) -> concat & project W_O -> residual add with Pre-Norm.",
+    "output": "Full Transformer block output [B, T, d_model] capturing diverse parallel relations inside fixed hidden width.",
+    "knowBeforeThinking": "Self-attention, divisibility d_model % num_heads == 0, and memory-bandwidth bottlenecks in inference decoding.",
+    "realWorldApplication": "All modern LLMs; GQA slashes KV-cache VRAM 4-8x letting production vLLM servers fit far more concurrent users per GPU.",
+    "originBeforeAfter": {
+      "before": "Single-head attention blurred syntax/numbers/pronouns into 1 average; Post-LN destabilized deep stacks; full MHA bloated KV cache.",
+      "after": "Parallel heads specialize simultaneously, Pre-RMSNorm keeps gradients healthy, and GQA slashes serving VRAM dramatically.",
+      "whyMade": "Capturing multi-perspective context relations cleanly without blowing up GPU memory."
+    },
+    "configAndKnobs": "num_attention_heads (Q), num_key_value_heads (GQA ratio), head_dim, norm_eps (RMSNorm), ffn_intermediate_dim (SwiGLU).",
+    "correlatedTopics": ["attention", "decoder", "inference", "serving"]
+  },
+  "decoder": {
+    "what": "Autoregressive Transformer stack trained on shifted next-token prediction with strict causal masking and two-phase inference (Prefill vs Decode).",
+    "whenToUse": "Core architecture behind GPT, Claude, Llama, and Qwen; crucial for SFT prompt-loss masking (-100) and TTFT vs TPOT latency optimization.",
+    "howItWorks": "Predict token t from 0..t-1 causally -> mask prompt/pad labels to -100 during SFT -> at serve time, Prefill populates KV cache once (compute-bound), Decode emits 1 token/step (bandwidth-bound).",
+    "output": "Next-token logit distribution [B, T, V] and streaming autoregressive text stopping at EOS/stop sequences.",
+    "knowBeforeThinking": "Multi-head causal attention, KV cache growth, and why Prefill and Decode hit completely different GPU bottlenecks.",
+    "realWorldApplication": "Chat copilots, code generation, structured JSON extractors, and agentic reasoning traces.",
+    "originBeforeAfter": {
+      "before": "Separate encoder-decoder stacks doubled complexity; recomputing the whole prompt per output token made generation O(T^2).",
+      "after": "Unified decoder-only scaling + KV caching + prompt prefix reuse power fast streaming LLMs at scale.",
+      "whyMade": "Simplifying foundation-model scaling into one universal next-token objective."
+    },
+    "configAndKnobs": "ignore_index=-100 on prompt tokens (SFT), eos/stop_token_ids, use_cache=True, max_new_tokens cap, prefix_caching=True.",
+    "correlatedTopics": ["multihead", "sampling", "finetuning", "inference"]
+  },
+  "sampling": {
+    "what": "Decoding strategies converting next-token logits into text: Greedy, Temperature, Top-K, Top-P (nucleus), repetition penalties, and JSON-schema constrained decoding.",
+    "whenToUse": "Set T=0 + schema constraints for extraction/tool calling/SQL; T=0.6-0.9 + Top-P for creative/brainstorming outputs.",
+    "howItWorks": "Divide logits by T -> apply stop/grammar mask (for structured JSON) -> filter to Top-K / Top-P mass -> renormalize softmax -> draw token or argmax.",
+    "output": "Valid, bounded token stream terminating cleanly on stop tokens or adhering strictly to a JSON Schema.",
+    "knowBeforeThinking": "Probability distributions, softmax sharpness vs entropy, and why prompts alone cannot guarantee 100% valid JSON.",
+    "realWorldApplication": "Reliable ERP JSON extraction, deterministic code patches, SQL generation, and natural conversational writing.",
+    "originBeforeAfter": {
+      "before": "Pure greedy loops repeated phrases endlessly; unconstrained sampling emitted broken JSON or wild junk tail tokens.",
+      "after": "Top-P adapts candidate pools dynamically and constrained decoding masks invalid grammar tokens outright.",
+      "whyMade": "Balancing determinism, structural validity, and natural diversity at decode time."
+    },
+    "configAndKnobs": "temperature (0.0-1.0), top_p (0.9-0.95), top_k, max_tokens (mandatory bill cap!), stop_sequences, response_format JSON schema.",
+    "correlatedTopics": ["decoder", "probability", "tokenization", "agent-loop"]
+  },
+  "finetuning": {
+    "what": "Adapting pretrained LLM weights via SFT, preference tuning (DPO/RLHF), LoRA (low-rank adapters), or QLoRA (4-bit NF4 base + adapters) for style, format, or narrow tasks.",
+    "whenToUse": "Climb the ladder first: Prompt -> Few-shot -> RAG (dynamic facts/ACLs!) -> Fine-tune (tone, schema, compact distillation, domain reasoning).",
+    "howItWorks": "Curate clean high-signal pairs -> freeze base weights -> train tiny rank-r A·B adapters (LoRA/QLoRA) with prompt loss masked -> evaluate task lift AND catastrophic forgetting.",
+    "output": "Versioned tiny adapter weights + pinned base model/chat template + held-out regression scorecard.",
+    "knowBeforeThinking": "Decoder loss masking, RAG vs fine-tuning trade-offs, and why optimizer states dominate VRAM in full fine-tuning.",
+    "realWorldApplication": "Distilling slow GPT-4 extraction calls into a fast 8B LoRA model cutting latency 5x and API spend 80%.",
+    "originBeforeAfter": {
+      "before": "Full fine-tuning a 70B model needed massive multi-GPU VRAM clusters and easily erased general capabilities.",
+      "after": "LoRA/QLoRA freeze >99% of weights so teams specialize large models cheaply on 1-2 GPUs with swappable adapters.",
+      "whyMade": "Specializing foundation models affordably without destroying pretrained knowledge."
+    },
+    "configAndKnobs": "lora_r (8-64), lora_alpha (1-2×r), target_modules (q,k,v,o,gate,up,down), lr (1e-4–2e-4 LoRA), replay_mix_pct, 4-bit NF4.",
+    "correlatedTopics": ["decoder", "training", "rag-eval", "inference"]
+  },
+  "inference": {
+    "what": "Capacity math and serving optimization (VRAM weights + KV cache, PagedAttention, continuous batching, quantization, prefix caching, speculative decoding).",
+    "whenToUse": "Always run before self-hosting open-weight models or committing GPU fleet budgets and latency SLAs.",
+    "howItWorks": "Size VRAM = Weights + (2×L×H_kv×D×T×B×bytes) + overhead -> run vLLM/SGLang with PagedAttention, continuous batching, and FP8/AWQ quantization.",
+    "output": "Measured TTFT, TPOT/ITL, tokens/sec/GPU, max concurrent requests, and GPU $/million-tokens estimate.",
+    "knowBeforeThinking": "Prefill vs decode bottlenecks, GQA KV head counts, and why single-request benchmarks lie about production concurrency.",
+    "realWorldApplication": "Self-hosted VPC Llama/Qwen deployments (HIPAA/SOC2), high-volume batch classification, and interactive streaming copilots.",
+    "originBeforeAfter": {
+      "before": "Static padding batches + contiguous max-length KV reservations wasted 60-80% of GPU VRAM and stalled fast users behind long prompts.",
+      "after": "PagedAttention + continuous iteration-level batching deliver 10-20x serving throughput per GPU.",
+      "whyMade": "Making billion-parameter decoding fast and economically viable under concurrent load."
+    },
+    "configAndKnobs": "max_model_len, gpu_memory_utilization (0.9), dtype/quant ('fp8'|'awq'|'bf16'), enable_prefix_caching, max_num_seqs.",
+    "correlatedTopics": ["multihead", "serving", "inference-performance", "cost"]
+  },
+  "ingestion": {
+    "what": "Extracting, OCR-ing, normalizing, deduplicating (SHA-256), malware-scanning, and tagging source documents (PDF/DOCX/HTML/CSV) with page & ACL metadata before indexing.",
+    "whenToUse": "First stage of every production RAG or knowledge system—retrieval quality can never beat extraction fidelity.",
+    "howItWorks": "Scan & validate upload -> parse layout/tables to Markdown/HTML (OCR fallback for scans) -> stamp page/tenant/ACL metadata -> hash-dedupe -> upsert async or quarantine errors.",
+    "output": "Clean normalized document blocks with preserved table structure, exact provenance offsets, ACL tags, and DLQ error reports.",
+    "knowBeforeThinking": "Document structures, idempotent upserts on retries, and why flattening PDF tables line-by-line destroys numeric meaning.",
+    "realWorldApplication": "Enterprise SharePoint/Drive/Confluence syncs, legal contract repositories, and regulatory 10-K filing ingestion.",
+    "originBeforeAfter": {
+      "before": "Naive pypdf dumps scrambled multi-column tables, dropped page numbers, and created duplicate chunks on retry storms.",
+      "after": "Layout-aware async workers preserve tables/metadata cleanly and deduplicate idempotently via SHA-256 hashes.",
+      "whyMade": "Preventing dirty upstream extraction from silently poisoning every downstream RAG query."
+    },
+    "configAndKnobs": "max_file_mb, max_pages, ocr_fallback=True, content_sha256 upsert key, acl_tags, dlq_on_corrupt=True.",
+    "correlatedTopics": ["chunking", "visual-rag", "data-quality", "tenant-security"]
+  },
+  "chunking": {
+    "what": "Splitting normalized documents into retrieval-sized coherent units (recursive, semantic, parent-child, contextual-header) while keeping exact citation offsets.",
+    "whenToUse": "Tune on EVERY RAG corpus; avoid blindly slicing mid-sentence or splitting atomic Markdown tables/code blocks.",
+    "howItWorks": "Split hierarchically along headings/paragraphs (300-600 tokens, 10-15% overlap) -> prepend title+section breadcrumb header -> link child chunk ID to richer parent section.",
+    "output": "Traceable chunk records carrying text, contextual header, parent_id, page/char offsets, and inherited ACL metadata.",
+    "knowBeforeThinking": "Tokenization counts, precision (small chunks) vs surrounding context (large chunks), and pronoun/orphan reference loss.",
+    "realWorldApplication": "Technical docs search, policy manuals, financial Q&A, and parent-child retrieval pipelines.",
+    "originBeforeAfter": {
+      "before": "Blind 1000-char slicing cut numbers from headers and left orphan pronouns ('It rose 12%') unsearchable.",
+      "after": "Contextual parent-child chunking keeps retrieval vectors crisp while feeding full coherent sections to the LLM.",
+      "whyMade": "Maximizing BOTH dense retrieval focus and downstream generator completeness."
+    },
+    "configAndKnobs": "chunk_tokens (300-600), overlap_pct (10-15%), separators=['\\n## ','\\n\\n'], keep_tables_atomic=True, prepend_breadcrumb=True.",
+    "correlatedTopics": ["ingestion", "rag-embeddings", "rag-eval"]
+  },
+  "rag-embeddings": {
+    "what": "Mapping text chunks and queries into a shared dense semantic vector space using a strictly pinned retrieval encoder model and distance metric.",
+    "whenToUse": "Powers semantic recall in Hybrid RAG; avoid mixing vectors from different model versions or skipping asymmetric query/passage prefixes.",
+    "howItWorks": "Pin encoder model ID + dim + prefix -> batch-embed normalized chunks -> monitor truncation lengths -> run blue-green re-indexing when upgrading models.",
+    "output": "L2-normalized float vectors tagged with model_version/dim/hash stored inside the vector index.",
+    "knowBeforeThinking": "Vector cosine geometry, embedding context truncation limits (512 vs 8k), and asymmetric prefixes ('query:'/'passage:').",
+    "realWorldApplication": "Enterprise knowledge bases, code semantic search, FAQ deduplication, and multi-language retrieval.",
+    "originBeforeAfter": {
+      "before": "Lexical search alone missed paraphrases; unversioned encoder swaps quietly scrambled existing vector indexes into nonsense.",
+      "after": "Pinned versioned encoders + blue-green re-indexing preserve semantic alignment safely across model upgrades.",
+      "whyMade": "Encoding meaning reliably for fast similarity matching across paraphrases."
+    },
+    "configAndKnobs": "model_id (pinned!), dim, normalize=True, query_prefix/doc_prefix, max_seq_len check, batch_size.",
+    "correlatedTopics": ["vectors", "chunking", "vector-db", "embeddings"]
+  },
+  "vector-db": {
+    "what": "Specialized indexes (HNSW, IVF, PQ/SQ) executing fast Approximate Nearest Neighbor (ANN) vector search coupled with structured tenant/ACL metadata filtering.",
+    "whenToUse": "Switch from exact brute scan when corpus passes ~100k vectors or strict p95 latency requires millisecond search.",
+    "howItWorks": "Build HNSW graph or IVF clusters -> apply tenant/ACL/freshness PRE-filter before or during candidate traversal -> tune efSearch/nprobe against exact recall ground truth.",
+    "output": "Authorized Top-K candidate chunk IDs with similarity scores within p95 latency SLA.",
+    "knowBeforeThinking": "Recall vs latency vs RAM trade-offs, and why post-filtering AFTER Top-K starves restricted users and leaks search surface.",
+    "realWorldApplication": "pgvector, Qdrant, Milvus, Pinecone, OpenSearch k-NN powering multi-tenant SaaS copilots.",
+    "originBeforeAfter": {
+      "before": "Brute-force O(N·d) scans stalled past 100k docs; naive post-filtering returned empty results for restricted roles.",
+      "after": "Filtered HNSW/IVF indexes search millions of vectors in milliseconds while enforcing tenant isolation strictly.",
+      "whyMade": "Scaling semantic similarity search cheaply without compromising security filters."
+    },
+    "configAndKnobs": "HNSW: M (16-32), efConstruction (100-200), efSearch (50-200); IVF: nlist, nprobe; pre_filter tenant_id+acl mandatory; compaction.",
+    "correlatedTopics": ["rag-embeddings", "retrieval", "tenant-security", "svm-knn"]
+  },
+  "retrieval": {
+    "what": "Combining complementary signals—Dense vectors (paraphrases) + BM25 lexical search (exact SKUs/error codes)—via scale-invariant Reciprocal Rank Fusion (RRF).",
+    "whenToUse": "Default baseline for real enterprise RAG; dense-only fails badly on invoice IDs, error codes, legal clauses, and rare acronyms.",
+    "howItWorks": "Run parallel ACL-filtered dense + BM25 queries -> merge Top-30 lists using RRF score sum 1/(k + rank_i) -> pass merged pool to reranker.",
+    "output": "Unified Top-K candidate set with per-retriever rank provenance and ACL-safe guarantees.",
+    "knowBeforeThinking": "Why unbounded BM25 scores cannot be naively added to cosine [-1,1] scores, and query expansion latency trade-offs.",
+    "realWorldApplication": "Technical support (finding `ERR-4091-B` AND concept fixes), e-commerce SKU+intent search, legal clause retrieval.",
+    "originBeforeAfter": {
+      "before": "Dense-only missed exact IDs/acronyms; keyword-only missed conceptual synonyms; raw score addition broke scaling.",
+      "after": "Hybrid RRF lifts Recall@K robustly across both literal and semantic query types with zero fragile weight calibration.",
+      "whyMade": "Capturing the best of exact matching and semantic understanding simultaneously."
+    },
+    "configAndKnobs": "dense_top_k (30-50), bm25_top_k (30-50), rrf_k=60, parallel timeout fallback, identical ACL filter on both branches.",
+    "correlatedTopics": ["vector-db", "reranking", "advanced-retrieval", "rag-eval"]
+  },
+  "reranking": {
+    "what": "Two-stage relevance funnel using a slow, high-accuracy Cross-Encoder to jointly score [query, doc] pairs over a fast Stage-1 Hybrid Top-50 candidate pool.",
+    "whenToUse": "Almost always adds large MRR/NDCG lift and cuts LLM prompt tokens by passing only Top-5-8 high-signal chunks instead of Top-30 noisy ones.",
+    "howItWorks": "Fetch Top-30-50 fast candidates -> joint transformer attention scores each (query, chunk) pair -> sort descending -> threshold check -> emit Top-5-8 or abstain.",
+    "output": "Precision-ordered final evidence pack with calibrated relevance scores and timeout-safe fallback to RRF.",
+    "knowBeforeThinking": "Bi-encoder (independent O(1) dot) vs Cross-encoder (joint O(N) pass) latency math and 'lost in the middle' prompt degradation.",
+    "realWorldApplication": "Enterprise QA copilots, legal discovery, search ranking funnels, and RAG confidence gating.",
+    "originBeforeAfter": {
+      "before": "Passing raw Top-20 vector hits flooded LLM prompts with distracting neighbors, raising hallucination and token bills.",
+      "after": "Cross-encoder pruning delivers crisp Top-5 evidence with dramatic MRR/faithfulness gains inside tight p95 latency.",
+      "whyMade": "Applying expensive deep query-doc interaction only where it pays off—on ~30 finalists."
+    },
+    "configAndKnobs": "candidate_pool (30-50), final_top_n (5-8), min_rerank_score (abstention threshold), rerank_timeout_ms + fail-open to RRF.",
+    "correlatedTopics": ["retrieval", "generation", "rag-eval"]
+  },
+  "generation": {
+    "what": "Assembling authorized retrieved evidence inside untrusted XML delimiters, forcing inline `[S#]` citations, abstaining cleanly when unsupported, and verifying citations in code.",
+    "whenToUse": "Final synthesis boundary of every grounded RAG assistant—never trust prose citations without deterministic existence checks.",
+    "howItWorks": "Wrap chunks in `<source id='S1'>` -> set low temp (0.0-0.2) -> require inline citations OR exact abstention phrase -> verify every `[S#]` ID exists in retrieved context.",
+    "output": "Grounded answer text + verified clickable source spans (or honest insufficient-evidence refusal).",
+    "knowBeforeThinking": "Indirect prompt injection risk inside documents and why LLMs fabricate phantom IDs when unverified.",
+    "realWorldApplication": "Financial/legal citation bots, internal HR policy assistants, and clinical evidence lookups.",
+    "originBeforeAfter": {
+      "before": "Unfenced context let malicious PDF text hijack instructions and invented plausible-sounding fake citations.",
+      "after": "Untrusted data fencing, abstention thresholds, and deterministic citation-ID checks keep answers auditable and safe.",
+      "whyMade": "Preventing fluent hallucinations and prompt-injection takeovers at the user-facing layer."
+    },
+    "configAndKnobs": "temperature=0.0-0.2, min_evidence_score (abstain!), max_context_tokens, citation_verify_regex=True, prompt-injection defense.",
+    "correlatedTopics": ["reranking", "prompt-injection", "rag-eval", "sampling"]
+  },
+  "graphrag": {
+    "what": "Extracting entities and relationships into a knowledge graph + community summaries to answer multi-hop relational queries and global corpus-wide themes.",
+    "whenToUse": "Use ONLY when evals show flat Hybrid RAG fails multi-hop ('shared supplier CEO?') or global thematic summary questions—heavy upfront extraction cost.",
+    "howItWorks": "LLM extracts entities/edges -> deduplicate canonical aliases -> build hierarchical community summaries -> traverse ACL-checked graph hops + fuse with vector hits.",
+    "output": "Multi-hop evidence subgraph with node/edge provenance and global thematic synthesis.",
+    "knowBeforeThinking": "Entity resolution headaches ('IBM' vs 'Intl Business Machines'), extraction token cost, and per-hop ACL leakage risks.",
+    "realWorldApplication": "Supply-chain disruption blast-radius mapping, pharma drug-interaction research, and investigative compliance graphs.",
+    "originBeforeAfter": {
+      "before": "Flat Top-K chunks couldn't connect facts scattered across 5 separate documents or summarize trends across 10,000 files.",
+      "after": "Graph traversal bridges indirect relationships while pre-built community summaries handle corpus-wide questions cleanly.",
+      "whyMade": "Solving relational multi-hop reasoning that isolated vector chunks structurally miss."
+    },
+    "configAndKnobs": "max_hops (1-3), entity_dedup_threshold, per_hop_acl_filter=True, extraction_model_tier='fast', refresh_cadence.",
+    "correlatedTopics": ["retrieval", "agentic-rag", "advanced-retrieval"]
+  },
+  "visual-rag": {
+    "what": "Indexing rendered PDF pages, charts, diagrams, and dense tables via Vision LLMs or late-interaction image embeddings (ColPali) with page-level visual citations.",
+    "whenToUse": "Use for slide decks, bar charts, architecture schematics, scanned forms, and engineering blueprints where plain OCR drops spatial truth.",
+    "howItWorks": "Render pages to PNG -> route text-only pages to cheap text extractors & visual/table pages to VLM/ColPali -> cache by SHA-256 -> cite page thumbnails + boxes.",
+    "output": "Visual page hits paired with thumbnail previews, bounding boxes, and grounded numeric/diagram explanations.",
+    "knowBeforeThinking": "Cost difference between text OCR vs VLM page ingestion, and checking VLM chart-number reading accuracy carefully.",
+    "realWorldApplication": "Annual financial slide Q&A, manufacturing CAD/manual lookup, scanned insurance forms, and medical PDF search.",
+    "originBeforeAfter": {
+      "before": "Plain OCR flattened bar charts, axis scales, and flow arrows into incoherent words—blinding RAG on visual docs.",
+      "after": "Vision-language retrieval preserves layout/spatial geometry directly and shows users the exact cited page image.",
+      "whyMade": "Unlocking enterprise knowledge locked inside non-text visual documents."
+    },
+    "configAndKnobs": "render_dpi (120-200), hash_cache=True, selective_visual_routing, max_pages_per_doc, ACL check on thumbnail URLs.",
+    "correlatedTopics": ["ingestion", "multimodal-rag", "multimodal-systems", "cnn"]
+  },
+  "multimodal-rag": {
+    "what": "Unified timestamp-aligned retrieval across audio/video streams combining diarized speech transcripts (Whisper), scene-change keyframes, and chapter metadata.",
+    "whenToUse": "Use for searchable meeting recordings, customer support calls, lecture libraries, and recorded incident demos.",
+    "howItWorks": "Transcribe + diarize speakers -> detect visual scene changes (skip static duplicate frames!) -> index aligned [start_ms, end_ms] spans -> return deep-link timestamps.",
+    "output": "Playable timestamped video/audio snippets (`04:12-04:58`) with speaker attribution and slide captions.",
+    "knowBeforeThinking": "Why uniform 1-fps sampling wastes massive storage on static slides, plus transcript PII redaction requirements.",
+    "realWorldApplication": "Zoom/Teams meeting memory search, call-center QA auditing, university lecture assistants, and media archives.",
+    "originBeforeAfter": {
+      "before": "Searching a 2-hour recording meant scrubbing timelines manually or losing visual slide context inside plain transcripts.",
+      "after": "Cross-modal timestamp alignment jumps users straight to the exact spoken quote AND on-screen slide.",
+      "whyMade": "Making time-based audio/video libraries as instantly searchable as text docs."
+    },
+    "configAndKnobs": "scene_change_threshold, speaker_diarization=True, chunk_window_s (30-60s), pii_redact_transcripts=True.",
+    "correlatedTopics": ["visual-rag", "ingestion", "multimodal-systems"]
+  },
+  "agentic-rag": {
+    "what": "Adaptive retrieval loop letting a planner decompose multi-part queries, select SQL/vector/graph/web tools, grade evidence quality, rewrite weak queries, and stop inside step caps.",
+    "whenToUse": "Use ONLY for complex/ambiguous multi-hop queries where single-shot Hybrid RAG fails evals—adds latency & cost!",
+    "howItWorks": "Plan sub-queries -> route tool -> grade relevance (Corrective RAG) -> rewrite if low -> fuse & cite -> hard-exit at max_hops with abstention if still ungrounded.",
+    "output": "Multi-source synthesized answer with step trajectory, tool provenance, and honest abstention if budget exhausts.",
+    "knowBeforeThinking": "Latency/cost multiplier per extra hop and why unguarded query-rewriters loop endlessly on missing corpus topics.",
+    "realWorldApplication": "Deep due-diligence analysts, cross-system troubleshooting copilots combining logs+docs+SQL, and research assistants.",
+    "originBeforeAfter": {
+      "before": "Single-shot retrieval failed compound questions ('Compare Q2 revenue in SQL vs Q4 CEO outlook in PDF').",
+      "after": "Bounded adaptive routing decomposes questions across heterogeneous stores and self-corrects weak search queries.",
+      "whyMade": "Handling multi-step reasoning queries that one fixed retrieval hop cannot satisfy."
+    },
+    "configAndKnobs": "max_retrieval_hops (<=3), sub_query_cache=True, relevance_grade_threshold, complexity_router (simple -> single-shot!).",
+    "correlatedTopics": ["retrieval", "graphrag", "agent-loop", "langgraph"]
+  },
+  "rag-eval": {
+    "what": "Separating RAG evaluation into Retrieval quality (Recall@K, Precision@K, MRR, NDCG) and Generation quality (Faithfulness, Correctness, Abstention) across golden + negative sets.",
+    "whenToUse": "Mandatory before changing chunk size, embedding model, reranker, prompt, or LLM—never ship RAG tweaks on vibes.",
+    "howItWorks": "Run labeled golden queries + unanswerable negatives -> score retrieval ranks independently from LLM-judge faithfulness -> block PRs in CI on regression thresholds.",
+    "output": "Two-layer diagnostic scorecard isolating whether failures come from Retrieval (low Recall) or Generation (low Faithfulness).",
+    "knowBeforeThinking": "High Recall + low Faithfulness = fix prompt/generator; low Recall = fix chunking/hybrid/embeddings! Calibrate LLM judge against humans.",
+    "realWorldApplication": "CI/CD release gates, comparing GPT vs Claude vs Llama objectively, and tracking weekly production retrieval drift.",
+    "originBeforeAfter": {
+      "before": "Teams swapped embedding models or rerankers blindly, accidentally breaking half their queries while admiring 2 demos.",
+      "after": "Decoupled Recall/NDCG + Faithfulness gates pinpoint exact failing layers before changes reach users.",
+      "whyMade": "Turning RAG tuning from guesswork into repeatable scientific engineering."
+    },
+    "configAndKnobs": "golden_set_size (50-200+), neg_unanswerable_pct (15-20%), K=5/10, min_recall@5, min_faithfulness, judge_calibration_set.",
+    "correlatedTopics": ["retrieval", "reranking", "generation", "eval-ci"]
+  },
+  "agent-loop": {
+    "what": "Minimal bounded Observe -> Reason -> Act -> Inspect cycle where an LLM proposes structured tool actions validated and executed by host code until done or capped.",
+    "whenToUse": "Core primitive of every tool-using agent and the simplest cyclic graph; prefer deterministic scripts when steps never branch on observations.",
+    "howItWorks": "Read state+observations -> propose 1 action or final -> check server allow-list & Pydantic args -> execute tool w/ timeout -> append compacted observation -> loop or stop.",
+    "output": "Ordered auditable trajectory (decisions, validated args, observations) and explicit stop reason (`completed`|`max_steps`|`needs_review`).",
+    "knowBeforeThinking": "'Model proposes, host disposes'—never treat prompt text as a security boundary or let loops run uncapped.",
+    "realWorldApplication": "IT triage bots, coding test-and-fix loops, SQL explorers, and building block behind LangGraph/Agents SDK.",
+    "originBeforeAfter": {
+      "before": "One-shot prompts could guess plans but could never inspect live tool outputs, react to errors, or self-correct.",
+      "after": "Bounded feedback loops bridge reasoning to real-world APIs safely inside explicit step, cost, and permission caps.",
+      "whyMade": "Enabling LLMs to interact iteratively with changing external state reliably."
+    },
+    "configAndKnobs": "max_steps (4-8), per_tool_timeout_s, tool_allow_list, seen_action_hashes (oscillation guard!), token/USD cap.",
+    "correlatedTopics": ["planning", "langgraph", "tooling", "agent-eval"]
+  },
+  "planning": {
+    "what": "Breaking complex goals into structured subtasks (ReAct step-by-step vs Plan-and-Execute upfront DAG + bounded replanning on surprises).",
+    "whenToUse": "Use ReAct for short exploratory tasks; Plan-and-Execute when multi-step workflows benefit from upfront review, parallelism, and cost estimation.",
+    "howItWorks": "Generate typed plan items with dependencies/allow-listed tools -> validate budget -> execute ready steps -> replan only when observation invalidates assumption (bounded!).",
+    "output": "Explicit dependency task list with per-step owner, status, evidence, and replan audit count.",
+    "knowBeforeThinking": "Replanning thrash risks, DAG dependency cycles, and capping max_plan_steps before any worker dispatches.",
+    "realWorldApplication": "Multi-file coding tasks, enterprise research briefs, and autonomous incident investigation workflows.",
+    "originBeforeAfter": {
+      "before": "Pure reactive myopic loops wandered aimlessly, re-doing completed steps and losing track of original user intent.",
+      "after": "Explicit plans keep progress visible, unlock parallel execution, and expose approval checkpoints upfront.",
+      "whyMade": "Separating strategic task decomposition from tactical tool execution."
+    },
+    "configAndKnobs": "max_plan_steps, max_replans (<=2), allow_listed_capabilities, step_timeout_s.",
+    "correlatedTopics": ["agent-loop", "patterns", "workflow-patterns"]
+  },
+  "memory": {
+    "what": "Three-tier scoped context architecture: Working (current turn scratchpad), Episodic (past events/logs), and Semantic (vetted durable facts) with compaction & TTL.",
+    "whenToUse": "Use on multi-turn chats or recurring user copilots where stuffing raw history overflows budgets or degrades attention.",
+    "howItWorks": "Keep hot window in Redis (TTL) -> retrieve scoped tenant/user facts from pgvector -> summarize/compact long threads -> gate writes against hallucination poisoning.",
+    "output": "Compact, high-signal, tenant-isolated context slice fitting strictly inside prompt token budget with GDPR delete support.",
+    "knowBeforeThinking": "Memory poisoning risk (never persist unverified assistant guesses!), tenant scoping keys, and right-to-be-forgotten cascades.",
+    "realWorldApplication": "Enterprise coding/ops assistants remembering verified preferences across weeks and summarizing 50-turn incident threads.",
+    "originBeforeAfter": {
+      "before": "Blindly concatenating entire chat logs exploded token bills and drowned instructions; un-scoped memory leaked cross-user facts.",
+      "after": "Tiered, compacted, provenance-tagged memory preserves useful continuity safely inside predictable budgets.",
+      "whyMade": "Maintaining relevant long-term continuity without unbounded context bloat."
+    },
+    "configAndKnobs": "working_window_k, summary_trigger_tokens, redis_ttl_s, tenant_id+user_id namespace key, write_confidence_gate.",
+    "correlatedTopics": ["agent-loop", "state", "tenant-security", "tokenization"]
+  },
+  "state": {
+    "what": "Durable execution state machines persisting versioned snapshots, execution pointer (`next_node`), idempotency keys, and optimistic concurrency locks.",
+    "whenToUse": "Mandatory for multi-minute workflows, payment/write actions, crash-safe retries, and human approval pauses.",
+    "howItWorks": "Persist state+next_node+version after each step via compare-and-swap -> resume after crash from saved pointer -> deduplicate external writes via stable idempotency keys.",
+    "output": "Crash-resumable execution thread + append-only event audit log distinct from latest snapshot.",
+    "knowBeforeThinking": "Checkpoints NEVER atomically include external HTTP API calls—pair remote writes with idempotency keys & reconciliation!",
+    "realWorldApplication": "Order fulfillment, compliance approvals pausing for days, and resumable research/ETL agents surviving pod restarts.",
+    "originBeforeAfter": {
+      "before": "In-memory loops lost 100% of progress on any crash/deploy and risked double-charging cards when restarted from scratch.",
+      "after": "Versioned durable checkpoints resume cleanly at the exact next step with optimistic locking against race conditions.",
+      "whyMade": "Making long-running stateful AI workflows survive real cloud infrastructure failures."
+    },
+    "configAndKnobs": "expected_version CAS check, tenant_id+thread_id composite PK, idempotency_key=run+step, lease_timeout_s.",
+    "correlatedTopics": ["langgraph", "durable", "human-loop"]
+  },
+  "human-loop": {
+    "what": "Explicit authorization pause gates (`interrupt()`) binding human approval to exact action, amount, target resource, and prepared evidence packet before irreversible effects.",
+    "whenToUse": "Mandatory before high-dollar refunds (>$300), DB mutations, external emails, prod deploys, or flagged fraud actions.",
+    "howItWorks": "Prepare evidence packet & pre-drafted action -> persist pending state (NO open DB tx!) -> yield control -> authenticate approver decision -> revalidate policy & resume.",
+    "output": "Signed audit record (`who`, `when`, `exact payload hash`, `decision`) + resumed or cancelled workflow.",
+    "knowBeforeThinking": "An interrupt is a pause, NOT authorization—always revalidate caller identity, role, and payload freshness on resume!",
+    "realWorldApplication": "Order #8841 flagged refund escalation, banking wire checks, healthcare treatment sign-off, and agentic code PR merges.",
+    "originBeforeAfter": {
+      "before": "Fully autonomous write-enabled agents caused catastrophic irreversible errors; pure manual queues wasted 15 min/ticket digging.",
+      "after": "Evidence-packed HITL pauses automate 95% of digging while keeping high-risk decisions strictly human-signed.",
+      "whyMade": "Pairing AI investigation speed with enforceable human accountability."
+    },
+    "configAndKnobs": "risk_threshold_usd (e.g. 300), approval_ttl_hours, bound_payload_sha256, rbac_approver_role, escalate_on_timeout.",
+    "correlatedTopics": ["state", "langgraph", "tool-security", "patterns"]
+  },
+  "patterns": {
+    "what": "Reusable multi-agent topologies separating work across specialists: Router, Supervisor-Worker, Parallel Fan-Out/In, Hierarchical, Reflection Loop, and Event-Driven.",
+    "whenToUse": "Use smallest viable topology: single prompt for simple tasks; Router for 1-of-N; Parallel Supervisor for independent APIs/modalities; Reflection strictly with objective rubric.",
+    "howItWorks": "Isolate clean context + least-privilege tools per agent -> share typed whiteboard state -> enforce Pydantic handoff schemas + model tiering + hard max_iterations.",
+    "output": "Bounded multi-agent execution graph reporting explicit partial failures and traceable provenance.",
+    "knowBeforeThinking": "Context clutter, conflicting personas, cascading hallucinations, infinite critique loops, and parallel speedup Amdahl limits.",
+    "realWorldApplication": "Order #8841 Refund/Fraud team, SWE Planner->Coder->Tester->Debugger, Financial Data->Quant Python->Analyst.",
+    "originBeforeAfter": {
+      "before": "One giant prompt acted as creative writer AND strict auditor simultaneously, cluttering context and over-privileging tools.",
+      "after": "Scoped specialist teams isolate prompts/tools, run independent checks in parallel, and verify each other safely.",
+      "whyMade": "Scaling AI reliability on complex multi-domain workflows beyond monolithic prompt limits."
+    },
+    "configAndKnobs": "max_delegations, max_workers (pool cap), max_revisions (<=3), tiered model routing (fast/balanced/reasoning), dedup event key.",
+    "correlatedTopics": ["langgraph", "frameworks", "a2a", "agent-eval"]
+  },
+  "langgraph": {
+    "what": "Graph-based cyclic state-machine orchestration uniting TypedDict/Pydantic shared state, pure reducers, conditional back-edges, checkpoints, interrupts, and `recursion_limit`.",
+    "whenToUse": "Use for stateful agents requiring loops, branching, parallel fan-in, HITL pauses, or crash recovery; keep strict DAGs for simple linear ETL.",
+    "howItWorks": "Define state + reducers -> register nodes -> wire deterministic + conditional edges with fail-closed `path_map` -> compile w/ checkpointer -> invoke w/ `recursion_limit`.",
+    "output": "Compiled resumable graph runtime emitting step traces, versioned checkpoints, and safe bounded exits.",
+    "knowBeforeThinking": "DAG vs Cyclic vs Hybrid trade-offs, pure deterministic reducers, State Bloat compaction, and Oscillation hash guards.",
+    "realWorldApplication": "Text-to-SQL repair sub-graphs, Order #8841 hybrid triage, coding/pytest loops, and multi-day compliance workflows.",
+    "originBeforeAfter": {
+      "before": "Early DAG chains (LCEL/Airflow) pushed bad SQL/tool errors straight to END; ad-hoc while-loops hid state and burned credits.",
+      "after": "Cyclic state machines expose explicit conditional retry loops, durable resume checkpoints, and `recursion_limit` safety.",
+      "whyMade": "Combining inspectable graph engineering with autonomous error-recovery loops."
+    },
+    "configAndKnobs": "recursion_limit = non_loop+(max_attempts×cycle)+buffer, MAX_ATTEMPTS (2-3), seen_hashes, PostgresSaver, tenant thread_id.",
+    "correlatedTopics": ["patterns", "state", "workflow-patterns", "agent-loop"]
+  },
+  "frameworks": {
+    "what": "Comparative selection across agent ecosystems (LangGraph, OpenAI Agents SDK, CrewAI, PydanticAI, LlamaIndex, Semantic Kernel, Haystack) after mastering raw mechanics.",
+    "whenToUse": "Choose framework by control need: LangGraph for explicit cyclic graphs/checkpoints; CrewAI for rapid role teams; PydanticAI for type-safe Python; raw SDK for minimal footprint.",
+    "howItWorks": "Prototype the SAME benchmark task in 2 candidates -> measure lines of glue, trace clarity, lock-in, streaming, structured output, and checkpoint ergonomics.",
+    "output": "Objective ADR justifying framework choice (or zero-framework!) against concrete production requirements.",
+    "knowBeforeThinking": "Never adopt a framework before building a raw tool loop first—abstractions hide retries, prompts, and bugs!",
+    "realWorldApplication": "Standardizing platform SDKs across enterprise engineering squads and avoiding costly framework rewrites mid-project.",
+    "originBeforeAfter": {
+      "before": "Teams picked trending frameworks by hype, hitting opaque hidden prompts, broken retries, and painful vendor lock-in.",
+      "after": "Grounded side-by-side comparison aligns runtime trade-offs (cycles, typing, checkpoints, observability) to team needs.",
+      "whyMade": "Cutting boilerplate responsibly without surrendering control over production reliability."
+    },
+    "configAndKnobs": "allow_delegation, max_iter, structured_output support, OTel tracing hook, checkpoint adapter, license/maturity.",
+    "correlatedTopics": ["langgraph", "patterns", "agent-loop", "mcp-architecture"]
+  },
+  "agent-eval": {
+    "what": "End-to-end measurement of agentic behavior beyond final prose: task success, tool-call precision, argument validity, trajectory length, loops, latency, and cost/task.",
+    "whenToUse": "Mandatory before upgrading models, prompts, tools, or orchestration graphs in CI/CD.",
+    "howItWorks": "Run deterministic mock/sandbox tasks (golden + adversarial/failure cases) -> grade final DB/code state + tool trajectory + cost/step budget -> fail PR on regressions.",
+    "output": "Multi-axis agent scorecard (success %, tool accuracy, avg steps, p95 latency, $/solved task) with replayable failing traces.",
+    "knowBeforeThinking": "Final answers can look right by luck while taking 12 expensive looping calls—always grade trajectory AND outcome!",
+    "realWorldApplication": "SWE-bench style CI regression suites, refund-policy compliance evals, and model-routing cost/quality audits.",
+    "originBeforeAfter": {
+      "before": "Manual spot-checks missed silent infinite loops, wrong tool args, and runaway $/task explosions after prompt edits.",
+      "after": "Trajectory-level automated CI harnesses catch behavioral, safety, and cost regressions deterministically.",
+      "whyMade": "Quantifying non-deterministic multi-step agent reliability rigorously."
+    },
+    "configAndKnobs": "pass@1 vs pass^k consistency, max_allowed_steps, tool_exact_match, cost_per_success ceiling, judge_calibration.",
+    "correlatedTopics": ["rag-eval", "eval-ci", "evaluation-scale", "tracing"]
+  }
+}

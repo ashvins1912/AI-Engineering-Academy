@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Choose recursive partitions using impurity reduction and combine diverse learners.",
-    "plainLanguage": "Choose recursive partitions using impurity reduction and combine diverse learners. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Decision trees recursively split data using simple if/else thresholds (e.g., age <= 32?) that make resulting child groups as pure (homogeneous) as possible—producing human-readable rules and capturing nonlinear interactions naturally.\n\nINTERMEDIATE (Impurity & Pruning): Classification trees pick splits maximizing Gini or Entropy information gain; regression trees minimize child MSE. Trees are invariant to monotonic feature scaling (no StandardScaler required!) and handle mixed feature types nicely. Unconstrained trees memorize every single training row (zero train error, terrible test error)—constrain them with max_depth, min_samples_leaf, and cost-complexity pruning.\n\nADVANCED (Bias-Variance & Ensembles): A single deep tree has low bias but very high variance (tiny data perturbations rewrite the entire tree!). That instability is why production systems almost always upgrade single trees to Random Forests (averaging decorrelated trees to crush variance) or Gradient Boosted Trees (correcting errors sequentially to crush bias).",
     "mentalModel": "Treat Decision trees and ensembles as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Decision trees and ensembles as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Gini=1−Σp²; gain=parent impurity−weighted child impurity.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "Playing \"20 Questions\": each split picks the single yes/no question that separates animals into the cleanest possible groups in the fewest steps.",
+    "mathMadeSimple": "Balanced parent [2 A, 2 B] has Gini = 1 - (0.5^2 + 0.5^2) = 0.50. A perfect split into [2 A] and [2 B] gives child Gini = 0.0 each -> exact Information Gain = 0.50.",
+    "productionImpact": "Single interpretable trees shine for policy audits, guardrails, and rule extraction; for maximum predictive accuracy, graduate to Random Forest or XGBoost/LightGBM with bounded depth and min_samples_leaf."
   },
   "useCase": {
     "scenario": "An ML team applies Decision trees and ensembles to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "parent Gini=.5; child Gini=0; gain=.5",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Split impurity gain matches analytical values and pruning prevents training-data memorization on noisy holdouts."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-trees.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why is a single unpruned decision tree usually unstable in production compared to a Random Forest?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Trees require feature standardization",
+          "A small change in training rows can alter an early root split, cascading into a completely different tree (high variance)",
+          "Single trees cannot model nonlinear boundaries",
+          "Random Forests only support linear splits"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "High variance in deep greedy trees makes them brittle; bagging many decorrelated trees averages out individual split instability."
       },
       {
         "question": "What evidence is required before treating trees as mastered?",

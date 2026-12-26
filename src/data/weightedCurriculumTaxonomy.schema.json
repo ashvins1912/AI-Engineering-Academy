@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Weighted AI Engineering & FDE Curriculum Taxonomy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "totalHours", "pillars", "topics"],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "totalHours": { "type": "integer", "minimum": 1 },
+    "pillars": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "number", "name", "weightPct", "targetHours", "focus"],
+        "properties": {
+          "id": { "type": "string" },
+          "number": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "name": { "type": "string" },
+          "weightPct": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "targetHours": { "type": "integer", "minimum": 1 },
+          "focus": { "type": "string" }
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "pillarId",
+          "name",
+          "difficultyTier",
+          "estimatedHours",
+          "coreConcepts",
+          "realWorldApplications",
+          "prerequisites",
+          "learningFlow",
+          "techStack",
+          "academyLinks"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[1-5]\\.[1-9][0-9]*$" },
+          "pillarId": { "type": "string" },
+          "name": { "type": "string", "minLength": 4 },
+          "difficultyTier": {
+            "enum": [
+              "Level 1: Basic",
+              "Level 2: Intermediate",
+              "Level 3: Advanced",
+              "Level 4: FDE Production"
+            ]
+          },
+          "estimatedHours": { "type": "integer", "minimum": 1 },
+          "coreConcepts": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+          "realWorldApplications": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "prerequisites": { "type": "array", "items": { "type": "string" } },
+          "learningFlow": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mentalModel", "guidedLab", "failureSimulation", "capstoneArtifact"],
+            "properties": {
+              "mentalModel": { "type": "string", "minLength": 20 },
+              "guidedLab": { "type": "string", "minLength": 20 },
+              "failureSimulation": { "type": "string", "minLength": 20 },
+              "capstoneArtifact": { "type": "string", "minLength": 20 }
+            }
+          },
+          "techStack": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "academyLinks": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

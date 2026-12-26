@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Rank unusual observations and choose review thresholds without assuming rare means erroneous.",
-    "plainLanguage": "Rank unusual observations and choose review thresholds without assuming rare means erroneous. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Anomaly detection identifies rare, unexpected observations—fraudulent spikes, failing sensors, or corrupted pipeline rows—when labeled \"bad\" examples are scarce or constantly changing.\n\nINTERMEDIATE (Method Selection): Use Z-score/IQR for univariate numeric spikes; Isolation Forest when high-dimensional outliers isolate in fewer random splits; One-Class SVM for tight boundaries around clean data; and Autoencoder reconstruction error for complex temporal/image signals. Tune alert thresholds using Precision@K and acceptable false-alarm budget per shift.\n\nADVANCED (Production & Interviews): Never evaluate unsupervised anomaly detectors with raw accuracy (99.9% non-anomalies makes a constant-normal predictor look \"great\"). Separate seasonal drift (Black Friday traffic) from real anomalies using rolling baselines, add cooldown/deduplication to prevent alert fatigue, and feed analyst true/false labels back into a supervised classifier once enough labels accumulate.",
     "mentalModel": "Treat Anomaly detection as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Anomaly detection as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Robust z≈.6745×(x−median)/MAD; define behavior when MAD=0.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "A bank vault guard who has memorized every normal workday immediately spots someone entering at 3 AM with a crowbar—even without having seen every possible burglary plan before.",
+    "mathMadeSimple": "For baseline mean=100, std=10, an observation of 145 has Z-score = (145 - 100) / 10 = +4.5 sigma (rare under normal assumptions). For skewed metrics, use robust MAD (median absolute deviation) instead of mean/std.",
+    "productionImpact": "Calibrate anomaly thresholds to analyst alert capacity (e.g., max 20 pages/day), adjust for seasonality/holiday calendars, suppress duplicate incident bursts, and monitor drift in normal-baseline distributions."
   },
   "useCase": {
     "scenario": "An ML team applies Anomaly detection to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "25 has largest robust deviation; median=11; MAD=1",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Top-K flagged anomalies match synthetic outlier fixtures while respecting a bounded false-alarm rate on normal traffic."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-anomaly-detection.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why is raw accuracy misleading when evaluating a payment-anomaly detector on 0.1% fraud traffic?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Accuracy requires Gaussian features",
+          "Always predicting \"normal\" achieves 99.9% accuracy while catching zero anomalies",
+          "Isolation Forest cannot output binary labels",
+          "Precision is always equal to accuracy"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Severe class imbalance rewards trivial majority-class predictions; evaluate with PR-AUC, Recall@FPR, or Precision@K alerts."
       },
       {
         "question": "What evidence is required before treating anomaly-detection as mastered?",

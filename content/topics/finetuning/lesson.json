@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Choose between full supervised fine-tuning and parameter-efficient methods, understand low-rank adapters, and protect evaluation from duplicate or prompt-format leakage.",
-    "plainLanguage": "Choose between full supervised fine-tuning and parameter-efficient methods, understand low-rank adapters, and protect evaluation from duplicate or prompt-format leakage. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "plainLanguage": "Choose between full supervised fine-tuning and parameter-efficient methods, understand low-rank adapters, and protect evaluation from duplicate or prompt-format leakage. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & DECISION MATRIX: Always climb the ladder: Prompting -> Few-Shot -> RAG (for fresh/private knowledge!) -> Fine-Tuning (for style, format, latency, domain reasoning!) -> Continued Pretraining. Full fine-tuning updates all weights (massive optimizer VRAM); LoRA freezes base weights and trains tiny low-rank adapters A·B (rank r=8–64), cutting trainable params by >99%; QLoRA loads base weights in 4-bit NF4 to fit large models on single GPUs. Watch catastrophic forgetting—mix general replay data and compare against a prompted baseline on held-out evals!",
     "mentalModel": "Treat Fine-tuning and parameter-efficient adaptation as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
       "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
       "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
     ],
-    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "everydayAnalogy": "RAG gives a brilliant generalist an open reference binder during the exam; LoRA trains a thin specialized cheat-lens placed right over their glasses without erasing everything they already know.",
     "mathMadeSimple": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
-    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+    "productionImpact": "Never fine-tune to inject frequently changing facts (use RAG!). Version base model + adapter weights + chat template + eval suite together; verify merged weights match adapter outputs numerically before serving."
   },
   "useCase": {
     "scenario": "An AI engineering team needs to explain, implement and verify Fine-tuning and parameter-efficient adaptation before selecting a model, adaptation approach or serving configuration for a real application.",
@@ -70,7 +70,7 @@
       "Executable reference trace and regression tests",
       "Design decision with limitations and operational cost notes"
     ],
-    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+    "successMetric": "LoRA trainable parameter counts, NF4 memory savings, and held-out task vs forgetting regressions pass checks."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage4-finetuning.mmd",
@@ -312,24 +312,26 @@
         "explanation": "The contract determines whether the token or tensor computation is valid."
       },
       {
-        "question": "Why is a causal mask required for next-token training?",
+        "question": "When should you choose RAG over LoRA fine-tuning for an enterprise assistant?",
         "options": [
-          "To prevent a position from seeing future target tokens",
-          "To make tokenization faster",
-          "To increase vocabulary size"
+          "When you strictly need to change output JSON tone only",
+          "When answers depend on rapidly changing private docs, strict citations, and per-user access control (ACLs)",
+          "When you have zero retrieval latency budget",
+          "When you want to shrink model parameter count"
         ],
-        "correctIndex": 0,
-        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+        "correctIndex": 1,
+        "explanation": "Fine-tuning cannot enforce dynamic document ACLs or instant updates/deletions; RAG excels at grounded knowledge."
       },
       {
-        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "question": "How does LoRA dramatically cut GPU optimizer VRAM compared to full fine-tuning?",
         "options": [
-          "A reproducible computation trace, not trained-model quality",
-          "Production factual accuracy",
-          "A complete provider integration"
+          "It deletes attention layers during training",
+          "It freezes base weights and trains only small low-rank matrices (A, B) whose optimizer states are tiny",
+          "It trains using integer labels only",
+          "It eliminates backpropagation"
         ],
-        "correctIndex": 0,
-        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+        "correctIndex": 1,
+        "explanation": "AdamW stores fp32 moment states only for trainable parameters—shrinking VRAM dramatically when >99% of weights are frozen."
       }
     ]
   },

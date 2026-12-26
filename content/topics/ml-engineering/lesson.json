@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Package preprocessing and prediction behind a versioned contract with validation and rollback.",
-    "plainLanguage": "Package preprocessing and prediction behind a versioned contract with validation and rollback. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Training a model in a notebook is ~15% of ML engineering; shipping it reliably requires reproducible code, versioned data/artifacts, automated tests, serving APIs, monitoring, and fast rollback.\n\nINTERMEDIATE (Packaging & Serving): Separate offline training DAGs from online inference services. Freeze dependencies, random seeds, preprocessing + model inside one artifact (ONNX / joblib / TorchScript), enforce strict Pydantic input/output contracts, expose health/readiness probes, and benchmark p50/p95/p99 latency under expected concurrency.\n\nADVANCED (Production Governance & Rollout): Roll out new models through shadow mode -> canary (5% traffic) -> full promotion with automated rollback gates on latency, error rate, null spikes, or drift. Plan explicitly for graceful fallback (rules/prior model), delayed feedback loops, feature-store freshness SLAs, and reproducible incident replay.",
     "mentalModel": "Treat ML engineering and deployment as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of ML engineering and deployment as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Validate required names, types, finite values and bounds before inference.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "A prototype race car proves speed on a test track; production ML engineering is the pit crew, telemetry sensors, crash cage, spare engine, and safety procedures that win a 24-hour endurance race.",
+    "mathMadeSimple": "If a single prediction takes 15ms CPU and your SLA is 100ms p99, one worker handles ~66 req/s max—plan replica count with 2x headroom for traffic spikes plus batch/GC pauses.",
+    "productionImpact": "Every production model needs an owner, model card, versioned artifact registry, shadow/canary rollout plan, automated drift/latency alerts, and one-command rollback verified during drills."
   },
   "useCase": {
     "scenario": "An ML team applies ML engineering and deployment to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "request rejected before prediction with field-level error",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "End-to-end packaged service reproduces offline golden predictions within tolerance and passes negative-schema and rollback tests."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-ml-engineering.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "What is the main advantage of running a candidate model in \"shadow mode\" before a live canary rollout?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "It trains the model faster on production GPUs",
+          "It evaluates real live traffic latency, errors, and predictions without exposing users to bad outputs",
+          "It removes the need for offline test sets",
+          "It eliminates feature-store drift forever"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Shadow traffic mirrors production inputs safely so regressions surface in logs/metrics before affecting real users."
       },
       {
         "question": "What evidence is required before treating ml-engineering as mastered?",

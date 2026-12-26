@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Estimate model weight, KV-cache and activation memory, and reason about prefill, decode, batching, concurrency, latency and bounded serving behavior.",
-    "plainLanguage": "Estimate model weight, KV-cache and activation memory, and reason about prefill, decode, batching, concurrency, latency and bounded serving behavior. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.",
+    "plainLanguage": "Estimate model weight, KV-cache and activation memory, and reason about prefill, decode, batching, concurrency, latency and bounded serving behavior. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & CAPACITY MATH: Estimate serving VRAM upfront: Total = Weights + KV Cache + Activations/CUDA overhead. For a 70B model in bf16 (2B/param) = ~140 GB just for weights! KV Cache = 2 (K+V) * layers * kv_heads * head_dim * seq_len * batch * bytes_per_elem. Production engines (vLLM, SGLang, TensorRT-LLM) achieve 10–20x throughput using PagedAttention (eliminates fragmented KV memory), continuous iteration-level batching, prefix caching (reuses shared system prompts), quantization (FP8/INT4 AWQ), and speculative decoding.",
     "mentalModel": "Treat Inference engineering and memory estimation as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
       "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
       "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
     ],
-    "everydayAnalogy": "Think of an LLM as a multilingual assembly line. Text is cut into a shared vocabulary, pieces become vectors, attention routes information between positions, and a decoder repeatedly chooses the next piece. If the vocabulary, position, mask or resource budget is inconsistent, the whole line produces invalid output.",
+    "everydayAnalogy": "PagedAttention manages GPU KV memory like an OS manages virtual RAM pages—handing out non-contiguous blocks on demand instead of reserving huge empty parking lots for every worst-case car.",
     "mathMadeSimple": "KV bytes=2×L×S×n_kv×d_head×bytes×batch. Weight bytes≈parameter_count×bytes_per_parameter. Memory estimates are lower-bound planning aids; measure real peak allocation and p50/p95 latency under representative concurrency.",
-    "productionImpact": "Production systems must version tokenizer and model artifacts together, enforce context and output budgets, protect prompt and training data, support cancellation/timeouts, measure p50/p95 latency and tokens per second, estimate KV-cache and activation memory, and retain evaluation and rollback evidence. The local toy model is not a production serving stack."
+    "productionImpact": "Track TTFT (time to first token), TPOT/ITL (inter-token latency), tokens/sec/GPU, KV-cache utilization %, and queue rejection rate—never benchmark only single-request latency without concurrency!"
   },
   "useCase": {
     "scenario": "An AI engineering team needs to explain, implement and verify Inference engineering and memory estimation before selecting a model, adaptation approach or serving configuration for a real application.",
@@ -70,7 +70,7 @@
       "Executable reference trace and regression tests",
       "Design decision with limitations and operational cost notes"
     ],
-    "successMetric": "The fixture is reproduced, invalid configurations are rejected and the design documents model/version, evaluation and resource assumptions."
+    "successMetric": "VRAM weight + KV-cache estimates match exact arithmetic across quantization precisions and concurrency levels."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage4-inference.mmd",
@@ -312,24 +312,26 @@
         "explanation": "The contract determines whether the token or tensor computation is valid."
       },
       {
-        "question": "Why is a causal mask required for next-token training?",
+        "question": "Roughly how much GPU VRAM do model WEIGHTS alone require for an 8B parameter LLM in bf16/fp16 (ignoring KV cache)?",
         "options": [
-          "To prevent a position from seeing future target tokens",
-          "To make tokenization faster",
-          "To increase vocabulary size"
+          "~4 GB",
+          "~8 GB",
+          "~16 GB",
+          "~64 GB"
         ],
-        "correctIndex": 0,
-        "explanation": "Future-token visibility leaks the answer into the context during autoregressive training."
+        "correctIndex": 2,
+        "explanation": "8 billion parameters × 2 bytes/parameter = 16 GB before KV cache, activations, and CUDA workspace overhead."
       },
       {
-        "question": "What does a fixed-weight toy transformer demonstrate?",
+        "question": "What core problem does vLLM’s PagedAttention solve during concurrent LLM serving?",
         "options": [
-          "A reproducible computation trace, not trained-model quality",
-          "Production factual accuracy",
-          "A complete provider integration"
+          "Slow tokenization speed",
+          "KV-cache memory fragmentation and over-allocation from reserving contiguous max-length buffers per request",
+          "Causal mask inversion",
+          "Gradient explosion during SFT"
         ],
-        "correctIndex": 0,
-        "explanation": "The local toy model teaches tensor and algorithm mechanics; real quality requires a trained checkpoint and evaluation."
+        "correctIndex": 1,
+        "explanation": "Paging KV blocks on demand lets servers fit far more concurrent requests inside fixed GPU VRAM."
       }
     ]
   },

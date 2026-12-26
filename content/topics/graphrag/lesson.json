@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Represent extracted entities and relations as typed, confidence-scored edges with source spans, then perform bounded traversal while retaining evidence for every hop.",
-    "plainLanguage": "Represent extracted entities and relations as typed, confidence-scored edges with source spans, then perform bounded traversal while retaining evidence for every hop. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Represent extracted entities and relations as typed, confidence-scored edges with source spans, then perform bounded traversal while retaining evidence for every hop. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & WHEN TO USE: Standard flat chunk RAG struggles with multi-hop relational questions (\"Which suppliers share a CEO with a plant affected by storm X?\") and global corpus summaries (\"What are the top 5 themes across 10,000 incident reports?\"). GraphRAG extracts entities + relationships into a knowledge graph + community summaries so retrieval traverses multi-hop edges AND aggregates global themes. Trade-off: heavy upfront extraction cost, entity-resolution complexity (\"IBM\" vs \"International Business Machines\"), and slower updates.",
     "mentalModel": "Think of GraphRAG and knowledge graphs as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "Flat RAG searches loose index cards one topic at a time; GraphRAG pins cards to a detective’s corkboard with red yarn connecting people, companies, and events across multiple hops.",
     "mathMadeSimple": "A bounded breadth-first traversal explores only edges meeting confidence threshold τ and depth≤H. Every traversed relation must retain source ID, source span and extraction confidence.",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Use standard hybrid RAG first; add GraphRAG ONLY for proven multi-hop or global-synthesis queries. Budget LLM extraction costs, enforce canonical entity deduplication, and propagate node-level ACLs across traversed edges!"
   },
   "useCase": {
     "scenario": "A knowledge platform team implements GraphRAG and knowledge graphs as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Multi-hop path queries resolve deterministically with edge provenance and zero unauthorized node leakage."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-graphrag.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "Which query type best justifies paying the extra extraction and maintenance cost of GraphRAG?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "Simple single-paragraph FAQ lookup",
+          "Multi-hop relationship tracing across entities or global thematic summaries over an entire corpus",
+          "Exact SKU lookup",
+          "Translating one short sentence"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Graph edges and community summaries shine where flat Top-K chunks miss cross-document connections."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "What subtle security bug appears when traversing edges in a multi-tenant GraphRAG store?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "Lower token counts",
+          "A traversal can leak facts about an unauthorized neighbor node unless ACL checks run on every hop",
+          "Cosine drift",
+          "Duplicate community IDs"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Every node and edge traversed must respect the caller’s authorization scope."
       }
     ]
   },

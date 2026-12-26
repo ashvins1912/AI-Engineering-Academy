@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Convert untrusted source files into normalized records while preserving immutable identity, tenant/ACL metadata, page or section offsets, parser version and extraction provenance.",
-    "plainLanguage": "Convert untrusted source files into normalized records while preserving immutable identity, tenant/ACL metadata, page or section offsets, parser version and extraction provenance. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.",
+    "plainLanguage": "Convert untrusted source files into normalized records while preserving immutable identity, tenant/ACL metadata, page or section offsets, parser version and extraction provenance. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & FAILURE MODES: Ingestion is the silent ceiling of every RAG system—bad PDF parsing breaks downstream retrieval no matter how good your LLM is! Preserve headings, tables (HTML/Markdown), page numbers, and ACL metadata right at extraction. Handle scanned PDFs with OCR + layout models, deduplicate via content SHA-256 hashes for idempotent re-indexing, and quarantine encrypted/corrupt/oversized files to a dead-letter queue instead of silently indexing garbage text.",
     "mentalModel": "Think of Document ingestion and parsing as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
       "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
       "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
     ],
-    "everydayAnalogy": "Imagine a research librarian who must not only find a useful passage but also prove which book and page it came from, confirm the reader is allowed to see it and admit when the library has no reliable answer. The system is only as trustworthy as this evidence trail.",
+    "everydayAnalogy": "Scanning a legal contract carefully before filing it: preserving page stamps, table rows, and security stamps so nothing gets scrambled into one unreadable wall of text.",
     "mathMadeSimple": "For each page, preserve source_id, page_index and extraction_method. A content hash H=SHA256(original_bytes) identifies identical source bytes; idempotency key=(tenant_id, H, parser_version).",
-    "productionImpact": "Production RAG must authenticate and authorize before retrieval, enforce tenant/document ACLs in the data layer, preserve source/page/span provenance, validate citations and abstention, bound parsing and retrieval resources, scan uploads, handle retention/deletion, and measure retrieval, generation, security, latency and cost. The repository backend is an integration foundation, not production-certified or deployed."
+    "productionImpact": "Malware-scan uploads, cap file size/page counts, run asynchronous workers with retry/idempotency keys, preserve tenant/ACL metadata on every extracted block, and delete stale vectors on document removal."
   },
   "useCase": {
     "scenario": "A knowledge platform team implements Document ingestion and parsing as part of a multi-tenant assistant that must return relevant evidence without leaking unauthorized documents or losing source provenance.",
@@ -70,7 +70,7 @@
       "Auditable source/evidence trace",
       "Regression report including security and no-answer cases"
     ],
-    "successMetric": "The fixture is reproduced, evidence provenance remains intact, unauthorized content is excluded and failure cases are covered by tests."
+    "successMetric": "Extracted text keeps page/table fidelity, SHA-256 deduplication prevents duplicate indexing, and malformed files fail visibly."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage5-ingestion.mmd",
@@ -312,24 +312,26 @@
         "explanation": "Trusted identity and source scope must be established before evidence is used."
       },
       {
-        "question": "Why preserve source offsets and IDs through RAG transformations?",
+        "question": "Why is flattening multi-column PDF tables into naive raw line-by-line text harmful for RAG?",
         "options": [
-          "To verify citations and trace evidence to the original source",
-          "To make vectors larger",
-          "To avoid evaluation"
+          "It increases disk compression",
+          "Row-column associations scramble so numeric values detach from their headers, causing hallucinated answers",
+          "PDF parsers reject UTF-8 tables",
+          "Vector databases cannot store numbers"
         ],
-        "correctIndex": 0,
-        "explanation": "Provenance makes the answer auditable and supports exact citation validation."
+        "correctIndex": 1,
+        "explanation": "Layout-aware parsing preserving Markdown/HTML tables keeps headers aligned with values."
       },
       {
-        "question": "What should happen when evidence is missing or invalid?",
+        "question": "What happens if an ingestion worker retries a timed-out document upload without content-hash idempotency?",
         "options": [
-          "Abstain or return a bounded retrieval failure",
-          "Invent a likely citation",
-          "Search every tenant"
+          "The document disappears",
+          "Duplicate chunks flood the vector index, crowding out diverse relevant evidence in Top-K",
+          "Embeddings turn into zeros",
+          "ACLs invert automatically"
         ],
-        "correctIndex": 0,
-        "explanation": "A grounded system must not fabricate evidence or bypass access boundaries."
+        "correctIndex": 1,
+        "explanation": "Stable document/chunk IDs plus content hashes make retries safe upserts."
       }
     ]
   },

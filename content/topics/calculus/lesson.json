@@ -34,14 +34,14 @@
   },
   "explanation": {
     "problem": "Learning algorithms need to know how a small parameter change affects a loss function. Derivatives provide this local sensitivity.",
-    "plainLanguage": "A derivative tells us how quickly a function changes near a point. If a small increase in a parameter makes the loss rise, the derivative is positive; if it makes loss fall, it is negative. For many parameters, one partial derivative is computed per parameter and collected into a gradient vector.",
-    "mentalModel": "Change one input slightly, observe the change in output, divide by the input change, and take the limit. The chain rule multiplies local sensitivities through composed operations.",
+    "plainLanguage": "BASIC (First Principles): A derivative measures instantaneous sensitivity—if you nudge an input weight w by a tiny amount, how fast and in which direction does the loss move? Positive slope means increasing w raises error, so step left; negative slope means step right.\n\nINTERMEDIATE (Gradients & Chain Rule): Deep networks stack many layers of functions. The chain rule multiplies local derivatives backward from output loss to every earlier parameter (backpropagation). Partial derivatives grouped into a vector form the gradient—the direction of steepest ascent—so gradient descent moves opposite the gradient.\n\nADVANCED (Training Stability): In deep architectures, multiplying many small derivatives (<1) causes vanishing gradients (early layers freeze), while large derivatives (>1) cause exploding gradients (NaN loss spikes). Modern AI engineering stabilizes calculus with residual skip connections (adding +1 to the Jacobian path), LayerNorm/RMSNorm, ReLU/GELU activations, gradient clipping, and verifying analytical gradients numerically via finite differences.",
+    "mentalModel": "Derivative = local sensitivity dial; Chain rule = error blame flowing backward through layers; Negative gradient = fastest downhill step.",
     "limitations": [
       "A derivative describes local behavior and does not guarantee a global minimum; non-differentiable points and numerical precision also require care."
     ],
-    "everydayAnalogy": "A car's speedometer estimates how quickly position changes at this instant. A derivative is the mathematical speedometer for a function, while a gradient gives the direction and rate of change across several controls.",
-    "mathMadeSimple": "For f(w)=(w−3)^2, f'(w)=2(w−3). At w=1, f'(1)=−4. A central difference with epsilon 0.00001 should be close to −4.",
-    "productionImpact": "Gradient checks catch broken custom layers and training code. Tolerances must account for floating-point precision; finite differences are a debugging reference, not the default training algorithm."
+    "everydayAnalogy": "Standing blindfolded on a foggy mountain, you feel the slope directly under your boots with your toes (the gradient) and take a careful step downhill. If the cliff is too steep (exploding gradient) you slip wildly; if the plain is completely flat (vanishing gradient) you stop moving.",
+    "mathMadeSimple": "For loss L(w) = (w - 3)^2: dL/dw = 2(w - 3). At w = 1, slope = -4. With learning rate lr = 0.1, update w_new = 1 - 0.1*(-4) = 1.4 (closer to optimum 3). Numerical check: [L(w+e) - L(w-e)] / (2e) with e=1e-5 should match dL/dw within ~1e-6.",
+    "productionImpact": "Whenever a custom loss or layer trains poorly, gradient-check a tiny batch first, monitor per-layer gradient norms in W&B/MLflow, clip global norm (e.g., max_norm=1.0), and check for accidental detached tensors or non-differentiable ops blocking backpropagation."
   },
   "useCase": {
     "scenario": "An engineer implements a custom loss or neural-network layer and needs to verify that its derivative is correct before training.",

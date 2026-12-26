@@ -36,15 +36,15 @@
   },
   "explanation": {
     "problem": "Derive parameter gradients by applying the chain rule backward through a computational graph, then verify each derivative against an independent numerical approximation.",
-    "plainLanguage": "Derive parameter gradients by applying the chain rule backward through a computational graph, then verify each derivative against an independent numerical approximation. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.",
+    "plainLanguage": "Derive parameter gradients by applying the chain rule backward through a computational graph, then verify each derivative against an independent numerical approximation. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & DEBUGGING: Backpropagation is reverse-mode automatic differentiation applying the chain rule from scalar loss backward—costing roughly 1x–2x a forward pass regardless of parameter count! Debug custom autograd ops with finite-difference gradient checks on a tiny float64 batch, inspect per-layer gradient norms (vanishing near 0 vs exploding NaN), and watch accidental .detach(), in-place mutations, or Python int casts severing the compute graph.",
     "mentalModel": "Think of Loss, backpropagation and gradient checks as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
       "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
       "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
     ],
-    "everydayAnalogy": "Treat the network like a multi-stage workshop: each station receives a precisely shaped part, performs one operation and passes a result forward. During learning, feedback travels backward to adjust the station settings. If one station changes the part's shape or scale unexpectedly, the entire assembly can fail.",
+    "everydayAnalogy": "Like tracing a late restaurant order backward from the unhappy table: how much delay came from plating, cooking, prep, or supplier delivery—so each station adjusts by its exact share of blame.",
     "mathMadeSimple": "For L=½(p−y)² and p=σ(z), δ=(p−y)σ′(z); ∂L/∂w=δx and ∂L/∂b=δ. With sigmoid plus binary cross-entropy, δ=p−y. Central finite difference: [L(θ+ε)−L(θ−ε)]/(2ε).",
-    "productionImpact": "Production systems need explicit tensor and data contracts, deterministic evaluation where feasible, versioned model artifacts, safe checkpoint handling, resource and latency budgets, monitoring and rollback. Do not log private training examples or treat local reference code as a production serving stack."
+    "productionImpact": "Zero gradients (optimizer.zero_grad(set_to_none=True)) every step, monitor global gradient norm before clipping, keep numerical checks in CI for custom layers, and test a 2-sample overfit sanity check before long GPU runs."
   },
   "useCase": {
     "scenario": "An engineering team needs to understand, implement and verify Loss, backpropagation and gradient checks before using a larger training framework or packaging the operation into a repeatable ML workflow.",
@@ -69,7 +69,7 @@
       "Runnable reference output and regression evidence",
       "Failure analysis with limitations and next steps"
     ],
-    "successMetric": "The fixture is reproduced, shape/value contracts are tested, and at least one negative case is correctly rejected or diagnosed."
+    "successMetric": "Analytical backward gradients agree with centered finite-difference checks within 1e-5 relative error."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage3-backprop.mmd",

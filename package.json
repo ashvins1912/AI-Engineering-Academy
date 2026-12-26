@@ -30,7 +30,11 @@
     "validate:learner-state": "node scripts/validate-learner-state.mjs",
     "report:topic-readiness": "node scripts/generate-topic-readiness-report.mjs",
     "validate:canonical-topic-ui": "node scripts/validate-canonical-topic-ui.mjs",
-    "validate:learning-dashboard": "node scripts/validate-learning-dashboard.mjs"
+    "validate:learning-dashboard": "node scripts/validate-learning-dashboard.mjs",
+    "audit:learning-surfaces": "node scripts/audit-learning-surfaces.mjs",
+    "audit:learning-content": "node scripts/audit-learning-content.mjs",
+    "reconcile:ledger": "node scripts/reconcile-learning-ledger.mjs --write",
+    "validate:weighted-taxonomy": "node scripts/validate-weighted-taxonomy.mjs"
   },
   "dependencies": {
     "@types/express": "^5.0.6",

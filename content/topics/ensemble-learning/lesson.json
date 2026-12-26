@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Combine diverse estimators and prevent meta-model leakage with out-of-fold predictions.",
-    "plainLanguage": "Combine diverse estimators and prevent meta-model leakage with out-of-fold predictions. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Ensembles combine predictions from multiple diverse models to beat any single model—leveraging the \"wisdom of crowds\" when individual errors are not perfectly correlated.\n\nINTERMEDIATE (Bagging vs Boosting vs Stacking): Bagging (Random Forest) trains deep, high-variance trees independently in parallel on bootstrap samples + random feature subsets, averaging outputs to slash variance. Boosting trains shallow, high-bias trees sequentially to slash bias. Stacking trains diverse base families (linear + RF + GBDT) and feeds their out-of-fold predictions into a simple regularized meta-learner.\n\nADVANCED (Production & Interviews): Never train a stacking meta-learner on in-sample base predictions—it will massively overfit the strongest memorizer! Use strict out-of-fold (OOF) predictions. In production, weigh the accuracy lift (+0.5% AUC) against extra inference latency, memory, and debugging cost; distill heavy ensembles into a single compact student model when strict p99 latency SLAs apply.",
     "mentalModel": "Treat Bagging, random forests and stacking as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Bagging, random forests and stacking as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Majority vote selects the most common class; stacking uses out-of-fold scores.",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "A medical tumor board combines a radiologist, pathologist, and oncologist—each reads different evidence so one specialist’s blind spot is caught by the others before deciding treatment.",
+    "mathMadeSimple": "Averaging M independent models each with error variance sigma^2 cuts variance to sigma^2 / M. With pairwise error correlation rho, variance = rho*sigma^2 + ((1-rho)/M)*sigma^2—diversity (low rho) matters as much as model count!",
+    "productionImpact": "Track per-model latency and fallback behavior (graceful degradation if one sub-model times out), ensure OOF-only meta-training, and quantify whether ensemble gain justifies maintenance and serving complexity."
   },
   "useCase": {
     "scenario": "An ML team applies Bagging, random forests and stacking to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "majority vote=1 with three of five votes",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Ensemble variance reduction and out-of-fold stacking integrity are verified without training-fold leakage."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-ensemble-learning.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why must a stacking meta-learner be trained on out-of-fold (OOF) base-model predictions instead of in-sample predictions?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "In-sample predictions are slower to compute",
+          "In-sample predictions leak memorized training labels, tricking the meta-learner into over-trusting the most overfitted base model",
+          "OOF predictions remove the need for a test set",
+          "Base models cannot output probabilities on training data"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Using OOF predictions mirrors unseen inference behavior so the meta-learner learns realistic weights across base models."
       },
       {
         "question": "What evidence is required before treating ensemble-learning as mastered?",

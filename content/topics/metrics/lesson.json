@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Translate prediction outcomes into metrics reflecting prevalence, ranking, calibration and costs.",
-    "plainLanguage": "Translate prediction outcomes into metrics reflecting prevalence, ranking, calibration and costs. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Choosing the wrong metric optimizes the wrong behavior. Classification splits outcomes into TP, FP, TN, FN: Precision answers \"of alerts fired, how many were real?\", Recall answers \"of all real cases, how many did we catch?\", and F1 balances both.\n\nINTERMEDIATE (Curves & Regression Metrics): Use ROC-AUC to rank positives above negatives on balanced sets, and PR-AUC (Average Precision) when positives are rare (<5%) so true negatives don’t hide false alarms. For regression, MAE penalizes errors linearly (robust to outliers), RMSE penalizes large misses quadratically, and MAPE breaks near zero targets—use WAPE or sMAPE instead.\n\nADVANCED (Business Alignment & Slice Audits): Always pair offline ML metrics with (1) cost-weighted business KPIs ($ saved / false alarm cost), (2) probability calibration (Brier/ECE), and (3) sliced metrics across user cohorts, regions, and rare edge cases so strong overall averages never mask catastrophic subgroup failures.",
     "mentalModel": "Treat Model evaluation as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Model evaluation as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "Precision=TP/(TP+FP); recall=TP/(TP+FN); F1=2PR/(P+R); Brier=mean((p−y)²).",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "A smoke detector optimizes Recall (never miss a fire, even if burnt toast triggers a false alarm once); a spam filter for urgent bank OTPs optimizes Precision (never drop a real code).",
+    "mathMadeSimple": "If TP=80, FP=20, FN=20: Precision = 80/(80+20) = 0.80; Recall = 80/(80+20) = 0.80; F1 = 2*(0.8*0.8)/(0.8+0.8) = 0.80. If FP jumps to 320, Precision crashes to 0.20 while Recall stays 0.80!",
+    "productionImpact": "Freeze metric definitions with stakeholders before modeling, track sliced regressions in CI, monitor live delayed-label outcomes (chargebacks, churn), and alert on prediction-distribution shift while labels are still pending."
   },
   "useCase": {
     "scenario": "An ML team applies Model evaluation to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "precision=.8; recall≈.667; F1≈.727; accuracy=.8",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Confusion matrix counts, precision/recall/F1, PR-AUC, and slice-level metrics reconcile deterministically with zero divide-by-zero bugs."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-metrics.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "Why is PR-AUC preferred over ROC-AUC on a 0.5%-positive fraud dataset?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "ROC-AUC cannot be computed for binary tasks",
+          "ROC-AUC uses False Positive Rate (FP / huge TN), making massive false-alarm counts look tiny",
+          "PR-AUC ignores false positives",
+          "PR-AUC requires regression targets"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "PR-AUC focuses directly on Precision vs Recall of the rare positive class instead of being diluted by huge True Negative counts."
       },
       {
         "question": "What evidence is required before treating metrics as mastered?",

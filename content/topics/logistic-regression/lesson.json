@@ -30,15 +30,15 @@
   },
   "explanation": {
     "problem": "Estimate binary probabilities from a linear score; choose the threshold separately.",
-    "plainLanguage": "Estimate binary probabilities from a linear score; choose the threshold separately. Understand the mechanism by naming inputs, identifying learned state, calculating a small example and preserving the same contract during evaluation and serving. A synthetic fixture is not proof of production quality.",
+    "plainLanguage": "BASIC (First Principles): Logistic regression predicts binary class probability P(y=1|x) by passing a linear score z = w·x + b through the sigmoid function sigma(z) = 1 / (1 + e^-z), squashing any real number cleanly into (0, 1). Trained by minimizing binary cross-entropy (log-loss).\n\nINTERMEDIATE (Odds, Thresholds & Regularization): Coefficients represent log-odds change per unit feature (exp(w_i) is the odds ratio). Remember 0.5 is NOT a sacred threshold! Shift decision threshold lower when missing a positive is costly (cancer screening, fraud) and higher when false alarms are costly (auto-blocking legitimate buyers). Always scale features when L2/L1 regularization is active.\n\nADVANCED (Production & Interviews): Logistic regression is convex (unique global optimum!), fast, naturally calibrated, and an unbeatable tabular baseline or linear probe on top of frozen LLM embeddings. Handle class imbalance with class_weight=\"balanced\" or threshold tuning (never blind SMOTE before splitting!), and inspect calibration + PR-AUC before shipping.",
     "mentalModel": "Treat Logistic regression as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
       "The method depends on its assumptions and representative data.",
       "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
     ],
-    "everydayAnalogy": "Think of Logistic regression as a specialist tool: verify its input conditions and a known example before trusting its output.",
-    "mathMadeSimple": "sigmoid(z)=1/(1+e⁻ᶻ); binary cross-entropy=−mean(y log p+(1−y)log(1−p)).",
-    "productionImpact": "Production use requires a versioned data contract, train-only preprocessing, representative evaluation, drift monitoring and rollback. These are local teaching references, not deployed services."
+    "everydayAnalogy": "A dimmer switch converting any room brightness request (-infinity to +infinity) smoothly onto a 0% to 100% slider, where 0 sits right at 50% probability.",
+    "mathMadeSimple": "For z = [-2, 0, +2], sigmoid(z) = [1/(1+e^2), 0.5, 1/(1+e^-2)] ≈ [0.119, 0.500, 0.881]. Moving z by +2 multiplies odds by e^2 ≈ 7.39x.",
+    "productionImpact": "Use log-loss + calibration curves alongside ROC/PR-AUC, document business-driven threshold selection explicitly, and watch for perfect separability (unregularized weights exploding to +/- infinity)."
   },
   "useCase": {
     "scenario": "An ML team applies Logistic regression to a defined tabular task and must demonstrate correct, reproducible outputs suitable for its intended decision.",
@@ -60,7 +60,7 @@
       "probabilities≈[.119,.5,.881]",
       "Runnable output and regression tests"
     ],
-    "successMetric": "The fixture matches and evaluation boundaries are respected."
+    "successMetric": "Sigmoid outputs, log-loss gradients, and threshold precision/recall trade-offs match analytical formulas."
   },
   "architecture": {
     "diagram": "content/examples/visual/stage2-logistic-regression.mmd",
@@ -278,14 +278,15 @@
         "explanation": "A valid task and data contract are prerequisites for meaningful modeling."
       },
       {
-        "question": "Why fit preprocessing inside training folds?",
+        "question": "In binary fraud detection where a missed fraud costs $500 and a manual review costs $5, what should you adjust first on a well-calibrated logistic regression?",
         "options": [
-          "Prevent validation leakage",
-          "Increase feature count",
-          "Avoid tests"
+          "Delete the sigmoid layer",
+          "Lower the classification decision threshold well below 0.5 based on expected cost",
+          "Set regularization to zero",
+          "Train for fewer epochs"
         ],
-        "correctIndex": 0,
-        "explanation": "Validation data must not influence fitted preprocessing state."
+        "correctIndex": 1,
+        "explanation": "Threshold choice decouples probability estimation from asymmetric business costs—flagging whenever P(fraud) * $500 > $5 (threshold ~0.01–0.05)."
       },
       {
         "question": "What evidence is required before treating logistic-regression as mastered?",
