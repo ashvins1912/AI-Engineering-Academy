@@ -382,7 +382,7 @@
       "regressionTest": "Use poisoned retrieval text with an attempted tool call and verify the proposal cannot grant authority."
     },
     {
-      "name": "Cross-tenant access",
+      "name": "Red-team tenant-boundary bypass",
       "symptom": "A user accesses another tenant's document or resource through an agent/tool path.",
       "rootCause": "Tenant is taken from prompt/request content or omitted from downstream filters.",
       "recovery": "Resolve tenant from verified identity and enforce it in every SQL/vector/cache/object/tool path.",

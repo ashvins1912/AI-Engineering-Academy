@@ -97,8 +97,8 @@
       }
     ],
     "trustBoundaries": [
-      "Raw learner or source data is untrusted until parsed and validated.",
-      "The local learning example does not receive production credentials or external data."
+      "Hyperparameters (learning rate, tolerances, max iterations) are bounded to prevent non-finite updates or runaway loops.",
+      "Diagnostic cost curves run on local synthetic objectives without touching live production training clusters."
     ],
     "failurePaths": [
       "Learning-rate divergence: Loss increases or becomes non-finite.",

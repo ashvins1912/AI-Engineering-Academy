@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Feature engineering.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Translate raw timestamps, text counts, ratios and entity histories into domain-meaningful model signals.",
+      "Reproduce the point-in-time lag and ratio fixture verifying zero look-ahead access to future event timestamps.",
+      "Build deterministic feature builders guarding against division by zero, timezone skew and entity cold-starts."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Predictive power of engineered features on future requests computed identically online and offline."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Feature engineering transforms raw domain records into informative signals that make patterns easy for a model to separate—ratios (spend/visits), calendar cycles (hour sin/cos), lags (7-day rolling mean), and text/category aggregates.\n\nINTERMEDIATE (Domain Signal & Encoding): Good features often beat clever algorithms. Use one-hot encoding for low-cardinality categories, target/frequency encoding (strictly fit inside CV folds!) for high-cardinality IDs, log1p for right-tailed dollar amounts, and interaction terms for linear models. Avoid encoding ordinal categories arbitrarily as 0,1,2 unless true ordering exists.\n\nADVANCED (Point-in-Time & Serving Parity): Guard aggressively against target leakage: compute rolling lags strictly BEFORE the prediction timestamp (shift(1)), never aggregate future events, and materialize definitions in a shared offline/online feature pipeline so batch training and real-time inference match bit-for-bit.",
     "mentalModel": "Treat Feature engineering as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "High-cardinality interaction features explode memory and memorize rare IDs unless hashed, smoothed or regularized.",
+      "Offline batch aggregations computed with current snapshot tables silently leak future labels into historical training rows."
     ],
     "everydayAnalogy": "Giving a carpenter raw logs instead of milled planks forces them to do extra prep work; giving a model spend_per_day instead of separate raw invoice logs hands it the relationship cleanly.",
     "mathMadeSimple": "Cyclical encoding maps hour h in [0,23] to (sin(2*pi*h/24), cos(2*pi*h/24)) so hour 23 and hour 0 sit right next to each other (distance ~0.26) instead of opposite ends of [0,23] (distance 23)!",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Offline feature-store backfills enforce strict event-time <= label-time joins separate from future audit tables.",
+      "Live event payloads (amounts, timestamps, user agents) undergo range and timezone normalization before featurization."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Null denominators, inverted timestamps or corrupted currency codes raise explicit feature-validation errors.",
+      "Future-timestamp join leakage requires rewriting feature SQL with ASOF joins and regenerating historical snapshots.",
+      "Training-serving skew between Python batch jobs and online feature code triggers distribution drift alerts and parity checks."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Invalid feature math input",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Point-in-time join leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Offline-online feature skew",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

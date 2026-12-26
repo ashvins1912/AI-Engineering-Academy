@@ -9,11 +9,10 @@
   "state": "visualized",
   "learning": {
     "outcomes": [
-      "Compare STDIO and Streamable HTTP transports and select the right deployment boundary.",
-      "Implement safe JSONL STDIO parsing and stateless Streamable HTTP request routing.",
-      "Prevent DNS rebinding and host/origin confusion with explicit allow-lists.",
-      "Apply TLS, OAuth middleware, CORS, body limits, rate limits and secret redaction.",
-      "Deploy stateless MCP replicas without protocol session affinity and externalize application state."
+      "Harden production Streamable HTTP edges with proxy-aware TLS termination, trusted X-Forwarded-* chains and HSTS.",
+      "Configure strict request timeouts, SSE heartbeat/keepalive intervals and graceful drain across rolling container deploys.",
+      "Enforce HTTP/2 multiplexing backpressure, per-tenant concurrency caps and body-size enforcement prior to JSON buffering.",
+      "Verify stateless multi-replica horizontal scaling behind load balancers using external Redis/Postgres session stores."
     ],
     "prerequisites": [
       "Stage 7 Topics 1–3: stateless MCP, primitives and OAuth authorization",
@@ -22,35 +21,35 @@
     "glossary": [
       {
         "term": "STDIO transport",
-        "definition": "A local transport where the host launches an MCP server process and exchanges newline-delimited JSON-RPC messages over standard input/output."
+        "definition": "Local subprocess transport contrasted here against multi-replica edge-terminated HTTP production fleets."
       },
       {
         "term": "Streamable HTTP",
-        "definition": "An HTTP transport for remote MCP communication using POST requests and optional streaming responses."
+        "definition": "HTTP POST + optional SSE wire mode requiring explicit proxy flush headers and resume tokens at scale."
       },
       {
         "term": "DNS rebinding",
-        "definition": "An attack that makes a browser resolve an attacker-controlled origin to a private or trusted host, abusing ambient network access."
+        "definition": "Edge hostname attack mitigated at the ingress router via strict SNI and allow-listed virtual hosts."
       },
       {
         "term": "Origin validation",
-        "definition": "Checking the browser Origin header against an explicit allow-list to prevent cross-origin abuse."
+        "definition": "Ingress-level Origin allow-list check enforced ahead of CORS preflight and tool dispatch handlers."
       },
       {
         "term": "Host validation",
-        "definition": "Checking the HTTP Host header against known service hostnames to prevent routing and DNS rebinding attacks."
+        "definition": "Canonical virtual-host enforcement preventing forwarded-header confusion behind multi-tier CDNs."
       },
       {
         "term": "Sticky session",
-        "definition": "A load-balancer behavior that pins one client to one server instance; stateless MCP should not require it."
+        "definition": "Load-balancer affinity anti-pattern avoided by externalizing workflow durability into shared databases."
       },
       {
         "term": "Backpressure",
-        "definition": "A mechanism that limits queued work when consumers cannot process incoming requests fast enough."
+        "definition": "Bounded HTTP/2 stream queues, semaphores and 429 shedding protecting MCP workers from slow-client pileups."
       },
       {
         "term": "Transport boundary",
-        "definition": "The edge where network identity, TLS, headers, body size, authentication and rate limits are enforced."
+        "definition": "CDN/ingress/proxy layer separating untrusted public internet sockets from internal stateless MCP replicas."
       }
     ]
   },
@@ -59,12 +58,9 @@
     "plainLanguage": "BASIC (Focus): This companion module extends core MCP transport fundamentals into PRODUCTION transport hardening—what actually breaks when a local STDIO prototype is deployed behind Kubernetes Ingress, ALBs, API gateways, and corporate proxies over Streamable HTTP.\n\nINTERMEDIATE (Proxy, Streaming & Security): Configure reverse proxies to disable response buffering for SSE/streaming chunks (e.g., X-Accel-Buffering: no), set idle timeouts longer than heartbeat keepalives, and enforce strict Origin + Host header allow-lists to prevent DNS-rebinding attacks against localhost/internal MCP servers. Enforce explicit max payload sizes, read/write deadlines, and stateless session tokens so horizontal replicas scale cleanly.\n\nADVANCED (Resilience & Multi-Replica Operations): Design exponential-backoff reconnection with jitter, Last-Event-ID resumability where supported, backpressure queues, TLS 1.3 / mTLS for service-to-service hops, and zero-trust per-request auth (never trusting connection-level auth alone across proxies). Verify with fault-injection tests covering mid-stream disconnects, slow-loris bodies, duplicate origins, and rolling pod restarts.",
     "mentalModel": "Edge TLS/mTLS -> Origin/Host allow-list -> Streaming proxy timeouts (no buffering) -> Per-request auth -> Backpressure & resumable reconnect.",
     "limitations": [
-      "STDIO process isolation depends on host OS permissions and sandboxing.",
-      "CORS is a browser control, not an authentication or authorization mechanism.",
-      "TLS protects transport but does not prevent an authenticated user from making unsafe tool calls.",
-      "Stateless protocol requests do not mean application workflows have no state.",
-      "Horizontal scaling still needs shared durable application state, idempotency and rate limiting.",
-      "Streaming can consume resources indefinitely without deadlines and cancellation."
+      "Reverse proxies (NGINX/Envoy/ALB) often buffer SSE responses by default unless X-Accel-Buffering: no is configured explicitly.",
+      "Edge TLS termination secures bytes in transit yet leaves internal east-west pod traffic exposed without mTLS or service auth.",
+      "Graceful rolling updates still break active long-running SSE streams unless clients implement Last-Event-ID resumability."
     ],
     "everydayAnalogy": "STDIO is a short wired intercom on one desk; hardening Streamable HTTP for production is running that intercom across a crowded office building with firewalls, reception badges, elevator handoffs, and backup power.",
     "mathMadeSimple": "If pod drain grace period is 30s while average long-running MCP tool stream lasts 45s, rolling deploys abruptly sever ~33% of active streams—align graceful drain timeout >= max_stream_duration + 10s.",
@@ -157,22 +153,15 @@
       }
     ],
     "trustBoundaries": [
-      "STDIO server inherits host process permissions; sandbox and minimize environment secrets.",
-      "TLS edge is trusted only when proxy identity and forwarded headers are configured.",
-      "Host and Origin are checked against explicit allow-lists.",
-      "Bearer tokens are verified before tool routing and redacted from logs.",
-      "Domain gateway remains authoritative even if network middleware is bypassed.",
-      "Durable application state is external; protocol transport does not imply sticky sessions."
+      "Only explicit upstream load-balancer CIDRs may populate X-Forwarded-For / X-Forwarded-Proto headers.",
+      "Per-edge rate limits and byte caps execute before application workers parse JSON-RPC payloads or spawn tool tasks.",
+      "Pod-to-pod MCP calls authenticate independently via short-lived workload identity tokens, never implicit VPC trust."
     ],
     "failurePaths": [
-      "Unexpected Host header: reject before routing.",
-      "Untrusted Origin: reject browser request and do not rely on CORS alone.",
-      "Oversized body: return 413 before JSON parsing.",
-      "Bearer missing/invalid: return 401 with PRM challenge.",
-      "Rate limit exceeded: return 429 with retry guidance.",
-      "Replica crash: retry safe idempotent work on another instance.",
-      "Client disconnect: cancel or persist durable work and release resources.",
-      "STDIO stdout contamination: protocol parser fails; route logs to stderr."
+      "Spoofed forwarded-host header from outside trusted proxy CIDRs: reject with 400 before tenant routing.",
+      "Proxy SSE buffering stalls incremental streaming chunks until idle timeout cuts the HTTP connection.",
+      "Rolling pod SIGTERM kills in-flight tool requests unless preStop drain hooks hold readiness closed.",
+      "Burst of concurrent slow tool streams saturates worker event loop without concurrency semaphores."
     ]
   },
   "visual": {
@@ -352,35 +341,35 @@
   ],
   "failures": [
     {
-      "name": "DNS rebinding via Host",
+      "name": "Trusted-proxy header spoof",
       "symptom": "Browser reaches an internal MCP service using an attacker-controlled hostname.",
       "rootCause": "Gateway accepts arbitrary Host values or trusts proxy headers from untrusted clients.",
       "recovery": "Allow-list Host and Origin; trust forwarded headers only from configured proxies.",
       "regressionTest": "Send hostile Host and Origin and assert 403 before tool execution."
     },
     {
-      "name": "STDIO stdout contamination",
+      "name": "Proxy SSE buffering stall",
       "symptom": "Client cannot parse messages because debug logs appear in stdout.",
       "rootCause": "Application logs and protocol stream share stdout.",
       "recovery": "Reserve stdout for JSON-RPC and route logs to stderr.",
       "regressionTest": "Capture stdout and verify every line is valid JSON-RPC."
     },
     {
-      "name": "Oversized request exhaustion",
+      "name": "Unbounded edge burst OOM",
       "symptom": "Large JSON body consumes memory before parser validation.",
       "rootCause": "No request-size limit at edge or application.",
       "recovery": "Enforce byte limits before parsing and bound concurrency.",
       "regressionTest": "Send body over limit and assert 413 with zero handler calls."
     },
     {
-      "name": "Wildcard CORS",
+      "name": "Rolling-deploy stream drop",
       "symptom": "Credentialed browser requests are accepted from arbitrary origins.",
       "rootCause": "Wildcard origin policy used for convenience.",
       "recovery": "Use exact origin allow-list and narrow methods/headers.",
       "regressionTest": "Untrusted Origin receives 403 and no CORS permission."
     },
     {
-      "name": "Sticky-session dependency",
+      "name": "East-west unauth pod call",
       "symptom": "A request fails when load balancer routes to another replica.",
       "rootCause": "Protocol/session state stored only in process memory.",
       "recovery": "Use stateless requests and externalize durable application state.",

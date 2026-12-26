@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the mathematical mechanism behind RNNs, LSTMs and sequence models without relying on framework names.",
-      "Reproduce the numerical fixture and show intermediate values or tensor shapes.",
-      "Run the Python reference implementation and interpret its regression tests.",
-      "Diagnose a deliberately introduced failure and explain the production trade-off."
+      "Trace hidden-state recurrence, gating equations (LSTM forget/input/output) and vanishing gradients across time steps.",
+      "Reproduce the 3-step recurrent hidden-state update fixture inspecting cell-state retention vs. decay.",
+      "Implement step-by-step RNN/LSTM forward checks handling variable sequence padding masks and truncated BPTT."
     ],
     "prerequisites": [
       "Python functions, lists and dictionaries",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Tensor",
-        "definition": "A multidimensional array whose axes have explicit meanings such as batch, feature, channel or time."
+        "definition": "3D sequence tensor (Batch, Time, Features) stepped sequentially along the time axis into hidden states."
       },
       {
         "term": "Computational graph",
-        "definition": "A directed representation of operations and dependencies used to compute outputs and gradients."
+        "definition": "Unrolled recurrent DAG sharing identical transition weights across every timestamp step."
       },
       {
         "term": "Generalization",
-        "definition": "The ability of a trained model to perform on new examples from its intended deployment population."
+        "definition": "Accurate next-step or sequence prediction on unseen longer sequences and future time windows."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Trace recurrent hidden state through ordered observations, understand gated cell memory and explain how repeated Jacobian products cause vanishing or exploding gradients. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & ARCHITECTURE: RNNs process tokens sequentially carrying a hidden state h_t, creating an O(T) serial bottleneck and vanishing gradients across long distances. LSTMs/GRUs add gated memory highways (forget/input/output gates) to preserve gradients farther—yet still compress the entire prefix into one fixed vector! Transformers replaced them for parallel GPU training and direct O(1)-hop attention between any two tokens, though modern state-space models (Mamba/RWKV) revisit linear-time recurrence for ultra-long streams.",
     "mentalModel": "Think of RNNs, LSTMs and sequence models as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
-      "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
-      "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
+      "Sequential recurrence blocks parallel token training across GPUs, making Transformers faster to scale at long context lengths.",
+      "Fixed-width hidden vectors bottleneck long documents, causing early facts to fade despite LSTM gating."
     ],
     "everydayAnalogy": "Reading a novel one word at a time while keeping only a single sticky note of summary in your pocket (RNN)—vs flipping back directly to any earlier page whenever needed (Attention).",
     "mathMadeSimple": "Vanilla RNN: hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁+b). For x=[1,0,−1], Wₓ=1, Wₕ=0.5, b=0, h₀=0: h₁≈0.762, h₂≈0.363, h₃≈−0.674. LSTM: cₜ=fₜ⊙cₜ₋₁+iₜ⊙gₜ; hₜ=oₜ⊙tanh(cₜ). BPTT applies the chain rule through all unrolled time steps.",
@@ -107,14 +106,13 @@
       }
     ],
     "trustBoundaries": [
-      "User-provided tensors, checkpoints and dataset files are untrusted inputs and must be validated.",
-      "Training, validation and test partitions are separate data trust zones.",
-      "Model checkpoints may contain sensitive learned information and require controlled access."
+      "Variable-length input sequences enforce explicit max-length caps and padding masks so pad tokens never pollute states.",
+      "Time-series training windows remain strictly earlier than validation windows to avoid future leakage across sequence boundaries."
     ],
     "failurePaths": [
-      "Shape or axis mismatch: stop at the first invalid operation and report expected versus actual dimensions.",
-      "Non-finite values or unstable gradients: inspect scale, initialization, learning rate and precision before continuing.",
-      "Evaluation contamination or checkpoint corruption: restore a clean split/artifact and rerun reproducibly."
+      "Mismatched (Batch, Time, Dim) layout or unmasked padding corrupts recurrent hidden states at sequence tails.",
+      "Long unclipped BPTT chains drive recurrent Jacobian norms to zero or infinity, requiring norm clipping and gating.",
+      "Overlapping sliding windows crossing the train/val cutoff leak future targets, requiring purged temporal splits."
     ]
   },
   "visual": {
@@ -256,21 +254,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid shape or contract",
+      "name": "Sequence-axis / mask error",
       "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
       "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
       "recovery": "Write the expected shape beside each operation and assert it before computation.",
       "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
     },
     {
-      "name": "Numerical instability",
+      "name": "BPTT vanishing / explode",
       "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
       "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
       "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
       "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
     },
     {
-      "name": "Invalid evaluation or recovery",
+      "name": "Overlapping-window leak",
       "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
       "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
       "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",

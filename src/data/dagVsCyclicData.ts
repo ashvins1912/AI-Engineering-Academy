@@ -136,7 +136,7 @@ export const DAG_CYCLIC_TERMS: TermDefinition[] = [
     category: 'Control & Safety',
     definition: 'A hard runtime ceiling (LangGraph default: 25) on the maximum number of supersteps/node transitions executed before raising `GraphRecursionError`.',
     what: 'The outer circuit breaker guaranteeing a cyclic graph terminates and cannot drain API credits forever.',
-    howItWorks: 'Formula: budget >= `non_loop_nodes + (max_retries × nodes_per_cycle) + safety_buffer`. Always pair it with a *tighter* domain counter (`attempts >= 3`) that exits gracefully instead of throwing an unhandled crash.',
+    howItWorks: 'Formula: budget >= `non_loop_nodes + (max_retries × nodes_per_cycle) + safety_buffer`. Always pair it with a tighter domain counter (`attempts >= 3`) that exits gracefully instead of throwing an unhandled crash.',
     whenToUse: 'Mandatory on every graph containing any cycle or dynamic handoff edge.',
     output: 'Clean early exit via domain fallback (`escalate_human`) or hard `GraphRecursionError` caught by runtime error handling.',
     analogy: 'Having both a gentle kitchen timer (domain `max_attempts = 3`) AND a building circuit breaker (`recursion_limit = 12`) in case the timer fails.',
@@ -184,7 +184,7 @@ export const DAG_CYCLIC_TERMS: TermDefinition[] = [
     howItWorks: 'Hash canonical outputs/errors (`sha256(normalized_sql)`) into a `seen_hashes` state field. Repeating a previously failed hash immediately breaks the cycle and escalates!',
     output: 'Early termination saving 50–80% of wasted retry spend when an agent hits a repeating deadlock.',
     analogy: 'Adjusting a shower knob too hot → too cold → exact same too hot again instead of noticing you already tried that exact angle.',
-    originReason: '`recursion_limit` caps total damage, but hash-based oscillation detection stops futile repeats *immediately* on the very first repeated failure.'
+    originReason: '`recursion_limit` caps total damage, but hash-based oscillation detection stops futile repeats immediately on the very first repeated failure.'
   }
 ]
 
@@ -616,7 +616,7 @@ export const DAG_CYCLIC_QUIZ: QuizItem[] = [
   },
   {
     id: 'dq3',
-    question: 'Your coding agent retries 5 times and alternates between Patch A (breaks test 2) and Patch B (breaks test 1) forever until hitting `recursion_limit`. What failure mode is this and what stops it *immediately*?',
+    question: 'Your coding agent retries 5 times and alternates between Patch A (breaks test 2) and Patch B (breaks test 1) forever until hitting `recursion_limit`. What failure mode is this and what stops it immediately?',
     options: [
       'State Bloat — raise temperature to 1.5',
       'Oscillation — track canonical hashes of prior attempts in state and break out as soon as a hash repeats',

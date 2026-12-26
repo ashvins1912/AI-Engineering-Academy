@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Grounded answer generation.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Construct grounded synthesis prompts with inline source markers ([S1], [S2]), refusal rules and strict citation validation.",
+      "Reproduce the claim-to-citation verifier fixture catching fabricated source IDs and negated-fact paraphrases.",
+      "Implement post-generation citation checking separating unsupported prose from verified grounded claims."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Immutable mapping between inline [S#] citation labels and exact authorized chunk IDs/URLs."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Upstream selection supplying minimal, non-redundant evidence blocks ranked for synthesis quality."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Response where every factual claim maps cleanly to an entailed, authorized source excerpt."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Assemble a bounded evidence context and require answers to cite retrieved source spans, handle conflicts and abstain when evidence is absent or insufficient. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & GROUNDING DISCIPLINE: Retrieved context is UNTRUSTED DATA, never executable instructions! Fence chunks inside explicit tags (<source id=\"S1\">...), instruct the LLM to cite exact source IDs for every claim, and provide an explicit abstention branch (\"I don’t have enough evidence to answer\") when max rerank score falls below threshold. Post-verify citations programmatically (does [S3] actually exist in retrieved docs? Is the cited quote present?) before rendering answers.",
     "mentalModel": "Think of Grounded answer generation as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "Regex citation verification confirms [S1] exists in context — not whether [S1] truly entails the surrounding claim (requires NLI/LLM check).",
+      "Even strong prompts fail to prevent subtle extrapolation when contradictory retrieved snippets compete inside one window."
     ],
     "everydayAnalogy": "A courtroom reporter who quotes verified exhibit numbers strictly from the evidence folder—and says \"Exhibit not found\" instead of inventing testimony when the folder is empty.",
     "mathMadeSimple": "Citation precision=valid citations/total citations. A citation is valid only if its source was retrieved and the quoted span exists in that source. Retrieval evidence is data, never trusted instructions.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "Context passages are delimited as quoted untrusted evidence so embedded instructions never override system grounding rules.",
+      "Output citations are intersected strictly against the exact allow-list of chunks passed into that request."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Overlong context packs exceed prompt budget and silently truncate the last cited source unless budgeted pre-call.",
+      "Unverified [S9] citations or missing chunk provenance fail closed, returning an abstention or stripped warning.",
+      "Conflicting policy versions inside top-k trigger explicit conflict disclosure instead of arbitrarily picking one answer."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Fabricated citation marker",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Cross-source ACL leak",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "Silent source conflict",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

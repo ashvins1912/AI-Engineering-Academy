@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { InlineCodeText } from './shared/InlineCodeText'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -399,10 +400,10 @@ export default function TopicLearningStudio({ lesson }: Props) {
           {outcomeProfile.bestPractices.slice(0, 3).map(bp => (
             <div key={bp.doThis} className="tls-bp-item">
               <div className="tls-bp-do">
-                <CheckCircle2 size={13} /> <span>Do: {bp.doThis}</span>
+                <CheckCircle2 size={13} /> <span>Do: <InlineCodeText text={bp.doThis} /></span>
               </div>
               <div className="tls-bp-avoid">
-                <AlertTriangle size={13} /> <span>Avoid: {bp.avoidThis}</span>
+                <AlertTriangle size={13} /> <span>Avoid: <InlineCodeText text={bp.avoidThis} /></span>
               </div>
             </div>
           ))}

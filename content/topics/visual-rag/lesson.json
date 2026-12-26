@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Visual RAG for PDFs and images.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Contrast OCR-to-text extraction with native layout/page-image vision retrieval (ColPali-style late interaction).",
+      "Reproduce the multi-column PDF table fixture showing why naive reading-order scraping scrambles numeric columns.",
+      "Implement page-image provenance tracking preserving page number, bounding-box crop and visual fallback flags."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "PDF doc_id, page_number, DPI, bbox coordinates and thumbnail hash tied to each retrieved image patch."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Late-interaction or multimodal matching over rendered page images preserving charts and tables."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Visual QA reply attaching the exact cropped page image so humans verify every number directly."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Preserve page rendering, layout regions, OCR confidence, table/figure associations and page coordinates so retrieved visual evidence can be cited to the correct source region. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & MULTIMODAL DOCS: Charts, architecture diagrams, scanned invoices, and dense multi-column PDFs lose vital meaning under plain OCR! Modern Visual RAG either extracts rich structured captions/tables via Vision LLMs into text indexes OR embeds rendered page images directly using vision-language retrievers (ColPali / late-interaction multi-vector) so visual layout, arrows, and colors stay searchable. Always store page image thumbnails + bounding boxes for auditable visual citations.",
     "mentalModel": "Think of Visual RAG for PDFs and images as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "Naive OCR destroys spatial row-column links in financial balance sheets, org charts, wiring diagrams and checkboxes.",
+      "High-resolution page-image embeddings consume orders of magnitude more storage and vision-LLM token cost than text chunks."
     ],
     "everydayAnalogy": "Checking an architectural blueprint by actually looking at the floor plan image—rather than reading a sloppy text description of where the doors probably are.",
     "mathMadeSimple": "pixels_width=page_width_inches×DPI; pixels_height=page_height_inches×DPI. A 2× DPI increase produces 4× pixel area. Region bounds must satisfy 0≤x0<x1≤W and 0≤y0<y1≤H.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "Uploaded PDFs render inside memory-capped, network-disabled sandboxed image rasterizers to stop parser exploits.",
+      "Page-image thumbnails served in citations enforce identical document-level auth checks as text endpoints."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Malicious or deeply compressed PDF bombs exhaust rasterizer RAM unless page count and DPI are strictly capped.",
+      "Missing page-number / crop coordinates prevent reviewers from verifying table digits visually.",
+      "Low-DPI thumbnails blur minus signs or decimal points, flipping financial figures silently during VLM QA."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Lost page-crop provenance",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Unauth thumbnail exposure",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "Blurry OCR digit flip",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

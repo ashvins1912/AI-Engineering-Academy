@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Naive Bayes.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Apply Bayes theorem with conditional independence, log-probability summation and Laplace smoothing.",
+      "Reproduce the spam/ham word-count posterior fixture demonstrating why log-space prevents floating-point underflow.",
+      "Implement multinomial Naive Bayes with alpha smoothing tested on unseen out-of-vocabulary tokens and empty documents."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Classification accuracy and ranking stability of Naive Bayes posteriors on unseen future documents."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Naive Bayes applies Bayes theorem assuming features are conditionally independent given the class—dramatically simplifying probability math into multiplying per-feature likelihoods.\n\nINTERMEDIATE (Variants & Smoothing): Choose Gaussian NB for continuous bell-shaped features, Multinomial NB for word/token counts (text classification, spam, routing), and Bernoulli NB for binary presence flags. ALWAYS use Laplace smoothing (alpha > 0) so a single unseen word in a test email never multiplies the entire class probability to zero! Always sum log-probabilities to avoid float64 underflow.\n\nADVANCED (Production & Interviews): Even though the independence assumption is literally false in natural language, Naive Bayes often ranks classes accurately and delivers sub-millisecond inference with tiny memory—making it an outstanding fast baseline, intent pre-router, or cold-start classifier before investing in fine-tuned transformers.",
     "mentalModel": "Treat Naive Bayes as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "Conditional independence double-counts strongly correlated phrases, pushing posterior probabilities extremely close to 0 or 1.",
+      "Zero-count vocabulary words erase the entire product probability unless Laplace or Dirichlet smoothing is applied strictly per class."
     ],
     "everydayAnalogy": "Judging whether a message is spam by checking clue words independently (\"free\", \"winner\", \"click\"): each clue nudges the odds even though real sentences actually correlate words together.",
     "mathMadeSimple": "Laplace smoothing: P(word|class) = (count + alpha) / (total_words + alpha * V). Without alpha=1, an unseen word gives 0/100 = 0 and wipes out all other evidence; with alpha=1, it gives 1/(100+V) > 0.",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Token vocabularies and class-prior counts are computed solely from the training corpus before scoring held-out text.",
+      "Untrusted raw text undergoes safe tokenization and max-length capping to avoid memory spikes or regex backtracking."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Missing smoothing (alpha=0) or invalid negative counts trigger validation errors before log(0) produces -inf.",
+      "Building document-frequency vocabularies over test emails leaks rare test tokens; restrict vocab fitting to train splits.",
+      "Extreme posterior overconfidence under correlated tokens requires temperature scaling or switching to discriminative logistic/linear models."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Zero-count log(0) crash",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Vocabulary-build leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Independence overconfidence",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

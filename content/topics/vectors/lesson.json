@@ -93,8 +93,8 @@
       }
     ],
     "trustBoundaries": [
-      "Raw learner or source data is untrusted until parsed and validated.",
-      "The local learning example does not receive production credentials or external data."
+      "Incoming vectors and matrices are checked for matching dimensions, rectangular rows and finite numeric entries.",
+      "All linear algebra walkthroughs execute in-memory on small teaching matrices without reading external files or APIs."
     ],
     "failurePaths": [
       "Inner-dimension mismatch: Matrix multiplication raises a shape error.",

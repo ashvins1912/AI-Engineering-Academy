@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Document ingestion and parsing.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Design idempotent ingestion pipelines handling parsing, OCR fallback, PII redaction, checksum dedup and delete sync.",
+      "Reproduce the SHA-256 content-hash upsert fixture preventing duplicate vectors and removing tombstoned chunks.",
+      "Implement incremental sync checks validating MIME types, max file size, encoding errors and atomic index swaps."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Source URI, ETag/checksum, ingestion timestamp and ACL snapshot captured atomically during parse."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Downstream read path that relies entirely on ingestion keeping versions fresh and deletes tombstoned."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Answer guaranteed to reference only currently authorized, non-deleted document revisions."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Convert untrusted source files into normalized records while preserving immutable identity, tenant/ACL metadata, page or section offsets, parser version and extraction provenance. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & FAILURE MODES: Ingestion is the silent ceiling of every RAG system—bad PDF parsing breaks downstream retrieval no matter how good your LLM is! Preserve headings, tables (HTML/Markdown), page numbers, and ACL metadata right at extraction. Handle scanned PDFs with OCR + layout models, deduplicate via content SHA-256 hashes for idempotent re-indexing, and quarantine encrypted/corrupt/oversized files to a dead-letter queue instead of silently indexing garbage text.",
     "mentalModel": "Think of Document ingestion and parsing as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "Simple text extractors miss scanned tables, checkboxes, footnotes and multi-column reading order without layout-aware OCR/VLMs.",
+      "One-time batch scripts decay immediately when source docs are edited, revoked or deleted in SharePoint/Confluence."
     ],
     "everydayAnalogy": "Scanning a legal contract carefully before filing it: preserving page stamps, table rows, and security stamps so nothing gets scrambled into one unreadable wall of text.",
     "mathMadeSimple": "For each page, preserve source_id, page_index and extraction_method. A content hash H=SHA256(original_bytes) identifies identical source bytes; idempotency key=(tenant_id, H, parser_version).",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "File uploads enforce strict MIME sniffing, zip-bomb expansion limits, antivirus scan and parser sandboxing.",
+      "Ingestion connectors mirror exact upstream source ACLs into index metadata and propagate revocations promptly."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Corrupt PDFs, oversized archives or unsupported encodings route to a dead-letter queue without poisoning healthy batches.",
+      "Skipping deletion tombstones leaves revoked or outdated policy versions searchable indefinitely.",
+      "Non-idempotent retries without content hashes duplicate every chunk and dominate top-k results."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Stale tombstone retention",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Revoked-ACL sync lag",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "Parser bomb / corrupt input",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

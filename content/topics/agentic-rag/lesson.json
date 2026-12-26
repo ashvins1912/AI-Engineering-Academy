@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Adaptive and agentic RAG.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Design adaptive query routing, iterative retrieve-grade-rewrite loops and strict step/cost termination budgets.",
+      "Reproduce the CRAG/self-correction fixture deciding between direct answer, rewritten retry and honest abstention.",
+      "Implement bounded agentic retrieval verifying max_hops caps, citation checks and refusal paths when evidence stays weak."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Chain of sub-query, tool hop and chunk version IDs documenting how each multi-hop fact entered context."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Dynamic iterative fetch-and-grade loop adapting query phrasing based on intermediate evidence gaps."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Synthesized multi-hop reply citing verified chunks from approved hops or abstaining when insufficient."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Add bounded query decomposition, routing or corrective retrieval only when evidence coverage is insufficient, with explicit rounds, timeout, tool allowlist, cost budget and stop reason. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & CONTROL FLOW: Static RAG runs one fixed Retrieve -> Generate hop. Agentic RAG adds adaptive planning: decompose multi-part questions, choose between vector search / SQL / Graph / web tools, grade retrieved relevance (Corrective RAG), rewrite weak queries, and iterate ONLY inside a strict step/latency/cost budget! Huge production caveat: more autonomy raises tail latency and cost—always trigger agentic loops ONLY when confidence or query complexity justifies it.",
     "mentalModel": "Think of Adaptive and agentic RAG as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "Multi-hop retrieval loops add 2x–5x latency and cost versus single-shot hybrid RAG and should fire only when confidence is low.",
+      "Synthetic grading fixtures demonstrate routing logic, not recall quality of production rerankers or LLM faithfulness judges."
     ],
     "everydayAnalogy": "A research analyst who checks the first folder, realizes Q4 data is missing, writes a sharper follow-up query to the SQL warehouse, cross-checks contradictions, and stops before deadline.",
     "mathMadeSimple": "Coverage=covered required facets/total required facets. The retrieval controller terminates after at most R rounds; total cost and latency are bounded by R and per-call limits.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "Rewritten sub-queries inherit the caller original tenant/ACL filter and can never widen access scope across hops.",
+      "Retrieved web/document snippets remain untrusted data that cannot inject new tool calls or alter routing budgets."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Malformed user queries or oversized rewrite loops reject early before burning downstream LLM calls.",
+      "Missing ACL tags on any hop document drop the chunk immediately — fail closed before context assembly.",
+      "Hitting max_hops without strong evidence forces explicit abstention with missing-info summary rather than hallucinating."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Hop-level provenance loss",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Rewrite-scope ACL leak",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "Unbounded CRAG retry loop",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

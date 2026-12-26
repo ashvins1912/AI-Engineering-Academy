@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Hyperparameter optimization and calibration.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Design search spaces, nested CV evaluation and post-hoc probability calibration (Platt / isotonic).",
+      "Reproduce the Brier score and reliability-bin fixture showing how uncalibrated scores misprice risk.",
+      "Implement reproducible grid/random search with fixed seeds, budget caps and holdout-only final scoring."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Accuracy and probability calibration quality on an untouched test cohort after tuning completes."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Parameters (weights, tree splits) are learned from data during training; hyperparameters (learning rate, depth, alpha, K) control HOW learning happens and must be set externally before training runs.\n\nINTERMEDIATE (Search Strategy & Calibration): Grid search wastes budget testing unimportant axes equally; random search explores continuous spaces far more efficiently. Bayesian optimization (Optuna/TPE) and Hyperband/ASHA prune weak trials early to focus GPU spend on promising regions. Afterwards, calibrate predicted probabilities (Platt/sigmoid or isotonic on a HELD-OUT calibration split!) so predicted 0.7 truly means 70%.\n\nADVANCED (Nested CV & Overfitting the Val Set): Tuning hundreds of configs against one small validation set overfits the validation set itself! Use nested CV or reserve a completely untouched final test set, log every trial with seed + data hash (MLflow/W&B), and optimize the exact business metric (e.g., Recall at 1% FPR, not default accuracy).",
     "mentalModel": "Treat Hyperparameter optimization and calibration as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "Aggressive hyperparameter search over small validation sets suffers selection bias and finds lucky noise configurations.",
+      "Isotonic calibration memorizes step-function plateaus on small samples and degrades probability ranking outside training bins."
     ],
     "everydayAnalogy": "Tuning a camera: the shutter/aperture/ISO dials (hyperparameters) set how the photo is captured; the pixels recorded on the sensor (parameters) are learned from the scene.",
     "mathMadeSimple": "For 2 hyperparameters where only 1 matters: a 5x5 grid tests only 5 distinct values of the important dial in 25 runs; 25 random trials test 25 distinct values—5x better coverage for the exact same compute!",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Inner tuning folds, calibration folds and final locked test sets occupy three non-overlapping data partitions.",
+      "Search configs and trial budgets are validated strictly to prevent untrusted configs from exhausting compute."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Invalid parameter ranges (negative C, learning_rate <= 0) or non-finite trial losses abort the offending trial cleanly.",
+      "Using the same split for hyperparameter choice and calibration requires rebuilding a 3-way or nested CV split.",
+      "Prior shift after launch breaks calibrated probabilities even when ranking AUC stays high, triggering intercept recalibration."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Invalid search config",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Calibration-split leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Prior-shift miscalibration",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

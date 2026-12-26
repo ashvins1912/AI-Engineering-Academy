@@ -94,8 +94,8 @@
       }
     ],
     "trustBoundaries": [
-      "Raw learner or source data is untrusted until parsed and validated.",
-      "The local learning example does not receive production credentials or external data."
+      "User-supplied loss expressions and step-size configs are validated for finite floats before computing finite differences.",
+      "Local derivative fixtures use synthetic scalars only; no production model weights or customer data enter the script."
     ],
     "failurePaths": [
       "Sign error: Gradient points in the wrong direction.",

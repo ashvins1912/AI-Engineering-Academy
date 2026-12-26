@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the core mathematical and systems concepts behind Inference engineering and memory estimation.",
-      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
-      "Run the dependency-free Python reference and interpret the relevant regression tests.",
-      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+      "Calculate model-weight VRAM, KV-cache footprint per token, TTFT (prefill) vs. ITL (decode) and quantization savings.",
+      "Reproduce the 7B/70B KV-cache sizing fixture across batch size, sequence length and FP16/INT8/FP4 dtypes.",
+      "Implement a memory-budget estimator rejecting configs that exceed GPU VRAM before launching serving replicas."
     ],
     "prerequisites": [
       "Python functions, lists, dictionaries and basic testing",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Token",
-        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+        "definition": "Memory-bandwidth-bound unit generated per decode step and cached as K/V pairs per layer."
       },
       {
         "term": "Hidden state",
-        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+        "definition": "Transient activation tensor dominating prefill compute peaks prior to projection into KV buffers."
       },
       {
         "term": "Context window",
-        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+        "definition": "Primary linear multiplier governing per-request KV-cache VRAM consumption under concurrency."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Estimate model weight, KV-cache and activation memory, and reason about prefill, decode, batching, concurrency, latency and bounded serving behavior. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & CAPACITY MATH: Estimate serving VRAM upfront: Total = Weights + KV Cache + Activations/CUDA overhead. For a 70B model in bf16 (2B/param) = ~140 GB just for weights! KV Cache = 2 (K+V) * layers * kv_heads * head_dim * seq_len * batch * bytes_per_elem. Production engines (vLLM, SGLang, TensorRT-LLM) achieve 10–20x throughput using PagedAttention (eliminates fragmented KV memory), continuous iteration-level batching, prefix caching (reuses shared system prompts), quantization (FP8/INT4 AWQ), and speculative decoding.",
     "mentalModel": "Treat Inference engineering and memory estimation as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
-      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
-      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+      "Analytical byte counts ignore framework allocator fragmentation, CUDA workspaces, activation peaks and speculative-decoding buffers.",
+      "Real throughput depends heavily on GPU memory bandwidth (HBM), tensor-parallel interconnects and continuous-batching schedulers."
     ],
     "everydayAnalogy": "PagedAttention manages GPU KV memory like an OS manages virtual RAM pages—handing out non-contiguous blocks on demand instead of reserving huge empty parking lots for every worst-case car.",
     "mathMadeSimple": "KV bytes=2×L×S×n_kv×d_head×bytes×batch. Weight bytes≈parameter_count×bytes_per_parameter. Memory estimates are lower-bound planning aids; measure real peak allocation and p50/p95 latency under representative concurrency.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
-      "Training examples and held-out evaluation data are separate trust zones.",
-      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+      "Per-request max_tokens and concurrent batch limits are enforced at the gateway to stop single tenants exhausting VRAM.",
+      "Shared prefix KV caches are strictly namespaced by tenant/ACL scope to prevent cross-tenant timing or content leaks."
     ],
     "failurePaths": [
-      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
-      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
-      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+      "Unbounded prompt x batch size causes sudden KV-cache OOM crashes taking down co-located tenant requests.",
+      "Mixing FP4/INT8 quantization without calibration sets collapses numeric precision on rare coding or math tokens.",
+      "Long unchunked prefills stall ongoing token-decode streams, spiking p99 inter-token latency."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Representation or version mismatch",
+      "name": "KV-cache VRAM exhaustion",
       "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
       "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
       "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
       "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
     },
     {
-      "name": "Attention or generation contract violation",
+      "name": "Uncalibrated quant drift",
       "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
       "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
       "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
       "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
     },
     {
-      "name": "Resource and data governance failure",
+      "name": "Prefill decode stall",
       "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
       "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
       "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",

@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of KNN and support vector machines.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Contrast lazy distance-based voting (KNN) with maximum-margin support vectors and RBF kernel similarity.",
+      "Reproduce the distance-ranking and margin-calculation fixture showing how scaling flips nearest neighbors.",
+      "Implement scaled KNN/linear-margin scoring rejecting even-k ties, mismatched dimensions and zero-norm vectors."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Margin robustness and neighborhood label accuracy on unseen query vectors in production."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Both KNN and SVM rely directly on geometric distances between examples. KNN is a lazy learner: it stores training rows and predicts by majority vote of the K nearest neighbors. SVM finds the widest-margin hyperplane separating classes using only the boundary \"support vectors\".\n\nINTERMEDIATE (Scaling, K & Kernel Trick): Distance-based models break completely without feature scaling (StandardScaler)! For KNN, small K overfits noise while huge K blurs boundaries; choose odd K for binary ties and weight votes by 1/distance. For SVM, small C allows wider softer margins (higher bias), while large C penalizes every violation (risking overfit). RBF kernels map nonlinear patterns smoothly using gamma.\n\nADVANCED (Compute & Production Trade-offs): KNN has O(1) training but O(N*d) inference—at millions of rows you need ANN indexes (HNSW/FAISS) rather than brute force! SVM trains in ~O(N^2–N^3), excels on clean medium-sized/high-dimensional text/bio datasets, and needs Platt scaling (probability=True) if you need calibrated probabilities.",
     "mentalModel": "Treat KNN and support vector machines as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "KNN suffers the curse of dimensionality and O(N) query-time cost unless indexed, while RBF SVMs scale poorly past ~50k rows.",
+      "Unscaled feature units (salary in dollars vs. age in years) let one axis dominate Euclidean distances and kernel bandwidth."
     ],
     "everydayAnalogy": "KNN asks \"what do the K closest houses on my block sell for?\"; SVM paints the widest possible safety lane between two rival sports teams using only the front-line players.",
     "mathMadeSimple": "Query (0,0) vs A(1,1), A(1,-1), B(2,2): Euclidean distances are [sqrt(2), sqrt(2), sqrt(8)] ≈ [1.41, 1.41, 2.83]. With K=3, 2 votes A vs 1 vote B -> predict A.",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Reference neighbor stores and fitted scalers persist strictly from training cohorts with tenant/privacy review before serving.",
+      "Live query vectors enforce exact schema bounds and clipping to prevent adversarial extreme-distance outliers."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Dimension mismatch, k <= 0 or NaN query coordinates raise explicit errors before distance sorting runs.",
+      "Fitting distance scalers or tuning C/gamma on held-out folds requires rebuilding the Pipeline with isolated splits.",
+      "High-dimensional irrelevant noise degrades neighbor purity, motivating feature selection or switching to tree ensembles."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Distance scale / k error",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Neighbor-scaler leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Curse-of-dimensionality drop",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

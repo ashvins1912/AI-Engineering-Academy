@@ -87,6 +87,13 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
         relation: 'deep-dive',
         reason: 'Compare one-way Airflow/LCEL DAGs vs. bounded LangGraph cyclic state machines, recursion_limit, state bloat, and oscillation.',
         href: '?dag-vs-cyclic=1'
+      },
+      {
+        targetId: 'weighted-roadmap-fde',
+        label: 'Weighted AI & FDE DAG Roadmap',
+        relation: 'next',
+        reason: 'Trace how multi-agent orchestration (30% weight) connects to retrieval, evals, and production FDE milestones across 20 acyclic nodes.',
+        href: '?roadmap=fde'
       }
     ]
   },

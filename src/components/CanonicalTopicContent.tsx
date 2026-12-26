@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Code2, ExternalLink, RotateCcw, Sparkl
 import MermaidDiagram from './MermaidDiagram'
 import { getStudyHrefForSlug, getTopicMasteryGuide } from '../data/topicMasteryGuides'
 import { getDomainForTopic } from '../data/aiTaxonomy'
+import { InlineCodeText } from './shared/InlineCodeText'
 import './CompleteTopicGuideCard.css'
 
 type QuizQuestion = { question: string; options: string[]; correctIndex: number; explanation: string }
@@ -132,17 +133,17 @@ export default function CanonicalTopicContent({ topicId }: { topicId: string }) 
               {domain && <span className="ctg-badge">{domain.tier}</span>}
             </div>
             <div className="ctg-grid">
-              <div className="ctg-cell"><strong>What (Exact Definition)</strong><p>{guide.what}</p></div>
-              <div className="ctg-cell"><strong>When to Use (&amp; When Not)</strong><p>{guide.whenToUse}</p></div>
-              <div className="ctg-cell"><strong>How It Works (Flow)</strong><p>{guide.howItWorks}</p></div>
-              <div className="ctg-cell"><strong>Output / Deliverable</strong><p>{guide.output}</p></div>
-              <div className="ctg-cell"><strong>What to Know Before Thinking</strong><p>{guide.knowBeforeThinking}</p></div>
-              <div className="ctg-cell"><strong>Real-World Application</strong><p>{guide.realWorldApplication}</p></div>
+              <div className="ctg-cell"><strong>What (Exact Definition)</strong><p><InlineCodeText text={guide.what} /></p></div>
+              <div className="ctg-cell"><strong>When to Use (&amp; When Not)</strong><p><InlineCodeText text={guide.whenToUse} /></p></div>
+              <div className="ctg-cell"><strong>How It Works (Flow)</strong><p><InlineCodeText text={guide.howItWorks} /></p></div>
+              <div className="ctg-cell"><strong>Output / Deliverable</strong><p><InlineCodeText text={guide.output} /></p></div>
+              <div className="ctg-cell"><strong>What to Know Before Thinking</strong><p><InlineCodeText text={guide.knowBeforeThinking} /></p></div>
+              <div className="ctg-cell"><strong>Real-World Application</strong><p><InlineCodeText text={guide.realWorldApplication} /></p></div>
             </div>
             <div className="ctg-origin">
-              <div className="ctg-origin-box is-before"><strong>Before This (Pain Point)</strong><p>{guide.originBeforeAfter.before}</p></div>
-              <div className="ctg-origin-box is-after"><strong>After This (Improvement)</strong><p>{guide.originBeforeAfter.after}</p></div>
-              <div className="ctg-origin-box is-why"><strong>Why It Was Made (Origin)</strong><p>{guide.originBeforeAfter.whyMade}</p></div>
+              <div className="ctg-origin-box is-before"><strong>Before This (Pain Point)</strong><p><InlineCodeText text={guide.originBeforeAfter.before} /></p></div>
+              <div className="ctg-origin-box is-after"><strong>After This (Improvement)</strong><p><InlineCodeText text={guide.originBeforeAfter.after} /></p></div>
+              <div className="ctg-origin-box is-why"><strong>Why It Was Made (Origin)</strong><p><InlineCodeText text={guide.originBeforeAfter.whyMade} /></p></div>
             </div>
             <div className="ctg-config">
               <strong>Code-Level Configuration &amp; Tuning Knobs</strong>

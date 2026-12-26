@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Gaussian mixture models and EM.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Explain soft probabilistic cluster assignments, multivariate Gaussian components and the EM update loop.",
+      "Reproduce one E-step responsibility and M-step mean/variance update on the scalar 2-component fixture.",
+      "Implement regularized EM with log-likelihood convergence checks, singular-covariance floors and invalid-k guards."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Held-out log-likelihood density fit on unseen observations drawn from the target population."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): A Gaussian Mixture Model (GMM) assumes data was generated from K overlapping bell curves (multivariate Gaussians). Unlike K-Means hard assignments, GMM assigns every point a soft probability (\"responsibility\") of belonging to each cluster.\n\nINTERMEDIATE (EM Algorithm): Expectation-Maximization (EM) alternates two steps until convergence: E-step computes each point’s posterior responsibility across the K Gaussians; M-step updates each Gaussian’s weight, mean, and covariance using those weighted responsibilities. Choose covariance_type (full, tied, diag, spherical) to balance elliptical flexibility vs parameter count; pick K using BIC/AIC.\n\nADVANCED (Degeneracy & Production): GMMs converge only to local optima—run multiple random initializations (n_init) and add reg_covar epsilon to prevent singular covariance matrices collapsing onto a single point (infinite likelihood spike!). Evaluate held-out log-likelihood and inspect soft probabilities for ambiguous boundary samples that deserve human review.",
     "mentalModel": "Treat Gaussian mixture models and EM as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "GMMs converge to local likelihood optima depending on initialization and can collapse a component onto a single outlier point.",
+      "Choosing component count via unpenalized training log-likelihood memorizes noise instead of generalizing via BIC or held-out likelihood."
     ],
     "everydayAnalogy": "Sorting mixed playlists by vibe: K-Means forces a jazz-rock song into strictly \"Jazz\" OR \"Rock\"; GMM says \"62% Jazz, 38% Rock\" so you capture overlap naturally.",
     "mathMadeSimple": "With symmetric components N(-1,1) and N(+1,1) and equal priors 0.5, a point at x = 0 receives exact equal responsibilities [0.5, 0.5]—capturing genuine uncertainty right on the boundary.",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Held-out log-likelihood splits stay strictly isolated from EM responsibility updates and covariance estimation.",
+      "Input coordinates entering density scoring are checked for finite bounds and scaled consistently with fitted means."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Singular or zero-variance covariances trigger explicit epsilon regularization before matrix inversion fails.",
+      "Evaluating BIC/AIC on contaminated validation folds requires refitting EM on deduplicated train-only partitions.",
+      "Heavy-tailed non-Gaussian outliers flatten estimated variances, requiring Student-t mixtures or robust preprocessing."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Singular covariance input",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Component-count leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Non-Gaussian density mismatch",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

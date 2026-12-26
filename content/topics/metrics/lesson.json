@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Model evaluation.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Select precision, recall, F1, PR-AUC, ROC-AUC, MAE or calibration error matching asymmetric business costs.",
+      "Reproduce the confusion-matrix fixture showing how 99% accuracy hides total failure on a 1% minority class.",
+      "Implement metric calculators guarding against zero-denominator divisions, constant predictions and wrong score orientations."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Faithful measurement of expected real-world decision cost on unseen deployment populations and slices."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Choosing the wrong metric optimizes the wrong behavior. Classification splits outcomes into TP, FP, TN, FN: Precision answers \"of alerts fired, how many were real?\", Recall answers \"of all real cases, how many did we catch?\", and F1 balances both.\n\nINTERMEDIATE (Curves & Regression Metrics): Use ROC-AUC to rank positives above negatives on balanced sets, and PR-AUC (Average Precision) when positives are rare (<5%) so true negatives don’t hide false alarms. For regression, MAE penalizes errors linearly (robust to outliers), RMSE penalizes large misses quadratically, and MAPE breaks near zero targets—use WAPE or sMAPE instead.\n\nADVANCED (Business Alignment & Slice Audits): Always pair offline ML metrics with (1) cost-weighted business KPIs ($ saved / false alarm cost), (2) probability calibration (Brier/ECE), and (3) sliced metrics across user cohorts, regions, and rare edge cases so strong overall averages never mask catastrophic subgroup failures.",
     "mentalModel": "Treat Model evaluation as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "ROC-AUC looks optimistic under severe class imbalance because large true-negative counts mask heavy false-positive volume.",
+      "Optimizing a single aggregate metric hides catastrophic slice regressions across regions, devices or vulnerable customer groups."
     ],
     "everydayAnalogy": "A smoke detector optimizes Recall (never miss a fire, even if burnt toast triggers a false alarm once); a spam filter for urgent bank OTPs optimizes Precision (never drop a real code).",
     "mathMadeSimple": "If TP=80, FP=20, FN=20: Precision = 80/(80+20) = 0.80; Recall = 80/(80+20) = 0.80; F1 = 2*(0.8*0.8)/(0.8+0.8) = 0.80. If FP jumps to 320, Precision crashes to 0.20 while Recall stays 0.80!",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Evaluation ground-truth labels and slice definitions are locked read-only separately from model-training workspaces.",
+      "Score vectors exported by candidate models are verified for matching row IDs, lengths and valid [0,1] probability bounds."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Single-class slices, NaN probabilities or unaligned row IDs return explicit undefined-metric diagnostics instead of silent zeros.",
+      "Comparing candidate runs computed on different test splits requires re-evaluating all artifacts on one immutable benchmark.",
+      "Headline metric gains masking minority-slice loss trigger subgroup release gates and cost-weighted metric redesign."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Unaligned score vector",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Inconsistent benchmark split",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Imbalanced-metric illusion",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

@@ -205,6 +205,32 @@
   color: #b3c6df;
   flex-shrink: 0;
 }
-.subject-hits button {
+.subject-hits button,
+.subject-hit-link {
   overflow-wrap: anywhere;
 }
+.subject-hits-labs {
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(150deg, #102440, #0d1a2f);
+}
+.subject-hits-labs h3 {
+  color: #7dd3fc;
+  margin: 0 0 0.5rem;
+}
+.subject-hit-link {
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #e0f2fe;
+  text-decoration: none;
+  border-top: 1px solid #273952;
+  padding: 0.72rem 0;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.subject-hit-link:hover {
+  color: #6ee7d9;
+}
+

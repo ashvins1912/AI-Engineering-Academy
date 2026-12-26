@@ -99,8 +99,8 @@
       }
     ],
     "trustBoundaries": [
-      "Raw learner or source data is untrusted until parsed and validated.",
-      "The local learning example does not receive production credentials or external data."
+      "Raw CSV rows, timestamps and target labels remain untrusted until schema, range and duplicate checks pass.",
+      "Split assignment happens strictly before profiling imputers or scalers so held-out records never leak into training."
     ],
     "failurePaths": [
       "Temporal leakage: Validation performance is unrealistically high.",

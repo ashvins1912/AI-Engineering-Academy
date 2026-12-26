@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the core mathematical and systems concepts behind Self-attention Q, K and V.",
-      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
-      "Run the dependency-free Python reference and interpret the relevant regression tests.",
-      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+      "Derive scaled dot-product attention softmax(Q K^T / sqrt(d_k)) V and explain why sqrt(d_k) stops softmax saturation.",
+      "Reproduce the 3-token Q/K/V matrix fixture showing exact attention weights summing to 1.0 per query row.",
+      "Implement causal-masked attention in Python verifying future positions receive -inf logits and zero weight."
     ],
     "prerequisites": [
       "Python functions, lists, dictionaries and basic testing",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Token",
-        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+        "definition": "One sequence position projected into separate Query, Key and Value vectors inside attention."
       },
       {
         "term": "Hidden state",
-        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+        "definition": "Weighted sum of Value vectors combining context from every permitted sequence position."
       },
       {
         "term": "Context window",
-        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+        "definition": "Maximum token span N over which quadratic O(N^2) attention scores can fit within memory."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Derive scaled dot-product attention and understand how query-key similarity creates a distribution over value vectors. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & MATH: Scaled dot-product attention computes softmax((Q·K^T) / sqrt(d_k)) · V. Dividing by sqrt(d_k) prevents large dot products from pushing softmax into flat saturation regions where gradients vanish! Causal masking fills future upper-triangle positions with -inf BEFORE softmax so token t sees only <= t. Standard attention is O(T^2 * d) memory/compute—FlashAttention tiles matmuls in fast GPU SRAM to compute exact attention in O(T) HBM memory!",
     "mentalModel": "Treat Self-attention Q, K and V as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
-      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
-      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+      "Standard dense self-attention costs O(N^2) memory and FLOPs in sequence length, forcing FlashAttention or sparse kernels at long context.",
+      "Toy 3-token Q/K/V examples illustrate dot-product alignment without trained projection weights or multi-layer contextualization."
     ],
     "everydayAnalogy": "Searching a library desk: your Query is the question on a sticky note, each book’s spine label is its Key, softmax picks how much attention to give each book, and Values are the actual passages you blend together.",
     "mathMadeSimple": "Q=XWQ, K=XWK, V=XWV. Attention(Q,K,V)=softmax(QKᵀ/√dₖ)V. Softmax normalizes over the key axis; scaling controls score magnitude as dₖ grows.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
-      "Training examples and held-out evaluation data are separate trust zones.",
-      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+      "Query/key/value projection matrices and attention masks are validated for exact (B, T, d_k) dimensions before matmul.",
+      "Retrieved document tokens entering context remain untrusted data; attention weights cannot enforce security ACLs."
     ],
     "failurePaths": [
-      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
-      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
-      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+      "Missing 1/sqrt(d_k) scaling saturates softmax into near-one-hot peaks with vanishing gradients.",
+      "Inverted or missing causal mask lets position t attend to t+1, leaking future target labels silently.",
+      "Unbounded prompt lengths blow O(N^2) attention scratch memory, triggering OOM or max_seq_len rejection."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Representation or version mismatch",
+      "name": "Unscaled logit saturation",
       "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
       "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
       "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
       "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
     },
     {
-      "name": "Attention or generation contract violation",
+      "name": "Attention mask target leak",
       "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
       "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
       "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
       "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
     },
     {
-      "name": "Resource and data governance failure",
+      "name": "Quadratic context OOM",
       "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
       "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
       "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",

@@ -38,6 +38,9 @@ export default function LetsStartPathway({ onOpenStudy, onOpenRagSim }: LetsStar
           </p>
         </div>
         <div className="lsp-quick-tools">
+          <a className="lsp-tool-chip" href="?roadmap=fde">
+            <Compass size={13} /> Interactive DAG Explorer
+          </a>
           <a className="lsp-tool-chip" href="?dag-vs-cyclic=1">
             <GitBranch size={13} /> DAG vs. Cyclic Guide
           </a>

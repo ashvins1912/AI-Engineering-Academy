@@ -2,6 +2,37 @@ import { useEffect, useState } from 'react'
 import { subjects, resources, subjectFor, type Resource, type SubjectKey } from '../context/subjects'
 import './subjectDirectory.css'
 
+const FEATURED_LABS = [
+  {
+    id: 'multi-agent-studio',
+    title: 'Multi-Agent Systems & Orchestration Studio',
+    group: 'Interactive Studio · Animated',
+    href: '?multi-agent=1',
+    keywords: 'multi-agent orchestration supervisor swarm handoff reflection order 8841 refund fraud crewai langgraph agents'
+  },
+  {
+    id: 'dag-vs-cyclic-guide',
+    title: 'DAGs vs. Cyclic Graphs Guide & Live Simulator',
+    group: 'Architecture Guide · Simulator',
+    href: '?dag-vs-cyclic=1',
+    keywords: 'dag cyclic graph state machine langgraph airflow lcel recursion_limit oscillation state bloat hybrid loop'
+  },
+  {
+    id: 'weighted-roadmap-fde',
+    title: 'Weighted AI Engineering & FDE DAG Roadmap (20 Nodes)',
+    group: 'Syllabus Explorer · 100h',
+    href: '?roadmap=fde',
+    keywords: 'weighted roadmap syllabus fde forward deployed taxonomy dag prerequisite 20 30 15 pillars'
+  },
+  {
+    id: 'system-playground-50',
+    title: '50-System AI Architecture Playground',
+    group: 'Interactive Playground · 50 Labs',
+    href: '?playground=mini',
+    keywords: '50 system architecture playground mini labs rag agents guardrail evals latency canvas'
+  }
+]
+
 type Open = (r: Resource) => void
 export function SubjectDirectory({
   open,
@@ -30,9 +61,14 @@ export function SubjectDirectory({
       live = false
     }
   }, [searching, index.length])
-  const tokens = filter.toLowerCase().trim().split(/\s+/)
+  const tokens = filter.toLowerCase().trim().split(/\s+/).filter(Boolean)
   const topics = searching
     ? index.filter((n) => tokens.every((word) => (n.title + ' ' + n.id).toLowerCase().includes(word)))
+    : []
+  const labs = searching
+    ? FEATURED_LABS.filter((lab) =>
+        tokens.every((word) => (lab.title + ' ' + lab.group + ' ' + lab.keywords).toLowerCase().includes(word)),
+      )
     : []
   const matches = subjects
     .map((s) => ({
@@ -52,11 +88,24 @@ export function SubjectDirectory({
         <input
           type="search"
           aria-label="Filter subjects and resources"
-          placeholder="Try RAG, Java or FDE"
+          placeholder="Try RAG, DAG, multi-agent or FDE"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
       </div>
+      {searching && !!labs.length && (
+        <section className="subject-hits subject-hits-labs" aria-label="Matching interactive studios and guides">
+          <h3>{labs.length} matching interactive {labs.length === 1 ? 'studio' : 'studios'}</h3>
+          <div>
+            {labs.map((lab) => (
+              <a key={lab.id} className="subject-hit-link" href={lab.href}>
+                <span>{lab.title}</span>
+                <small>{lab.group} →</small>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
       {searching && !!topics.length && (
         <section className="subject-hits" aria-label="Matching study topics">
           <h3>{topics.length} matching topics</h3>
@@ -77,7 +126,7 @@ export function SubjectDirectory({
             : 'Loading lesson titles…'}
         </p>
       )}
-      {!matches.length && !topics.length && (index.length > 0 || unavailable) && (
+      {!matches.length && !topics.length && !labs.length && (index.length > 0 || unavailable) && (
         <p role="status">
           No resources match. <button onClick={() => setFilter('')}>Show all subjects</button>
         </p>

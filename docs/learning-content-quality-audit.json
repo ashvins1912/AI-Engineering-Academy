@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "generatedBy": "scripts/reconcile-learning-ledger.mjs",
-  "totalSurfaces": 27,
+  "totalSurfaces": 28,
   "surfacesWithZeroTests": 0,
   "totalTopics": 108,
   "depthBins": {
@@ -333,10 +333,21 @@
       "group": "Agents & Coding",
       "kind": "academy-and-simulators",
       "domainId": "agents-orchestration",
-      "mappedComponents": 3,
+      "mappedComponents": 4,
       "mappedDataSources": 4,
       "mappedApiModules": 0,
       "mappedTestFiles": 3,
+      "semanticReviewStatus": "expert_depth_complete"
+    },
+    {
+      "id": "weighted-roadmap:fde",
+      "group": "Core",
+      "kind": "learning-path",
+      "domainId": "agents-orchestration",
+      "mappedComponents": 2,
+      "mappedDataSources": 3,
+      "mappedApiModules": 0,
+      "mappedTestFiles": 2,
       "semanticReviewStatus": "expert_depth_complete"
     }
   ]

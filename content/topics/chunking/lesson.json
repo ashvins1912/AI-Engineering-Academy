@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Chunking strategies.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Compare fixed-size, recursive structural, semantic, sentence-window and parent-child hierarchical chunking strategies.",
+      "Reproduce the token-window overlap fixture confirming zero severed tables, preserved headers and exact char offsets.",
+      "Implement structure-aware chunking preserving doc_id, section path, ACL tags and source checksums on every child chunk."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Exact (doc_id, version, heading_path, char_start, char_end) attached to every indexed chunk."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Matching right-sized child chunks while optionally expanding parent sections for complete LLM reasoning."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Reply anchored to intact, non-truncated evidence windows retaining original conditions and exceptions."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Partition source text into retrieval units while balancing semantic completeness, recall, context cost and overlap without losing exact source offsets or parent relationships. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & TRADE-OFFS: Chunk size trades precision against context: tiny chunks (100 tokens) match exact phrases cleanly but lose surrounding caveats; huge chunks (2,000 tokens) dilute embeddings across multiple topics and waste prompt budget. Best practice: recursive/semantic splitting along headings & paragraphs (300–600 tokens, 10–15% overlap), prepend document/section breadcrumb headers (\"Contextual Retrieval\"), and keep tables/code blocks intact as atomic units.",
     "mentalModel": "Think of Chunking strategies as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "Oversized chunks dilute vector similarity and crowd context windows, while tiny chunks amputate pronoun subjects and table headers.",
+      "Deterministic teaching splitters do not parse complex multi-column scanned PDFs or cross-page merged financial tables."
     ],
     "everydayAnalogy": "Cutting a textbook into index cards: snipping mid-sentence destroys meaning, while pasting an entire chapter onto one card hides the specific answer.",
     "mathMadeSimple": "For fixed windows of size C and overlap O, stride=C−O. Approximate chunk count for N tokens is ceil((N−O)/(C−O)) when N>O. Overlap improves boundary coverage but duplicates indexed/context tokens.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "Uploaded files and extracted Markdown headings are sanitized before embedding to prevent stored prompt injection.",
+      "Parent-child joins propagate exact document-level ACLs onto every generated child chunk — never default to public."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Binary garbage or giant single-line minified files reject before recursive splitter recursion or memory spikes.",
+      "Dropping parent document ACL or heading metadata during splitting orphans chunks and risks unauthorized leakage.",
+      "Chunk boundaries slicing code blocks or numeric disclaimers yield contradictory retrieved snippets during QA."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Orphaned chunk metadata",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Dropped parent ACL tags",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "Mid-sentence context split",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

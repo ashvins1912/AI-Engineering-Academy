@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Retrieval strategies.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Combine sparse lexical BM25 (exact IDs, SKUs, acronyms) with dense vector search using Reciprocal Rank Fusion (RRF).",
+      "Reproduce the BM25 + dense RRF merge fixture proving rank-based fusion beats raw incompatible score addition.",
+      "Implement ACL-first hybrid retrieval rejecting unauthenticated queries and zero-token degenerate inputs."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Per-leg rank origin (bm25_rank, dense_rank, rrf_score) retained on every fused candidate."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Hybrid multi-signal Stage-1 fetch maximizing recall across both exact tokens and semantic intent."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Downstream response grounded strictly in ACL-verified fused candidates exceeding minimum score."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Combine lexical and semantic retrieval so exact identifiers, domain terms, paraphrases and typo-tolerant queries can all surface relevant evidence under server-side ACL constraints. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & HYBRID ARCHITECTURE: Dense vectors capture semantic paraphrases (\"heart attack\" ↔ \"myocardial infarction\") but struggle with exact IDs, SKUs, error codes, and rare acronyms (\"ERR-4091-B\"). BM25 lexical search nails exact matches! Combine both using Hybrid Search + Reciprocal Rank Fusion (RRF: sum 1 / (k + rank_i)) so scale differences between cosine and BM25 scores never break fusion. Add query rewriting/HyDE only when evals prove lift.",
     "mentalModel": "Think of Retrieval strategies as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "Adding raw BM25 unbounded scores directly to [-1,1] cosine scores lets one retriever drown out the other silently.",
+      "Dense-only search misses exact error codes and product part numbers; BM25-only misses paraphrases and synonyms."
     ],
     "everydayAnalogy": "Using BOTH a smart librarian who understands concepts (dense vectors) AND an exact Ctrl+F card catalog for serial numbers and quotes (BM25), then merging both shortlists fairly.",
     "mathMadeSimple": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "Tenant and ACL predicates execute as mandatory hard pre-filters inside both lexical and vector legs.",
+      "Search query strings sanitize wildcards and operator syntax to prevent query-injection slowdowns or crashes."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Forgetting hard ACL filters inside one fusion leg leaks unauthorized documents through the blended top-k.",
+      "Querying unstemmed jargon or exact SKUs with dense-only search drops recall to near zero.",
+      "Unbounded fan-out k across shards triggers latency spikes and memory churn under concurrent traffic."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Single-leg provenance gap",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Missing fusion ACL filter",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "Score-scale fusion bug",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

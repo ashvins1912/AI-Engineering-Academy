@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the core mathematical and systems concepts behind Generation and decoding.",
-      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
-      "Run the dependency-free Python reference and interpret the relevant regression tests.",
-      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+      "Explain temperature scaling, top-k truncation, top-p (nucleus) cumulative masking, repetition penalties and beam trade-offs.",
+      "Reproduce the logit-to-probability fixture showing how T=0, T=0.2 and T=1.2 reshape tail sampling mass.",
+      "Implement deterministic seeded greedy + top-p sampling guarding against empty masked distributions and T<=0 division."
     ],
     "prerequisites": [
       "Python functions, lists, dictionaries and basic testing",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Token",
-        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+        "definition": "Next vocabulary item drawn stochastically from the filtered, temperature-scaled categorical distribution."
       },
       {
         "term": "Hidden state",
-        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+        "definition": "Final layer vector multiplied by unembedding matrix to produce raw unnormalized logit scores."
       },
       {
         "term": "Context window",
-        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+        "definition": "Remaining budget (limit - prompt_tokens) capping safe max_new_tokens and stop handling."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Turn next-token logits into a controlled generation policy using temperature, top-k and nucleus top-p filtering with explicit stopping and reproducibility. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & DECODING CONTROLS: Decoding turns next-token logits into text. Greedy (argmax) is deterministic but repetitive; Temperature T divides logits before softmax (T<1 sharpens high-confidence tokens for code/JSON, T>1 flattens for creativity). Top-K caps candidate count; Top-P (nucleus) keeps the smallest probability mass >= P—dynamically shrinking choices when confident and widening when uncertain! Use grammar-constrained decoding (JSON Schema / Outlines / structured outputs) rather than praying prompts emit valid JSON.",
     "mentalModel": "Treat Generation and decoding as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
-      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
-      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+      "Greedy (T=0) minimizes variance but causes degenerate repetition loops in open-ended prose and hides low-confidence ties.",
+      "API providers break strict determinism across batching changes even at temperature=0 due to non-associative GPU floating-point sums."
     ],
     "everydayAnalogy": "Picking the next song on a playlist: greedy plays the #1 hit forever; Top-P picks randomly only from songs good enough to make the top 90% crowd-pleaser pool; T=0.1 sticks closely to favorites.",
     "mathMadeSimple": "pᵢ=softmax(logitsᵢ/T). Top-k keeps k highest probabilities; top-p keeps the shortest descending prefix whose cumulative probability reaches p, then renormalizes before sampling.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
-      "Training examples and held-out evaluation data are separate trust zones.",
-      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+      "User-supplied temperature, top_p and max_tokens parameters are clamped to valid bounds (e.g. T>=0, 0<top_p<=1) before decoding.",
+      "Structured JSON endpoints enforce grammar/schema-constrained decoding so sampled tokens cannot escape output contracts."
     ],
     "failurePaths": [
-      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
-      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
-      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+      "Dividing by temperature=0 raises ZeroDivisionError/NaN unless short-circuited cleanly to argmax greedy selection.",
+      "Combining overly restrictive top_k=0 or low min_p masks out every token, crashing multinomial sampling.",
+      "Unbounded generation without stop-sequences hits max_tokens mid-JSON, breaking downstream strict parsers."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Representation or version mismatch",
+      "name": "T=0 divide / NaN logit",
       "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
       "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
       "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
       "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
     },
     {
-      "name": "Attention or generation contract violation",
+      "name": "Empty nucleus mask crash",
       "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
       "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
       "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
       "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
     },
     {
-      "name": "Resource and data governance failure",
+      "name": "Missing stop-sequence truncation",
       "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
       "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
       "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",

@@ -1,4 +1,5 @@
 import KnowledgeTransfer from './KnowledgeTransfer'
+import { InlineCodeText } from './shared/InlineCodeText'
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -919,13 +920,13 @@ export default function InteractiveCurriculumModule() {
                     <div className="bc-bp-cols">
                       <div className="bc-bp-do">
                         <span><CheckCircle2 size={13} /> Do</span>
-                        <p>{rule.doThis}</p>
+                        <p><InlineCodeText text={rule.doThis} /></p>
                       </div>
                       <div className="bc-bp-avoid">
                         <span><AlertTriangle size={13} /> Avoid</span>
-                        <p>{rule.avoidThis}</p>
+                        <p><InlineCodeText text={rule.avoidThis} /></p>
                       </div>
-                      <p className="bc-bp-why">{rule.whyItMatters}</p>
+                      <p className="bc-bp-why"><InlineCodeText text={rule.whyItMatters} /></p>
                     </div>
                   </div>
                 ))}

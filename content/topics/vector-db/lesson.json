@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Vector indexes and databases.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Tune HNSW (M, efConstruction, efSearch) vs. IVF-PQ recall-latency-memory trade-offs and metadata pre-filtering.",
+      "Reproduce the recall@k vs. efSearch latency sweep fixture illustrating approximate vs. exact flat scan cost.",
+      "Implement filtered ANN lookups handling low-selectivity filter starvation and atomic namespace deletes."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Primary key linking each approximate vector slot back to its authoritative relational document row."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Sub-linear ANN graph/cluster search trading tiny recall loss for millisecond latency at million-vector scale."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Output backed strictly by live non-tombstoned records retrieved inside tenant-scoped indexes."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Understand exact nearest-neighbor search as a ground truth and approximate nearest-neighbor indexes as a recall/latency/memory trade-off with metadata and tenant filters. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & INDEX INTERNALS: Exact brute-force scan is O(N*d)—accurate but slow past ~100k vectors. ANN indexes trade slight recall for millisecond speed: HNSW (hierarchical navigable small world graph: fast, high recall, RAM-heavy), IVF (inverted file clusters: smaller memory, tune nprobe), and PQ/SQ/binary quantization (compresses vectors 4–32x). Crucial production trap: pre-filtering vs post-filtering tenant/ACL metadata! Post-filtering AFTER Top-K drops authorized docs and returns empty results.",
     "mentalModel": "Think of Vector indexes and databases as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "Post-filtering ANN top-k after search returns near-empty sets when a tenant owns only 0.5% of the index.",
+      "Heavy real-time deletes fragment HNSW graphs and degrade recall/memory until scheduled compaction runs."
     ],
     "everydayAnalogy": "Instead of checking every book in a 10-million-volume library (brute force), HNSW builds an express subway map of linked landmarks so queries zoom straight to the right neighborhood in milliseconds.",
     "mathMadeSimple": "Exact top-K computes similarity to all N vectors. ANN structures such as HNSW trade index memory/build time and search effort for lower query latency. Recall@K=|ANN_topK∩Exact_topK|/K.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "Physical namespaces or strict metadata pre-filters enforce tenant boundaries inside the vector engine itself.",
+      "Admin upsert/delete API keys remain isolated from read-only runtime query credentials."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Low-selectivity post-filters silently return 0–1 chunks despite thousands of matching rows in the tenant.",
+      "Deleting vectors inconsistently between SQL source-of-truth and HNSW index leaves ghost documents searchable.",
+      "Oversized efSearch or uncompressed FP32 indexes blow RAM ceilings, causing eviction storms or OOM restarts."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Ghost-vector delete lag",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Post-filter tenant leak",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "HNSW memory / recall drift",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

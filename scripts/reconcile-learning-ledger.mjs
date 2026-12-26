@@ -39,7 +39,7 @@ const surfaceRows = registry.surfaces.map(s => {
     mappedApiModules: (s.apiModules ?? []).length,
     mappedTestFiles: (s.tests ?? []).length,
     semanticReviewStatus:
-      s.id === 'multi-agent:studio' || s.id === 'dag-vs-cyclic:guide' ? 'expert_depth_complete' :
+      s.id === 'multi-agent:studio' || s.id === 'dag-vs-cyclic:guide' || s.id === 'weighted-roadmap:fde' ? 'expert_depth_complete' :
       s.id === 'curriculum:atlas' ? 'topic_review_in_progress' : 'not_assessed'
   }
 })

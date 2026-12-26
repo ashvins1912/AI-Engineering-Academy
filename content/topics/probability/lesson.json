@@ -94,8 +94,8 @@
       }
     ],
     "trustBoundaries": [
-      "Raw learner or source data is untrusted until parsed and validated.",
-      "The local learning example does not receive production credentials or external data."
+      "Observed counts, priors and likelihood ratios are validated to sum cleanly and avoid division by zero or negative probabilities.",
+      "Example medical/spam contingency tables are synthetic teaching fixtures containing zero real patient or email records."
     ],
     "failurePaths": [
       "Base-rate neglect: A positive alert is treated as near-certain fraud.",

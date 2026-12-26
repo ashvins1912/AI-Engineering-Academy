@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the core mathematical and systems concepts behind Decoder-only LLMs and causal masking.",
-      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
-      "Run the dependency-free Python reference and interpret the relevant regression tests.",
-      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+      "Explain next-token autoregressive language modeling, lower-triangular causal masking and residual stream flow.",
+      "Reproduce the shifted-target cross-entropy fixture verifying input[:-1] predicts target[1:] cleanly.",
+      "Implement a single decoder-only block with RMSNorm, causal attention and KV-cache append verification."
     ],
     "prerequisites": [
       "Python functions, lists, dictionaries and basic testing",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Token",
-        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+        "definition": "Discrete autoregressive unit appended sequentially one step at a time during decoding."
       },
       {
         "term": "Hidden state",
-        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+        "definition": "Final residual-stream vector projected by lm_head into next-token vocabulary logits."
       },
       {
         "term": "Context window",
-        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+        "definition": "Hard KV-cache and positional ceiling limiting prompt plus generated completion tokens."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Understand next-token prediction, shifted training targets, lower-triangular causal visibility, prefill/decode and key-value cache growth. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & AUTOREGRESSIVE MECHANICS: Decoder-only LLMs (GPT/Claude/Llama) execute next-token prediction via shifted targets (input tokens 0..T-2 predict labels 1..T-1) with a strictly causal mask. Inference runs in two distinct phases: (1) Prefill (compute-bound, processes whole prompt in parallel to populate KV cache, sets TTFT), and (2) Decode (memory-bandwidth-bound, generates 1 token/step reading weights + KV cache, sets TPOT/throughput). Mask loss on prompt tokens during SFT so models learn answers rather than repeating user questions!",
     "mentalModel": "Treat Decoder-only LLMs and causal masking as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
-      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
-      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+      "Fixed-weight mini-decoders confirm tensor plumbing and causal masking, not emergent reasoning or factual accuracy of frontier LLMs.",
+      "Strict left-to-right causal generation cannot revise earlier tokens mid-sentence without external verification or backtracking."
     ],
     "everydayAnalogy": "Writing an essay from left to right with a sheet of cardboard covering everything to the right—you can glance back at your draft (KV cache) without re-reading the whole prompt from scratch each word.",
     "mathMadeSimple": "At query position i, causal attention permits key positions j≤i. KV cache bytes≈2×layers×sequence×KV_heads×head_dim×bytes_per_value×batch.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
-      "Training examples and held-out evaluation data are separate trust zones.",
-      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+      "System instructions, tool results and user prompts share one flat token stream — never grant system-level authority purely via prompt phrasing.",
+      "Training shifted-label sequences stay strictly separated from held-out perplexity and contamination benchmarks."
     ],
     "failurePaths": [
-      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
-      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
-      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+      "Unshifted targets or leaky causal mask drop training loss to ~0 while generating gibberish at inference.",
+      "Stale KV-cache slot index after prompt edit silently attends to old tenant or session tokens.",
+      "Exceeded max_position_embeddings crashes RoPE/positional lookup unless rejected cleanly pre-inference."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Representation or version mismatch",
+      "name": "Off-by-one target shift",
       "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
       "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
       "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
       "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
     },
     {
-      "name": "Attention or generation contract violation",
+      "name": "Corrupted causal KV slot",
       "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
       "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
       "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
       "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
     },
     {
-      "name": "Resource and data governance failure",
+      "name": "RoPE position overflow",
       "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
       "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
       "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",

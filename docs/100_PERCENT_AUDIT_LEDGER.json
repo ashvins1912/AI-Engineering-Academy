@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0.0",
   "generatedBy": "scripts/reconcile-learning-ledger.mjs",
-  "surfaces": 27,
-  "uniqueContentPaths": 129,
-  "uniqueTestPaths": 41,
+  "surfaces": 28,
+  "uniqueContentPaths": 131,
+  "uniqueTestPaths": 42,
   "canonicalTopics": 108,
   "topicDepthBins": {
     "<400": 0,

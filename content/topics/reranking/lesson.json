@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Reranking and relevance optimization.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Contrast fast bi-encoder candidate fetch with high-precision cross-encoder joint query-document scoring.",
+      "Reproduce the top-20 -> top-5 reorder fixture showing NDCG jumps and lost-in-the-middle position mitigation.",
+      "Implement score-threshold gating, latency budget caps and safe bi-encoder fallback when rerank APIs time out."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Preserved original chunk IDs, prior RRF ranks and reranker score deltas logged for ranking audits."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Stage-2 precision pass elevating truly answering passages out of noisy Stage-1 recall pools."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Synthesis fed crisp top-5 evidence ordered intentionally to defeat lost-in-the-middle decay."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Use a second-stage relevance model or scoring function to reorder retrieved candidates while preserving candidate recall and respecting latency and evidence-token budgets. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & BI-ENCODER VS CROSS-ENCODER: Bi-encoders embed query and doc separately (super fast O(1) dot product, great for scanning millions of candidates into Top-50). Cross-encoders read [query, doc] TOGETHER through full self-attention—far higher relevance precision, but O(N) forward passes per query! Standard two-stage funnel: Retrieve Top-50 via Hybrid Bi-Encoder/BM25 -> Rerank Top-50 with Cross-Encoder -> Pass Top-5–8 best chunks to the LLM (eliminating \"lost in the middle\" noise).",
     "mentalModel": "Think of Reranking and relevance optimization as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "Cross-encoders read every (query, chunk) pair jointly, making latency grow sharply past ~50–100 candidates.",
+      "Raw rerank logits are uncalibrated across query types — a threshold tuned on legal clauses breaks on short FAQ lookups."
     ],
     "everydayAnalogy": "Hiring funnel: fast keyword/vector screening narrows 1,000 resumes down to 30 finalists; an experienced manager (cross-encoder) reads those 30 side-by-side in depth before picking the top 5 interviews.",
     "mathMadeSimple": "DCG@K=Σᵢ(2^relᵢ−1)/log₂(i+1); nDCG=DCG/IDCG. Measure candidate Recall@K before reranking and p95 latency after it.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "Reranking runs strictly after tenant ACL filtering so unauthorized chunks never reach external reranker endpoints.",
+      "Timeouts and payload caps prevent huge candidate batches from stalling interactive response pipelines."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Sending unauthorized documents to a third-party rerank API leaks private snippets before final filtering.",
+      "Zero score-threshold floor passes irrelevant top-5 garbage straight into generation when nothing matches.",
+      "Slow reranker tail latency exhausts end-to-end SLA unless hedged with timeout fallback to RRF order."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Pre-ACL rerank leakage",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "External reranker exposure",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "Missing relevance floor",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

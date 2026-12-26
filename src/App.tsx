@@ -410,6 +410,7 @@ function Academy() {
                 <a className="bc-btn-secondary ux-hero-secondary" href="?study=agentic%3A30&amp;play=company">Practice · Build a company coding agent</a>
                 <a className="bc-btn-secondary ux-hero-secondary" href="?multi-agent=1">Multi-Agent Studio · Animated Simulator</a>
                 <a className="bc-btn-secondary ux-hero-secondary" href="?dag-vs-cyclic=1">DAG vs. Cyclic Graphs Guide</a>
+                <a className="bc-btn-secondary ux-hero-secondary" href="?roadmap=fde">Weighted AI/FDE DAG · 20 Nodes</a>
               </div>
             </section>
 
@@ -855,10 +856,12 @@ function Academy() {
 const Playground=lazy(()=>import('./playground/Playground'))
 const MultiAgentStudio=lazy(()=>import('./components/MultiAgentLearningStudio'))
 const DagCyclicGuide=lazy(()=>import('./components/DagVsCyclicGuide'))
+const WeightedRoadmap=lazy(()=>import('./components/WeightedRoadmapExplorer'))
 export default function App(){
   const params=new URLSearchParams(location.search)
   if(params.has('playground')) return <Suspense fallback={<p role="status">Opening system playground…</p>}><Playground/></Suspense>
   if(params.has('multi-agent')) return <Suspense fallback={<p role="status">Opening Multi-Agent Learning Studio…</p>}><MultiAgentStudio onExit={()=>{const next=new URL(location.href);next.searchParams.delete('multi-agent');location.href=next.toString()}}/></Suspense>
   if(params.has('dag-vs-cyclic')) return <Suspense fallback={<p role="status">Opening DAG vs. Cyclic Graphs Guide…</p>}><DagCyclicGuide onExit={()=>{const next=new URL(location.href);next.searchParams.delete('dag-vs-cyclic');location.href=next.toString()}}/></Suspense>
+  if(params.has('roadmap')) return <Suspense fallback={<p role="status">Opening Weighted AI &amp; FDE DAG Roadmap…</p>}><WeightedRoadmap onExit={()=>{const next=new URL(location.href);next.searchParams.delete('roadmap');location.href=next.toString()}}/></Suspense>
   return <Academy/>
 }

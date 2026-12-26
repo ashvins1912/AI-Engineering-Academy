@@ -357,21 +357,21 @@
   ],
   "failures": [
     {
-      "name": "Dependency cycle",
+      "name": "Multi-agent routing cycle",
       "symptom": "No task can become ready and the plan never progresses.",
       "rootCause": "A cycle makes the dependency graph impossible to topologically order.",
       "recovery": "Reject the plan before dispatch and report the cyclic task IDs.",
       "regressionTest": "Create A→B→A and assert DEPENDENCY_CYCLE."
     },
     {
-      "name": "Duplicate side effect after timeout",
+      "name": "Orchestrator timeout replay",
       "symptom": "An order update or publish action happens twice after a retry.",
       "rootCause": "The worker committed the action but the acknowledgement was lost; the retry uses no stable destination idempotency key.",
       "recovery": "Reuse a stable operation key bound to canonical arguments and return the destination's original result.",
       "regressionTest": "Replay the same key/payload and assert the operation executes once; changed payload must be rejected."
     },
     {
-      "name": "Unbounded retry storm",
+      "name": "Fan-out retry amplification",
       "symptom": "A failing provider receives repeated calls and queue latency grows.",
       "rootCause": "Retry count, deadline and backoff are not bounded or failures are retried indiscriminately.",
       "recovery": "Set a finite retry budget, classify permanent errors and enforce an overall deadline.",

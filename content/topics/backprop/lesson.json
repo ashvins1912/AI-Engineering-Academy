@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the mathematical mechanism behind Loss, backpropagation and gradient checks without relying on framework names.",
-      "Reproduce the numerical fixture and show intermediate values or tensor shapes.",
-      "Run the Python reference implementation and interpret its regression tests.",
-      "Diagnose a deliberately introduced failure and explain the production trade-off."
+      "Apply the multivariable chain rule backward through matrix multiplies, activations and scalar losses.",
+      "Reproduce the analytical vs. central finite-difference gradient check fixture to tolerance 1e-6.",
+      "Implement modular backward hooks and diagnose sign flips, missing gradient resets and vanishing/exploding norms."
     ],
     "prerequisites": [
       "Python functions, lists and dictionaries",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Tensor",
-        "definition": "A multidimensional array whose axes have explicit meanings such as batch, feature, channel or time."
+        "definition": "Multi-axis array carrying forward activations and paired .grad partial derivatives for reverse-mode autodiff."
       },
       {
         "term": "Computational graph",
-        "definition": "A directed representation of operations and dependencies used to compute outputs and gradients."
+        "definition": "Dynamic DAG of differentiable ops linking input parameters to scalar loss for exact chain-rule traversal."
       },
       {
         "term": "Generalization",
-        "definition": "The ability of a trained model to perform on new examples from its intended deployment population."
+        "definition": "Low loss on unseen data preserved when exact gradients optimize regularized weights without overfitting."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Derive parameter gradients by applying the chain rule backward through a computational graph, then verify each derivative against an independent numerical approximation. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & DEBUGGING: Backpropagation is reverse-mode automatic differentiation applying the chain rule from scalar loss backward—costing roughly 1x–2x a forward pass regardless of parameter count! Debug custom autograd ops with finite-difference gradient checks on a tiny float64 batch, inspect per-layer gradient norms (vanishing near 0 vs exploding NaN), and watch accidental .detach(), in-place mutations, or Python int casts severing the compute graph.",
     "mentalModel": "Think of Loss, backpropagation and gradient checks as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
-      "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
-      "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
+      "A tiny 2-layer gradient check confirms derivative algebra but does not reveal deep-network saturation, dead ReLUs or memory pressure.",
+      "Finite-difference checks fail silently in float16/bfloat16 because rounding noise swamps small epsilon perturbations."
     ],
     "everydayAnalogy": "Like tracing a late restaurant order backward from the unhappy table: how much delay came from plating, cooking, prep, or supplier delivery—so each station adjusts by its exact share of blame.",
     "mathMadeSimple": "For L=½(p−y)² and p=σ(z), δ=(p−y)σ′(z); ∂L/∂w=δx and ∂L/∂b=δ. With sigmoid plus binary cross-entropy, δ=p−y. Central finite difference: [L(θ+ε)−L(θ−ε)]/(2ε).",
@@ -107,14 +106,13 @@
       }
     ],
     "trustBoundaries": [
-      "User-provided tensors, checkpoints and dataset files are untrusted inputs and must be validated.",
-      "Training, validation and test partitions are separate data trust zones.",
-      "Model checkpoints may contain sensitive learned information and require controlled access."
+      "Gradient-check fixtures run purely in float64 on local synthetic tensors detached from production checkpoints.",
+      "Training loops validate non-finite loss/grad tensors before optimizer steps overwrite valid model weights."
     ],
     "failurePaths": [
-      "Shape or axis mismatch: stop at the first invalid operation and report expected versus actual dimensions.",
-      "Non-finite values or unstable gradients: inspect scale, initialization, learning rate and precision before continuing.",
-      "Evaluation contamination or checkpoint corruption: restore a clean split/artifact and rerun reproducibly."
+      "Upstream dL/dy shape mismatch halts backward accumulation immediately with expected vs. actual tensor shapes.",
+      "Accumulated non-zero grads, exploding norms or NaN loss abort step() and restore the prior clean checkpoint.",
+      "Stale gradient graphs retained across batches leak memory until OOM, requiring explicit zero_grad() and detach()."
     ]
   },
   "visual": {
@@ -256,21 +254,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid shape or contract",
+      "name": "Backward shape mismatch",
       "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
       "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
       "recovery": "Write the expected shape beside each operation and assert it before computation.",
       "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
     },
     {
-      "name": "Numerical instability",
+      "name": "Gradient explosion / NaN",
       "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
       "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
       "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
       "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
     },
     {
-      "name": "Invalid evaluation or recovery",
+      "name": "Stale graph memory leak",
       "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
       "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
       "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",

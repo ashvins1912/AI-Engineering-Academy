@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Logistic regression.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Explain log-odds linearity, the sigmoid link, binary cross-entropy loss and decision-threshold economics.",
+      "Reproduce the logit -> sigmoid -> log-loss -> gradient fixture verifying probability bounds inside (0, 1).",
+      "Implement numerically stable log-loss and gradient updates guarding against sigmoid overflow and class-label errors."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Log-loss and thresholded decision accuracy on future unseen binary classification events."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Logistic regression predicts binary class probability P(y=1|x) by passing a linear score z = w·x + b through the sigmoid function sigma(z) = 1 / (1 + e^-z), squashing any real number cleanly into (0, 1). Trained by minimizing binary cross-entropy (log-loss).\n\nINTERMEDIATE (Odds, Thresholds & Regularization): Coefficients represent log-odds change per unit feature (exp(w_i) is the odds ratio). Remember 0.5 is NOT a sacred threshold! Shift decision threshold lower when missing a positive is costly (cancer screening, fraud) and higher when false alarms are costly (auto-blocking legitimate buyers). Always scale features when L2/L1 regularization is active.\n\nADVANCED (Production & Interviews): Logistic regression is convex (unique global optimum!), fast, naturally calibrated, and an unbeatable tabular baseline or linear probe on top of frozen LLM embeddings. Handle class imbalance with class_weight=\"balanced\" or threshold tuning (never blind SMOTE before splitting!), and inspect calibration + PR-AUC before shipping.",
     "mentalModel": "Treat Logistic regression as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "Linear log-odds cannot capture XOR interactions without explicit feature crosses, and unregularized separation drives weights to infinity.",
+      "Selecting the 0.5 or cost-optimal threshold on the final test set overstates expected deployment precision and recall."
     ],
     "everydayAnalogy": "A dimmer switch converting any room brightness request (-infinity to +infinity) smoothly onto a 0% to 100% slider, where 0 sits right at 50% probability.",
     "mathMadeSimple": "For z = [-2, 0, +2], sigmoid(z) = [1/(1+e^2), 0.5, 1/(1+e^-2)] ≈ [0.119, 0.500, 0.881]. Moving z by +2 multiplies odds by e^2 ≈ 7.39x.",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Class weights, scalers and operating thresholds are derived purely from training and validation folds.",
+      "Incoming binary/categorical features are sanitized for unknown levels and exact dtype alignment before dot products."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Extreme logits causing exp() overflow or non-{0,1} labels are caught via log-sum-exp stabilization and input validation.",
+      "Threshold tuning on test probabilities requires reverting to a locked validation threshold and re-reporting test metrics.",
+      "Class-prevalence shifts move optimal precision-recall cutoffs, prompting intercept adjustment and calibration checks."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Logit overflow / bad label",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Threshold-tuning leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Non-linear log-odds mismatch",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

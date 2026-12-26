@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the mathematical mechanism behind Forward propagation and tensor contracts without relying on framework names.",
-      "Reproduce the numerical fixture and show intermediate values or tensor shapes.",
-      "Run the Python reference implementation and interpret its regression tests.",
-      "Diagnose a deliberately introduced failure and explain the production trade-off."
+      "Trace explicit tensor shapes, broadcasting rules, dot products and non-linear activations across MLP layers.",
+      "Reproduce the batched linear + ReLU + softmax forward fixture checking exact logits and probability sums.",
+      "Implement shape-asserted forward layers rejecting silent rank-1 broadcasting bugs and unnormalized inputs."
     ],
     "prerequisites": [
       "Python functions, lists and dictionaries",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Tensor",
-        "definition": "A multidimensional array whose axes have explicit meanings such as batch, feature, channel or time."
+        "definition": "Explicitly shaped activation array (e.g., Batch x Features) enforced across every affine and activation step."
       },
       {
         "term": "Computational graph",
-        "definition": "A directed representation of operations and dependencies used to compute outputs and gradients."
+        "definition": "Forward-only directed flow of matrix multiplies and element-wise non-linearities from input to logits."
       },
       {
         "term": "Generalization",
-        "definition": "The ability of a trained model to perform on new examples from its intended deployment population."
+        "definition": "Consistent calibrated logit predictions on unseen batches outside the initial forward fixture."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Trace how a batch moves through affine layers, broadcast biases and activations while preserving explicit batch, feature and class dimensions. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & VERIFICATION: Always trace tensor dimensions explicitly with batch-first shapes [B, ...] and assert intermediate shapes in unit tests (shape mismatches or silent broadcasting like [B,1]+[B] -> [B,B] are top PyTorch bugs!). Check for NaN/Inf activations, verify dtype alignment (bf16/fp16 vs fp32 accumulations in softmax/LayerNorm), and confirm eval() disables dropout and freezes BatchNorm running stats during inference.",
     "mentalModel": "Think of Forward propagation and tensor contracts as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
-      "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
-      "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
+      "Small synthetic batches verify matrix orientation and activation math but hide real GPU memory bandwidth and kernel-fusion effects.",
+      "Passing logits into softmax twice or forgetting numerically stable max-subtraction works on small numbers yet crashes on real logits."
     ],
     "everydayAnalogy": "A precision conveyor line with physical sizing gauges between every station—if a part arrives sideways as (32,10) instead of (10,32), the gauge halts immediately instead of smashing downstream gear.",
     "mathMadeSimple": "For X∈ℝᴮˣᴰ and W∈ℝᴰˣᴴ, Z=XW+b has shape B×H. Bias b∈ℝᴴ broadcasts over the batch axis. Never apply softmax before a numerically stable logits-based cross-entropy loss unless the API explicitly requires probabilities.",
@@ -107,14 +106,13 @@
       }
     ],
     "trustBoundaries": [
-      "User-provided tensors, checkpoints and dataset files are untrusted inputs and must be validated.",
-      "Training, validation and test partitions are separate data trust zones.",
-      "Model checkpoints may contain sensitive learned information and require controlled access."
+      "Input batch tensors validate rank, feature width and dtype alignment before entering layer weight multiplications.",
+      "Serialized weight matrices verify exact key names and dimensions before replacing live serving parameters."
     ],
     "failurePaths": [
-      "Shape or axis mismatch: stop at the first invalid operation and report expected versus actual dimensions.",
-      "Non-finite values or unstable gradients: inspect scale, initialization, learning rate and precision before continuing.",
-      "Evaluation contamination or checkpoint corruption: restore a clean split/artifact and rerun reproducibly."
+      "Transposed weight matrix or accidental (B,) vs (B,1) broadcasting throws immediate shape-contract assertions.",
+      "Overflow inside naive exp(logits) triggers max-shift log-sum-exp stabilization inside softmax/cross-entropy.",
+      "Silent dtype mismatch (float64 weights vs float32 inputs) slows throughput or corrupts precision checks."
     ]
   },
   "visual": {
@@ -256,21 +254,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid shape or contract",
+      "name": "Broadcasting / axis bug",
       "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
       "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
       "recovery": "Write the expected shape beside each operation and assert it before computation.",
       "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
     },
     {
-      "name": "Numerical instability",
+      "name": "Softmax exp() overflow",
       "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
       "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
       "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
       "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
     },
     {
-      "name": "Invalid evaluation or recovery",
+      "name": "Weight-dtype contract leak",
       "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
       "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
       "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",

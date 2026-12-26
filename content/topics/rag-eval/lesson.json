@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind RAG evaluation and optimization.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design privacy, tenant isolation and operational controls for a real system."
+      "Measure retrieval separately from generation using Recall@K, MRR, NDCG, context precision, faithfulness and abstention F1.",
+      "Reproduce the golden-dataset regression fixture isolating a retrieval miss from a generator hallucination.",
+      "Implement automated CI gates flagging recall drops, unsupported claims and latency/cost regressions per change."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Trace linking eval query, retrieved chunk IDs, judge prompt hash and human-verified ground truth."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Measured strictly upstream via Recall@K, MRR and NDCG before blaming generator wording."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Assessed via both claim faithfulness against context and factual correctness vs. golden answers."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Evaluate retrieval, answer grounding, citations, abstention, tenant isolation, latency and cost using a versioned golden set that includes answerable, conflicting and no-answer questions. Treat the system as a sequence of auditable transformations. Record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & SEPARATING FAILURE LAYERS: Never evaluate RAG only by vibes! Separate Retrieval metrics (Recall@K, Precision@K, MRR, NDCG@K — did we fetch the right evidence?) from Generation metrics (Faithfulness/Groundedness — did the answer stick to evidence? Answer Relevance & Correctness — did it answer the user?). Diagnose systematically: low Recall = fix chunking/embeddings/hybrid search; high Recall + low Faithfulness = tighten prompt/grounding/temperature/model! Gate every PR in CI with a golden regression dataset.",
     "mentalModel": "Think of RAG evaluation and optimization as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace production speech recognition, video embeddings, trained embedding models or full RAG evaluation platforms.",
-      "Retrieval scores are not truth probabilities. A synthetic fixture does not establish production security, relevance or fairness."
+      "LLM-as-a-judge scores suffer position bias, verbosity bias and self-preference unless anchored against human-labeled golden sets.",
+      "Synthetic eval suites miss real long-tail phrasing, adversarial typos and unseen temporal queries after launch."
     ],
     "everydayAnalogy": "Grading an open-book exam in two separate parts: first check whether the student opened to the RIGHT page (Retrieval), then check whether they copied accurately without inventing facts (Generation).",
     "mathMadeSimple": "Recall@K=|retrieved_topK∩relevant|/|relevant|; Precision@K=|intersection|/K; reciprocal rank=1/first relevant rank; nDCG discounts lower-ranked relevance. Slice by tenant, language and document type.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser uploads, connector payloads and retrieved media are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts.",
-      "Generated answers and extracted relations are untrusted until validated against source evidence."
+      "Golden evaluation Q&A pairs remain immutable and excluded from retriever tuning, prompt examples and fine-tuning corpora.",
+      "Evaluator rubrics strip sensitive user PII and track judge model version hashes for apples-to-apples comparisons."
     ],
     "failurePaths": [
-      "Malformed or oversized media/query: reject before expensive parsing or retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain or return a clear bounded failure."
+      "Swallowing empty-retrieval errors produces misleading aggregate scores that hide complete outage slices.",
+      "Contaminating golden test sets with prompt-tuned examples masks severe real-world retrieval regressions.",
+      "Unanchored LLM judge upgrades shift score baselines arbitrarily, breaking automated release gates."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Unversioned judge baseline",
       "symptom": "A returned media segment or metric cannot be traced to its exact source or evaluation version.",
       "rootCause": "IDs, offsets, timestamps or source versions were dropped during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/time/span metadata survives ingestion, alignment, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Golden-set contamination",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded evidence path",
+      "name": "Unmeasured abstention miss",
       "symptom": "The system fabricates citations, aligns unrelated media or reports misleading aggregate metrics.",
       "rootCause": "No confidence threshold, provenance validator, no-answer case or resource cap exists.",
       "recovery": "Validate source IDs and time spans, include no-answer slices and enforce media/query/time budgets.",

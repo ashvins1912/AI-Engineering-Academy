@@ -95,8 +95,8 @@
       }
     ],
     "trustBoundaries": [
-      "Raw learner or source data is untrusted until parsed and validated.",
-      "The local learning example does not receive production credentials or external data."
+      "External tabular files are parsed with explicit dtypes and missing-value sentinels before vectorized math executes.",
+      "Synthetic DataFrames stay local to the exercise and never read credentials, network endpoints or production PII."
     ],
     "failurePaths": [
       "Index alignment bug: Values appear under the wrong row or become NaN.",

@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the mathematical mechanism behind Generalization and training systems without relying on framework names.",
-      "Reproduce the numerical fixture and show intermediate values or tensor shapes.",
-      "Run the Python reference implementation and interpret its regression tests.",
-      "Diagnose a deliberately introduced failure and explain the production trade-off."
+      "Diagnose bias vs. variance curves, regularization levers (dropout, weight decay, augmentation) and checkpoint recovery.",
+      "Reproduce the train-vs-val divergence diagnostic showing exact epoch selection, patience and best-weight restore.",
+      "Build a reproducible training loop with deterministic seeds, atomic checkpoint writes and structured epoch telemetry."
     ],
     "prerequisites": [
       "Python functions, lists and dictionaries",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Tensor",
-        "definition": "A multidimensional array whose axes have explicit meanings such as batch, feature, channel or time."
+        "definition": "Batched inputs, model weights and checkpoint state dicts tracked across epochs with strict dtype/device flags."
       },
       {
         "term": "Computational graph",
-        "definition": "A directed representation of operations and dependencies used to compute outputs and gradients."
+        "definition": "End-to-end training step uniting forward pass, loss scaling, backward pass, clip and atomic checkpointing."
       },
       {
         "term": "Generalization",
-        "definition": "The ability of a trained model to perform on new examples from its intended deployment population."
+        "definition": "Real-world unseen accuracy maximized via early stopping, regularization and multi-seed validation discipline."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Build a reproducible training loop that separates train, validation and test data, selects the best checkpoint and resumes with optimizer and scheduler state intact. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & SYSTEMS: Training reliability hinges on disciplined engineering: (1) overfit 1–2 tiny batches first to confirm 0 loss (proves wiring/labels/LR), (2) use mixed precision (bf16 preferred for wider dynamic range over fp16), (3) use gradient accumulation when GPU VRAM caps micro-batch size, and (4) checkpoint model + optimizer + scheduler + RNG + data cursor atomically! Diagnose generalization by comparing train vs val curves: both high = underfit (more capacity/features); train low + val rising = overfit (regularize/more data).",
     "mentalModel": "Think of Generalization and training systems as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
-      "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
-      "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
+      "Single-seed toy epoch curves miss random-seed variance across real deep runs, masking statistically insignificant gains.",
+      "Unbounded data augmentation can corrupt label semantics (e.g., flipping digits 6 and 9) and degrade real-world accuracy."
     ],
     "everydayAnalogy": "Like training a marathon runner with structured heart-rate logs, scheduled taper weeks (cosine LR decay), spare shoes (checkpoints), and mock race splits (validation eval) instead of running blind until collapse.",
     "mathMadeSimple": "Generalization gap=validation loss−training loss. Early stopping updates the best checkpoint only when validation loss improves by min_delta; otherwise patience increments until the stop condition is reached.",
@@ -107,14 +106,13 @@
       }
     ],
     "trustBoundaries": [
-      "User-provided tensors, checkpoints and dataset files are untrusted inputs and must be validated.",
-      "Training, validation and test partitions are separate data trust zones.",
-      "Model checkpoints may contain sensitive learned information and require controlled access."
+      "Validation/test dataloaders remain read-only with eval() mode disabling dropout and freezing running normalization stats.",
+      "Checkpoints are written atomically to temp files before renaming and checked via SHA-256 hash prior to deployment."
     ],
     "failurePaths": [
-      "Shape or axis mismatch: stop at the first invalid operation and report expected versus actual dimensions.",
-      "Non-finite values or unstable gradients: inspect scale, initialization, learning rate and precision before continuing.",
-      "Evaluation contamination or checkpoint corruption: restore a clean split/artifact and rerun reproducibly."
+      "Leaving model.train() active during evaluation injects random dropout noise and invalidates reported validation metrics.",
+      "Unstable learning rates or mixed-precision NaNs trigger automatic fallback to the last verified atomic checkpoint.",
+      "Corrupted/partial checkpoint saved mid-preemption breaks resume jobs, requiring atomic rename + manifest verification."
     ]
   },
   "visual": {
@@ -256,21 +254,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid shape or contract",
+      "name": "Train/eval mode mismatch",
       "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
       "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
       "recovery": "Write the expected shape beside each operation and assert it before computation.",
       "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
     },
     {
-      "name": "Numerical instability",
+      "name": "Unrecoverable NaN divergence",
       "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
       "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
       "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
       "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
     },
     {
-      "name": "Invalid evaluation or recovery",
+      "name": "Partial checkpoint corruption",
       "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
       "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
       "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",

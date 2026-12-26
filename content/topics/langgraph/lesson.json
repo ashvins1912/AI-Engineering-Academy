@@ -365,7 +365,7 @@
   ],
   "failures": [
     {
-      "name": "Unknown route",
+      "name": "Unmapped conditional edge",
       "symptom": "Graph tries to execute an unregistered destination.",
       "rootCause": "Conditional output is trusted without a compiled route map.",
       "recovery": "Validate route keys and destinations during compile and fail closed at runtime.",

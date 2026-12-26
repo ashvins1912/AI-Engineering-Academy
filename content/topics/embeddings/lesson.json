@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the core mathematical and systems concepts behind Embeddings and positional information.",
-      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
-      "Run the dependency-free Python reference and interpret the relevant regression tests.",
-      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+      "Contrast static/learned token lookup tables, sinusoidal/RoPE positional encodings and cosine similarity geometry.",
+      "Reproduce the embedding lookup and RoPE rotation fixture confirming dot-product shifts depend strictly on relative offset.",
+      "Implement ID-bounds validation, L2 normalization and positional-encoding alignment checks in Python."
     ],
     "prerequisites": [
       "Python functions, lists, dictionaries and basic testing",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Token",
-        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+        "definition": "Integer index selecting one learned d_model row vector from the embedding lookup table."
       },
       {
         "term": "Hidden state",
-        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+        "definition": "Initial residual vector formed by summing or rotating token semantics with positional signals."
       },
       {
         "term": "Context window",
-        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+        "definition": "Maximum supported positional offset before relative/absolute encodings lose resolution."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Map discrete token IDs to learned dense vectors and add position information through absolute embeddings or rotary position transformations. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & POSITIONAL ENCODING: Token embeddings look up learned vectors by ID; because attention is permutation-invariant (treats inputs like a bag of words!), models inject position via sinusoidal/learned vectors or modern RoPE (Rotary Position Embeddings), which rotates Q and K vectors by relative angle so attention decays/generalizes cleanly across context offsets. Watch norm scaling (multiply embeddings by sqrt(d_model) in classic transformers) and context-length extrapolation limits (YaRN / NTK-aware RoPE scaling).",
     "mentalModel": "Treat Embeddings and positional information as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
-      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
-      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+      "Absolute sinusoidal encodings degrade when extrapolating past training lengths, whereas RoPE still drifts without scaling adjustments.",
+      "Unnormalized dense embeddings mix magnitude (frequency bias) with direction, distorting cosine vs. dot-product similarity rankings."
     ],
     "everydayAnalogy": "Giving every seat in an orchestra both a sheet-music note (token embedding) AND a seat number/beat marker (positional encoding) so the conductor knows which note came before which.",
     "mathMadeSimple": "E∈ℝᴠˣᵈ; lookup for IDs of shape (B,S) returns (B,S,d). Absolute positions add vectors. RoPE rotates each coordinate pair by a position-dependent angle and preserves pairwise Euclidean norm.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
-      "Training examples and held-out evaluation data are separate trust zones.",
-      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+      "Token IDs are bounds-checked strictly against [0, vocab_size - 1] before indexing embedding matrix rows.",
+      "Model-checkpoint embedding versions are locked so vectors from mismatched checkpoints are never compared."
     ],
     "failurePaths": [
-      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
-      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
-      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+      "Out-of-range token IDs trigger explicit IndexError guards rather than silent wrap-around or CUDA device-side asserts.",
+      "Forgetting positional encodings turns self-attention permutation-invariant, breaking word-order semantics silently.",
+      "Mixed embedding checkpoints in one vector store yield meaningless cosine scores and require versioned re-indexing."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Representation or version mismatch",
+      "name": "Out-of-bounds embedding ID",
       "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
       "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
       "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
       "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
     },
     {
-      "name": "Attention or generation contract violation",
+      "name": "Missing positional order",
       "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
       "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
       "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
       "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
     },
     {
-      "name": "Resource and data governance failure",
+      "name": "Mixed checkpoint vectors",
       "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
       "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
       "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",

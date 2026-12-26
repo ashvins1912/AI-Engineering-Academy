@@ -96,8 +96,8 @@
       }
     ],
     "trustBoundaries": [
-      "Raw learner or source data is untrusted until parsed and validated.",
-      "The local learning example does not receive production credentials or external data."
+      "CLI CSV paths, encodings and numeric fields are validated strictly before parsing so malformed rows fail explicitly.",
+      "The pure-Python pipeline operates strictly on local sample fixtures with no shell execution or external secret access."
     ],
     "failurePaths": [
       "Malformed input file: The CLI crashes or returns partial data without a useful error.",

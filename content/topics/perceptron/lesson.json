@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the mathematical mechanism behind Perceptrons and multilayer networks without relying on framework names.",
-      "Reproduce the numerical fixture and show intermediate values or tensor shapes.",
-      "Run the Python reference implementation and interpret its regression tests.",
-      "Diagnose a deliberately introduced failure and explain the production trade-off."
+      "Prove why a single linear threshold fails XOR and how hidden non-linear layers create curved decision regions.",
+      "Reproduce the XOR 2-hidden-unit MLP fixture verifying intermediate hidden activations separate all four points.",
+      "Implement a binary perceptron update and tiny MLP while guarding against unscaled inputs and step-saturation deadlocks."
     ],
     "prerequisites": [
       "Python functions, lists and dictionaries",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Tensor",
-        "definition": "A multidimensional array whose axes have explicit meanings such as batch, feature, channel or time."
+        "definition": "Compact 2D input and hidden-unit activation vectors mapping non-separable features to separable space."
       },
       {
         "term": "Computational graph",
-        "definition": "A directed representation of operations and dependencies used to compute outputs and gradients."
+        "definition": "Stacked affine transforms bridged by non-linear activations that fold decision boundaries."
       },
       {
         "term": "Generalization",
-        "definition": "The ability of a trained model to perform on new examples from its intended deployment population."
+        "definition": "Ability of learned decision hyperplanes to classify unseen points beyond memorization of four vertices."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Understand how affine neurons, biases and nonlinear activations compose into a network that can represent decision boundaries a single linear classifier cannot. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & MODEL CHOICE: A single perceptron can solve AND/OR gates but fails on XOR because it draws only one straight hyperplane. Adding a hidden layer plus a nonlinear activation (ReLU, GELU, tanh) lets MLPs compose piecewise-linear regions into universal function approximators. Watch dead ReLU neurons (always <=0), vanishing sigmoids in deep stacks, and verify activation saturation histograms early in training.",
     "mentalModel": "Think of Perceptrons and multilayer networks as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
-      "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
-      "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
+      "Step activation has zero derivative almost everywhere, blocking gradient descent until replaced by smooth sigmoid/GELU/ReLU units.",
+      "Tiny 2D toy logic gates confirm representational capacity but say nothing about optimization dynamics in million-parameter networks."
     ],
     "everydayAnalogy": "A single perceptron is one straight fence dividing a field; a multilayer network stacks multiple fences together to enclose any curvy garden shape like XOR.",
     "mathMadeSimple": "z=wᵀx+b; a=φ(z). Sigmoid derivative is σ(z)(1−σ(z)); ReLU derivative is 1 for z>0 and 0 for z<0 (subgradient convention at zero). A stack of affine maps without nonlinearities collapses to one affine map.",
@@ -107,14 +106,13 @@
       }
     ],
     "trustBoundaries": [
-      "User-provided tensors, checkpoints and dataset files are untrusted inputs and must be validated.",
-      "Training, validation and test partitions are separate data trust zones.",
-      "Model checkpoints may contain sensitive learned information and require controlled access."
+      "Training coordinate arrays and binary labels validate exact dimensionality and {-1,1} or {0,1} encoding before updates.",
+      "Test evaluation vertices remain strictly separated from weight updates when measuring non-linear decision generalization."
     ],
     "failurePaths": [
-      "Shape or axis mismatch: stop at the first invalid operation and report expected versus actual dimensions.",
-      "Non-finite values or unstable gradients: inspect scale, initialization, learning rate and precision before continuing.",
-      "Evaluation contamination or checkpoint corruption: restore a clean split/artifact and rerun reproducibly."
+      "Mismatched feature length or non-binary target labels stop perceptron updates before weights drift arbitrarily.",
+      "Zero-initialized symmetric hidden units fail to break symmetry, keeping neurons identical across every training epoch.",
+      "Linear-only architecture applied to XOR oscillates forever without converging, triggering diagnostic non-separability alerts."
     ]
   },
   "visual": {
@@ -256,21 +254,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid shape or contract",
+      "name": "Symmetric / bad-label init",
       "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
       "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
       "recovery": "Write the expected shape beside each operation and assert it before computation.",
       "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
     },
     {
-      "name": "Numerical instability",
+      "name": "Dead-unit / zero-grad stall",
       "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
       "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
       "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
       "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
     },
     {
-      "name": "Invalid evaluation or recovery",
+      "name": "Linear XOR non-convergence",
       "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
       "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
       "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",

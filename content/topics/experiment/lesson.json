@@ -396,7 +396,7 @@
       "regressionTest": "Corrupted artifact bytes fail checksum verification."
     },
     {
-      "name": "Secret leakage",
+      "name": "Experiment-log secret exposure",
       "symptom": "API token or PII appears in run tags or artifacts.",
       "rootCause": "Unrestricted metadata logging.",
       "recovery": "Allowlist fields, redact secrets and enforce artifact ACLs.",

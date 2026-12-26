@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "application": "AI-Engineering-Academy",
-  "surfaceCount": 27,
+  "surfaceCount": 28,
   "surfaces": [
     {
       "id": "overview",
@@ -295,10 +295,21 @@
       "title": "DAGs vs. Cyclic Graphs Complete Guide & Simulator",
       "kind": "academy-and-simulators",
       "domainId": "agents-orchestration",
-      "components": ["src/components/DagVsCyclicGuide.tsx", "src/components/GraphOrchestrationVisualizer.tsx", "src/components/GraphOrchestrationLessonDetails.tsx"],
+      "components": ["src/components/DagVsCyclicGuide.tsx", "src/components/shared/InlineCodeText.tsx", "src/components/GraphOrchestrationVisualizer.tsx", "src/components/GraphOrchestrationLessonDetails.tsx"],
       "dataSources": ["src/data/dagVsCyclicData.ts", "content/topics/langgraph/lesson.json", "content/topics/workflow-patterns/lesson.json", "content/topics/agent-loop/lesson.json"],
       "apiModules": [],
       "tests": ["examples/stage-06/test_graph_orchestration.py", "examples/stage-06/test_graph_orchestration_production.py", "scripts/validate-topic-contract.mjs"]
+    },
+    {
+      "id": "weighted-roadmap:fde",
+      "group": "Core",
+      "title": "Weighted AI Engineering & FDE DAG Roadmap Explorer",
+      "kind": "learning-path",
+      "domainId": "agents-orchestration",
+      "components": ["src/components/WeightedRoadmapExplorer.tsx", "src/components/shared/InlineCodeText.tsx"],
+      "dataSources": ["src/data/weightedCurriculumTaxonomy.json", "src/data/weightedCurriculumTaxonomy.schema.json", "src/data/topicMasteryGuides.ts"],
+      "apiModules": [],
+      "tests": ["scripts/validate-weighted-taxonomy.mjs", "scripts/audit-learning-content.mjs"]
     }
   ]
 }

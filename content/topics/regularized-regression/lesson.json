@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Regularized regression.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Compare L2 (Ridge coefficient shrinkage), L1 (Lasso exact sparsity) and Elastic Net trade-offs under collinearity.",
+      "Reproduce the penalty-term objective fixture showing exact coefficient shrinkage across lambda values.",
+      "Implement coordinate/gradient regularized regression requiring feature standardization and rejecting negative penalty weights."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Reduced variance and tighter test RMSE on unseen data after shrinking noisy regression coefficients."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Ordinary regression can memorize noise by assigning huge positive and negative weights that cancel on training data but blow up on new inputs. Regularization adds a penalty on weight size to the loss, forcing simpler, smoother models that generalize better.\n\nINTERMEDIATE (L2 Ridge vs L1 Lasso vs ElasticNet): Ridge (L2) penalizes squared weights (w^2), shrinking correlated coefficients smoothly together toward zero—great when many features carry small signal. Lasso (L1) penalizes absolute weights (|w|), driving weak coefficients to exact zero for automatic feature selection. ElasticNet blends both penalties when correlated groups exist.\n\nADVANCED (Scaling, Cross-Validation & Bias-Variance): Because penalties punish raw weight magnitudes, you MUST standardize input features first—otherwise a feature measured in meters vs millimeters gets penalized unfairly. Select regularization strength alpha via cross-validation along a log grid (e.g., 1e-4 to 1e3), leaving the intercept b unpenalized. Increasing alpha raises bias slightly while sharply cutting variance on noisy/wide datasets.",
     "mentalModel": "Regularization = weight budget tax: L2 shares the budget evenly across correlated features; L1 fires weak features to exact zero.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "Applying L1/L2 penalties without standardizing features unevenly crushes small-scale predictors while sparing large-unit features.",
+      "Lasso arbitrarily picks one variable from a correlated group and drops the others, creating unstable feature selections across resamples."
     ],
     "everydayAnalogy": "Packing for a trip with a strict suitcase weight limit: L2 keeps small travel-sized versions of everything; L1 leaves unnecessary jackets completely at home so only essentials make the cut.",
     "mathMadeSimple": "Loss = MSE + alpha * Penalty. With alpha = 0.5: L2 adds 0.5*(3^2 + 0.1^2) = 4.505 (heavily punishes big weight 3); L1 adds 0.5*(|3| + |0.1|) = 1.55 (linearly pushes tiny weight 0.1 straight toward 0).",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Feature scalers and cross-validated alpha grids fit strictly inside training folds so validation error stays unbiased.",
+      "Served coefficient vectors check schema alignment and reject malformed or extreme unscaled inputs prior to scoring."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Negative regularization alpha, NaN targets or unscaled unit explosions fail validation before optimization runs.",
+      "Tuning alpha across the whole dataset leaks fold variance; move RidgeCV/LassoCV strictly inside nested splits.",
+      "Unstable correlated-feature flips across monthly retrains call for Elastic Net blending or explicit feature grouping."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Negative alpha / scale bug",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Alpha-selection leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Correlated L1 instability",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

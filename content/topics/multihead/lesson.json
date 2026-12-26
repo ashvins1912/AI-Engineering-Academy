@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the core mathematical and systems concepts behind Multi-head attention and transformer blocks.",
-      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
-      "Run the dependency-free Python reference and interpret the relevant regression tests.",
-      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+      "Trace head splitting (B,T,d_model) -> (B,H,T,d_k), parallel subspace attention, concatenation and FFN/SwiGLU block wiring.",
+      "Reproduce the 2-head shape-reshape fixture verifying zero cross-token contamination and exact output projection dims.",
+      "Implement pre-norm residual connections checking divisibility (d_model % num_heads == 0) and GQA head-sharing ratios."
     ],
     "prerequisites": [
       "Python functions, lists, dictionaries and basic testing",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Token",
-        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+        "definition": "Vector partitioned cleanly across H parallel attention subspaces capturing syntax, entities and coreference."
       },
       {
         "term": "Hidden state",
-        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+        "definition": "Residual-added output exiting Multi-Head Attention + SwiGLU FFN into the next transformer layer."
       },
       {
         "term": "Context window",
-        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+        "definition": "Sequence axis replicated across H query heads and KV groups inside paged GPU cache blocks."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Split hidden representations into independent attention heads, concatenate their context vectors and follow attention with residual paths, normalization and a feed-forward network. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & ARCHITECTURE: Multi-head attention splits d_model into H parallel subspaces (d_k = d_model / H) so different heads track syntax, coreference, induction patterns, and long-range facts simultaneously! Modern LLMs save huge KV-cache VRAM using GQA (Grouped-Query Attention: many Q heads share fewer K/V heads) or MLA. Pre-LN (LayerNorm/RMSNorm BEFORE attention & FFN) + SwiGLU FFN stabilizes deep transformer training far better than original Post-LN.",
     "mentalModel": "Treat Multi-head attention and transformer blocks as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
-      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
-      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+      "Unfused Python head loops illustrate parallel subspaces clearly but run orders of magnitude slower than fused FlashAttention kernels.",
+      "Standard MHA duplicates K/V per head and consumes far more cache memory than Grouped-Query Attention (GQA) on long contexts."
     ],
     "everydayAnalogy": "Having 8 editors read the same paragraph simultaneously—one checks grammar, one tracks pronouns, one checks numbers, and one flags tone—then merging their notes.",
     "mathMadeSimple": "dₖ=d_model/h. Each head computes softmax(QᵢKᵢᵀ/√dₖ)Vᵢ; concatenate head outputs and project. A transformer block combines attention and an FFN with residual additions and normalization.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
-      "Training examples and held-out evaluation data are separate trust zones.",
-      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+      "Config loading strictly verifies num_heads, num_kv_heads and d_model divisibility before allocating layer tensors.",
+      "Residual checkpoints assert identical shapes and norm placement (pre-norm vs post-norm) matching inference weights."
     ],
     "failurePaths": [
-      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
-      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
-      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+      "Reshaping without transposing (T and H swapped) silently mixes sequence positions across heads with valid shapes!",
+      "Using post-norm instead of pre-norm without careful warmup destabilizes deep transformer gradient norms.",
+      "Mismatch between MHA and GQA kv_head counts crashes weight load or duplicates corrupted projections."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Representation or version mismatch",
+      "name": "Head-axis transpose bug",
       "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
       "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
       "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
       "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
     },
     {
-      "name": "Attention or generation contract violation",
+      "name": "Pre/post-norm instability",
       "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
       "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
       "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
       "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
     },
     {
-      "name": "Resource and data governance failure",
+      "name": "GQA head-ratio mismatch",
       "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
       "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
       "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",

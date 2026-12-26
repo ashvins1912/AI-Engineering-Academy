@@ -1,0 +1,8 @@
+.inline-code-chip {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+  font: 0.9em 'JetBrains Mono', monospace;
+}

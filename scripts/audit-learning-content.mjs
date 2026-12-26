@@ -19,6 +19,15 @@ const uniqueChecks = [
   ['expectedOutput', j => j.workedExample?.expectedOutput]
 ]
 const seen = Object.fromEntries(uniqueChecks.map(([k]) => [k, new Map()]))
+const arrayUniqueChecks = [
+  ['outcomes', j => j.learning?.outcomes ?? []],
+  ['limitations', j => j.explanation?.limitations ?? []],
+  ['trustBoundaries', j => j.architecture?.trustBoundaries ?? []],
+  ['failurePaths', j => j.architecture?.failurePaths ?? []],
+  ['failureNames', j => (j.failures ?? []).map(f => f.name ?? '')],
+  ['glossaryDefs', j => (j.learning?.glossary ?? []).map(g => g.definition ?? '')]
+]
+const arraySeen = Object.fromEntries(arrayUniqueChecks.map(([k]) => [k, new Map()]))
 const quizSeen = new Map()
 let totalQuiz = 0
 
@@ -57,6 +66,14 @@ for (const slug of slugs) {
     seen[key].get(val).push(slug)
   }
 
+  for (const [key, getter] of arrayUniqueChecks) {
+    for (const item of getter(data)) {
+      const val = String(item).trim()
+      if (!arraySeen[key].has(val)) arraySeen[key].set(val, [])
+      arraySeen[key].get(val).push(slug)
+    }
+  }
+
   for (const q of data.practice?.scenarioQuiz ?? []) {
     totalQuiz++
     const qKey = (q.question ?? '').trim().toLowerCase()
@@ -83,6 +100,15 @@ for (const [key] of uniqueChecks) {
     dups.length,
     0,
     `Duplicate ${key} across topics: ${dups.map(([, list]) => list.join('/')).join('; ')}`
+  )
+}
+
+for (const [key] of arrayUniqueChecks) {
+  const dups = [...arraySeen[key].entries()].filter(([, list]) => list.length > 1)
+  assert.equal(
+    dups.length,
+    0,
+    `Duplicate ${key} across topics (${dups.length}): ${dups.slice(0, 5).map(([val, list]) => `[${list.join(',')}] ${val.slice(0, 60)}`).join(' | ')}`
   )
 }
 
@@ -152,5 +178,5 @@ if (existsSync(auditPath)) {
 }
 
 console.log(
-  `PASS audit:learning-content — ${slugs.length} topics, ${totalQuiz} unique quiz questions, 108/108 bespoke mastery guides (${totalLinks} verified correlated links, 0 dupes across 19 fields, 0 literal \\\\n, 0 short problems). Depth bins: ${JSON.stringify(bins)}`
+  `PASS audit:learning-content — ${slugs.length} topics, ${totalQuiz} unique quiz questions, 108/108 bespoke mastery guides (${totalLinks} verified correlated links, 0 dupes across 25 fields, 0 literal \\\\n, 0 short problems). Depth bins: ${JSON.stringify(bins)}`
 )

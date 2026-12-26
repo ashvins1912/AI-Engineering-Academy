@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the core mathematical and systems concepts behind Fine-tuning and parameter-efficient adaptation.",
-      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
-      "Run the dependency-free Python reference and interpret the relevant regression tests.",
-      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+      "Decide between prompting, RAG, full fine-tuning, LoRA and QLoRA based on knowledge freshness, style control and VRAM.",
+      "Reproduce the LoRA parameter-count fixture proving low-rank A/B adapters slash trainable weights by >98%.",
+      "Implement adapter initialization (zero-init B) and dataset-format checks guarding against assistant-mask loss bugs."
     ],
     "prerequisites": [
       "Python functions, lists, dictionaries and basic testing",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Token",
-        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+        "definition": "Supervised chat/completion piece carrying either loss weight 1 (assistant) or ignore_index -100 (prompt)."
       },
       {
         "term": "Hidden state",
-        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+        "definition": "Intermediate base-layer activation adapted cheaply by additive low-rank B @ A residual updates."
       },
       {
         "term": "Context window",
-        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+        "definition": "Max sequence length packed during SFT; exceeding VRAM forces gradient checkpointing or QLoRA."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Choose between full supervised fine-tuning and parameter-efficient methods, understand low-rank adapters, and protect evaluation from duplicate or prompt-format leakage. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & DECISION MATRIX: Always climb the ladder: Prompting -> Few-Shot -> RAG (for fresh/private knowledge!) -> Fine-Tuning (for style, format, latency, domain reasoning!) -> Continued Pretraining. Full fine-tuning updates all weights (massive optimizer VRAM); LoRA freezes base weights and trains tiny low-rank adapters A·B (rank r=8–64), cutting trainable params by >99%; QLoRA loads base weights in 4-bit NF4 to fit large models on single GPUs. Watch catastrophic forgetting—mix general replay data and compare against a prompted baseline on held-out evals!",
     "mentalModel": "Treat Fine-tuning and parameter-efficient adaptation as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
-      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
-      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+      "Fine-tuning bakes static behavior/style rather than live dynamic facts; use RAG for frequently changing private documents.",
+      "Aggressive SFT on narrow datasets causes catastrophic forgetting of general reasoning, safety refusals and multilingual fluency."
     ],
     "everydayAnalogy": "RAG gives a brilliant generalist an open reference binder during the exam; LoRA trains a thin specialized cheat-lens placed right over their glasses without erasing everything they already know.",
     "mathMadeSimple": "For W∈ℝᵈᵒᵘᵗˣᵈⁱⁿ, LoRA adds BA with rank r and trains r(d_in+d_out) parameters. Quantized frozen base weights plus adapters is a QLoRA-style memory strategy; it does not eliminate activation, optimizer or evaluation costs.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
-      "Training examples and held-out evaluation data are separate trust zones.",
-      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+      "Training JSONL corpora undergo PII scrubbing, deduping and license audits separate from held-out eval sets.",
+      "Adapter weights load only from signed, hash-verified artifact stores matching the exact base-model revision."
     ],
     "failurePaths": [
-      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
-      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
-      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+      "Forgetting to mask prompt tokens (-100) teaches the model to waste capacity memorizing user questions instead of answers.",
+      "Merging a LoRA adapter onto a different base checkpoint revision silently degrades output coherence.",
+      "Non-zero B-matrix initialization breaks identity starting behavior and destabilizes early adapter loss."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Representation or version mismatch",
+      "name": "Unmasked prompt-loss bug",
       "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
       "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
       "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
       "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
     },
     {
-      "name": "Attention or generation contract violation",
+      "name": "LoRA base-version mismatch",
       "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
       "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
       "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
       "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
     },
     {
-      "name": "Resource and data governance failure",
+      "name": "Catastrophic forgetting drift",
       "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
       "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
       "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",

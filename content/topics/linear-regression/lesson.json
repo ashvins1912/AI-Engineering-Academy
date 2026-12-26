@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Linear regression.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Derive ordinary least squares residuals, normal equations / gradient descent updates and homoscedasticity assumptions.",
+      "Reproduce the slope, intercept, SSE and R-squared calculations step by step on the small numerical fixture.",
+      "Implement closed-form and iterative OLS while rejecting collinear singular matrices and dimension mismatches."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Prediction error (RMSE/MAE) of the fitted linear hyperplane on future unseen covariate combinations."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Linear regression predicts a continuous number (price, latency, demand) as a weighted sum of input features plus a bias intercept: y_hat = w1*x1 + w2*x2 + ... + b. Training finds the weights that minimize average squared prediction error (MSE).\n\nINTERMEDIATE (Assumptions, Diagnostics & Baseline): Always fit a simple linear baseline before jumping to deep networks. Inspect residual plots (predicted - actual): random noise around zero means a linear fit is well-specified; U-shaped curves signal missing nonlinearity; funnel shapes indicate heteroscedasticity. Watch multicollinearity (correlated features destabilize coefficient signs).\n\nADVANCED (Closed-Form vs Iterative & Production Use): Small/medium problems solve exactly via normal equations/QR/SVD in O(n*d^2); wide high-dimensional tables converge faster with SGD/AdamW. Report RMSE/MAE in business units alongside R^2, inspect coefficient confidence intervals, and remember linear extrapolation beyond the training domain can explode catastrophically—clip or alert on out-of-distribution inputs.",
     "mentalModel": "Each weight w_i tells you \"how much y changes for a +1 unit nudge in x_i, holding other features constant.\" Residuals reveal what the model missed.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "OLS assumes linear additive effects and constant error variance, so skewed targets, outliers or curved relationships distort coefficients.",
+      "Fitting polynomial terms or target transforms using full-dataset variance leaks test-set signal into reported R-squared."
     ],
     "everydayAnalogy": "Estimating a house price by starting with a base neighborhood value (intercept b), adding $250 per extra square foot (w1), adding $18k per bedroom (w2), and adjusting slightly for age (w3).",
     "mathMadeSimple": "For y_hat = 2x + 1 and observed point (x=3, y=9): prediction = 7, residual = 9 - 7 = +2, squared error = 4. MSE averages squared errors across rows; RMSE = sqrt(MSE) restores the original target units.",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Regression design matrices for fitting and residual diagnostics remain partitioned strictly from held-out evaluation rows.",
+      "Serving requests validate numeric ranges against training support before extrapolating linear predictions."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Mismatched feature/target lengths, NaNs or rank-deficient collinear columns fail explicitly before matrix inversion.",
+      "Target-transform or feature-scaling leakage requires rebuilding the train-test split inside a clean Pipeline.",
+      "Out-of-range extrapolation or heteroscedastic residual funnels trigger log-transforms, splines or robust Huber loss."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Singular design matrix",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "OLS scaling leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Non-linear residual mismatch",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

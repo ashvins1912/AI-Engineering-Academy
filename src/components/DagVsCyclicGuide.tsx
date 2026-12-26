@@ -31,6 +31,7 @@ import {
   REAL_WORLD_BLUEPRINTS,
   type GraphMode
 } from '../data/dagVsCyclicData'
+import { InlineCodeText } from './shared/InlineCodeText'
 import './DagVsCyclicGuide.css'
 
 type GuideTab =
@@ -269,7 +270,7 @@ function SimulatorTab() {
         <div className="dvc-controls">
           <label className="dvc-toggle">
             <input type="checkbox" checked={injectError} onChange={e => setInjectError(e.target.checked)} />
-            Inject SQL Typo Error (`rev` ≠ `revenue`)
+            <span>Inject SQL Typo Error (<code className="inline-code-chip">rev</code> ≠ <code className="inline-code-chip">revenue</code>)</span>
           </label>
           <label className="dvc-toggle is-warn">
             <input
@@ -286,7 +287,7 @@ function SimulatorTab() {
           </label>
           <label className="dvc-toggle is-good">
             <input type="checkbox" disabled={mode === 'dag'} checked={trimState} onChange={e => setTrimState(e.target.checked)} />
-            State Compaction (`trim_messages`)
+            <span>State Compaction (<code className="inline-code-chip">trim_messages</code>)</span>
           </label>
           <label className="dvc-slider">
             <span>MAX_ATTEMPTS: <strong>{maxAttempts}</strong></span>
@@ -447,10 +448,10 @@ function ConceptsAndMatrixTab() {
             <tbody>
               {COMPARISON_ROWS.map(r => (
                 <tr key={r.feature}>
-                  <td><strong>{r.feature}</strong><small className="dvc-cell-note">{r.engineeringNote}</small></td>
-                  <td>{r.dag}</td>
-                  <td>{r.cyclic}</td>
-                  <td className="is-hybrid-col">{r.hybrid}</td>
+                  <td><strong>{r.feature}</strong><small className="dvc-cell-note"><InlineCodeText text={r.engineeringNote} /></small></td>
+                  <td><InlineCodeText text={r.dag} /></td>
+                  <td><InlineCodeText text={r.cyclic} /></td>
+                  <td className="is-hybrid-col"><InlineCodeText text={r.hybrid} /></td>
                 </tr>
               ))}
             </tbody>
@@ -486,14 +487,14 @@ function ConceptsAndMatrixTab() {
                 <h4>{item.term}</h4>
                 <span className="dvc-pill">{item.category}</span>
               </div>
-              <p className="dvc-term-def">{item.definition}</p>
+              <p className="dvc-term-def"><InlineCodeText text={item.definition} /></p>
               <dl className="dvc-dl">
-                <div><dt>What</dt><dd>{item.what}</dd></div>
-                <div><dt>When to use</dt><dd>{item.whenToUse}</dd></div>
-                <div><dt>How it works</dt><dd>{item.howItWorks}</dd></div>
-                <div><dt>Output</dt><dd>{item.output}</dd></div>
-                <div><dt>Analogy</dt><dd>{item.analogy}</dd></div>
-                <div><dt>Why it was made (Origin)</dt><dd>{item.originReason}</dd></div>
+                <div><dt>What</dt><dd><InlineCodeText text={item.what} /></dd></div>
+                <div><dt>When to use</dt><dd><InlineCodeText text={item.whenToUse} /></dd></div>
+                <div><dt>How it works</dt><dd><InlineCodeText text={item.howItWorks} /></dd></div>
+                <div><dt>Output</dt><dd><InlineCodeText text={item.output} /></dd></div>
+                <div><dt>Analogy</dt><dd><InlineCodeText text={item.analogy} /></dd></div>
+                <div><dt>Why it was made (Origin)</dt><dd><InlineCodeText text={item.originReason} /></dd></div>
               </dl>
             </article>
           ))}
@@ -547,19 +548,19 @@ function OriginAndDecisionTab() {
               <div className="dvc-ba-grid">
                 <div className="dvc-ba is-before">
                   <strong>Before (Pain Point)</strong>
-                  <p>{era.beforeProblem}</p>
+                  <p><InlineCodeText text={era.beforeProblem} /></p>
                 </div>
                 <div className="dvc-ba is-built">
                   <strong>What Was Built</strong>
-                  <p>{era.whatWasBuilt}</p>
+                  <p><InlineCodeText text={era.whatWasBuilt} /></p>
                 </div>
                 <div className="dvc-ba is-after">
                   <strong>After (Improvement)</strong>
-                  <p>{era.improvementAfter}</p>
+                  <p><InlineCodeText text={era.improvementAfter} /></p>
                 </div>
                 <div className="dvc-ba is-limit">
                   <strong>Remaining Limit</strong>
-                  <p>{era.remainingLimit}</p>
+                  <p><InlineCodeText text={era.remainingLimit} /></p>
                 </div>
               </div>
             </article>
@@ -586,8 +587,8 @@ function OriginAndDecisionTab() {
                 onChange={e => setAnswers(prev => ({ ...prev, [q.id]: e.target.checked }))}
               />
               <div>
-                <strong>{q.question}</strong>
-                <small>{q.whyItMatters}</small>
+                <strong><InlineCodeText text={q.question} /></strong>
+                <small><InlineCodeText text={q.whyItMatters} /></small>
               </div>
             </label>
           ))}
@@ -595,7 +596,7 @@ function OriginAndDecisionTab() {
 
         <div className={`dvc-verdict tone-${recommendation.mode === 'hybrid' ? 'good' : 'warn'}`} style={{ marginTop: 14 }}>
           <Sparkles size={18} />
-          <p><strong>Recommendation: {recommendation.title}.</strong> {recommendation.reason}</p>
+          <p><strong>Recommendation: {recommendation.title}.</strong> <InlineCodeText text={recommendation.reason} /></p>
         </div>
       </div>
     </div>
@@ -618,11 +619,11 @@ function UseCasesTab() {
               <h4>{bp.title}</h4>
               <div className="dvc-case-block is-before">
                 <strong>Before (Broken)</strong>
-                <p>{bp.beforeBroken}</p>
+                <p><InlineCodeText text={bp.beforeBroken} /></p>
               </div>
               <div className="dvc-case-block is-after">
                 <strong>After (Architecture)</strong>
-                <p>{bp.afterSolution}</p>
+                <p><InlineCodeText text={bp.afterSolution} /></p>
               </div>
               <div className="dvc-flow-pills">
                 {bp.flowSteps.map((st, idx) => (
@@ -630,7 +631,7 @@ function UseCasesTab() {
                 ))}
               </div>
               <code className="dvc-cfg-line">{bp.keyConfig}</code>
-              <p className="dvc-outcome"><strong>Outcome:</strong> {bp.measuredOutcome}</p>
+              <p className="dvc-outcome"><strong>Outcome:</strong> <InlineCodeText text={bp.measuredOutcome} /></p>
             </article>
           ))}
         </div>
@@ -678,7 +679,7 @@ function CodeTab() {
                 onClick={() => setSelected(idx)}
               >
                 <strong>{sec.title}</strong>
-                <small>{sec.configNote}</small>
+                <small><InlineCodeText text={sec.configNote} /></small>
               </button>
             ))}
           </div>
@@ -689,7 +690,7 @@ function CodeTab() {
             </div>
             <pre><code>{active.code}</code></pre>
             <div className="dvc-why-box">
-              <strong>Why this matters:</strong> {active.whyItMatters}
+              <strong>Why this matters:</strong> <InlineCodeText text={active.whyItMatters} />
             </div>
           </div>
         </div>
@@ -714,10 +715,10 @@ function CodeTab() {
               {CONFIG_PARAMETERS.map(cp => (
                 <tr key={cp.parameter}>
                   <td><code>{cp.parameter}</code></td>
-                  <td>{cp.scope}</td>
-                  <td>{cp.recommended}</td>
-                  <td>{cp.tooLowRisk}</td>
-                  <td>{cp.tooHighRisk}</td>
+                  <td><InlineCodeText text={cp.scope} /></td>
+                  <td><InlineCodeText text={cp.recommended} /></td>
+                  <td><InlineCodeText text={cp.tooLowRisk} /></td>
+                  <td><InlineCodeText text={cp.tooHighRisk} /></td>
                 </tr>
               ))}
             </tbody>
@@ -742,13 +743,13 @@ function FailuresTab() {
                 <span className={`dvc-sev sev-${f.severity.toLowerCase()}`}>{f.severity}</span>
               </div>
               <dl className="dvc-dl">
-                <div><dt>Root Cause (Origin)</dt><dd>{f.originCause}</dd></div>
-                <div><dt>Symptom</dt><dd>{f.symptom}</dd></div>
-                <div><dt>Detection Signal</dt><dd>{f.detectionSignal}</dd></div>
-                <div><dt>Fix Strategy</dt><dd>{f.fixSummary}</dd></div>
+                <div><dt>Root Cause (Origin)</dt><dd><InlineCodeText text={f.originCause} /></dd></div>
+                <div><dt>Symptom</dt><dd><InlineCodeText text={f.symptom} /></dd></div>
+                <div><dt>Detection Signal</dt><dd><InlineCodeText text={f.detectionSignal} /></dd></div>
+                <div><dt>Fix Strategy</dt><dd><InlineCodeText text={f.fixSummary} /></dd></div>
               </dl>
               <pre className="dvc-fix-code"><code>{f.fixCode}</code></pre>
-              <p className="dvc-reg-test"><strong>Regression Test:</strong> {f.regressionTest}</p>
+              <p className="dvc-reg-test"><strong>Regression Test:</strong> <InlineCodeText text={f.regressionTest} /></p>
             </article>
           ))}
         </div>
@@ -777,7 +778,7 @@ function QuizTab() {
         <div className="dvc-quiz-list">
           {DAG_CYCLIC_QUIZ.map((q, idx) => (
             <article key={q.id} className="dvc-quiz-card">
-              <h4>{idx + 1}. {q.question}</h4>
+              <h4>{idx + 1}. <InlineCodeText text={q.question} /></h4>
               <div className="dvc-quiz-opts">
                 {q.options.map((opt, oi) => {
                   const chosen = answers[q.id] === oi
@@ -801,7 +802,7 @@ function QuizTab() {
                           setChecked(false)
                         }}
                       />
-                      <span>{opt}</span>
+                      <span><InlineCodeText text={opt} /></span>
                     </label>
                   )
                 })}
@@ -809,7 +810,7 @@ function QuizTab() {
               {checked && (
                 <p className={`dvc-quiz-exp ${answers[q.id] === q.correctIndex ? 'ok' : 'bad'}`}>
                   {answers[q.id] === q.correctIndex ? 'Correct! ' : 'Not quite. '}
-                  {q.explanation}
+                  <InlineCodeText text={q.explanation} />
                 </p>
               )}
             </article>
@@ -854,7 +855,7 @@ export default function DagVsCyclicGuide({ embedded = false, onExit }: DagVsCycl
             <h2>DAGs vs. Cyclic Graphs (State Machines)</h2>
             <p>
               One-way deterministic assembly lines (Airflow, early LCEL) vs. bounded self-correcting loops
-              (LangGraph `recursion_limit`, oscillation hashing, state compaction) — and how production
+              (LangGraph <code className="inline-code-chip">recursion_limit</code>, oscillation hashing, state compaction) — and how production
               engineers combine both in <strong>Hybrid Architectures</strong>.
             </p>
           </div>

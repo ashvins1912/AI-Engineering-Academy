@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind Audio and video RAG.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design privacy, tenant isolation and operational controls for a real system."
+      "Architect timestamped speech/video ingestion linking transcripts, keyframes, audio embeddings and deep-link playback.",
+      "Reproduce the time-aligned segment fixture merging transcript windows with visual frame captions cleanly.",
+      "Implement media-chunk validation enforcing duration caps, timestamp monotonicity and speaker-consent metadata."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Media ID, start/end millisecond offsets, speaker label and frame URI linking citations to playback."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Cross-modal fusion ranking transcript spans and keyframe visual embeddings over synchronized windows."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Summary attaching clickable time-coded media references verified against authorized recordings."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Align transcript intervals with sampled keyframes using explicit time units and tolerances while retaining media provenance, access control and consent/retention constraints. Treat the system as a sequence of auditable transformations. Record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & TEMPORAL ALIGNMENT: Audio/video RAG aligns three streams onto one shared timestamp timeline: speech transcripts (Whisper + speaker diarization), sampled keyframe visual captions/embeddings (scene-change detection, not blind 1fps spam!), and chapter metadata. At query time, retrieve matching time windows (e.g., [04:12–04:58]) with playable deep-link citations so users can verify exact spoken quotes and on-screen slides immediately.",
     "mentalModel": "Think of Audio and video RAG as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace production speech recognition, video embeddings, trained embedding models or full RAG evaluation platforms.",
-      "Retrieval scores are not truth probabilities. A synthetic fixture does not establish production security, relevance or fairness."
+      "Synthetic transcript/keyframe fixtures teach alignment math without production ASR (Whisper), diarization or video embedding models.",
+      "ASR typos on domain jargon, numbers or product codes silently break lexical BM25 matching unless repaired or fuzzy-indexed."
     ],
     "everydayAnalogy": "Building a searchable DVD chapter index with timecodes, subtitles, and screen thumbnails—so asking \"when did the demo fail?\" jumps right to 14:22 on the video player.",
     "mathMadeSimple": "gap=min(|frame_time−segment_start|,|frame_time−segment_end|). Link only when gap≤max_gap_ms. Keep milliseconds explicit and never silently mix seconds with milliseconds.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser uploads, connector payloads and retrieved media are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts.",
-      "Generated answers and extracted relations are untrusted until validated against source evidence."
+      "Uploaded audio/video streams enforce codec/size limits, malware checks and explicit recording-consent tags.",
+      "Generated transcripts and frame captions inherit source meeting/video ACLs — never expose clips outside authorized viewers."
     ],
     "failurePaths": [
-      "Malformed or oversized media/query: reject before expensive parsing or retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain or return a clear bounded failure."
+      "Corrupt containers, zero-duration tracks or missing timecodes reject before expensive GPU transcription runs.",
+      "Stripping start_ms/end_ms timestamps breaks verifiable video deep-links and masks out-of-context quotes.",
+      "Cross-modal drift (captioning wrong slide frame) produces misleading citations unless aligned on strict time windows."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Missing timecode provenance",
       "symptom": "A returned media segment or metric cannot be traced to its exact source or evaluation version.",
       "rootCause": "IDs, offsets, timestamps or source versions were dropped during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/time/span metadata survives ingestion, alignment, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Meeting-clip ACL leakage",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded evidence path",
+      "name": "ASR-to-frame sync drift",
       "symptom": "The system fabricates citations, aligns unrelated media or reports misleading aggregate metrics.",
       "rootCause": "No confidence threshold, provenance validator, no-answer case or resource cap exists.",
       "recovery": "Validate source IDs and time spans, include no-answer slices and enforce media/query/time budgets.",

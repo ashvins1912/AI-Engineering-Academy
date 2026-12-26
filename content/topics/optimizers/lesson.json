@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the mathematical mechanism behind Optimizers and regularization without relying on framework names.",
-      "Reproduce the numerical fixture and show intermediate values or tensor shapes.",
-      "Run the Python reference implementation and interpret its regression tests.",
-      "Diagnose a deliberately introduced failure and explain the production trade-off."
+      "Compare SGD, Momentum, RMSProp, Adam and decoupled weight decay (AdamW) update equations.",
+      "Reproduce the 2-step Adam bias-correction fixture demonstrating m_hat, v_hat and effective step scaling.",
+      "Implement AdamW parameter groups excluding LayerNorm/bias from decay and enforcing gradient clipping."
     ],
     "prerequisites": [
       "Python functions, lists and dictionaries",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Tensor",
-        "definition": "A multidimensional array whose axes have explicit meanings such as batch, feature, channel or time."
+        "definition": "Model parameter arrays paired with first-moment (m) and second-moment (v) adaptive optimizer buffers."
       },
       {
         "term": "Computational graph",
-        "definition": "A directed representation of operations and dependencies used to compute outputs and gradients."
+        "definition": "Parameter-update pipeline combining clipped gradients, decoupled weight decay and scheduler step sizes."
       },
       {
         "term": "Generalization",
-        "definition": "The ability of a trained model to perform on new examples from its intended deployment population."
+        "definition": "Flat minima convergence giving superior test accuracy without memorizing late-epoch training noise."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Understand how gradient descent updates parameters and how momentum, adaptive moments, weight penalties, dropout and normalization change the training trajectory. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & MODEL TUNING: Know why AdamW replaces classic Adam+L2—decoupled weight decay shrinks parameters consistently regardless of adaptive gradient scaling! Pair AdamW with linear warmup (preventing huge cold-start steps when v_t estimates are noisy) + cosine decay. Apply weight decay ONLY to 2D+ weight matrices, NOT biases or LayerNorm scales. Regularize with dropout, label smoothing, and early stopping on validation loss.",
     "mentalModel": "Think of Optimizers and regularization as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
-      "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
-      "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
+      "AdamW triples optimizer memory per parameter (weights + m + v states), dominating VRAM budgets during large-model training.",
+      "Coupled L2 decay in vanilla Adam entangles regularization with adaptive gradient scaling, hurting convergence vs. AdamW."
     ],
     "everydayAnalogy": "SGD walks straight down the slope; Momentum adds a heavy flywheel to roll smoothly through bumpy gullies; AdamW adds per-wheel adaptive shock absorbers plus gentle spring braking (weight decay).",
     "mathMadeSimple": "SGD: θₜ₊₁=θₜ−ηgₜ. Momentum: vₜ=βvₜ₋₁+gₜ. Adam tracks mₜ and vₜ² with bias correction. L1=λ₁Σ|w|; L2=½λ₂Σw². Dropout train-time inverted scaling divides retained activations by 1−p.",
@@ -107,14 +106,13 @@
       }
     ],
     "trustBoundaries": [
-      "User-provided tensors, checkpoints and dataset files are untrusted inputs and must be validated.",
-      "Training, validation and test partitions are separate data trust zones.",
-      "Model checkpoints may contain sensitive learned information and require controlled access."
+      "Optimizer hyperparameter schedules (lr, betas, weight_decay) are version-locked and clamped against negative or extreme values.",
+      "Resumed optimizer checkpoints must match current model parameter shapes and learning-rate scheduler step counts."
     ],
     "failurePaths": [
-      "Shape or axis mismatch: stop at the first invalid operation and report expected versus actual dimensions.",
-      "Non-finite values or unstable gradients: inspect scale, initialization, learning rate and precision before continuing.",
-      "Evaluation contamination or checkpoint corruption: restore a clean split/artifact and rerun reproducibly."
+      "Zero/negative epsilon or mismatched param-group shapes halt step updates before corrupting state moments.",
+      "Learning-rate spikes without warmup cause instant loss divergence and NaN second-moment estimates.",
+      "Dropping optimizer moments when resuming training triggers sharp loss spikes and unfair benchmark comparisons."
     ]
   },
   "visual": {
@@ -256,21 +254,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid shape or contract",
+      "name": "Param-group shape mismatch",
       "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
       "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
       "recovery": "Write the expected shape beside each operation and assert it before computation.",
       "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
     },
     {
-      "name": "Numerical instability",
+      "name": "Warmup / lr NaN divergence",
       "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
       "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
       "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
       "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
     },
     {
-      "name": "Invalid evaluation or recovery",
+      "name": "Lost optimizer-state resume",
       "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
       "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
       "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",

@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Leakage-safe data preparation.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Design fit-on-train-only preprocessing pipelines covering imputation, encoding, scaling and outlier clipping.",
+      "Reproduce the scaling-and-imputation fixture showing exact train-vs-test mean differences when leakage occurs.",
+      "Implement stateful transformers with separate fit and transform methods tested on unseen categories and missing values."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Reliability of transformed feature matrices when applied strictly out-of-sample to future production rows."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Data preparation converts messy real-world records into clean, numeric, model-ready matrices: split train/validation/test first, handle missing values, encode categories, scale numeric magnitudes, and drop constant or leaked columns.\n\nINTERMEDIATE (Leakage-Free Pipelines): Fit every stateful transform (imputer medians, scaler mean/std, one-hot vocabularies, target encoders) ONLY on the training split—then call .transform() on validation and test. For time-series data, split chronologically so future behavior never leaks backward into past training rows.\n\nADVANCED (Serving Skew & Reproducibility): Wrap preprocessing and model inside a single versioned artifact (sklearn Pipeline / ColumnTransformer or feature-store spec) so offline training and online serving execute identical code. Record random seeds, split hashes, unknown-category fallback policies, and latency budgets—because silent train/serve skew is one of the top causes of production model regressions.",
     "mentalModel": "Split FIRST -> Fit transforms on TRAIN only -> Transform VAL/TEST -> Bundle preprocessing + model as one indivisible artifact.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "Imputation and capping encode strong assumptions about missingness mechanisms (MCAR vs. MNAR) that can bias risk models.",
+      "Computing global medians, vocabularies or target encoders before splitting leaks future distribution information into validation."
     ],
     "everydayAnalogy": "Taking a practice exam after peeking at the final exam answer key inflates your practice score but ruins your real performance. Fitting a scaler or imputer on the full dataset before splitting peeks at the test set.",
     "mathMadeSimple": "Standard scaling computes z = (x - mu_train) / sigma_train. If train mean is 100 and std is 20, a test value of 140 becomes (140 - 100)/20 = +2.0—using ONLY train statistics so test distribution never leaks backward.",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Fitted scalers, encoders and imputers accept state only from the training partition, never validation or test.",
+      "Incoming inference JSON payloads are treated as untrusted until unseen categories, nulls and dtypes are handled cleanly."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Missing required columns, schema drift or unexpected string tokens fail fast at the preprocessor contract gate.",
+      "Global fit-before-split errors require rebuilding the entire split and encapsulating every transform inside Pipeline.",
+      "Unseen production categories exceed unknown-bucket thresholds, alerting data engineers to inspect upstream ETL changes."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Preprocessor schema drift",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Global transform leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "MNAR imputation mismatch",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

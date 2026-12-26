@@ -395,7 +395,7 @@
       "regressionTest": "Assert compressed evidence is a source substring and citation fields remain unchanged."
     },
     {
-      "name": "Cross-tenant cache collision",
+      "name": "Cross-tenant semantic-cache leak",
       "symptom": "A user receives a cached result created under another tenant or ACL.",
       "rootCause": "Cache key omits tenant, subject, allowed docs or policy version.",
       "recovery": "Bind cache identity to full access and model/index/policy version context and reauthorize hits.",

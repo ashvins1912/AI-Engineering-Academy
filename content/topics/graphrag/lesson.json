@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the data, retrieval or evaluation mechanism behind GraphRAG and knowledge graphs.",
-      "Reproduce the numerical fixture and preserve source identity and evidence provenance.",
-      "Run the dependency-free Python reference and identify its deliberate limitations.",
-      "Design security, privacy, tenant isolation and operational controls for a real system."
+      "Differentiate vector similarity from entity-relationship graph traversal, community summaries and multi-hop joins.",
+      "Reproduce the 2-hop entity-edge traversal fixture surfacing connected risks invisible to single-chunk similarity.",
+      "Implement cycle-safe BFS/DFS subgraph extraction preserving edge provenance, validity dates and tenant isolation."
     ],
     "prerequisites": [
       "Python collections, functions and automated tests",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Provenance",
-        "definition": "Metadata that records where evidence originated and which transformations produced it."
+        "definition": "Source chunk ID, extraction model version and confidence span stored directly on every graph edge."
       },
       {
         "term": "Retrieval",
-        "definition": "Selecting candidate source records relevant to a query under ranking and access constraints."
+        "definition": "Combined vector entry-point lookup followed by bounded relational traversal across typed edges."
       },
       {
         "term": "Grounded answer",
-        "definition": "A generated response whose factual claims are supported by retrieved evidence and validated citations."
+        "definition": "Global or multi-hop synthesis citing both traversed relationship paths and supporting text spans."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Represent extracted entities and relations as typed, confidence-scored edges with source spans, then perform bounded traversal while retaining evidence for every hop. Treat the system as a sequence of auditable transformations. At each boundary, record which source produced the data, which tenant can access it, what version or model was used and how the result was checked. Work through the tiny fixture before scaling to real corpora or model providers.\n\nINTERVIEW & WHEN TO USE: Standard flat chunk RAG struggles with multi-hop relational questions (\"Which suppliers share a CEO with a plant affected by storm X?\") and global corpus summaries (\"What are the top 5 themes across 10,000 incident reports?\"). GraphRAG extracts entities + relationships into a knowledge graph + community summaries so retrieval traverses multi-hop edges AND aggregates global themes. Trade-off: heavy upfront extraction cost, entity-resolution complexity (\"IBM\" vs \"International Business Machines\"), and slower updates.",
     "mentalModel": "Think of GraphRAG and knowledge graphs as one component in a permission-aware evidence pipeline. Its output is useful only if source identity, access rules, ranking or transformation assumptions and measurable quality survive every downstream step.",
     "limitations": [
-      "Dependency-free examples are deterministic teaching algorithms; they do not replace trained embedding models, production BM25 libraries, commercial cross-encoders, OCR systems or managed vector databases.",
-      "Retrieval scores are not truth probabilities. Good retrieval does not guarantee correct generation, and a synthetic fixture does not establish production security or relevance."
+      "LLM entity extraction produces duplicate aliases (\"IBM\" vs \"I.B.M.\") and hallucinated edges, multiplying indexing costs 5x–10x.",
+      "Deterministic teaching graphs omit enterprise distributed graph stores (Neo4j/Neptune) and global Leiden clustering scale."
     ],
     "everydayAnalogy": "Flat RAG searches loose index cards one topic at a time; GraphRAG pins cards to a detective’s corkboard with red yarn connecting people, companies, and events across multiple hops.",
     "mathMadeSimple": "A bounded breadth-first traversal explores only edges meeting confidence threshold τ and depth≤H. Every traversed relation must retain source ID, source span and extraction confidence.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Browser, uploaded files, connector payloads and retrieved text are untrusted.",
-      "Tenant identity and ACLs come from trusted authentication and database policy, never from prompts or document metadata supplied by users.",
-      "Generated answers and extracted graph relations are untrusted until validated against source evidence."
+      "Every node and edge carries explicit tenant_id and ACL lists; graph traversal refuses edges crossing permission boundaries.",
+      "Extracted triples from untrusted documents are quarantined as candidate assertions until validated against source spans."
     ],
     "failurePaths": [
-      "Malformed or oversized source/query: reject before parsing, indexing or expensive retrieval.",
-      "Missing provenance or ACL: do not pass the record into generation context; fail closed.",
-      "Low evidence quality, invalid citation or budget exhaustion: abstain, retry only within a bounded policy or return a clear failure."
+      "Cyclic entity graphs lacking a visited set or max_depth trigger infinite traversals and prompt explosion.",
+      "Un-scoped 2-hop edge traversal silently pulls a restricted neighbor node name into the public summary.",
+      "Merged homonym entities (\"Apple\" fruit vs tech firm) corrupt downstream global community reports."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Provenance or source-version loss",
+      "name": "Unprovenanced graph edge",
       "symptom": "A returned passage cannot be traced to its exact source, page or version.",
       "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
       "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
       "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
     },
     {
-      "name": "Authorization boundary violation",
+      "name": "Multi-hop ACL traversal leak",
       "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
       "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
       "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
       "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
     },
     {
-      "name": "Unsupported or unbounded answer path",
+      "name": "Entity-alias merge error",
       "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
       "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
       "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",

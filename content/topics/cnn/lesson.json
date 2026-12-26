@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the mathematical mechanism behind Convolutional neural networks without relying on framework names.",
-      "Reproduce the numerical fixture and show intermediate values or tensor shapes.",
-      "Run the Python reference implementation and interpret its regression tests.",
-      "Diagnose a deliberately introduced failure and explain the production trade-off."
+      "Compute output spatial dimensions, parameter sharing counts and receptive fields for Conv2d + pooling layers.",
+      "Reproduce the 2D cross-correlation patch dot-product fixture across stride, padding and kernel channels.",
+      "Implement explicit 2D convolution forward checks rejecting mismatched channel counts and bad padding configs."
     ],
     "prerequisites": [
       "Python functions, lists and dictionaries",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Tensor",
-        "definition": "A multidimensional array whose axes have explicit meanings such as batch, feature, channel or time."
+        "definition": "4D image batch (Batch, Channels, Height, Width) preserving spatial locality across convolutional filters."
       },
       {
         "term": "Computational graph",
-        "definition": "A directed representation of operations and dependencies used to compute outputs and gradients."
+        "definition": "Spatial sliding-window DAG tying shared kernel weights across every output receptive field."
       },
       {
         "term": "Generalization",
-        "definition": "The ability of a trained model to perform on new examples from its intended deployment population."
+        "definition": "Detection and classification accuracy on unseen camera angles, lighting shifts and backgrounds."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Understand local receptive fields, shared kernels, stride, padding, channels and pooling as structured operations over image-like tensors. Begin with a tiny deterministic example: write down every input, calculate the intermediate values, predict the output and compare it with the executable reference. Then change one assumption and observe the failure. This makes the operation understandable before introducing large datasets, GPUs or framework abstractions.\n\nINTERVIEW & ARCHITECTURE: Convolutions achieve translation equivariance and massive parameter savings through weight sharing across spatial locations. Know output size math: floor((H + 2P - K) / S) + 1. Modern vision backbones replace giant dense flattening heads with Global Average Pooling (cutting params & overfitting), and pair stride/residual blocks with augmentation (flips/crops/color jitter). For high-res documents/OCR, combine CNN/ViT visual encoders with layout awareness.",
     "mentalModel": "Think of Convolutional neural networks as an inspectable computation graph. Every node has an input contract, a transformation, an output contract and (during learning) a gradient or state update. Preserve the meaning of each axis and record intermediate state instead of treating the network as a black box.",
     "limitations": [
-      "A tiny synthetic example verifies arithmetic and code behavior but does not establish accuracy, fairness or robustness on a real deployment population.",
-      "Numerical behavior depends on initialization, scale, dtype, data distribution and implementation details; different frameworks may choose different conventions."
+      "Standard spatial convolutions assume translation equivariance and lack global context unless stacked deeply or paired with attention.",
+      "Aggressive pooling discards fine spatial coordinates needed for medical segmentation, OCR or small-object bounding boxes."
     ],
     "everydayAnalogy": "Sliding one small magnifying glass template across a whole photo looking for vertical edges—reusing the exact same lens everywhere instead of learning a separate detector for every pixel.",
     "mathMadeSimple": "Hout=floor((H+2P−Kh)/S)+1 and Wout=floor((W+2P−Kw)/S)+1. Conv parameters=Cout×Cin×Kh×Kw plus Cout biases. Each output is a local multiply-accumulate over input channels and kernel positions.",
@@ -107,14 +106,13 @@
       }
     ],
     "trustBoundaries": [
-      "User-provided tensors, checkpoints and dataset files are untrusted inputs and must be validated.",
-      "Training, validation and test partitions are separate data trust zones.",
-      "Model checkpoints may contain sensitive learned information and require controlled access."
+      "Uploaded image tensors validate channel order (NCHW vs NHWC), max resolution and pixel normalization bounds.",
+      "Evaluation image datasets exclude duplicate near-copies and camera-session twins shared with training images."
     ],
     "failurePaths": [
-      "Shape or axis mismatch: stop at the first invalid operation and report expected versus actual dimensions.",
-      "Non-finite values or unstable gradients: inspect scale, initialization, learning rate and precision before continuing.",
-      "Evaluation contamination or checkpoint corruption: restore a clean split/artifact and rerun reproducibly."
+      "Channel mismatch (RGB=3 vs grayscale=1) or kernel larger than padded input aborts forward pass explicitly.",
+      "High-frequency saturation or bad BatchNorm running stats destabilize feature maps and trigger mixed-precision overflow.",
+      "Near-duplicate camera frames across train/val inflate accuracy, requiring grouped-by-scene dataset splits."
     ]
   },
   "visual": {
@@ -256,21 +254,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid shape or contract",
+      "name": "NCHW / kernel shape error",
       "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
       "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
       "recovery": "Write the expected shape beside each operation and assert it before computation.",
       "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
     },
     {
-      "name": "Numerical instability",
+      "name": "BatchNorm / precision drift",
       "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
       "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
       "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
       "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
     },
     {
-      "name": "Invalid evaluation or recovery",
+      "name": "Near-duplicate image leak",
       "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
       "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
       "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",

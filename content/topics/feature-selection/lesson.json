@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Feature selection.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Compare filter (variance/mutual info), wrapper (RFE/forward) and embedded (L1/tree importance) selection methods.",
+      "Reproduce the correlation-and-L1 pruning fixture demonstrating collinear feature collapse without accuracy loss.",
+      "Implement CV-safe feature selection inside training folds and validate minimum-feature guardrails."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Stability and accuracy of the selected compact feature subset on fresh unseen data cohorts."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Feature selection keeps informative, non-redundant signals while dropping noisy, constant, or duplicated columns—reducing overfitting, training time, storage cost, and maintenance fragility.\n\nINTERMEDIATE (Filter, Wrapper, Embedded): Filter methods (variance threshold, correlation, mutual information) run fast before training. Wrapper methods (RFE, sequential forward selection) evaluate actual model CV scores but are compute-heavy. Embedded methods (Lasso L1 penalty, tree split importance, permutation importance) score usefulness naturally inside training.\n\nADVANCED (Leakage & Collinearity Traps): Always perform feature selection INSIDE each cross-validation fold! Selecting top-K features on the whole dataset before splitting leaks test labels and dramatically inflates reported CV scores. Also inspect permutation importance on validation data—MDI tree importance unfairly favors high-cardinality numeric/ID columns.",
     "mentalModel": "Treat Feature selection as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "Greedy selection and impurity importance favor high-cardinality numeric columns and drop synergistic feature pairs.",
+      "Selecting top-k features on the full dataset before cross-validation systematically inflates validation AUC and F1."
     ],
     "everydayAnalogy": "Packing a backpack for a mountain climb: dropping heavy duplicates and useless gadgets lets you hike faster and safer than carrying everything you own.",
     "mathMadeSimple": "Two collinear features x1 and x2 with correlation r = 0.99 carry virtually identical variance—splitting tree importance 50/50 makes each look half as important, hiding true signal.",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Filter thresholds, L1 masks and RFE rankings are learned strictly inside each training fold, never globally.",
+      "Production inference contracts reject requests missing any retained feature rather than silently filling zeros."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "All-constant matrices or zero surviving features after aggressive thresholding halt pipeline export immediately.",
+      "Global feature-selection leakage requires moving the selector step inside the CV Pipeline and re-evaluating.",
+      "Dropped redundant proxies shift abruptly during upstream outages, breaking brittle single-feature decision paths."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Empty feature-mask input",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Pre-CV selection leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Proxy feature instability",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

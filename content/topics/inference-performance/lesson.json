@@ -398,7 +398,7 @@
       "regressionTest": "Exceed max_queue and assert excess requests are rejected with a stable reason."
     },
     {
-      "name": "Head-of-line blocking",
+      "name": "Continuous-batch HOL blocking",
       "symptom": "Short requests wait behind a very long prompt or generation.",
       "rootCause": "Static batching or poor scheduling/fairness policy.",
       "recovery": "Measure per-request wait, use continuous batching or workload-aware scheduling and tenant fairness.",
@@ -412,7 +412,7 @@
       "regressionTest": "Reuse a prefix key across two tenants and assert only the original tenant hits."
     },
     {
-      "name": "Quantization quality regression",
+      "name": "Serving quant accuracy drop",
       "symptom": "Memory falls but output quality or numerical stability drops.",
       "rootCause": "Precision changed without evaluating model/task quality.",
       "recovery": "Benchmark precision variants against held-out quality and stability guardrails.",

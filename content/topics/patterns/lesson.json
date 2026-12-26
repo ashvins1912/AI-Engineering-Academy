@@ -372,7 +372,7 @@
       "regressionTest": "Submit more than max_items and assert budget rejection."
     },
     {
-      "name": "Partial failure hidden",
+      "name": "Masked worker partial failure",
       "symptom": "Parent claims all research succeeded when one worker timed out.",
       "rootCause": "Aggregator assumes every future returned valid data.",
       "recovery": "Use typed task status and explicit partial_failure or fail-fast policy.",

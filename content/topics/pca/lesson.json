@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Dimensionality reduction.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Connect centering, covariance eigendecomposition / SVD, explained variance ratio and orthogonal reconstruction error.",
+      "Reproduce the 2D-to-1D projection fixture verifying exact variance retention and L2 reconstruction loss.",
+      "Implement mean-centered SVD projection rejecting uncentered inputs, duplicate zero-variance columns and invalid component counts."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Low reconstruction error and preserved downstream predictive power on newly projected test vectors."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Principal Component Analysis (PCA) projects high-dimensional correlated features onto fewer orthogonal axes (principal components) ordered by how much variance they preserve—compressing data and easing visualization.\n\nINTERMEDIATE (Scaling, SVD & Variance Budget): ALWAYS standardize features (mean 0, std 1) before PCA unless every column shares identical units—otherwise income in dollars completely dominates age in years! Pick component count k by cumulative explained variance (e.g., 95%) via SVD, and fit PCA strictly on training data to avoid leakage.\n\nADVANCED (Limitations & Interviews): PCA captures ONLY linear variance—not target separability! High-variance noise can drown out low-variance class boundaries (where supervised projections or nonlinear UMAP/autoencoders help). Components are linear blends of inputs, trading direct interpretability for compression and multicollinearity removal.",
     "mentalModel": "Treat Dimensionality reduction as a pipeline with explicit inputs, learned state, transformation or decision rule and observable outputs.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "PCA captures only global linear variance, so high-variance noise dominates and non-linear manifolds (spirals, clusters) collapse.",
+      "Standardizing and fitting principal axes on the full dataset before splitting leaks test-set covariance into downstream models."
     ],
     "everydayAnalogy": "Taking a photograph of a 3D sculpture from the angle that captures the widest, clearest silhouette—keeping maximum shape detail in 2D while discarding depth.",
     "mathMadeSimple": "If eigenvalues are [6.0, 2.5, 1.0, 0.5] (sum = 10.0), keeping the top 2 components preserves (6.0 + 2.5) / 10.0 = 85% of total variance while cutting dimensionality in half.",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Column means, standard deviations and principal components are fitted exclusively on training folds and frozen for transform.",
+      "Downstream inference payloads verify exact raw feature ordering before multiplying by the projection matrix."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Zero-variance columns (division by zero during scaling) or n_components > rank fail with clear shape diagnostics.",
+      "Global PCA covariance leakage requires refitting standardization + SVD inside each cross-validation fold.",
+      "High out-of-sample reconstruction error signals unseen directional drift, requiring projection monitoring and component refresh."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Zero-variance / rank error",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Global covariance leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Non-linear manifold collapse",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",

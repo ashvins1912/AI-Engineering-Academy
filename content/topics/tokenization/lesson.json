@@ -9,10 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the core mathematical and systems concepts behind Tokenization and vocabulary.",
-      "Reproduce the numerical example and identify intermediate values or tensor shapes.",
-      "Run the dependency-free Python reference and interpret the relevant regression tests.",
-      "Evaluate limitations, security boundaries, resource cost and operational trade-offs."
+      "Explain Byte-Pair Encoding (BPE), WordPiece, special tokens, byte fallback and why LLMs struggle with character spelling.",
+      "Reproduce the BPE merge-table fixture tracing iterative most-frequent adjacent pair compression step by step.",
+      "Implement encode/decode round-trip checks verifying lossless UTF-8 handling, special-token escaping and count limits."
     ],
     "prerequisites": [
       "Python functions, lists, dictionaries and basic testing",
@@ -22,15 +21,15 @@
     "glossary": [
       {
         "term": "Token",
-        "definition": "A discrete vocabulary unit produced by a tokenizer and represented by an integer ID."
+        "definition": "Subword byte-sequence unit assigned an integer ID via greedy BPE/SentencePiece merge rules."
       },
       {
         "term": "Hidden state",
-        "definition": "A vector representation produced inside a neural network layer for a token or sequence position."
+        "definition": "Dense vector looked up directly from each emitted token ID inside layer 0."
       },
       {
         "term": "Context window",
-        "definition": "The maximum token sequence the model can process in one context, subject to model and serving configuration."
+        "definition": "Token count (NOT character or word count) enforcing strict billing and memory ceilings."
       }
     ]
   },
@@ -39,8 +38,8 @@
     "plainLanguage": "Understand how text is normalized and split into subword units, how ordered byte-pair merges create token IDs, and why tokenizer vocabulary/version must match the model embedding table. Start with the small deterministic fixture, write down each input and shape, calculate the intermediate values and compare with the executable reference. Then change one assumption—such as merge order, mask polarity, head count or memory dimension—and explain the failure. This separates the core algorithm from framework abstractions and expensive model downloads.\n\nINTERVIEW & SUBTLE BUGS: Tokenizers (BPE, WordPiece, Unigram) trade vocabulary size against sequence length—larger vocab shrinks sequence length (faster attention!) while increasing embedding matrix VRAM. Remember tokenizers explain classic LLM quirks: poor arithmetic/spelling/character counting (numbers split arbitrarily), higher cost/latency for non-English scripts (more tokens per word!), and prompt-boundary bugs with special tokens (<|endoftext|>) or missing BOS/EOS during fine-tuning.",
     "mentalModel": "Treat Tokenization and vocabulary as one stage in a token-to-token pipeline. The stage consumes a versioned input representation, applies a precisely defined transformation and produces a result that must preserve shape, position, masking and resource contracts.",
     "limitations": [
-      "The repository uses fixed-weight and dependency-free educational references; it is not a trained foundation model and does not demonstrate real model quality.",
-      "Real tokenizer, model, GPU and serving behavior depends on checkpoint versions, kernels, precision, batching, hardware and provider implementation."
+      "Tokenizers skew cost and latency against non-Latin languages, dense numbers and indented code requiring far more tokens per word.",
+      "Untrained byte-pair merge tables only demonstrate compression mechanics, not multilingual fairness of 100k+ frontier vocabularies."
     ],
     "everydayAnalogy": "Building sentences with Lego bricks instead of single alphabet letters: common words like \"ing\" or \"hello\" get single fast bricks, while rare words or code snap together from smaller fragments.",
     "mathMadeSimple": "At each BPE iteration, choose the adjacent pair with the smallest learned merge rank and replace it with its concatenation. Tokenization is a deterministic mapping from normalized text to IDs under a versioned vocabulary and merge table.",
@@ -108,14 +107,13 @@
       }
     ],
     "trustBoundaries": [
-      "Prompts, uploaded corpora, model files and checkpoints are untrusted inputs.",
-      "Training examples and held-out evaluation data are separate trust zones.",
-      "Model outputs are untrusted generated content and must not gain authority or bypass application controls."
+      "User text is escaped against reserved special tokens (e.g., <|im_start|>) so attackers cannot spoof chat-role boundaries.",
+      "Exact tokenizer hash/version is verified alongside the model checkpoint to prevent silent vocab ID scrambling."
     ],
     "failurePaths": [
-      "Tokenizer/model mismatch: reject incompatible vocabulary or artifact versions before inference.",
-      "Shape, mask or context error: fail closed with expected and actual dimensions and position limits.",
-      "Memory or latency budget exceeded: stop generation, cancel work or reject overload without silently exceeding configured limits."
+      "Swapping a v1 tokenizer onto a v2 model maps identical text strings to completely unrelated embedding rows.",
+      "Allowing literal special-token strings inside user prompts enables chat-template injection and role spoofing.",
+      "Missing byte fallback replaces emojis or rare Unicode scripts with <unk>, silently losing user data."
     ]
   },
   "visual": {
@@ -257,21 +255,21 @@
   ],
   "failures": [
     {
-      "name": "Representation or version mismatch",
+      "name": "Tokenizer-vocab ID drift",
       "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
       "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
       "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
       "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
     },
     {
-      "name": "Attention or generation contract violation",
+      "name": "Special-token role spoof",
       "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
       "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
       "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
       "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
     },
     {
-      "name": "Resource and data governance failure",
+      "name": "Unicode <unk> data loss",
       "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
       "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
       "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",

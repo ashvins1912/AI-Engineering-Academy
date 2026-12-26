@@ -9,9 +9,9 @@
   "state": "runnable",
   "learning": {
     "outcomes": [
-      "Explain the objective and assumptions of Clustering.",
-      "Reproduce the numerical fixture and show intermediate calculations.",
-      "Inspect or implement the central algorithm and test normal and invalid inputs."
+      "Explain centroid inertia, cluster assignment geometry and why distance metrics dictate cluster shape.",
+      "Reproduce the k-means assignment-update fixture and verify monotonic inertia reduction across iterations.",
+      "Implement distance-based clustering and guard against empty clusters, unscaled units and invalid k values."
     ],
     "prerequisites": [
       "Python functions and data structures",
@@ -24,7 +24,7 @@
       },
       {
         "term": "Generalization",
-        "definition": "Performance on future examples from the intended deployment population."
+        "definition": "Stability and business usefulness of cluster assignments on new unseen customers or documents."
       }
     ]
   },
@@ -33,8 +33,8 @@
     "plainLanguage": "BASIC (First Principles): Clustering is unsupervised learning—there are no target labels. Algorithms group similar examples together based on distance or density so you can discover customer segments, document topics, or anomaly clusters automatically.\n\nINTERMEDIATE (Algorithm Choice): K-Means partitions data into K spherical clusters by alternating \"assign to nearest centroid\" and \"recompute centroid mean\" (fast, requires choosing K upfront, sensitive to scale and outliers). Hierarchical clustering builds a nested merge tree (dendrogram) requiring no preset K. DBSCAN groups dense regions and explicitly labels sparse outliers as noise (-1), handling arbitrary shapes.\n\nADVANCED (Evaluation & AI Embeddings): Evaluate with silhouette score (-1 to +1), Davies-Bouldin index, elbow inertia curves, and stability across random seeds (plus human interpretability!). In LLM/RAG systems, clustering dense embeddings reveals user intent gaps, near-duplicate knowledge-base articles, and hallucination failure buckets—always check cosine-normalized vectors and validate cluster labels with domain experts before acting.",
     "mentalModel": "K-Means = K gravity centers pulling nearby points; Hierarchical = bottom-up family tree; DBSCAN = dense islands surrounded by noise ocean.",
     "limitations": [
-      "The method depends on its assumptions and representative data.",
-      "Preprocessing and model selection can overfit validation data if evaluation boundaries are ignored."
+      "k-means assumes roughly spherical, equal-variance clusters and breaks on elongated rings, densities or mixed categorical scales.",
+      "Selecting k and feature scaling across the combined dataset leaks downstream structure when clustering feeds supervised features."
     ],
     "everydayAnalogy": "Sorting a giant pile of unlabeled support tickets onto conference tables: K-Means creates K table signs and moves tickets to the closest matching sign; DBSCAN naturally forms piles where lots of similar tickets land and flags rare one-off bugs aside as outliers.",
     "mathMadeSimple": "Two clusters are healthy when intra-cluster distance a is small and nearest-other-cluster distance b is large: silhouette = (b - a) / max(a, b). If a=0.2 and b=0.8, silhouette = 0.6/0.8 = +0.75 (well-separated). If a=b, score = 0 (overlapping).",
@@ -97,13 +97,13 @@
       }
     ],
     "trustBoundaries": [
-      "Training and evaluation datasets remain separate.",
-      "External requests are untrusted until validated."
+      "Cluster scalers and centroids are fit on training cohorts only before assigning held-out or streaming segments.",
+      "Raw customer attributes entering segmentation pipelines are sanitized against negative quantities or extreme unit errors."
     ],
     "failurePaths": [
-      "Invalid inputs are rejected before fitting or prediction.",
-      "Leakage requires rebuilding the split and pipeline.",
-      "Distribution shift triggers investigation and model review."
+      "Invalid k <= 0, k > n or unscaled outlier spikes abort centroid initialization before empty-cluster drift occurs.",
+      "Fitting k-means on combined train+test rows requires rebuilding unsupervised features strictly inside the training fold.",
+      "Segment drift changes cohort density over time, triggering silhouette decay alerts and centroid re-fitting."
     ]
   },
   "visual": {
@@ -225,21 +225,21 @@
   ],
   "failures": [
     {
-      "name": "Invalid input",
+      "name": "Invalid k or scale input",
       "symptom": "An exception or misleading output occurs.",
       "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
       "recovery": "Validate schema before numerical operations.",
       "regressionTest": "Test invalid shape, non-finite values and missing fields."
     },
     {
-      "name": "Evaluation leakage",
+      "name": "Cluster-feature leakage",
       "symptom": "Validation quality is implausibly high.",
       "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
       "recovery": "Fit on training data only and use group/time-aware splits.",
       "regressionTest": "Assert disjoint groups and train-only fitted row counts."
     },
     {
-      "name": "Assumption mismatch",
+      "name": "Non-spherical cluster mismatch",
       "symptom": "The model appears to work but the result does not answer the intended question.",
       "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
       "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
