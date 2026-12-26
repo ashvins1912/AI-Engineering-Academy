@@ -390,7 +390,7 @@
       "symptom": "Redelivered event creates another downstream operation.",
       "rootCause": "No durable tenant/event deduplication key.",
       "recovery": "Persist unique tenant/event ID and result transactionally with outbox.",
-      "regressionTest": "Deliver same event twice and assert one logical effect."
+      "regressionTest": "Replay the same supervisor-dispatched worker handoff twice and assert one idempotent state commit."
     }
   ],
   "practice": {

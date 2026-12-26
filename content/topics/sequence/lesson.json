@@ -255,34 +255,34 @@
   "failures": [
     {
       "name": "Sequence-axis / mask error",
-      "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
-      "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
-      "recovery": "Write the expected shape beside each operation and assert it before computation.",
-      "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
+      "symptom": "Garbage trailing pad tokens overwrite valid hidden states at sequence end.",
+      "rootCause": "Unmasked padding or (Time, Batch, Dim) vs. (Batch, Time, Dim) axis swaps polluted recurrence.",
+      "recovery": "Set explicit batch_first=True assertions and gather final state at true unpadded sequence length.",
+      "regressionTest": "Append 10 zeros with mask=0 and assert final valid hidden state stays bit-identical."
     },
     {
       "name": "BPTT vanishing / explode",
-      "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
-      "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
-      "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
-      "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
+      "symptom": "Early sequence events stop influencing gradients while long sequences spike to NaN.",
+      "rootCause": "Repeated recurrent matrix multiplications push Jacobian norms below 1e-8 or above 1e8.",
+      "recovery": "Use LSTM/GRU additive cell-state highways, gradient norm clipping, and truncated BPTT.",
+      "regressionTest": "Backprop across T=60 checking early-step grad magnitude: vanilla RNN vs. LSTM."
     },
     {
       "name": "Overlapping-window leak",
-      "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
-      "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
-      "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",
-      "regressionTest": "Assert disjoint partitions and round-trip every required checkpoint field."
+      "symptom": "Offline forecasting RMSE looks uncanny then degrades heavily in live daily predictions.",
+      "rootCause": "Overlapping sliding windows straddled the train/validation time cutoff leaking future labels.",
+      "recovery": "Enforce strict gap/embargo >= prediction_horizon between last train target and first val window.",
+      "regressionTest": "Assert zero shared timestamps inside any train target and val input window."
     }
   ],
   "practice": {
     "guided": "Reproduce the fixture: x=[1,0,-1], h₀=0; hₜ=tanh(xₜ+0.5hₜ₋₁). Explain why the expected result is h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace..",
     "independent": "Implement a minimal rnns, lstms and sequence models reference from first principles, expose intermediate values and add normal, boundary and invalid-input tests.",
-    "realWorld": "Integrate the operation into a small reproducible training experiment with a declared data contract, deterministic split, metrics and model card.",
-    "expertExtension": "Compare mathematical variants and framework implementations; quantify sensitivity to scale, initialization, precision, compute and memory, and state when the method is unsuitable.",
+    "realWorld": "Model compact streaming sensor telemetry, industrial anomaly time series, or edge audio wake-words where fixed-memory sequential state beats Transformer cost.",
+    "expertExtension": "Compare vanilla RNN vs. LSTM gradient norm decay across sequence lengths T=5, 20, 80 and measure memory vs. parallel Transformer prefill.",
     "guidedExercise": {
       "title": "Build a RNNs, LSTMs and sequence models trace",
-      "instructions": "Write a small reference implementation or inspect the provided one, print each intermediate value, compare against the fixture and add a deliberately failing test before correcting it.",
+      "instructions": "Step through t=1..3 computing forget/input/candidate/output gates and cell state c_t; test variable-length padding mask isolation.",
       "starterCode": "# RNNs, LSTMs and sequence models\n# 1. Validate the input contract.\n# 2. Implement the mathematical operation.\n# 3. Expose intermediate values for inspection.\n",
       "solutionCode": "# Reference implementation: examples/stage-03/advanced_deep_learning.py\n# Regression tests: examples/stage-03/test_advanced_deep_learning.py\n",
       "unitTests": "# Verify: h₁≈0.762, h₂≈0.642, h₃≈-0.150 for this recurrence. Reversing the sequence changes the state trace.\n# Also test malformed shapes, non-finite values or an invalid state."

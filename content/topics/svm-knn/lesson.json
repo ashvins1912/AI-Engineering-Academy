@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Distance scale / k error",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Nearest-neighbor queries ignore informative small-range features or stall on tied even-k votes.",
+      "rootCause": "Unscaled axes dominated Euclidean norm, or k exceeded training size / caused tie bias.",
+      "recovery": "Standardize axes, validate 1 <= k <= N (prefer odd k for binary), and break ties deterministically.",
+      "regressionTest": "Assert scaling flips toy nearest neighbor from magnitude artifact to true shape neighbor."
     },
     {
       "name": "Neighbor-scaler leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "RBF SVM reaches 99% CV accuracy yet predicts poorly on new incoming customer batches.",
+      "rootCause": "Feature scaler and (C, gamma) grid were fit on combined splits memorizing test support vectors.",
+      "recovery": "Encapsulate scaler inside Pipeline and tune (C, gamma) exclusively on inner validation folds.",
+      "regressionTest": "Assert test perturbation does not alter fitted support vector indices or scaler mean."
     },
     {
       "name": "Curse-of-dimensionality drop",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Adding 50 noisy columns drags KNN accuracy straight toward random guessing.",
+      "rootCause": "High-dimensional empty volume pushes all pairwise distances closer together (curse of dimensionality).",
+      "recovery": "Prune irrelevant features, project with supervised/metric learning, or switch to boosted trees.",
+      "regressionTest": "Append 40 Gaussian noise columns and log distance-ratio collapse alongside accuracy drop."
     }
   ],
   "practice": {
     "guided": "Calculate (0,0):A; (0,2):A; (3,3):B; query=(1,1), k=3 and explain distances=[√2,√2,√8]; prediction=A.",
     "independent": "Implement the central KNN and support vector machines operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Build fast prototype similarity classifiers or non-linear small-table boundaries (bioinformatics, fault classification) before scaling to ANN indexes or trees.",
+    "expertExtension": "Benchmark exact KNN scan latency vs. HNSW index recall and sweep SVM (C, gamma) on scaled vs. unscaled data.",
     "guidedExercise": {
       "title": "Build KNN and support vector machines",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Compute pairwise Euclidean distances, k-neighbor votes, and margin width on the toy 2D points; test k<=0, even-k ties, and dimension mismatch.",
       "starterCode": "# KNN and support vector machines\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/advanced_algorithms.py\n",
       "unitTests": "# Assert: distances=[√2,√2,√8]; prediction=A"

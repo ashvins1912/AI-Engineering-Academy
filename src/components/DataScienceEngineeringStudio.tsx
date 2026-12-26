@@ -1,4 +1,5 @@
 import KnowledgeTransfer from './KnowledgeTransfer'
+import { InlineCodeText } from './shared/InlineCodeText'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -412,7 +413,7 @@ export default function DataScienceEngineeringStudio({ onLaunchVirtualLab }: Pro
                 <div>
                   <span className="dsde-kicker">Active Node Explanation</span>
                   <h5>{currentDfdFrame.title}</h5>
-                  <p>{currentDfdFrame.description}</p>
+                  <p><InlineCodeText text={currentDfdFrame.description} /></p>
                 </div>
                 <div className="dsde-payload-json">
                   <span>Live State Payload</span>
@@ -809,7 +810,7 @@ export default function DataScienceEngineeringStudio({ onLaunchVirtualLab }: Pro
                     {answered && (
                       <div className={`dsde-mcq-feedback ${isCorrect ? 'correct' : 'wrong'}`}>
                         <strong>{isCorrect ? 'Correct Diagnosis' : 'Review This Production Rule'}</strong>
-                        <p>{q.explanation}</p>
+                        <p><InlineCodeText text={q.explanation} /></p>
                       </div>
                     )}
                   </article>

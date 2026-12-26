@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "KV-cache VRAM exhaustion",
-      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
-      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
-      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
-      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+      "symptom": "Serving pod crashes under sudden concurrent load spikes with CUDA OutOfMemoryError.",
+      "rootCause": "Static sizing omitted KV-cache growth, activation workspaces, and CUDA allocator overhead.",
+      "recovery": "Reserve >=20% VRAM headroom, cap max_model_len/concurrency, and enable PagedAttention.",
+      "regressionTest": "Simulate max_batch * max_seq exceeding VRAM and assert admission guard sheds cleanly."
     },
     {
       "name": "Uncalibrated quant drift",
-      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
-      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
-      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
-      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+      "symptom": "INT4/FP4 quantized model looks 3x faster yet drops 18% accuracy on exact JSON/math prompts.",
+      "rootCause": "Post-training quantization ran without representative domain calibration samples.",
+      "recovery": "Calibrate AWQ/GPTQ on domain prompts and evaluate exact task regression before promoting.",
+      "regressionTest": "Compare FP16 vs. INT4 pass rate on a hard tool-calling/math golden subset."
     },
     {
       "name": "Prefill decode stall",
-      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
-      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
-      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
-      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+      "symptom": "Streaming chat pauses abruptly for 2 seconds mid-sentence whenever a long PDF arrives.",
+      "rootCause": "Long unchunked prefill monopolized GPU compute blocking ongoing decode batches (HOL stall).",
+      "recovery": "Enable chunked prefill and separate prefill/decode pools under tight ITL SLOs.",
+      "regressionTest": "Inject one 16k-token prompt alongside 10 active streams and measure p99 ITL spike."
     }
   ],
   "practice": {
     "guided": "Reproduce layers=32, context=2048, KV heads=8, head dim=128, bytes/value=2, batch=1 and explain why the expected output is KV cache≈256 MiB for K and V alone. Actual peak memory is higher after weights, activations, workspace and allocator overhead..",
     "independent": "Implement a minimal inference engineering and memory estimation operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
-    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
-    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "realWorld": "Right-size GPU fleets (A100/H100/L4) for vLLM/SGLang by calculating exact KV-cache memory, TTFT vs. ITL SLA budgets, and FP8/INT4 quantization ROI.",
+    "expertExtension": "Model concurrent user capacity as prompt length climbs from 2k -> 32k tokens comparing FP16 vs. FP8 KV-cache and GQA ratios.",
     "guidedExercise": {
       "title": "Build a Inference engineering and memory estimation trace",
-      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "instructions": "Compute exact GB for weights + KV cache (2 * layers * kv_heads * d_head * bytes * seq * batch) and reject configs exceeding GPU VRAM.",
       "starterCode": "# Inference engineering and memory estimation\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
       "solutionCode": "# Reference implementation: examples/stage-04/advanced_transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
       "unitTests": "# Expected: KV cache≈256 MiB for K and V alone. Actual peak memory is higher after weights, activations, workspace and allocator overhead.\n# Add a negative test for: Ignoring KV cache, multiplying context/batch incorrectly, assuming parameter precision equals all runtime precision, unbounded generation and missing cancellation or overload controls."

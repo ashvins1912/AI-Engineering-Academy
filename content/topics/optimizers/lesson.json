@@ -255,34 +255,34 @@
   "failures": [
     {
       "name": "Param-group shape mismatch",
-      "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
-      "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
-      "recovery": "Write the expected shape beside each operation and assert it before computation.",
-      "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
+      "symptom": "Optimizer throws shape mismatch or decays LayerNorm scale parameters unintentionally.",
+      "rootCause": "Parameter-group lists drifted from model tensors or coupled L2 penalty hit 1D bias/norm params.",
+      "recovery": "Separate 2D weight decay groups from 1D bias/norm zero-decay groups and verify shapes.",
+      "regressionTest": "Assert LayerNorm weight and bias belong strictly to weight_decay=0.0 group."
     },
     {
       "name": "Warmup / lr NaN divergence",
-      "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
-      "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
-      "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
-      "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
+      "symptom": "Training loss explodes upward to NaN within the first 20 steps after launch.",
+      "rootCause": "Peak learning rate hit large adaptive step variance before Adam second-moment v warmed up.",
+      "recovery": "Add linear warmup (3–10% of steps), clip global grad norm to 1.0, and verify loss scaling.",
+      "regressionTest": "Compare step-1..20 loss curve with vs. without linear warmup on steep fixture."
     },
     {
       "name": "Lost optimizer-state resume",
-      "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
-      "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
-      "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",
-      "regressionTest": "Assert disjoint partitions and round-trip every required checkpoint field."
+      "symptom": "Loss spikes vertically after spot-instance preemption and fails to recover prior accuracy.",
+      "rootCause": "Resume script reloaded model weights while discarding Adam m/v moments and LR scheduler step.",
+      "recovery": "Checkpoint weights, optimizer state, scheduler step, and RNG seeds atomically together.",
+      "regressionTest": "Kill and resume at step 50; assert resumed step-51 loss matches uninterrupted run."
     }
   ],
   "practice": {
     "guided": "Reproduce the fixture: θ=1, gradient=0.5, learning rate=0.1; initial optimizer state is empty. Explain why the expected result is One SGD step gives θ=0.95. Momentum and Adam keep state and therefore follow different trajectories on subsequent steps..",
     "independent": "Implement a minimal optimizers and regularization reference from first principles, expose intermediate values and add normal, boundary and invalid-input tests.",
-    "realWorld": "Integrate the operation into a small reproducible training experiment with a declared data contract, deterministic split, metrics and model card.",
-    "expertExtension": "Compare mathematical variants and framework implementations; quantify sensitivity to scale, initialization, precision, compute and memory, and state when the method is unsuitable.",
+    "realWorld": "Tune AdamW warmup/cosine schedules, decoupled weight decay, and gradient clipping for stable LLM SFT/LoRA and vision fine-tuning runs.",
+    "expertExtension": "Compare VRAM footprint (weights + m + v) of AdamW vs. 8-bit Adam vs. Adafactor/SGD-Momentum across a 1B-parameter budget.",
     "guidedExercise": {
       "title": "Build a Optimizers and regularization trace",
-      "instructions": "Write a small reference implementation or inspect the provided one, print each intermediate value, compare against the fixture and add a deliberately failing test before correcting it.",
+      "instructions": "Compute 2 manual Adam steps showing biased vs. bias-corrected m_hat, v_hat, and parameter delta; exclude bias/LayerNorm from weight decay.",
       "starterCode": "# Optimizers and regularization\n# 1. Validate the input contract.\n# 2. Implement the mathematical operation.\n# 3. Expose intermediate values for inspection.\n",
       "solutionCode": "# Reference implementation: examples/stage-03/deep_learning.py\n# Regression tests: examples/stage-03/test_deep_learning.py\n",
       "unitTests": "# Verify: One SGD step gives θ=0.95. Momentum and Adam keep state and therefore follow different trajectories on subsequent steps.\n# Also test malformed shapes, non-finite values or an invalid state."

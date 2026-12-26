@@ -1,5 +1,6 @@
 import {StudioGame,match} from '../context/StudioGame'
 import KnowledgeTransfer from './KnowledgeTransfer'
+import { InlineCodeText } from './shared/InlineCodeText'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -492,26 +493,26 @@ export default function MLRoadmap2026Studio({ onLaunchVirtualLab }: Props) {
 
                 <div className="ml26-detail-block">
                   <h5>Clear Explanation &amp; Mental Model</h5>
-                  <p>{activeTopic.explanation}</p>
+                  <p><InlineCodeText text={activeTopic.explanation} /></p>
                 </div>
 
                 <div className="dsde-analogy-box">
                   <strong className="ml26-inline-icon">
                     <Lightbulb size={14} /> Everyday Analogy
                   </strong>
-                  <p>{activeTopic.analogy}</p>
+                  <p><InlineCodeText text={activeTopic.analogy} /></p>
                 </div>
 
                 <div className="ml26-detail-grid">
                   <div className="ml26-subcard">
                     <span className="dsde-kicker">UNDER THE HOOD · MATH &amp; ENGINEERING</span>
-                    <p>{activeTopic.technicalDetail}</p>
+                    <p><InlineCodeText text={activeTopic.technicalDetail} /></p>
                   </div>
                   <div className="ml26-subcard pitfall">
                     <span className="ml26-pitfall-kicker">
                       <ShieldAlert size={13} /> PRODUCTION PITFALL &amp; AUDIT CHECK
                     </span>
-                    <p>{activeTopic.productionPitfall}</p>
+                    <p><InlineCodeText text={activeTopic.productionPitfall} /></p>
                   </div>
                 </div>
 

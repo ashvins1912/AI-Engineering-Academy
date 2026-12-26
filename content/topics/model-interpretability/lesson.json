@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Shifted feature-label map",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Reason codes tell customers the wrong feature name caused their decline.",
+      "rootCause": "Feature-name array order drifted from the matrix column order passed to the explainer.",
+      "recovery": "Bind feature names directly into the model artifact schema and assert exact index length match.",
+      "regressionTest": "Swap two feature names and verify schema check aborts explanation generation."
     },
     {
       "name": "Train-set attribution leak",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Global importance plot spotlights an ID-hash or noise feature that fails to hold out-of-sample.",
+      "rootCause": "Permutation importance ran on overfit training rows instead of held-out validation folds.",
+      "recovery": "Compute both global importances and error slices strictly on untouched validation cohorts.",
+      "regressionTest": "Assert explainer warns/rejects when run against training_split tag for audit reports."
     },
     {
       "name": "Correlation vs. causation gap",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Product team removes a high-SHAP feature expecting outcomes to change, hurting real KPIs.",
+      "rootCause": "Feature attributions reflect statistical proxy correlation, never causal intervention effect.",
+      "recovery": "Label UI reason codes clearly as model-association factors and run A/B or causal tests before policy edits.",
+      "regressionTest": "Review synthetic confounder fixture where high SHAP feature has zero true causal weight."
     }
   ],
   "practice": {
     "guided": "Calculate feature A permutation drop=.08; B=.01; subgroup recall differs and explain A is more relied upon; subgroup recall gap merits investigation.",
     "independent": "Implement the central Model interpretation and error analysis operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Attach concise top-3 adverse-action reason codes to credit/fraud decisions and audit top-30 worst errors before every model promotion.",
+    "expertExtension": "Compare exact Shapley values vs. permutation importance on correlated features and verify grouped permutation preserves realistic joint distributions.",
     "guidedExercise": {
       "title": "Build Model interpretation and error analysis",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Verify additive SHAP contributions sum exactly to prediction minus baseline expectation; test shifted feature-name lists and collinear pairs.",
       "starterCode": "# Model interpretation and error analysis\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: A is more relied upon; subgroup recall gap merits investigation"

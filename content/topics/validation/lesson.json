@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Broken split assertions",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Purged time-series splitter silently mixes 2026 rows into 2024 training folds.",
+      "rootCause": "Input DataFrame arrived unsorted or missing entity/timestamp keys bypassed assertions.",
+      "recovery": "Sort deterministically, verify non-null entity/time columns, and assert strict cutoff inequalities.",
+      "regressionTest": "Pass shuffled timestamps and duplicate user_ids and verify split validator raises immediately."
     },
     {
       "name": "Entity / future leak",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Offline 0.94 AUC drops to 0.58 live causing expensive launch rollback.",
+      "rootCause": "Same customer/patient appeared in both train and val, or future events bled into lag features.",
+      "recovery": "Switch to GroupKFold / purged rolling windows with explicit embargo gaps matching label horizon.",
+      "regressionTest": "Assert overlap(train_entities, val_entities) == 0 and min_val_ts >= max_train_ts + embargo."
     },
     {
       "name": "Offline-vs-online gap",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Model slowly drifts worse after 10 releases despite steady offline CV scores.",
+      "rootCause": "Repeated iteration against a single static validation set overfit decisions to that snapshot.",
+      "recovery": "Rotate fresh locked holdout time slices quarterly and track live shadow/production KPIs.",
+      "regressionTest": "Maintain a separate untouched post-date canary evaluation set outside normal experiment loops."
     }
   ],
   "practice": {
     "guided": "Calculate customer C has five records r1…r5 and explain group-aware split keeps all five records in one partition.",
     "independent": "Implement the central Validation and leakage operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Design rock-solid offline benchmark suites for fintech, healthcare, and forecasting apps where entity overlap or future leakage invalidates naive K-fold.",
+    "expertExtension": "Compare random K-fold vs. GroupKFold vs. expanding TimeSeriesSplit on a realistic panel dataset and quantify the optimistic CV gap.",
     "guidedExercise": {
       "title": "Build Validation and leakage",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Write explicit assertions proving zero entity_id overlap and strict max(train_ts) < min(val_ts); test unsorted timestamp inputs.",
       "starterCode": "# Validation and leakage\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: group-aware split keeps all five records in one partition"

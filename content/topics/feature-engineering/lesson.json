@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Invalid feature math input",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Ratios emit inf/NaN or currency sums combine USD with JPY without FX normalization.",
+      "rootCause": "Missing denominators, negative quantities, or naive local timestamps entered feature formulas.",
+      "recovery": "Validate units/timezones, add epsilon/safe-divide guards, and return typed cold-start defaults.",
+      "regressionTest": "Test ratio helper with denom=0, negative refund amount, and mixed UTC/IST timestamps."
     },
     {
       "name": "Point-in-time join leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Fraud model hits 0.99 AUC offline then collapses to 0.62 AUC on day one of production.",
+      "rootCause": "Historical backfill SQL joined current mutable profile tables containing post-fraud updates.",
+      "recovery": "Rewrite joins with ASOF event_time <= decision_time watermarks and immutable snapshot logs.",
+      "regressionTest": "Assert a row edited after decision_time never alters its historical feature vector."
     },
     {
       "name": "Offline-online feature skew",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Online API scores diverge systematically from batch validation scores on identical user IDs.",
+      "rootCause": "Offline Python Pandas code and online SQL/Go serving code implement subtle rounding or window drift.",
+      "recovery": "Share one canonical transformation spec and run automated offline-vs-online parity tests in CI.",
+      "regressionTest": "Replay 100 golden events through both paths and assert max feature delta < 1e-6."
     }
   ],
   "practice": {
     "guided": "Calculate prediction_day=30; event_days=[23,24,29,30,31] and explain prior seven-day window contains 23,24,29; count=3.",
     "independent": "Implement the central Feature engineering operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Build point-in-time rolling aggregations, interaction ratios, and text counts in a feature store serving identical offline Parquet backfills and online Redis lookups.",
+    "expertExtension": "Run a full train-vs-online parity diff across 1,000 replayed events and measure how 1-minute clock skew impacts late-arriving lag features.",
     "guidedExercise": {
       "title": "Build Feature engineering",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Compute 7-day rolling spend strictly using event_ts < label_ts; add unit tests for zero denominators, cold-start new users, and timezone conversions.",
       "starterCode": "# Feature engineering\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: prior seven-day window contains 23,24,29; count=3"

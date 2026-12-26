@@ -273,7 +273,7 @@
       "title": "Multi-Agent Systems & Orchestration Studio",
       "kind": "academy-and-simulators",
       "domainId": "agents-orchestration",
-      "components": ["src/components/MultiAgentLearningStudio.tsx", "src/components/shared/SixPillarAiBar.tsx", "src/components/AgentPatternsVisualizer.tsx", "src/components/AgentPatternsLessonDetails.tsx"],
+      "components": ["src/components/MultiAgentLearningStudio.tsx", "src/components/shared/SixPillarAiBar.tsx", "src/components/shared/TopicLessonDetailView.tsx", "src/components/AgentPatternsVisualizer.tsx", "src/components/AgentPatternsLessonDetails.tsx"],
       "dataSources": ["src/data/multiAgentLearningData.ts", "src/data/sixPillarAiMap.ts", "src/data/aiKnowledgeLinkRegistry.ts", "content/topics/patterns/lesson.json"],
       "apiModules": [],
       "tests": ["examples/stage-06/test_agent_patterns.py", "examples/stage-06/test_agent_patterns_production.py", "scripts/validate-topic-contract.mjs"]

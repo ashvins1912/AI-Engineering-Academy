@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Unscaled logit saturation",
-      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
-      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
-      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
-      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+      "symptom": "Attention collapses to harsh 1-hot spikes with near-zero gradients at high head dimension.",
+      "rootCause": "Omitted 1/sqrt(d_k) scaling lets dot-product variance grow linearly with d_k.",
+      "recovery": "Divide logits strictly by math.sqrt(d_k) before masking and softmax.",
+      "regressionTest": "Compare max softmax entropy at d_k=256 with vs. without sqrt(d_k) scaling."
     },
     {
       "name": "Attention mask target leak",
-      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
-      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
-      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
-      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+      "symptom": "Perplexity looks impossibly low during training while autoregressive generation emits nonsense.",
+      "rootCause": "Causal mask was inverted, transposed, or applied with 0 instead of -inf before softmax.",
+      "recovery": "Fill strictly upper-triangular future entries (j > i) with -inf before softmax.",
+      "regressionTest": "Assert every weight[i, j] == 0.0 for all j > i across all heads."
     },
     {
       "name": "Quadratic context OOM",
-      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
-      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
-      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
-      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+      "symptom": "GPU triggers CUDA OOM immediately when a single user uploads a 64k-token transcript.",
+      "rootCause": "Dense O(N^2) attention score matrix allocates gigabytes per layer/head at long context.",
+      "recovery": "Enforce max_prompt_tokens gateway limits and deploy FlashAttention / paged KV kernels.",
+      "regressionTest": "Check prompt token budget pre-inference and reject oversized payload with HTTP 400."
     }
   ],
   "practice": {
     "guided": "Reproduce Q=K=I₂; V=[[1,0],[0,2]]; first query q=[1,0] and explain why the expected output is Scores=[1/√2,0]; weights≈[0.67,0.33]; output≈[0.67,0.66]. Weights sum to one..",
     "independent": "Implement a minimal self-attention q, k and v operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
-    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
-    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "realWorld": "Profile long-context attention latency and memory bottlenecks in RAG/coding LLM serving before choosing FlashAttention, sliding windows, or GQA.",
+    "expertExtension": "Sweep sequence length N=128..8192 measuring O(N^2) dense attention memory vs. FlashAttention tiled O(N) activation footprint.",
     "guidedExercise": {
       "title": "Build a Self-attention Q, K and V trace",
-      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "instructions": "Print raw QK^T, scaled QK^T/sqrt(d_k), masked logits, softmax weights (row sum = 1), and output values; test removing sqrt(d_k) at d_k=512.",
       "starterCode": "# Self-attention Q, K and V\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
       "solutionCode": "# Reference implementation: examples/stage-04/transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
       "unitTests": "# Expected: Scores=[1/√2,0]; weights≈[0.67,0.33]; output≈[0.67,0.66]. Weights sum to one.\n# Add a negative test for: Softmax on wrong axis, omitted √dₖ scaling, unstable exponentials, Q/K dimension mismatch, all-masked row and multiplying weights by K instead of V."

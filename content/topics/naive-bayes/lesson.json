@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Zero-count log(0) crash",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Unseen vocabulary words collapse entire class score to 0.0 or produce -inf/NaN.",
+      "rootCause": "Missing Laplace smoothing (alpha=0) computed log(0) on rare tokens missing from one class.",
+      "recovery": "Enforce alpha > 0, sum in log-space with log-sum-exp normalization, and handle empty docs cleanly.",
+      "regressionTest": "Score an email full of unseen words with alpha=1 and confirm finite probabilities summing to 1."
     },
     {
       "name": "Vocabulary-build leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Cross-validation accuracy looks deceptively strong on rare domain acronyms.",
+      "rootCause": "Vectorizer IDF/vocabulary table was fit across combined train+test text before splitting.",
+      "recovery": "Fit CountVectorizer/vocabulary solely inside each training fold and map test OOVs cleanly.",
+      "regressionTest": "Assert test-only rare keyword does not appear in fitted vocabulary dict."
     },
     {
       "name": "Independence overconfidence",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Posterior outputs cluster at 0.9999 or 0.0001 even on ambiguous mixed-signal emails.",
+      "rootCause": "Conditional independence double-counts strongly correlated phrases (\"free money\", \"money free\").",
+      "recovery": "Apply post-hoc temperature/Platt calibration or switch to L2 logistic regression on n-grams.",
+      "regressionTest": "Feed repeated correlated token 10x and measure overconfidence gap vs. logistic baseline."
     }
   ],
   "practice": {
     "guided": "Calculate spam prior=.4; likelihoods=.7,.8; ham prior=.6; likelihoods=.1,.2 and explain scores=.224 and .012; spam posterior≈.949.",
     "independent": "Implement the central Naive Bayes operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Run ultra-fast baseline spam filtering, ticket routing, or abusive-text flagging inside tight sub-5ms CPU microservices before deploying heavier transformers.",
+    "expertExtension": "Compare Laplace alpha=0.01 vs. 1.0 vs. 10.0 on rare OOV terms and measure calibration ECE improvement after temperature scaling.",
     "guidedExercise": {
       "title": "Build Naive Bayes",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Compute log priors and log likelihoods step by step on a 4-email fixture; test empty string input, unseen OOV words, and alpha=0 crash prevention.",
       "starterCode": "# Naive Bayes\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: scores=.224 and .012; spam posterior≈.949"

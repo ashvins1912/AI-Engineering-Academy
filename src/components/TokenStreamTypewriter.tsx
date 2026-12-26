@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { TypeAnimation } from 'react-type-animation'
 import { FastForward, RotateCcw, Sparkles } from 'lucide-react'
+import { InlineCodeText } from './shared/InlineCodeText'
 
 export type StreamVariant = 'prose' | 'code' | 'inline'
 
@@ -115,7 +116,7 @@ export default function TokenStreamTypewriter({
     return (
       <span className={`ts-inline-wrap ${done ? 'is-done' : 'is-streaming'} ${className}`}>
         {done ? (
-          <span>{text}</span>
+          <span><InlineCodeText text={text} /></span>
         ) : (
           <TypeAnimation
             key={effectiveKey}
@@ -196,7 +197,7 @@ export default function TokenStreamTypewriter({
       ) : (
         <div className="ts-stream-body">
           {done ? (
-            <p className="ts-type-prose">{text}</p>
+            <p className="ts-type-prose"><InlineCodeText text={text} /></p>
           ) : (
             <TypeAnimation
               key={effectiveKey}

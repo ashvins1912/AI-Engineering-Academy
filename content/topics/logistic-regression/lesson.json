@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Logit overflow / bad label",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Loss turns NaN or runtime emits RuntimeWarning overflow in exp(-z) during fitting.",
+      "rootCause": "Extreme logits overflowed float64 exp() or labels contained -1/2 instead of {0,1}.",
+      "recovery": "Use numerically stable log-sum-exp / softplus formulation and assert label set subset of {0,1}.",
+      "regressionTest": "Test sigmoid(1000), sigmoid(-1000), and label=2 and verify zero NaN/inf."
     },
     {
       "name": "Threshold-tuning leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Production precision misses SLA targets despite optimal F1 claimed in the evaluation deck.",
+      "rootCause": "Decision threshold was swept directly against final test labels instead of validation folds.",
+      "recovery": "Pick cost-optimal threshold strictly on validation PR curve and report frozen threshold on test.",
+      "regressionTest": "Assert threshold optimizer raises error if passed test_split identifier."
     },
     {
       "name": "Non-linear log-odds mismatch",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Classifier stalls near random chance on interacting risk signals (e.g. new device AND high spend).",
+      "rootCause": "Linear log-odds hyperplane cannot represent XOR-style non-linear feature interactions.",
+      "recovery": "Engineer domain cross features, bucketize non-monotonic values, or compare against GBDT.",
+      "regressionTest": "Verify linear logit fails XOR fixture while explicit x1*x2 cross reaches 100%."
     }
   ],
   "practice": {
     "guided": "Calculate logits=[-2,0,2] and explain probabilities≈[.119,.5,.881].",
     "independent": "Implement the central Logistic regression operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Ship fast, well-calibrated click-through, spam, or credit-default classifiers where exact odds ratios explain approval decisions to auditors.",
+    "expertExtension": "Sweep L2 strength C and business false-positive vs. false-negative cost ratios to plot expected net dollar value across decision thresholds 0.05..0.95.",
     "guidedExercise": {
       "title": "Build Logistic regression",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Print logits z, sigmoid(z), clipped cross-entropy loss, and thresholded confusion matrix; test z=1000 overflow and non-binary labels.",
       "starterCode": "# Logistic regression\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/classical_ml.py\n",
       "unitTests": "# Assert: probabilities≈[.119,.5,.881]"

@@ -255,34 +255,34 @@
   "failures": [
     {
       "name": "Backward shape mismatch",
-      "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
-      "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
-      "recovery": "Write the expected shape beside each operation and assert it before computation.",
-      "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
+      "symptom": "Backward pass crashes with RuntimeError shape mismatch or broadcasts wrong batch axis silently.",
+      "rootCause": "dL/dy shape or weight transpose differed from forward matmul dimensions.",
+      "recovery": "Assert exact shape parity on every backward op and verify jacobian transpose rules.",
+      "regressionTest": "Run finite-difference check on non-square (3x5) weight matrix to catch silent broadcasting bugs."
     },
     {
       "name": "Gradient explosion / NaN",
-      "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
-      "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
-      "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
-      "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
+      "symptom": "Loss drops to NaN or stalls flat after step 5 across deep residual layers.",
+      "rootCause": "Unscaled activations, missing norm layers, or aggressive lr caused exploding/vanishing gradients.",
+      "recovery": "Inspect per-layer L2 grad norms, apply gradient norm clipping, and verify float32 loss math.",
+      "regressionTest": "Inject 100x input scale and confirm clipping + LayerNorm keep all gradients finite."
     },
     {
       "name": "Stale graph memory leak",
-      "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
-      "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
-      "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",
-      "regressionTest": "Assert disjoint partitions and round-trip every required checkpoint field."
+      "symptom": "GPU RAM grows linearly every batch until OOM crash during epoch 1.",
+      "rootCause": "Loss tensor or hidden state stayed attached to autograd graph across logging/accumulation lists.",
+      "recovery": "Call .detach()/.item() on logged metrics and run optimizer.zero_grad(set_to_none=True) each step.",
+      "regressionTest": "Run 50 synthetic training steps and assert retained tensor graph count stays constant."
     }
   ],
   "practice": {
     "guided": "Reproduce the fixture: x=0.8, w=0.4, b=0.1, y=1; z=wx+b=0.42; sigmoid(z)≈0.603. Explain why the expected result is For sigmoid plus half-squared error, dL/dw=(p−y)p(1−p)x, which is negative; a small gradient-descent step increases w and moves p toward y..",
     "independent": "Implement a minimal loss, backpropagation and gradient checks reference from first principles, expose intermediate values and add normal, boundary and invalid-input tests.",
-    "realWorld": "Integrate the operation into a small reproducible training experiment with a declared data contract, deterministic split, metrics and model card.",
-    "expertExtension": "Compare mathematical variants and framework implementations; quantify sensitivity to scale, initialization, precision, compute and memory, and state when the method is unsuitable.",
+    "realWorld": "Debug custom PyTorch loss/layer gradients inside production vision or speech training pipelines using gradcheck before launching multi-GPU runs.",
+    "expertExtension": "Measure float64 vs. float32 vs. bfloat16 finite-difference error curves and add gradient-norm alerts per layer to detect early vanishing/exploding blocks.",
     "guidedExercise": {
       "title": "Build a Loss, backpropagation and gradient checks trace",
-      "instructions": "Write a small reference implementation or inspect the provided one, print each intermediate value, compare against the fixture and add a deliberately failing test before correcting it.",
+      "instructions": "Print forward activations, upstream dL/dy, analytical dL/dW, and central finite-difference error for every parameter; test a deliberate sign flip.",
       "starterCode": "# Loss, backpropagation and gradient checks\n# 1. Validate the input contract.\n# 2. Implement the mathematical operation.\n# 3. Expose intermediate values for inspection.\n",
       "solutionCode": "# Reference implementation: examples/stage-03/advanced_deep_learning.py\n# Regression tests: examples/stage-03/test_advanced_deep_learning.py\n",
       "unitTests": "# Verify: For sigmoid plus half-squared error, dL/dw=(p−y)p(1−p)x, which is negative; a small gradient-descent step increases w and moves p toward y.\n# Also test malformed shapes, non-finite values or an invalid state."

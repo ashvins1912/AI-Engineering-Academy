@@ -311,7 +311,7 @@
       "group": "Agents & Coding",
       "kind": "academy-and-simulators",
       "domainId": "agents-orchestration",
-      "mappedComponents": 4,
+      "mappedComponents": 5,
       "mappedDataSources": 4,
       "mappedApiModules": 0,
       "mappedTestFiles": 3,

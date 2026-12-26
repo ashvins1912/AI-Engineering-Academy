@@ -255,34 +255,34 @@
   "failures": [
     {
       "name": "NCHW / kernel shape error",
-      "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
-      "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
-      "recovery": "Write the expected shape beside each operation and assert it before computation.",
-      "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
+      "symptom": "RuntimeError reports invalid channel count or negative spatial output size.",
+      "rootCause": "Input tensor used NHWC instead of NCHW, or kernel size exceeded padded height/width.",
+      "recovery": "Validate (B, C_in, H, W) contract and compute H_out = floor((H + 2p - k)/s) + 1 pre-layer.",
+      "regressionTest": "Pass NHWC array and 1-channel image into 3-channel Conv2d and assert immediate rejection."
     },
     {
       "name": "BatchNorm / precision drift",
-      "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
-      "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
-      "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
-      "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
+      "symptom": "Validation accuracy drops wildly when switching model.eval() or enabling AMP fp16.",
+      "rootCause": "BatchNorm running stats drifted with tiny batch sizes or fp16 activations overflowed.",
+      "recovery": "Use GroupNorm/SyncBatchNorm for small batches and run loss reductions in fp32 under AMP.",
+      "regressionTest": "Compare batch_size=2 vs eval() logits drift and verify finite AMP gradients."
     },
     {
       "name": "Near-duplicate image leak",
-      "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
-      "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
-      "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",
-      "regressionTest": "Assert disjoint partitions and round-trip every required checkpoint field."
+      "symptom": "High offline defect-detection AUC collapses when deployed to a new factory camera.",
+      "rootCause": "Near-duplicate frames from the same video clip leaked across train and validation splits.",
+      "recovery": "Split strictly by camera_session/patient/video ID rather than random image shuffling.",
+      "regressionTest": "Assert zero shared clip_id across train and val manifests."
     }
   ],
   "practice": {
     "guided": "Reproduce the fixture: image=[[1,2,3],[4,5,6],[7,8,9]], kernel=[[1,1],[1,1]], stride=1, valid padding. Explain why the expected result is Feature map=[[12,16],[24,28]]. A 2×2 max pool over this output returns [[28]] when stride is 2..",
     "independent": "Implement a minimal convolutional neural networks reference from first principles, expose intermediate values and add normal, boundary and invalid-input tests.",
-    "realWorld": "Integrate the operation into a small reproducible training experiment with a declared data contract, deterministic split, metrics and model card.",
-    "expertExtension": "Compare mathematical variants and framework implementations; quantify sensitivity to scale, initialization, precision, compute and memory, and state when the method is unsuitable.",
+    "realWorld": "Build defect-inspection, document layout, or medical triage vision models using residual conv blocks, spatial receptive-field budgets, and augmentation.",
+    "expertExtension": "Compare standard Conv2d vs. depthwise-separable Conv2d FLOPs, parameter count, and latency on edge CPU targets.",
     "guidedExercise": {
       "title": "Build a Convolutional neural networks trace",
-      "instructions": "Write a small reference implementation or inspect the provided one, print each intermediate value, compare against the fixture and add a deliberately failing test before correcting it.",
+      "instructions": "Trace exact output H_out/W_out across stride, padding, and dilation; test mismatched RGB/grayscale channel inputs and too-small spatial maps.",
       "starterCode": "# Convolutional neural networks\n# 1. Validate the input contract.\n# 2. Implement the mathematical operation.\n# 3. Expose intermediate values for inspection.\n",
       "solutionCode": "# Reference implementation: examples/stage-03/deep_learning.py\n# Regression tests: examples/stage-03/test_deep_learning.py\n",
       "unitTests": "# Verify: Feature map=[[12,16],[24,28]]. A 2×2 max pool over this output returns [[28]] when stride is 2.\n# Also test malformed shapes, non-finite values or an invalid state."

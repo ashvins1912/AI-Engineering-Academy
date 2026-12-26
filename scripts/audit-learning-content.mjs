@@ -16,7 +16,17 @@ const uniqueChecks = [
   ['productionImpact', j => j.explanation?.productionImpact],
   ['scenario', j => j.useCase?.scenario],
   ['successMetric', j => j.useCase?.successMetric],
-  ['expectedOutput', j => j.workedExample?.expectedOutput]
+  ['expectedOutput', j => j.workedExample?.expectedOutput],
+  ['workedProblem', j => j.workedExample?.problem],
+  ['workedInput', j => j.workedExample?.input],
+  ['animationObjective', j => j.visual?.animation?.objective],
+  ['practiceGuided', j => j.practice?.guided],
+  ['practiceIndependent', j => j.practice?.independent],
+  ['practiceRealWorld', j => j.practice?.realWorld],
+  ['practiceExpert', j => j.practice?.expertExtension],
+  ['guidedExerciseTitle', j => j.practice?.guidedExercise?.title],
+  ['guidedExerciseInstructions', j => j.practice?.guidedExercise?.instructions],
+  ['miniAppProjectGoal', j => j.practice?.miniAppIntegration?.projectGoal]
 ]
 const seen = Object.fromEntries(uniqueChecks.map(([k]) => [k, new Map()]))
 const arrayUniqueChecks = [
@@ -25,6 +35,10 @@ const arrayUniqueChecks = [
   ['trustBoundaries', j => j.architecture?.trustBoundaries ?? []],
   ['failurePaths', j => j.architecture?.failurePaths ?? []],
   ['failureNames', j => (j.failures ?? []).map(f => f.name ?? '')],
+  ['failureSymptoms', j => (j.failures ?? []).map(f => f.symptom ?? '')],
+  ['failureRootCauses', j => (j.failures ?? []).map(f => f.rootCause ?? '')],
+  ['failureRecoveries', j => (j.failures ?? []).map(f => f.recovery ?? '')],
+  ['failureRegressionTests', j => (j.failures ?? []).map(f => f.regressionTest ?? '')],
   ['glossaryDefs', j => (j.learning?.glossary ?? []).map(g => g.definition ?? '')]
 ]
 const arraySeen = Object.fromEntries(arrayUniqueChecks.map(([k]) => [k, new Map()]))
@@ -178,5 +192,5 @@ if (existsSync(auditPath)) {
 }
 
 console.log(
-  `PASS audit:learning-content — ${slugs.length} topics, ${totalQuiz} unique quiz questions, 108/108 bespoke mastery guides (${totalLinks} verified correlated links, 0 dupes across 25 fields, 0 literal \\\\n, 0 short problems). Depth bins: ${JSON.stringify(bins)}`
+  `PASS audit:learning-content — ${slugs.length} topics, ${totalQuiz} unique quiz questions, 108/108 bespoke mastery guides (${totalLinks} verified correlated links, 0 dupes across 39 fields, 0 literal \\\\n, 0 short problems). Depth bins: ${JSON.stringify(bins)}`
 )

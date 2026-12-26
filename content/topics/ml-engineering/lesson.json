@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Artifact contract mismatch",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Service returns 500 tracebacks or silently mis-scores requests missing optional keys.",
+      "rootCause": "Untrusted JSON payloads lacked Pydantic type/range contracts or artifact SHA-256 checks.",
+      "recovery": "Validate artifact signatures at startup and reject malformed client batches cleanly with 422.",
+      "regressionTest": "Send missing field, string-in-float, and corrupted checksum artifact to verify clean rejection."
     },
     {
       "name": "Notebook-to-prod skew",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Identical historical input yields different score in production container vs. research notebook.",
+      "rootCause": "Unpinned NumPy/scikit-learn versions, locale rounding, or duplicate transform scripts diverged.",
+      "recovery": "Pin lockfiles, package preprocessing inside one serialized artifact, and add golden-row parity tests.",
+      "regressionTest": "Run 50 golden rows through both notebook and container and assert delta < 1e-6."
     },
     {
       "name": "Serving SLO regression",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Canary release passes unit tests yet drives p99 latency past SLA causing gateway timeouts.",
+      "rootCause": "Larger model artifact or unbatched CPU contention saturated workers under real QPS.",
+      "recovery": "Monitor shadow/canary p99, CPU RSS, and error budget with automated traffic rollback triggers.",
+      "regressionTest": "Inject synthetic 3x latency delay in canary and assert router reverts 100% traffic to stable."
     }
   ],
   "practice": {
     "guided": "Calculate request age=-5; schema requires age≥0 and explain request rejected before prediction with field-level error.",
     "independent": "Implement the central ML engineering and deployment operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Operate end-to-end containerized training pipelines, signed model registries, shadow deployments, canary rollbacks, and p99 latency monitors.",
+    "expertExtension": "Draft a production runbook measuring cold-start time, memory peak, batch-vs-online parity drift, and automated rollback trigger thresholds.",
     "guidedExercise": {
       "title": "Build ML engineering and deployment",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Wrap a trained model in a schema-validated predict() function emitting latency ms, model_version, and structured 4xx/5xx error codes.",
       "starterCode": "# ML engineering and deployment\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: request rejected before prediction with field-level error"

@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Unaligned score vector",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Dashboard renders NaN or silently reports inverted 0.08 AUC on a genuinely strong model.",
+      "rootCause": "Score array was shuffled out of order relative to ground-truth IDs or passed hard 0/1 instead of probs.",
+      "recovery": "Join labels and scores on immutable record_id keys and validate [0,1] probability range.",
+      "regressionTest": "Shuffle prediction rows and assert explicit ID-alignment assertion fails fast."
     },
     {
       "name": "Inconsistent benchmark split",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Team promotes Model B over Model A based on +0.02 AUC that disappears in A/B testing.",
+      "rootCause": "Model A and Model B were evaluated on slightly different filtered/cleaned test snapshots.",
+      "recovery": "Lock immutable versioned evaluation manifests with SHA-256 dataset checksums for all candidates.",
+      "regressionTest": "Assert harness refuses comparing two runs whose benchmark dataset hash differs."
     },
     {
       "name": "Imbalanced-metric illusion",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Headline 99.1% accuracy passes CI while 100% of minority-class critical events go undetected.",
+      "rootCause": "Extreme class imbalance allows the trivial majority-class predictor to dominate raw accuracy.",
+      "recovery": "Gate releases on PR-AUC, minority recall@SLA, and per-slice error floors rather than accuracy.",
+      "regressionTest": "Feed all-zero predictions on 1%-positive fixture and verify release gate rejects it."
     }
   ],
   "practice": {
     "guided": "Calculate TP=8, FP=2, FN=4, TN=16 and explain precision=.8; recall≈.667; F1≈.727; accuracy=.8.",
     "independent": "Implement the central Model evaluation operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Define release gates and executive KPI dashboards pairing PR-AUC, cost-weighted F1, calibration ECE, and subgroup fairness slices before shipping any ML update.",
+    "expertExtension": "Simulate a 1% fraud cohort comparing ROC-AUC vs. PR-AUC sensitivity when false positives jump from 0.5% to 5% (10x analyst queue overload).",
     "guidedExercise": {
       "title": "Build Model evaluation",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Compute TP/FP/TN/FN, precision, recall, F1, and PR-AUC by hand on 10 rows; test zero positive predictions and misaligned prediction IDs.",
       "starterCode": "# Model evaluation\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/advanced_algorithms.py\n",
       "unitTests": "# Assert: precision=.8; recall≈.667; F1≈.727; accuracy=.8"

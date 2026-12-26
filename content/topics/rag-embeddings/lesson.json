@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Embedding space mismatch",
-      "symptom": "A returned passage cannot be traced to its exact source, page or version.",
-      "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
-      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
-      "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
+      "symptom": "Vector search returns unrelated documents after upgrading embedding model in place.",
+      "rootCause": "New model vectors mixed with legacy index vectors sharing identical dim=1536 but different space.",
+      "recovery": "Namespace indexes by model_id + revision + dim and perform blue-green rebuild on upgrade.",
+      "regressionTest": "Query index tagged model-a with model-b config and assert immediate hard error."
     },
     {
       "name": "Tenant fine-tune leakage",
-      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
-      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
-      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
-      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+      "symptom": "Customer A private acronym definitions influence similarity scores for Customer B queries.",
+      "rootCause": "Tenant-fine-tuned embedding weights or shared semantic cache lacked per-tenant isolation.",
+      "recovery": "Keep shared base embeddings separate from tenant-specific caches/adapters using tenant keys.",
+      "regressionTest": "Verify cache lookup key includes (tenant_id, acl_hash, model_id, normalized_query)."
     },
     {
       "name": "Prefix / zero-norm drop",
-      "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
-      "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
-      "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",
-      "regressionTest": "Test missing evidence, fabricated quote, max-round exhaustion, oversized input and cancellation."
+      "symptom": "Search recall collapses silently on short factual queries or emits NaN cosine scores.",
+      "rootCause": "Asymmetric query/passage prompt prefix was omitted or empty text produced zero-norm vector.",
+      "recovery": "Pin exact query vs. passage prefixes in model wrapper and reject empty/zero-norm inputs.",
+      "regressionTest": "Test empty string \"\" and verify guard rejects before dividing by norm=0."
     }
   ],
   "practice": {
     "guided": "Calculate Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1]. and explain why the expected result is Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth..",
     "independent": "Implement the embedding models and vector spaces contract with explicit provenance, access assumptions and positive/negative tests.",
-    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, data retention, evaluation and operational limits.",
-    "expertExtension": "Compare alternative parsing, chunking, retrieval, ranking or media approaches; quantify Recall@K, nDCG, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "realWorld": "Select and validate production embedding models across SKU/code precision, multilingual recall, Matryoshka storage compression, and index upgrades.",
+    "expertExtension": "Sweep Matryoshka dimensions (1536 -> 512 -> 256) tracking Recall@10 vs. vector DB RAM/disk cost reduction.",
     "guidedExercise": {
       "title": "Build a Embedding models and vector spaces evidence lab",
-      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test that checks the security or provenance boundary.",
+      "instructions": "Compute L2 norm, cosine similarity, and dot product across normalized vs. unnormalized vectors; test zero-norm empty text and prefix mismatch.",
       "starterCode": "# Embedding models and vector spaces\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
       "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/embeddings.py\n",
       "unitTests": "# Expected: Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth.\n# Failure to test: Model/version mismatch, vector dimension mismatch, zero vector, non-finite values, multilingual drift and partial re-embedding."

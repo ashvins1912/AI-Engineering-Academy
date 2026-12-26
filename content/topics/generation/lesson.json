@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Fabricated citation marker",
-      "symptom": "A returned passage cannot be traced to its exact source, page or version.",
-      "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
-      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
-      "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
+      "symptom": "UI renders a broken clickable footnote `[S7]` even though only 4 sources were retrieved.",
+      "rootCause": "Generator hallucinated an out-of-range citation ID and UI trusted raw text unchecked.",
+      "recovery": "Validate every emitted [S#] strictly against allowed_source_ids before returning the response.",
+      "regressionTest": "Inject mock output containing [S9] when context has S1..S3 and verify validator flags/strips it."
     },
     {
       "name": "Cross-source ACL leak",
-      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
-      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
-      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
-      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+      "symptom": "Generated summary accidentally blends restricted notes via copied prompt context.",
+      "rootCause": "Two sources with mismatched tenant labels or injected prompt text shared one undifferentiated block.",
+      "recovery": "Delimiter-fence retrieved chunks as untrusted data and enforce ACL filtering before packing.",
+      "regressionTest": "Include prompt-injection text inside chunk S2 and verify system grounding instructions hold."
     },
     {
       "name": "Silent source conflict",
-      "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
-      "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
-      "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",
-      "regressionTest": "Test missing evidence, fabricated quote, max-round exhaustion, oversized input and cancellation."
+      "symptom": "Answer confidently picks obsolete 2023 pricing policy despite contradictory 2026 policy in context.",
+      "rootCause": "Prompt lacked instructions to surface contradictions and preserve effective_date metadata.",
+      "recovery": "Surface effective_date in chunk headers and instruct explicit conflict reporting when versions differ.",
+      "regressionTest": "Feed conflicting 2023 vs. 2026 snippets and assert output notes the discrepancy cleanly."
     }
   ],
   "practice": {
     "guided": "Calculate Evidence E1='Refunds are available within 30 days.' E2='Final-sale items are excluded.' Query asks about a final-sale refund. and explain why the expected result is A valid answer cites both E1 and E2 and explains the exception; an unsupported question produces an explicit abstention rather than an invented source..",
     "independent": "Implement the grounded answer generation contract with explicit provenance, access assumptions and positive/negative tests.",
-    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, data retention, evaluation and operational limits.",
-    "expertExtension": "Compare alternative parsing, chunking, retrieval, ranking or media approaches; quantify Recall@K, nDCG, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "realWorld": "Ship enterprise grounded QA requiring verifiable inline [S1] citations, explicit conflict disclosure, and zero hallucinated numbers under audit.",
+    "expertExtension": "Compare prompt-only grounding vs. strict JSON claim-citation extraction + NLI entailment verification across precision and latency overhead.",
     "guidedExercise": {
       "title": "Build a Grounded answer generation evidence lab",
-      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test that checks the security or provenance boundary.",
+      "instructions": "Parse inline [S#] citations, intersect strictly against provided context IDs, and reject fabricated markers or unsupported numeric claims.",
       "starterCode": "# Grounded answer generation\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
       "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/generation.py\n",
       "unitTests": "# Expected: A valid answer cites both E1 and E2 and explains the exception; an unsupported question produces an explicit abstention rather than an invented source.\n# Failure to test: Fabricated source ID, quote not found, conflicting sources ignored, document prompt injection treated as instruction and no-answer question hallucinated."

@@ -255,34 +255,34 @@
   "failures": [
     {
       "name": "Symmetric / bad-label init",
-      "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
-      "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
-      "recovery": "Write the expected shape beside each operation and assert it before computation.",
-      "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
+      "symptom": "Perceptron never converges or rejects valid labels due to encoding mismatch.",
+      "rootCause": "Labels arrived as {0,1} while hinge/perceptron update assumed {-1,+1} or input dims mismatched.",
+      "recovery": "Validate label encoding and feature vector width strictly before running updates.",
+      "regressionTest": "Assert invalid label=2 and wrong length raise ValueError before step 0."
     },
     {
       "name": "Dead-unit / zero-grad stall",
-      "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
-      "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
-      "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
-      "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
+      "symptom": "Every hidden neuron outputs identical values across 1,000 epochs failing to learn XOR.",
+      "rootCause": "All weights initialized identically to zero causing symmetric gradients, or step activation had 0 derivative.",
+      "recovery": "Use Kaiming/Xavier random breaking initialization and smooth differentiable activations.",
+      "regressionTest": "Initialize weights to 0.0 vs random seed and compare hidden activation variance after 10 steps."
     },
     {
       "name": "Linear XOR non-convergence",
-      "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
-      "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
-      "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",
-      "regressionTest": "Assert disjoint partitions and round-trip every required checkpoint field."
+      "symptom": "Decision boundary oscillates back and forth forever refusing to classify all 4 XOR corners.",
+      "rootCause": "Single linear threshold lacks hidden non-linear folding required for non-separable XOR.",
+      "recovery": "Add >= 2 hidden units with ReLU/tanh non-linearity and verify 100% corner accuracy.",
+      "regressionTest": "Assert 0-hidden-layer linear net caps <= 75% on XOR while 2-unit MLP hits 100%."
     }
   ],
   "practice": {
     "guided": "Reproduce the fixture: x=[1,0], w=[2,-1], b=-0.5; z=w·x+b=1.5. Explain why the expected result is sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it..",
     "independent": "Implement a minimal perceptrons and multilayer networks reference from first principles, expose intermediate values and add normal, boundary and invalid-input tests.",
-    "realWorld": "Integrate the operation into a small reproducible training experiment with a declared data contract, deterministic split, metrics and model card.",
-    "expertExtension": "Compare mathematical variants and framework implementations; quantify sensitivity to scale, initialization, precision, compute and memory, and state when the method is unsuitable.",
+    "realWorld": "Explain neural representational limits (why linear gates fail non-linear interactions) when choosing between logistic baselines and shallow MLPs.",
+    "expertExtension": "Sweep hidden width 1..16 and activation (step vs. sigmoid vs. ReLU vs. tanh) on XOR + concentric circles to map exact decision boundaries.",
     "guidedExercise": {
       "title": "Build a Perceptrons and multilayer networks trace",
-      "instructions": "Write a small reference implementation or inspect the provided one, print each intermediate value, compare against the fixture and add a deliberately failing test before correcting it.",
+      "instructions": "Trace hidden-layer activations for all four XOR vertices (0,0)..(1,1) showing linear separability after projection; test zero-init symmetry.",
       "starterCode": "# Perceptrons and multilayer networks\n# 1. Validate the input contract.\n# 2. Implement the mathematical operation.\n# 3. Expose intermediate values for inspection.\n",
       "solutionCode": "# Reference implementation: examples/stage-03/deep_learning.py\n# Regression tests: examples/stage-03/test_deep_learning.py\n",
       "unitTests": "# Verify: sigmoid(1.5)≈0.818; ReLU(1.5)=1.5; XOR is not linearly separable but a nonlinear hidden layer can represent it.\n# Also test malformed shapes, non-finite values or an invalid state."

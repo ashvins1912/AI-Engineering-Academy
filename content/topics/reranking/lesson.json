@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Pre-ACL rerank leakage",
-      "symptom": "A returned passage cannot be traced to its exact source, page or version.",
-      "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
-      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
-      "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
+      "symptom": "Unauthorized tenant chunk gets filtered locally only after already leaving the VPC to reranker API.",
+      "rootCause": "ACL predicate ran after Stage-2 external reranking instead of strictly ahead of candidate fetch.",
+      "recovery": "Execute hard tenant/ACL pre-filters inside Stage-1 DB before dispatching candidates anywhere.",
+      "regressionTest": "Assert mock external reranker payload contains zero docs failing caller ACL check."
     },
     {
       "name": "External reranker exposure",
-      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
-      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
-      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
-      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+      "symptom": "Compliance team flags unredacted PII or sensitive contracts sent to third-party rerank endpoint.",
+      "rootCause": "External reranker invoked blindly without residency/PII policy or self-hosted option.",
+      "recovery": "Apply data-classification routing (self-hosted local reranker for restricted tiers) + PII masking.",
+      "regressionTest": "Assert restricted-tier query routes exclusively to in-VPC reranker endpoint."
     },
     {
       "name": "Missing relevance floor",
-      "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
-      "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
-      "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",
-      "regressionTest": "Test missing evidence, fabricated quote, max-round exhaustion, oversized input and cancellation."
+      "symptom": "When zero relevant docs exist, reranker still hands 5 terrible chunks straight into synthesis.",
+      "rootCause": "Missing minimum score threshold forced top-k packing regardless of low relevance logit.",
+      "recovery": "Enforce calibrated min_rerank_score floor returning empty context + honest abstention below cutoff.",
+      "regressionTest": "Feed unrelated gibberish query and assert abstention triggers when top score < floor."
     }
   ],
   "practice": {
     "guided": "Calculate One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score. and explain why the expected result is The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates..",
     "independent": "Implement the reranking and relevance optimization contract with explicit provenance, access assumptions and positive/negative tests.",
-    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, data retention, evaluation and operational limits.",
-    "expertExtension": "Compare alternative parsing, chunking, retrieval, ranking or media approaches; quantify Recall@K, nDCG, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "realWorld": "Boost RAG top-5 precision by 10–25% using a fast cross-encoder reranker (or ColBERT/LLM rerank) placed strictly after ACL filtering and RRF fusion.",
+    "expertExtension": "Sweep candidate pool depth N=10, 25, 50, 100 comparing NDCG@5 gains against cross-encoder p95 latency and API cost per 1k queries.",
     "guidedExercise": {
       "title": "Build a Reranking and relevance optimization evidence lab",
-      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test that checks the security or provenance boundary.",
+      "instructions": "Reorder top-10 candidate passages via joint query-passage scoring, apply min_score cutoff, and verify timeout fallback preserves Stage-1 RRF order.",
       "starterCode": "# Reranking and relevance optimization\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
       "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
       "unitTests": "# Expected: The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates.\n# Failure to test: Relevant document absent from candidate pool, score mismatch, candidate duplication, evidence truncation, timeout and heuristic score mistaken for cross-encoder quality."

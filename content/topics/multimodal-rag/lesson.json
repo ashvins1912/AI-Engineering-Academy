@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Missing timecode provenance",
-      "symptom": "A returned media segment or metric cannot be traced to its exact source or evaluation version.",
-      "rootCause": "IDs, offsets, timestamps or source versions were dropped during transformation.",
-      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
-      "regressionTest": "Assert source/time/span metadata survives ingestion, alignment, retrieval and citation validation."
+      "symptom": "Search result shows a quote from an executive call with no timestamp link to verify tone/context.",
+      "rootCause": "ASR chunker concatenated transcript lines stripping start_ms/end_ms and speaker metadata.",
+      "recovery": "Preserve (media_id, start_ms, end_ms, speaker_id) on every transcript and keyframe record.",
+      "regressionTest": "Assert every emitted chunk satisfies 0 <= start_ms < end_ms <= media_duration_ms."
     },
     {
       "name": "Meeting-clip ACL leakage",
-      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
-      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
-      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
-      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+      "symptom": "User outside HR retrieves clip transcript from a confidential compensation meeting.",
+      "rootCause": "Generated transcript/caption records lost original meeting invite viewer ACL permissions.",
+      "recovery": "Copy source video ACLs strictly onto all transcripts, captions, and thumbnail images.",
+      "regressionTest": "Verify unauthorized user cannot search text OR fetch signed keyframe URLs."
     },
     {
       "name": "ASR-to-frame sync drift",
-      "symptom": "The system fabricates citations, aligns unrelated media or reports misleading aggregate metrics.",
-      "rootCause": "No confidence threshold, provenance validator, no-answer case or resource cap exists.",
-      "recovery": "Validate source IDs and time spans, include no-answer slices and enforce media/query/time budgets.",
-      "regressionTest": "Test missing evidence, timestamp drift, ACL boundary, stale source and budget exhaustion."
+      "symptom": "Retrieved keyframe displays Slide 3 revenue chart alongside transcript audio from Slide 8.",
+      "rootCause": "Keyframe sampler dropped dropped-frame offsets or mixed relative vs. absolute timestamps.",
+      "recovery": "Key both ASR spans and frames on identical absolute UTC/media presentation timestamps (PTS).",
+      "regressionTest": "Shift mock frame timestamp +30s and assert alignment validator catches slide-audio mismatch."
     }
   ],
   "practice": {
     "guided": "Calculate Transcript segment 10,000–12,000 ms; nearest frame timestamp=12,400 ms; max_gap=500 ms. and explain why the expected result is The frame is linked because its nearest segment boundary is 400 ms away; with max_gap=250 ms it remains unlinked..",
     "independent": "Implement the audio and video rag contract with explicit provenance, access assumptions and positive/negative tests.",
-    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, retention, evaluation and operational limits.",
-    "expertExtension": "Compare media alignment or evaluation strategies; quantify recall, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "realWorld": "Index earnings-call videos, onboarding recordings, and support calls so users search by topic and jump directly to the exact verified second.",
+    "expertExtension": "Compare transcript-only BM25 vs. fused transcript + keyframe visual embeddings on slide-chart questions where speakers say \"as shown here\".",
     "guidedExercise": {
       "title": "Build a Audio and video RAG evidence lab",
-      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test for a provenance or security boundary.",
+      "instructions": "Align transcript snippets with keyframe timestamps [start_ms, end_ms], enforce monotonic bounds, and test corrupt/zero-duration media guards.",
       "starterCode": "# Audio and video RAG\n# 1. Validate source identity and policy scope.\n# 2. Implement the core evidence operation.\n# 3. Preserve provenance and expose intermediate values.\n",
       "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
       "unitTests": "# Expected: The frame is linked because its nearest segment boundary is 400 ms away; with max_gap=250 ms it remains unlinked.\n# Include a negative provenance or ACL test."

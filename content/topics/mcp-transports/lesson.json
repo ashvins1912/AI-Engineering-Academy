@@ -200,7 +200,7 @@
       "Replica count and concurrency assumptions are displayed numerically."
     ],
     "animation": {
-      "objective": "Compare STDIO and remote Streamable HTTP, then inspect edge security and horizontal stateless routing.",
+      "objective": "Trace a production HTTP edge deployment from reverse-proxy TLS termination and X-Forwarded-* verification through unbuffered SSE flushing, concurrency shedding, and graceful rolling-pod drain.",
       "stages": [
         {
           "step": 1,
@@ -290,36 +290,36 @@
     }
   },
   "workedExample": {
-    "problem": "Deploy one stateless MCP endpoint for local development and remote access without exposing it to arbitrary browser origins.",
-    "input": "Local host uses STDIO; remote endpoint is https://mcp.example.com/mcp; 3 replicas; max body=65,536 bytes.",
+    "problem": "Harden a 3-replica Streamable HTTP MCP fleet behind NGINX/ALB for zero-drop rolling deploys",
+    "input": "Public HTTPS POST /mcp behind trusted proxy CIDR 10.0.0.0/8, SSE stream timeout=60s, max_body=64KB, preStop drain=15s",
     "steps": [
       {
-        "operation": "Local mode",
-        "reasoning": "Host launches the server process and exchanges newline-delimited JSON-RPC; stdout remains protocol-only.",
-        "result": "stdio adapter; logs on stderr"
+        "operation": "Verify proxy trust chain",
+        "reasoning": "Accept X-Forwarded-Host / X-Forwarded-Proto only when remote IP falls inside trusted load-balancer CIDRs.",
+        "result": "spoofed proxy headers rejected with 400"
       },
       {
-        "operation": "Remote edge",
-        "reasoning": "TLS proxy validates Host and Origin allow-lists, path, content type and request size.",
-        "result": "POST /mcp; origin=allowed; body=12KB"
+        "operation": "Bound ingress payload & concurrency",
+        "reasoning": "Enforce 64KB byte cap and per-tenant semaphore before buffering JSON-RPC payloads.",
+        "result": "oversized body -> 413; burst -> 429 Retry-After"
       },
       {
-        "operation": "Authenticate",
-        "reasoning": "OAuth middleware validates token before routing and redacts credential values from logs.",
-        "result": "subject=user-1; scope=orders:read"
+        "operation": "Disable proxy SSE buffering",
+        "reasoning": "Emit X-Accel-Buffering: no and 15s SSE keepalive comments so incremental tokens flush immediately.",
+        "result": "chunk TTFT < 120ms; zero idle gateway kills"
       },
       {
-        "operation": "Scale",
-        "reasoning": "Load balancer selects any healthy stateless replica; application state is stored externally.",
-        "result": "replicas=3; sticky_sessions=false"
+        "operation": "Authenticate east-west pod calls",
+        "reasoning": "Require short-lived workload identity / mTLS between ingress proxy and MCP pods.",
+        "result": "rogue in-cluster pod blocked with 401"
       },
       {
-        "operation": "Recover",
-        "reasoning": "A replica crash can be retried with stable idempotency key and durable workflow state.",
-        "result": "one logical side effect; trace retained"
+        "operation": "Drain gracefully on SIGTERM",
+        "reasoning": "Flip /readyz false, wait for in-flight tool requests up to 15s, emit Last-Event-ID for SSE resume.",
+        "result": "0 dropped requests across rolling restart"
       }
     ],
-    "expectedOutput": "Hardened multi-replica gateway blocks DNS-rebinding/oversized payloads, streams chunks unbuffered, and recovers cleanly from transient disconnects."
+    "expectedOutput": "Zero spoofed-host bypasses, immediate SSE chunk flushing, bounded pod memory, and zero-drop rolling updates."
   },
   "implementations": [
     {
@@ -342,62 +342,60 @@
   "failures": [
     {
       "name": "Trusted-proxy header spoof",
-      "symptom": "Browser reaches an internal MCP service using an attacker-controlled hostname.",
-      "rootCause": "Gateway accepts arbitrary Host values or trusts proxy headers from untrusted clients.",
-      "recovery": "Allow-list Host and Origin; trust forwarded headers only from configured proxies.",
-      "regressionTest": "Send hostile Host and Origin and assert 403 before tool execution."
+      "symptom": "Attacker bypasses Host/tenant routing by injecting X-Forwarded-Host from outside the load balancer.",
+      "rootCause": "Application trusts X-Forwarded-* headers unconditionally regardless of direct peer CIDR.",
+      "recovery": "Strip forwarded headers at the edge and parse them strictly from explicitly configured proxy CIDRs.",
+      "regressionTest": "Send X-Forwarded-Host: admin.internal from an untrusted peer IP and assert 400/403."
     },
     {
       "name": "Proxy SSE buffering stall",
-      "symptom": "Client cannot parse messages because debug logs appear in stdout.",
-      "rootCause": "Application logs and protocol stream share stdout.",
-      "recovery": "Reserve stdout for JSON-RPC and route logs to stderr.",
-      "regressionTest": "Capture stdout and verify every line is valid JSON-RPC."
+      "symptom": "Streaming MCP responses hang silently for 30-60s and dump all chunks at once or timeout with 504.",
+      "rootCause": "Reverse proxy buffers upstream HTTP responses by default when X-Accel-Buffering is omitted.",
+      "recovery": "Set X-Accel-Buffering: no, Cache-Control: no-cache, and periodic SSE heartbeat frames.",
+      "regressionTest": "Verify first SSE chunk arrives within 500ms through the proxy with proxy buffering rules loaded."
     },
     {
       "name": "Unbounded edge burst OOM",
-      "symptom": "Large JSON body consumes memory before parser validation.",
-      "rootCause": "No request-size limit at edge or application.",
-      "recovery": "Enforce byte limits before parsing and bound concurrency.",
-      "regressionTest": "Send body over limit and assert 413 with zero handler calls."
+      "symptom": "Pod memory spikes linearly during slow-loris or oversized JSON bursts until OOMKill restarts replicas.",
+      "rootCause": "Ingress accepts unbounded request bodies and unlimited concurrent streaming handlers.",
+      "recovery": "Apply 64KB pre-parse byte limits, body-read deadlines, and per-tenant concurrency semaphores returning 429.",
+      "regressionTest": "Replay 200 concurrent 1MB bodies and assert 413/429 shedding with flat RSS."
     },
     {
       "name": "Rolling-deploy stream drop",
-      "symptom": "Credentialed browser requests are accepted from arbitrary origins.",
-      "rootCause": "Wildcard origin policy used for convenience.",
-      "recovery": "Use exact origin allow-list and narrow methods/headers.",
-      "regressionTest": "Untrusted Origin receives 403 and no CORS permission."
+      "symptom": "Every Kubernetes deployment emits spikes of HTTP 502 and truncated SSE tool responses.",
+      "rootCause": "Container exits immediately on SIGTERM while the load balancer still routes active sockets to the pod.",
+      "recovery": "Mark /readyz unready, sleep preStop propagation window, drain in-flight calls, and support Last-Event-ID.",
+      "regressionTest": "Send SIGTERM mid-stream and confirm the active call finishes cleanly before exit."
     },
     {
       "name": "East-west unauth pod call",
-      "symptom": "A request fails when load balancer routes to another replica.",
-      "rootCause": "Protocol/session state stored only in process memory.",
-      "recovery": "Use stateless requests and externalize durable application state.",
-      "regressionTest": "Alternate consecutive requests across replicas and assert success."
+      "symptom": "Any compromised workload inside the VPC can call privileged MCP replica ports directly bypassing OAuth.",
+      "rootCause": "Replica trusts plain HTTP inside cluster network assuming perimeter TLS guarantees authorization.",
+      "recovery": "Enforce mTLS / short-lived workload identity JWT verification on every MCP pod listener.",
+      "regressionTest": "Call the pod ClusterIP directly without workload cert/JWT and assert immediate 401."
     }
   ],
   "practice": {
-    "guided": "Choose STDIO or Streamable HTTP for three scenarios and list the trust boundary, authentication and operational controls for each.",
-    "independent": "Build an HTTP gateway that validates host/origin, body size, OAuth bearer token and MCP method/name headers before dispatch.",
-    "realWorld": "Deploy a stateless MCP server behind a TLS reverse proxy with exact Host/Origin allow-lists, OAuth, rate limits and three replicas; keep application state in a durable store.",
-    "expertExtension": "Add SSE/streaming cancellation, backpressure, per-tenant concurrency quotas, autoscaling, graceful drain, circuit breakers, distributed tracing and chaos tests for replica loss.",
+    "guided": "Audit an NGINX/Envoy reverse-proxy config for Streamable HTTP MCP: mark proxy CIDR trust, body limit, SSE unbuffered flushing, and keepalive intervals.",
+    "independent": "Write an HTTP/2 ingress hardening harness simulating spoofed X-Forwarded-Host, buffered SSE chunks, slow clients, and SIGTERM drain.",
+    "realWorld": "Roll out a multi-region stateless MCP fleet across Kubernetes zones using mTLS east-west auth, Redis idempotency keys, and zero-drop preStop hooks.",
+    "expertExtension": "Add Last-Event-ID stream replay backed by Redis Streams with per-tenant byte/CPU shedding metrics exported to OpenTelemetry.",
     "guidedExercise": {
-      "title": "Validate a remote MCP request at the edge",
-      "instructions": "Reject requests with a disallowed Host/Origin, an oversized body or mismatched Mcp-Method before invoking the server.",
-      "starterCode": "def validate_edge(headers, body, allowed_hosts, allowed_origins, max_bytes):\n    # validate Host and Origin\n    # validate request size\n    # parse JSON and compare Mcp-Method\n    raise NotImplementedError",
-      "solutionCode": "def validate_edge(headers, body, allowed_hosts, allowed_origins, max_bytes):\n    if headers.get('Host') not in allowed_hosts: return 403\n    origin = headers.get('Origin')\n    if origin and origin not in allowed_origins: return 403\n    if len(body.encode('utf-8')) > max_bytes: return 413\n    message = json.loads(body)\n    if headers.get('Mcp-Method') != message.get('method'): return 400\n    return 200",
-      "unitTests": "assert validate_edge(good_headers, good_body, hosts, origins, 65536) == 200\nassert validate_edge(hostile_headers, body, hosts, origins, 65536) == 403"
+      "title": "Harden trusted-proxy header parsing and SSE flush headers",
+      "instructions": "Accept X-Forwarded-Host only from trusted proxy CIDRs and inject safe unbuffered SSE response headers.",
+      "starterCode": "def resolve_edge_host(peer_ip, headers, trusted_cidrs, allowed_hosts):\n    # TODO: ignore X-Forwarded-Host unless peer_ip is inside trusted_cidrs\n    return headers.get(\"host\")",
+      "solutionCode": "import ipaddress\ndef resolve_edge_host(peer_ip, headers, trusted_cidrs, allowed_hosts):\n    ip = ipaddress.ip_address(peer_ip)\n    trusted = any(ip in ipaddress.ip_network(c) for c in trusted_cidrs)\n    host = headers.get(\"x-forwarded-host\") if trusted and headers.get(\"x-forwarded-host\") else headers.get(\"host\", \"\")\n    if host not in allowed_hosts: raise ValueError(\"disallowed host\")\n    return host",
+      "unitTests": "assert resolve_edge_host(\"10.0.1.5\", {\"x-forwarded-host\": \"mcp.prod\"}, [\"10.0.0.0/8\"], {\"mcp.prod\"}) == \"mcp.prod\"\n# Untrusted spoof must raise ValueError"
     },
     "miniAppIntegration": {
-      "projectGoal": "Build a transport test harness that runs the same MCP request over STDIO and stateless HTTP.",
+      "projectGoal": "Validate zero-drop production Streamable HTTP edge hardening across 3 replicas",
       "steps": [
-        "Parse a JSONL STDIO stream and ensure logs never share stdout.",
-        "Send valid Streamable HTTP POST /mcp requests with stateless metadata.",
-        "Reject unknown Host, Origin, method, content type and oversized body.",
-        "Enable OAuth verifier and verify missing/invalid Bearer tokens are rejected.",
-        "Send mismatched Mcp-Method and Mcp-Name headers and assert no dispatch.",
-        "Route consecutive requests across three server replicas without sticky sessions.",
-        "Simulate replica restart and verify durable workflow state plus idempotency prevents duplicate side effects."
+        "Terminate TLS at the reverse proxy with explicit X-Forwarded-* CIDR allow-list.",
+        "Inject X-Accel-Buffering: no and 15s SSE keepalive heartbeats on streaming endpoints.",
+        "Enforce 64KB byte cap and per-tenant concurrency semaphore returning 413/429 pre-parse.",
+        "Require mTLS / workload identity tokens on east-west pod listeners.",
+        "Verify zero dropped active SSE responses across a simulated SIGTERM rolling deploy."
       ]
     },
     "scenarioQuiz": [
@@ -450,38 +448,38 @@
   "assessment": {
     "rubric": [
       {
-        "criterion": "Transport selection",
-        "weight": 15,
-        "evidence": "Explain STDIO and Streamable HTTP deployment fit."
-      },
-      {
-        "criterion": "Edge hardening",
-        "weight": 25,
-        "evidence": "Host, Origin, TLS, CORS, size and header checks are implemented."
-      },
-      {
-        "criterion": "Authentication and domain policy",
+        "criterion": "Proxy header trust",
         "weight": 20,
-        "evidence": "OAuth and tenant authorization are enforced on every request."
+        "evidence": "X-Forwarded-* accepted strictly from configured LB CIDRs."
       },
       {
-        "criterion": "Stateless deployment",
+        "criterion": "Unbuffered SSE streaming",
         "weight": 20,
-        "evidence": "Replicas route without sticky sessions and state is durable."
+        "evidence": "Proxy flush headers and heartbeats keep TTFT sub-second."
       },
       {
-        "criterion": "Operations and recovery",
+        "criterion": "Ingress shedding & caps",
         "weight": 20,
-        "evidence": "Backpressure, redacted logs, graceful shutdown and idempotent retry are covered."
+        "evidence": "Pre-parse byte limits (413) and concurrency caps (429) hold pod RSS flat."
+      },
+      {
+        "criterion": "East-west pod auth",
+        "weight": 20,
+        "evidence": "Direct pod calls without workload identity/mTLS are rejected."
+      },
+      {
+        "criterion": "Zero-drop rolling drain",
+        "weight": 20,
+        "evidence": "SIGTERM drains in-flight streams and resumes via Last-Event-ID."
       }
     ],
     "passThreshold": 80,
     "evidence": [
-      "Both Python transport suites pass.",
-      "Host/origin/body/header attacks are rejected before handler dispatch.",
-      "OAuth failures return controlled responses.",
-      "Three replicas work without sticky protocol sessions.",
-      "Secrets are absent from logs and stdout remains protocol-only."
+      "Spoofed X-Forwarded-Host from untrusted peer IP returns 400/403.",
+      "SSE first token flushes immediately through proxy without buffering stall.",
+      "Concurrent oversized burst triggers 413/429 with stable memory footprint.",
+      "Direct unauthenticated ClusterIP pod call fails closed with 401.",
+      "Simulated rolling SIGTERM completes in-flight requests cleanly."
     ]
   },
   "references": [
@@ -506,24 +504,24 @@
   ],
   "codeWalkthrough": [
     {
-      "lines": "if host not in allowed_hosts: reject(403)",
-      "explanation": "Host validation prevents routing abuse and DNS rebinding through arbitrary hostnames."
+      "lines": "trusted = any(ip in net for net in trusted_cidrs)",
+      "explanation": "Never trust X-Forwarded-* from arbitrary public sockets; restrict to exact LB CIDRs."
     },
     {
-      "lines": "if origin and origin not in allowed_origins: reject(403)",
-      "explanation": "Only known browser origins may call the remote endpoint; CORS is not authentication."
+      "lines": "resp.headers[\"X-Accel-Buffering\"] = \"no\"",
+      "explanation": "Stops NGINX/Envoy from holding SSE frames until timeout or stream end."
     },
     {
-      "lines": "if len(body) > max_body_bytes: reject(413)",
-      "explanation": "Bound memory and parser work before decoding untrusted request bodies."
+      "lines": "async with tenant_semaphore(max_inflight):",
+      "explanation": "Bounds concurrent long-lived streams so one slow client cannot starve the replica."
     },
     {
-      "lines": "route to any healthy stateless replica",
-      "explanation": "Do not rely on sticky MCP sessions; persist business state outside process memory."
+      "lines": "verify_workload_jwt(request.headers[\"x-mtls-id\"])",
+      "explanation": "Enforces zero-trust east-west auth even behind edge TLS termination."
     },
     {
-      "lines": "stdout=protocol; stderr=diagnostics",
-      "explanation": "STDIO framing requires a clean protocol stream so diagnostics cannot corrupt JSON-RPC messages."
+      "lines": "on_sigterm(): ready=False; await drain(timeout=15)",
+      "explanation": "Allows load balancers to stop new traffic while existing SSE streams finish cleanly."
     }
   ]
 }

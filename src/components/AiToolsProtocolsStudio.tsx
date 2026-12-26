@@ -1,4 +1,5 @@
 import KnowledgeTransfer from './KnowledgeTransfer'
+import { InlineCodeText } from './shared/InlineCodeText'
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -678,8 +679,8 @@ export default function AiToolsProtocolsStudio({
               <div className="atp-card-stack">
                 {active.problemsSolved.map(item => (
                   <div key={item.problem} className="atp-solved-card">
-                    <h4>{item.problem}</h4>
-                    <p>{item.impact}</p>
+                    <h4><InlineCodeText text={item.problem} /></h4>
+                    <p><InlineCodeText text={item.impact} /></p>
                   </div>
                 ))}
               </div>
@@ -696,15 +697,15 @@ export default function AiToolsProtocolsStudio({
                   <div key={pitfall.problem} className="atp-pitfall-card">
                     <div className="atp-pitfall-title">
                       <AlertTriangle size={14} />
-                      <h4>{pitfall.problem}</h4>
+                      <h4><InlineCodeText text={pitfall.problem} /></h4>
                     </div>
                     <div className="atp-pitfall-block symptom">
                       <span>Symptom Under Load</span>
-                      <p>{pitfall.symptomUnderLoad}</p>
+                      <p><InlineCodeText text={pitfall.symptomUnderLoad} /></p>
                     </div>
                     <div className="atp-pitfall-block mitigation">
                       <span>Production Mitigation</span>
-                      <p>{pitfall.mitigation}</p>
+                      <p><InlineCodeText text={pitfall.mitigation} /></p>
                     </div>
                   </div>
                 ))}

@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Corrupt residual input",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Gradient residuals explode to NaN or tree splits crash mid-round during fitting.",
+      "rootCause": "Invalid NaN targets, unencoded strings, or negative learning_rate values bypassed input checks.",
+      "recovery": "Validate target dtype/bounds and clamp shrinkage lr in (0, 1] before round 1 begins.",
+      "regressionTest": "Test fit() with NaN target and lr=-0.1 and assert immediate ValueError."
     },
     {
       "name": "Boosting round leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Test-set AUC drops noticeably in production compared with reported notebook boosting curves.",
+      "rootCause": "Stopping round count and learning_rate were picked by peeking repeatedly at final test metrics.",
+      "recovery": "Use nested CV or a separate early-stopping validation slice while locking the test set untouched.",
+      "regressionTest": "Assert tuning callback never receives test indices or test labels."
     },
     {
       "name": "Overfit label-noise boosting",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Training log-loss hits near zero while validation error rebounds upward after round 40.",
+      "rootCause": "Deep sequential trees aggressively fit mislabeled training rows and extreme outlier residuals.",
+      "recovery": "Reduce max_depth, shrink learning_rate, enable min_child_weight, and trigger early stopping.",
+      "regressionTest": "Inject 10% flipped labels and assert early stopping beats unregularized 200-round fit on val loss."
     }
   ],
   "practice": {
     "guided": "Calculate weighted classification error=.2 and explain AdaBoost coefficient=.5 ln(.8/.2)≈.693.",
     "independent": "Implement the central Boosting algorithms operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Train regularized GBDT models on tabular fraud or churn data with monotone constraints, early stopping on time-ordered validation, and SHAP drift checks.",
+    "expertExtension": "Sweep learning_rate vs. n_estimators with max_depth=3..6 to plot bias-variance curves and quantify log-loss sensitivity to 5% synthetic label flips.",
     "guidedExercise": {
       "title": "Build Boosting algorithms",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Log pseudo-residuals, leaf update values, and cumulative loss after each boosting round; test rejection of non-numeric labels or negative learning rates.",
       "starterCode": "# Boosting algorithms\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/advanced_algorithms.py\n",
       "unitTests": "# Assert: AdaBoost coefficient=.5 ln(.8/.2)≈.693"

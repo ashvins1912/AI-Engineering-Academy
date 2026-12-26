@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Out-of-bounds embedding ID",
-      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
-      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
-      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
-      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+      "symptom": "CUDA device-side assert crashes entire worker pod on rare emoji or special token.",
+      "rootCause": "Token ID arrived negative or >= vocab_size without host-side bounds checking.",
+      "recovery": "Validate 0 <= id < vocab_size explicitly on CPU before embedding matrix lookup.",
+      "regressionTest": "Pass id = vocab_size and id = -1 and verify clean Python ValueError."
     },
     {
       "name": "Missing positional order",
-      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
-      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
-      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
-      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+      "symptom": "Model treats \"dog bites man\" identically to \"man bites dog\" despite perfect loss wiring.",
+      "rootCause": "Positional encoding was skipped, zeroed, or broadcast incorrectly across batch instead of time.",
+      "recovery": "Add/rotate explicit sequence-position encodings along axis T and verify permutation sensitivity.",
+      "regressionTest": "Swap tokens 0 and 1 and assert output hidden states differ significantly."
     },
     {
       "name": "Mixed checkpoint vectors",
-      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
-      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
-      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
-      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+      "symptom": "Cosine scores collapse randomly toward 0.0 after a partial model-version upgrade.",
+      "rootCause": "Query vectors from checkpoint v2 queried stored document vectors encoded by checkpoint v1.",
+      "recovery": "Stamp model_id + revision hash into vector index metadata and fail closed on mismatch.",
+      "regressionTest": "Query a v1-tagged index with a v2-tagged query stub and assert immediate version error."
     }
   ],
   "practice": {
     "guided": "Reproduce token ID 5 has embedding=[0.2,0.1,0.4]; position vector=[0.04,0.08,-0.02] and explain why the expected output is Position-aware vector=[0.24,0.18,0.38]. The same token ID retrieves the same base embedding before position information is applied..",
     "independent": "Implement a minimal embeddings and positional information operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
-    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
-    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "realWorld": "Pin versioned embedding lookups and RoPE/positional specs across fine-tuning, evaluation, and retrieval services to prevent silent semantic corruption.",
+    "expertExtension": "Measure cosine vs. dot-product ranking drift when mixing normalized vs. unnormalized embeddings and test RoPE NTK extrapolation past train length.",
     "guidedExercise": {
       "title": "Build a Embeddings and positional information trace",
-      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "instructions": "Look up token IDs, apply L2 normalization + sinusoidal/RoPE rotation, and assert relative-offset dot-product invariance; test ID >= vocab_size.",
       "starterCode": "# Embeddings and positional information\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
       "solutionCode": "# Reference implementation: examples/stage-04/transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
       "unitTests": "# Expected: Position-aware vector=[0.24,0.18,0.38]. The same token ID retrieves the same base embedding before position information is applied.\n# Add a negative test for: Out-of-vocabulary IDs, embedding width mismatch, padding treated as a real token, odd RoPE width and tokenizer/embedding vocabulary mismatch."

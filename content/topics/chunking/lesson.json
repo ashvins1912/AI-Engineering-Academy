@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Orphaned chunk metadata",
-      "symptom": "A returned passage cannot be traced to its exact source, page or version.",
-      "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
-      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
-      "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
+      "symptom": "Retrieved snippet displays \"See section above\" with zero clue which document or policy version.",
+      "rootCause": "Splitter emitted bare text strings dropping doc_id, heading_path, and char_start/char_end offsets.",
+      "recovery": "Attach immutable parent metadata dict (doc_id, version, heading_path, span) to every child chunk.",
+      "regressionTest": "Assert 100% of emitted chunks retain non-empty source_id and valid char offset range."
     },
     {
       "name": "Dropped parent ACL tags",
-      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
-      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
-      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
-      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+      "symptom": "Child chunk becomes readable by unauthorized interns after parent-child expansion.",
+      "rootCause": "Child chunk table omitted parent document ACL arrays during batch indexing.",
+      "recovery": "Copy parent ACLs transactionally onto all child chunks and enforce ACLs at query time.",
+      "regressionTest": "Change parent ACL to restricted and verify all child chunks disappear from public queries."
     },
     {
       "name": "Mid-sentence context split",
-      "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
-      "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
-      "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",
-      "regressionTest": "Test missing evidence, fabricated quote, max-round exhaustion, oversized input and cancellation."
+      "symptom": "Financial disclaimer or \"NOT covered\" clause gets sliced onto the next chunk reversing meaning.",
+      "rootCause": "Fixed character splitting chopped mid-sentence, mid-table row, or mid-code-block.",
+      "recovery": "Use recursive structure-aware splitters respecting tables/headings plus parent-section expansion.",
+      "regressionTest": "Verify a table + footnote fixture stays intact inside one retrievable window."
     }
   ],
   "practice": {
     "guided": "Calculate Text='Refunds apply within 30 days. Exceptions require manager approval.'; max_chars=40; overlap=8. and explain why the expected result is Chunks retain source offsets and parent IDs; the exception remains linked to the refund rule rather than becoming an untraceable fragment..",
     "independent": "Implement the chunking strategies contract with explicit provenance, access assumptions and positive/negative tests.",
-    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, data retention, evaluation and operational limits.",
-    "expertExtension": "Compare alternative parsing, chunking, retrieval, ranking or media approaches; quantify Recall@K, nDCG, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "realWorld": "Tune document-specific chunking (Markdown headings, legal clauses, Python AST, HTML tables) to maximize retrieval Recall@5 without blowing context windows.",
+    "expertExtension": "Sweep chunk size (200/500/1000 tokens) and overlap (0%/15%/25%) measuring Recall@5 vs. redundant prompt token waste.",
     "guidedExercise": {
       "title": "Build a Chunking strategies evidence lab",
-      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test that checks the security or provenance boundary.",
+      "instructions": "Print chunk boundaries, token counts, heading path, and char offsets for a Markdown+table doc; test giant single-line input rejection.",
       "starterCode": "# Chunking strategies\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
       "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/ingestion.py\n",
       "unitTests": "# Expected: Chunks retain source offsets and parent IDs; the exception remains linked to the refund rule rather than becoming an untraceable fragment.\n# Failure to test: Negation separated from its condition, overlap≥chunk size, table heading detached from rows, repeated headers, multilingual grapheme split and missing source offsets."

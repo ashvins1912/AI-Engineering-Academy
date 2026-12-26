@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Singular covariance input",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Log-likelihood jumps to +inf or raises LinAlgError during Gaussian PDF evaluation.",
+      "rootCause": "One component collapsed onto a single identical data point producing singular zero covariance.",
+      "recovery": "Add diagonal covariance floor reg_covar (e.g. 1e-6) and clamp minimum responsibility weights.",
+      "regressionTest": "Fit a 2-component GMM with a duplicate point fixture and verify finite log-likelihood."
     },
     {
       "name": "Component-count leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "BIC keeps climbing forever favoring 50 components that memorize individual noise samples.",
+      "rootCause": "Model selection scored likelihood on the same data used to fit component means and variances.",
+      "recovery": "Evaluate component count K strictly via held-out log-likelihood or penalized BIC across clean folds.",
+      "regressionTest": "Assert held-out likelihood penalizes over-parameterized K=10 on a true 2-cluster mixture."
     },
     {
       "name": "Non-Gaussian density mismatch",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Estimated Gaussian ellipses stretch dramatically across space missing dense core modes.",
+      "rootCause": "Heavy-tailed outliers violate Gaussian quadratic log-density assumptions.",
+      "recovery": "Winsorize extreme outliers, log-transform skewed axes, or switch to Student-t mixtures.",
+      "regressionTest": "Inject 2 extreme outliers into a clean mixture and measure centroid drift before/after clipping."
     }
   ],
   "practice": {
     "guided": "Calculate means=[1,3]; variances=[1,1]; priors=[.5,.5]; x=2 and explain responsibilities=[.5,.5] by symmetry.",
     "independent": "Implement the central Gaussian mixture models and EM operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Model multi-modal sensor baselines, speaker/voice clusters, or soft customer-intent probabilities where items plausibly belong to two overlapping regimes.",
+    "expertExtension": "Sweep K=1..8 comparing held-out log-likelihood vs. BIC/AIC penalties and verify multi-start k-means++ initialization removes poor local optima.",
     "guidedExercise": {
       "title": "Build Gaussian mixture models and EM",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Print E-step responsibilities (rows sum to 1), M-step means/variances, and monotonic log-likelihood after each EM step; test zero-variance collapse.",
       "starterCode": "# Gaussian mixture models and EM\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: responsibilities=[.5,.5] by symmetry"

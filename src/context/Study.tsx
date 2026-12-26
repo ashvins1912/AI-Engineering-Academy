@@ -33,6 +33,7 @@ import { InterviewCards, Recall, Sequence } from './Rounds'
 import { roundFor, roundNames, rounds, studyURL, type Round } from './gameLinks'
 import './study.css'
 import CanonicalTopicContent from '../components/CanonicalTopicContent'
+import { InlineCodeText } from '../components/shared/InlineCodeText'
 
 export default function Study({
   initial,
@@ -447,56 +448,56 @@ function Reader({
       <section aria-label="Concept walkthrough" className="topic-depth">
         <h3>What it is</h3>
         {depth.source && <small>Preparation from {depth.source}</small>}
-        <p>{depth.idea}</p>
+        <p><InlineCodeText text={depth.idea} /></p>
         {n.group === 'Patterns' && (
           <details>
             <summary>Formal definition</summary>
-            <p>{n.summary}</p>
+            <p><InlineCodeText text={n.summary} /></p>
           </details>
         )}
         {depth.foundation && (
           <details>
             <summary>Phase foundation · {depth.foundation.title}</summary>
-            <p>{depth.foundation.goal}</p>
-            <p>{depth.foundation.body}</p>
+            <p><InlineCodeText text={depth.foundation.goal} /></p>
+            <p><InlineCodeText text={depth.foundation.body} /></p>
           </details>
         )}
         <details>
           <summary>Why it matters</summary>
-          <p>{depth.why}</p>
+          <p><InlineCodeText text={depth.why} /></p>
         </details>
         <details>
           <summary>How the parts work together</summary>
           {reasoning?.exercise ? (
             <ol>
               {n.steps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}><InlineCodeText text={step} /></li>
               ))}
             </ol>
           ) : (
-            <p>{depth.trace}</p>
+            <p><InlineCodeText text={depth.trace} /></p>
           )}
         </details>
         <details>
           <summary>When to use it</summary>
-          <p>{depth.when}</p>
+          <p><InlineCodeText text={depth.when} /></p>
           {depth.foundation && (
             <>
               <strong>Decision to practise</strong>
-              <p>{n.checks[0].prompt}</p>
+              <p><InlineCodeText text={n.checks[0].prompt} /></p>
             </>
           )}
           {depth.boundary && !reasoning && (
             <>
               <strong>Limits and trade-offs</strong>
-              <p>{depth.boundary}</p>
+              <p><InlineCodeText text={depth.boundary} /></p>
             </>
           )}
         </details>
         {n.group !== 'FDE' && (
           <details>
             <summary>What to check</summary>
-            <p>{depth.verify}</p>
+            <p><InlineCodeText text={depth.verify} /></p>
           </details>
         )}
         {reasoning ? (
@@ -506,9 +507,9 @@ function Reader({
             <summary>
               {n.group === 'Field game' ? 'Example from the linked FDE lesson' : 'Everyday example'}
             </summary>
-            <p>{comparison.example}</p>
+            <p><InlineCodeText text={comparison.example} /></p>
             <strong>{comparison.label}</strong>
-            <p>{comparison.limit}</p>
+            <p><InlineCodeText text={comparison.limit} /></p>
           </details>
         )}
         {!reasoning &&
@@ -520,7 +521,7 @@ function Reader({
                   ? 'Everyday example'
                   : 'Topic overview'}
               </summary>
-              <p>{n.summary}</p>
+              <p><InlineCodeText text={n.summary} /></p>
             </details>
           )}
       </section>
@@ -540,7 +541,7 @@ function Reader({
         .map((l) => (
           <details key={l.file}>
             <summary>Lab connection · {l.title}</summary>
-            <p>{l.task}</p>
+            <p><InlineCodeText text={l.task} /></p>
             <a href={l.url} target="_blank" rel="noreferrer">
               Inspect Tutorial-Hub source
             </a>
@@ -552,7 +553,7 @@ function Reader({
           {sections(n).map(([heading, body], i) => (
             <details key={i}>
               <summary>{heading}</summary>
-              {/code|diagram|blueprint|architecture/i.test(heading) ? <pre>{body}</pre> : <p>{body}</p>}
+              {/code|diagram|blueprint|architecture/i.test(heading) ? <pre>{body}</pre> : <p><InlineCodeText text={body} /></p>}
             </details>
           ))}
         </details>

@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Zero-variance / rank error",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "NaN eigenvectors or shape errors abort projection on sparse or constant warehouse columns.",
+      "rootCause": "Zero-variance features caused division by zero during standardization or k > matrix rank.",
+      "recovery": "Drop/mask constant columns pre-scaling and clamp 1 <= k <= min(n_samples, n_features).",
+      "regressionTest": "Test constant column + k > rank inputs and assert explicit diagnostic errors."
     },
     {
       "name": "Global covariance leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Downstream classifier loses generalization despite clean-looking PCA scatter plots.",
+      "rootCause": "Means, stds, and principal axes were fit on all rows before train/val/test separation.",
+      "recovery": "Fit centering, scaling, and SVD solely on training folds and project val/test read-only.",
+      "regressionTest": "Verify altering test rows shifts training principal axes by exactly 0.0."
     },
     {
       "name": "Non-linear manifold collapse",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Distinct non-linear clusters overlap heavily into one flat blob in 2D PCA space.",
+      "rootCause": "Linear orthogonal projection cannot unroll curved manifolds (rings, spirals, embeddings).",
+      "recovery": "Use PCA strictly for linear variance/denoising and switch to UMAP/t-SNE solely for visual exploration.",
+      "regressionTest": "Compare linear reconstruction MSE on Swiss-roll vs. linear Gaussian plane fixtures."
     }
   ],
   "practice": {
     "guided": "Calculate points=[(2,0),(0,2),(3,1),(1,3)] and explain mean=(1.5,1.5); leading component follows anti-diagonal.",
     "independent": "Implement the central Dimensionality reduction operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Compress high-dimensional embeddings or sensor arrays before clustering, denoising, or anomaly visualization while tracking explained-variance drift.",
+    "expertExtension": "Plot cumulative explained variance and L2 reconstruction error across k=2..64 to choose optimal storage compression vs. downstream retrieval recall.",
     "guidedExercise": {
       "title": "Build Dimensionality reduction",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Center X, run SVD, project to k=1, reconstruct X_hat, and assert reconstruction MSE equals sum of discarded eigenvalues; test constant columns.",
       "starterCode": "# Dimensionality reduction\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/classical_ml.py\n",
       "unitTests": "# Assert: mean=(1.5,1.5); leading component follows anti-diagonal"

@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Hop-level provenance loss",
-      "symptom": "A returned passage cannot be traced to its exact source, page or version.",
-      "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
-      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
-      "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
+      "symptom": "Final answer drops which rewrite hop or document revision produced a key regulatory figure.",
+      "rootCause": "Sub-query loop overwrote intermediate chunk metadata lists instead of appending provenance records.",
+      "recovery": "Carry immutable hop_id + doc_version provenance tuples through every rewrite iteration.",
+      "regressionTest": "Assert every final citation maps cleanly to an authorized hop_id in execution trace."
     },
     {
       "name": "Rewrite-scope ACL leak",
-      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
-      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
-      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
-      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+      "symptom": "Rewritten query unexpectedly surfaces confidential executive docs denied to the original caller.",
+      "rootCause": "Agentic rewriter dropped tenant_id/ACL predicates when calling a secondary search tool.",
+      "recovery": "Bind caller auth context server-side in tool wrapper — never let LLM rewrite args carry ACLs.",
+      "regressionTest": "Simulate rewrite proposing tenant=\"*\" and verify wrapper forces original caller tenant_id."
     },
     {
       "name": "Unbounded CRAG retry loop",
-      "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
-      "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
-      "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",
-      "regressionTest": "Test missing evidence, fabricated quote, max-round exhaustion, oversized input and cancellation."
+      "symptom": "Ambiguous unanswerable question triggers 10 rewrite cycles burning $0.40 before timing out.",
+      "rootCause": "No hard max_hops cap, hash repeat guard, or abstention exit existed in the grading router.",
+      "recovery": "Enforce max_hops=3, seen_query_hash check, and explicit \"insufficient evidence\" abstention.",
+      "regressionTest": "Stub retriever to return weak docs forever and verify clean abstention after exactly max_hops."
     }
   ],
   "practice": {
     "guided": "Calculate Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2. and explain why the expected result is A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2..",
     "independent": "Implement the adaptive and agentic rag contract with explicit provenance, access assumptions and positive/negative tests.",
-    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, data retention, evaluation and operational limits.",
-    "expertExtension": "Compare alternative parsing, chunking, retrieval, ranking or media approaches; quantify Recall@K, nDCG, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "realWorld": "Deploy adaptive self-correcting RAG for complex multi-document compliance investigations while routing simple lookups through cheap single-shot search.",
+    "expertExtension": "Measure cost/latency/accuracy Pareto frontier comparing 1-shot hybrid RAG vs. max_hops=2 and max_hops=4 CRAG loops on multi-hop questions.",
     "guidedExercise": {
       "title": "Build a Adaptive and agentic RAG evidence lab",
-      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test that checks the security or provenance boundary.",
+      "instructions": "Trace query rewrite -> retrieve -> relevance grade -> stop/retry decision on a 2-hop fixture; test max_hops termination and ACL inheritance.",
       "starterCode": "# Adaptive and agentic RAG\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
       "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
       "unitTests": "# Expected: A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2.\n# Failure to test: Infinite no-result loop, repeated query, tool timeout, prompt injection requests arbitrary tool use, budget exhaustion and rewrite broadens tenant scope."

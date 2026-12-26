@@ -1,5 +1,6 @@
 import {match} from '../context/StudioGame'
 import KnowledgeTransfer from './KnowledgeTransfer'
+import { InlineCodeText } from './shared/InlineCodeText'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -294,14 +295,14 @@ export default function HarnessEngineeringStudio({ onLaunchVirtualLab }: Props) 
                       <small>{p.role}</small>
                     </div>
                     <h5>{p.title}</h5>
-                    <p>{p.plainEnglish}</p>
+                    <p><InlineCodeText text={p.plainEnglish} /></p>
                     <ul>
                       {p.concreteMechanisms.map(m => (
-                        <li key={m}>{m}</li>
+                        <li key={m}><InlineCodeText text={m} /></li>
                       ))}
                     </ul>
                     <div className="he-pillar-without">
-                      <strong>Without it:</strong> {p.withoutIt}
+                      <strong>Without it:</strong> <InlineCodeText text={p.withoutIt} />
                     </div>
                   </article>
                 ))}
@@ -387,7 +388,7 @@ export default function HarnessEngineeringStudio({ onLaunchVirtualLab }: Props) 
                 <div>
                   <span className="dsde-kicker">Active Layer: {activeDfdFrame.layer}</span>
                   <h5>{activeDfdFrame.title}</h5>
-                  <p>{activeDfdFrame.description}</p>
+                  <p><InlineCodeText text={activeDfdFrame.description} /></p>
                 </div>
                 <div className="dsde-payload-json">
                   <span>Live Harness Telemetry Payload</span>
@@ -424,20 +425,20 @@ export default function HarnessEngineeringStudio({ onLaunchVirtualLab }: Props) 
                 <span className="dsde-kicker">{activeCase.tag}</span>
                 <h4>{activeCase.title}</h4>
                 <p>
-                  <strong>Context:</strong> {activeCase.organizationContext}
+                  <strong>Context:</strong> <InlineCodeText text={activeCase.organizationContext} />
                 </p>
                 <p>
-                  <strong>Failure Mode Without Harness:</strong> {activeCase.problem}
+                  <strong>Failure Mode Without Harness:</strong> <InlineCodeText text={activeCase.problem} />
                 </p>
                 <h5>Engineered Harness Architecture</h5>
                 <ul className="dsde-concept-list">
                   {activeCase.harnessArchitecture.map(step => (
-                    <li key={step}>{step}</li>
+                    <li key={step}><InlineCodeText text={step} /></li>
                   ))}
                 </ul>
                 <div className="dsde-analogy-box">
                   <strong>Principal Architect Takeaway</strong>
-                  <p>{activeCase.keyTakeaway}</p>
+                  <p><InlineCodeText text={activeCase.keyTakeaway} /></p>
                 </div>
               </article>
 

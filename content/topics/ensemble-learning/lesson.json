@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Base-learner contract error",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Blending crashes or produces scrambled weights when one base learner updates feature order.",
+      "rootCause": "Serving bundle mixed heterogeneous model revisions without schema/order hash validation.",
+      "recovery": "Bind ensemble members to a manifest recording exact feature hashes and probability calibration flags.",
+      "regressionTest": "Test aggregator with swapped column order and NaN probability from one member."
     },
     {
       "name": "In-sample stacking leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Stacking meta-learner puts 99% weight on an overfit random forest and fails on live holdout.",
+      "rootCause": "Meta-features were scored in-sample by base models that had already memorized training rows.",
+      "recovery": "Generate strict K-fold out-of-fold predictions for meta-learner training and verify holdout isolation.",
+      "regressionTest": "Assert every row meta-prediction comes from a base fold that excluded that row ID."
     },
     {
       "name": "Correlated ensemble mismatch",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Tripling serving compute via 5 bagged clones yields zero measurable accuracy improvement.",
+      "rootCause": "Base learners share identical errors (high residual correlation) adding cost without variance drop.",
+      "recovery": "Inspect residual error correlation and combine genuinely distinct model families (linear + tree + MLP).",
+      "regressionTest": "Assert error correlation check flags duplicate cloned learners before approving ensemble promotion."
     }
   ],
   "practice": {
     "guided": "Calculate base predictions=[1,1,0,1,0] and explain majority vote=1 with three of five votes.",
     "independent": "Implement the central Bagging, random forests and stacking operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Combine diverse gradient-boosted trees, linear models, and calibrated neural nets for high-stakes ranking or credit underwriting within tight p95 latency budgets.",
+    "expertExtension": "Measure error correlation matrix across base learners and benchmark latency/cost ratio of 5-model stack vs. distilled single model.",
     "guidedExercise": {
       "title": "Build Bagging, random forests and stacking",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Display individual base probabilities, blended probability, and ensemble variance; test mismatched feature ordering and missing base-model responses.",
       "starterCode": "# Bagging, random forests and stacking\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/model_comparison.py\n",
       "unitTests": "# Assert: majority vote=1 with three of five votes"

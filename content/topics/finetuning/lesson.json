@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Unmasked prompt-loss bug",
-      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
-      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
-      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
-      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+      "symptom": "Adapter wastes epochs memorizing boilerplate system prompts instead of assistant answers.",
+      "rootCause": "Cross-entropy targets failed to mask system/user prompt tokens with ignore_index=-100.",
+      "recovery": "Mask every non-assistant token label to -100 and assert positive loss tokens match assistant span.",
+      "regressionTest": "Count active label != -100 tokens in a chat fixture and confirm prompt tokens are excluded."
     },
     {
       "name": "LoRA base-version mismatch",
-      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
-      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
-      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
-      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+      "symptom": "Merged LoRA checkpoint produces broken syntax or garbage completions immediately on load.",
+      "rootCause": "Adapter trained against base-model rev A was merged onto silently updated base rev B.",
+      "recovery": "Pin immutable base SHA-256 revision inside adapter_config and reject mismatched merges.",
+      "regressionTest": "Attempt loading adapter with wrong base_revision tag and assert load failure."
     },
     {
       "name": "Catastrophic forgetting drift",
-      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
-      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
-      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
-      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+      "symptom": "Domain JSON extraction improves to 96% while safety refusals and general math drop 30%.",
+      "rootCause": "High learning rate or overly narrow SFT corpus overwrote base knowledge (catastrophic forgetting).",
+      "recovery": "Mix 10–20% general replay data, lower LR, reduce LoRA rank, and gate releases on general evals.",
+      "regressionTest": "Evaluate fine-tuned checkpoint on both target task AND safety/general regression suite."
     }
   ],
   "practice": {
     "guided": "Reproduce adapt a 4096×4096 weight matrix with LoRA rank r=8 and explain why the expected output is Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%..",
     "independent": "Implement a minimal fine-tuning and parameter-efficient adaptation operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
-    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
-    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "realWorld": "Fine-tune domain-specific JSON extraction, tone control, or coding style cheaply with LoRA/QLoRA adapters routed dynamically per tenant on one base GPU.",
+    "expertExtension": "Calculate trainable param ratio across ranks r=4, 16, 64 and measure JSON schema compliance vs. base prompting + few-shot RAG baseline.",
     "guidedExercise": {
       "title": "Build a Fine-tuning and parameter-efficient adaptation trace",
-      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "instructions": "Compute exact LoRA parameter count (r*(d_in + d_out)), verify zero-init B keeps step-0 output identical to base model, and mask prompt labels to -100.",
       "starterCode": "# Fine-tuning and parameter-efficient adaptation\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
       "solutionCode": "# Reference implementation: examples/stage-04/advanced_transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
       "unitTests": "# Expected: Trainable adapter parameters=r(4096+4096)=65,536 versus 16,777,216 full-matrix parameters, about 0.39%.\n# Add a negative test for: Train/eval duplicate leakage, license or privacy mismatch, adapter/base-model version mismatch, prompt-format drift and assuming low-rank adapters remove all GPU memory needs."

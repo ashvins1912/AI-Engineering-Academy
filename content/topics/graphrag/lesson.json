@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Unprovenanced graph edge",
-      "symptom": "A returned passage cannot be traced to its exact source, page or version.",
-      "rootCause": "IDs, offsets or parser/model versions were dropped or overwritten during transformation.",
-      "recovery": "Carry immutable source identity and offsets through each transformation and reject incomplete records.",
-      "regressionTest": "Assert source/page/span metadata survives parsing, chunking, retrieval and citation validation."
+      "symptom": "Knowledge-graph claim asserts a merger or obligation that appears nowhere in source contracts.",
+      "rootCause": "LLM triple extractor saved edges without binding exact source chunk span and confidence score.",
+      "recovery": "Require mandatory source_chunk_id + quote span + extraction_version on every stored edge.",
+      "regressionTest": "Reject any triple insert lacking a verified substring span from its cited chunk."
     },
     {
       "name": "Multi-hop ACL traversal leak",
-      "symptom": "A query returns evidence outside the requesting user's tenant or document permissions.",
-      "rootCause": "ACL filtering trusted browser/prompt metadata or happened after unauthorized evidence was retrieved.",
-      "recovery": "Derive identity server-side and enforce tenant/document filters in database/retrieval policy before context assembly.",
-      "regressionTest": "Run cross-tenant and restricted-document negative tests under a non-owner database role."
+      "symptom": "Public user learns confidential M&A codename mentioned only on a restricted 2-hop neighbor node.",
+      "rootCause": "Graph traversal expanded outward without checking ACL predicates on intermediate nodes and edges.",
+      "recovery": "Filter tenant_id and caller ACL inside the graph query predicate at EVERY hop depth.",
+      "regressionTest": "Place a restricted node at hop 2 and assert BFS excludes both the node and its edge label."
     },
     {
       "name": "Entity-alias merge error",
-      "symptom": "The system fabricates citations, loops on retrieval or exceeds context, latency or file budgets.",
-      "rootCause": "No evidence threshold, citation validator, abstention rule or hard resource/iteration cap exists.",
-      "recovery": "Validate source IDs and exact spans, abstain when unsupported and enforce parser/query/token/time budgets.",
-      "regressionTest": "Test missing evidence, fabricated quote, max-round exhaustion, oversized input and cancellation."
+      "symptom": "Summary merges \"Mercury\" (chemical toxin) with \"Mercury\" (payments fintech) corrupting risk report.",
+      "rootCause": "Naive case-insensitive string matching conflated homonym entities without type/context resolution.",
+      "recovery": "Include entity_type + disambiguating context embeddings before merging aliases.",
+      "regressionTest": "Assert typed resolver keeps (\"Mercury\", \"Chemical\") separate from (\"Mercury\", \"Company\")."
     }
   ],
   "practice": {
     "guided": "Calculate Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2. and explain why the expected result is The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported..",
     "independent": "Implement the graphrag and knowledge graphs contract with explicit provenance, access assumptions and positive/negative tests.",
-    "realWorld": "Integrate the operation into a permission-aware RAG workflow and document source lineage, data retention, evaluation and operational limits.",
-    "expertExtension": "Compare alternative parsing, chunking, retrieval, ranking or media approaches; quantify Recall@K, nDCG, citation validity, p95 latency, context tokens and cost while testing tenant boundaries.",
+    "realWorld": "Answer global \"what systemic risks span all 50 vendor contracts?\" or multi-hop supply-chain queries where flat top-k vector chunks miss connections.",
+    "expertExtension": "Compare flat hybrid RAG vs. 2-hop KG traversal on indexing token cost, precision on multi-hop queries, and duplicate entity resolution rate.",
     "guidedExercise": {
       "title": "Build a GraphRAG and knowledge graphs evidence lab",
-      "instructions": "Run or implement the reference operation, expose source metadata and intermediate values, then add one negative test that checks the security or provenance boundary.",
+      "instructions": "Run cycle-safe BFS depth<=2 on a toy contract-entity graph returning node paths + supporting chunk IDs; test cyclic A->B->A graphs.",
       "starterCode": "# GraphRAG and knowledge graphs\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
       "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
       "unitTests": "# Expected: The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported.\n# Failure to test: Ambiguous entity, alias collision, unsupported or stale edge, unbounded traversal, cross-tenant edge and missing provenance."

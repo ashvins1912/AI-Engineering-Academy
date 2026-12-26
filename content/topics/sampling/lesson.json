@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "T=0 divide / NaN logit",
-      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
-      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
-      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
-      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+      "symptom": "Decoding function throws ZeroDivisionError or emits NaN probabilities on deterministic mode.",
+      "rootCause": "Code divided logits directly by temperature=0 instead of branching straight to argmax.",
+      "recovery": "Short-circuit T <= 1e-6 to greedy argmax and clamp T >= 0 in API validators.",
+      "regressionTest": "Call sample_token(logits, temperature=0.0) and verify deterministic top index returned."
     },
     {
       "name": "Empty nucleus mask crash",
-      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
-      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
-      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
-      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+      "symptom": "Sampler crashes with ValueError/CUDA error inside torch.multinomial under strict filtering.",
+      "rootCause": "Combining top_k=0, aggressive min_p, or all-masked grammar tokens left zero probability mass.",
+      "recovery": "Keep at least the single top-1 valid logit unmasked before renormalizing probabilities.",
+      "regressionTest": "Test top_p=0.001 on flat logits and verify fallback returns valid argmax token safely."
     },
     {
       "name": "Missing stop-sequence truncation",
-      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
-      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
-      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
-      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+      "symptom": "Downstream JSON.parse fails intermittently on truncated half-written tool arguments.",
+      "rootCause": "Missing stop sequences or tight max_tokens cut generation mid-object with no retry/flag.",
+      "recovery": "Inspect finish_reason==\"length\", use constrained grammar decoding, and budget max_tokens safely.",
+      "regressionTest": "Simulate truncated output and confirm parser rejects cleanly instead of executing partial JSON."
     }
   ],
   "practice": {
     "guided": "Reproduce logits=[2,1,0], temperature=1, top_k=2, top_p=0.9, fixed seed=7 and explain why the expected output is Greedy selection is token 0. Sampling filters the candidate set and is reproducible for a fixed seed and configuration..",
     "independent": "Implement a minimal generation and decoding operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
-    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
-    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "realWorld": "Configure decoding parameters separately per workload: T=0 + JSON grammar for tool/SQL calls vs. T=0.7/top_p=0.9 for creative drafting.",
+    "expertExtension": "Plot unique-n-gram diversity vs. exact-match accuracy across T=0.0, 0.2, 0.7, 1.1 and verify repetition loops collapse under presence penalties.",
     "guidedExercise": {
       "title": "Build a Generation and decoding trace",
-      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "instructions": "Compute softmax(logits/T), top-k truncation, and nucleus top-p mask manually; test T=0 short-circuit and empty-mask error handling.",
       "starterCode": "# Generation and decoding\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
       "solutionCode": "# Reference implementation: examples/stage-04/transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
       "unitTests": "# Expected: Greedy selection is token 0. Sampling filters the candidate set and is reproducible for a fixed seed and configuration.\n# Add a negative test for: Zero or negative temperature, invalid top-k/top-p, non-finite logits, no EOS/max-token condition and treating sampling as a way to add factual knowledge."

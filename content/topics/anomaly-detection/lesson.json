@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Degenerate telemetry input",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Divide-by-zero NaN scores or silent misses appear on constant or missing telemetry fields.",
+      "rootCause": "Zero-variance sensors (std=0) or NaN latency values entered the anomaly ratio unchecked.",
+      "recovery": "Guard std < eps before scoring and reject malformed telemetry records to a dead-letter counter.",
+      "regressionTest": "Assert constant-value window and NaN packet return explicit validation errors instead of inf/NaN."
     },
     {
       "name": "Incident baseline leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Offline precision looks artificially near 100% while live on-call alert fatigue explodes.",
+      "rootCause": "Confirmed incident rows remained inside the baseline window used to compute mean/variance.",
+      "recovery": "Compute baseline statistics strictly from clean pre-incident rolling windows separated by a gap.",
+      "regressionTest": "Assert baseline window timestamps end strictly before incident evaluation start timestamps."
     },
     {
       "name": "Rarity vs. fraud mismatch",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Valid flash-sale spikes or VIP bulk orders page engineers as false fraud anomalies.",
+      "rootCause": "Detector equates statistical rarity with business harm without seasonality or value context.",
+      "recovery": "Combine seasonal residuals, entity peer-group baselines, and cost-weighted triage rules.",
+      "regressionTest": "Inject a known seasonal peak fixture and verify alerts remain suppressed below cost threshold."
     }
   ],
   "practice": {
     "guided": "Calculate values=[10,11,10,12,11,25] and explain 25 has largest robust deviation; median=11; MAD=1.",
     "independent": "Implement the central Anomaly detection operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Deploy rolling z-score + isolation scoring on payments or API latency logs with alert-budget thresholds, analyst feedback queues, and seasonal baseline resets.",
+    "expertExtension": "Compare MAD-scaled robust z-scores, Isolation Forest, and seasonal STL residuals across alert precision@50 and detection delay under synthetic spike injection.",
     "guidedExercise": {
       "title": "Build Anomaly detection",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Print intermediate baseline mean/std, anomaly score, and alert decision for a telemetry burst; add a test for a constant zero-variance column.",
       "starterCode": "# Anomaly detection\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: 25 has largest robust deviation; median=11; MAD=1"

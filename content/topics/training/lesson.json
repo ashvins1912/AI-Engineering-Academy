@@ -255,34 +255,34 @@
   "failures": [
     {
       "name": "Train/eval mode mismatch",
-      "symptom": "A matrix operation fails, broadcasts incorrectly or produces a result with the wrong semantic axes.",
-      "rootCause": "Input width, axis ordering, channel count or sequence dimensions were not validated.",
-      "recovery": "Write the expected shape beside each operation and assert it before computation.",
-      "regressionTest": "Add a wrong-width, transposed-shape and batch-size-one test."
+      "symptom": "Reported validation accuracy fluctuates randomly across identical repeated evaluation calls.",
+      "rootCause": "Evaluation loop forgot model.eval() and torch.no_grad(), leaving dropout active.",
+      "recovery": "Wrap eval calls in model.eval() + inference_mode() context manager and assert deterministic outputs.",
+      "regressionTest": "Call eval twice consecutively and assert max logit diff == 0.0."
     },
     {
       "name": "Unrecoverable NaN divergence",
-      "symptom": "Loss or gradients become NaN/Inf, vanish or grow without bound.",
-      "rootCause": "Poor scaling, saturation, unsuitable initialization, excessive learning rate or precision limitations.",
-      "recovery": "Inspect intermediate magnitudes and gradient norms; lower the learning rate or revise scaling/initialization and precision.",
-      "regressionTest": "Add finite-value checks and a controlled unstable-parameter fixture."
+      "symptom": "Run crashes mid-epoch losing hours of GPU training or diverging silently overnight.",
+      "rootCause": "NaN loss spike overwrote best.pt checkpoint before automated divergence halt triggered.",
+      "recovery": "Keep best checkpoint immutable by metric improvement and require finite loss assertions pre-save.",
+      "regressionTest": "Inject NaN on epoch 4 and confirm best.pt remains untouched from epoch 3."
     },
     {
       "name": "Partial checkpoint corruption",
-      "symptom": "Validation appears unusually strong or resumed training diverges from the expected trajectory.",
-      "rootCause": "Test data influenced tuning or the checkpoint omitted optimizer, scheduler, RNG or data-order state.",
-      "recovery": "Rebuild clean splits and persist the complete training state required by the declared resume contract.",
-      "regressionTest": "Assert disjoint partitions and round-trip every required checkpoint field."
+      "symptom": "Spot-preemption interrupts checkpoint write leaving truncated corrupt pickle unreadable on restart.",
+      "rootCause": "Checkpoint wrote directly over best.pt instead of atomic write-temp + fsync + os.replace().",
+      "recovery": "Write to .tmp file, verify SHA-256 checksum, then atomically rename into final slot.",
+      "regressionTest": "Truncate mock .tmp file and confirm loader falls back safely to previous verified checkpoint."
     }
   ],
   "practice": {
     "guided": "Reproduce the fixture: validation_losses=[0.9,0.7,0.5,0.55,0.6], patience=2. Explain why the expected result is Best epoch=3; stop epoch=5. A resumable checkpoint preserves model parameters, optimizer velocities, scheduler epoch, RNG metadata and data position..",
     "independent": "Implement a minimal generalization and training systems reference from first principles, expose intermediate values and add normal, boundary and invalid-input tests.",
-    "realWorld": "Integrate the operation into a small reproducible training experiment with a declared data contract, deterministic split, metrics and model card.",
-    "expertExtension": "Compare mathematical variants and framework implementations; quantify sensitivity to scale, initialization, precision, compute and memory, and state when the method is unsuitable.",
+    "realWorld": "Operate reproducible GPU training jobs with automated early stopping, spot-instance atomic checkpointing, multi-seed tracking, and clean eval isolation.",
+    "expertExtension": "Run a 3-seed variance study quantifying mean ± std test loss for dropout=0.0 vs. 0.2 and label smoothing=0.0 vs. 0.1.",
     "guidedExercise": {
       "title": "Build a Generalization and training systems trace",
-      "instructions": "Write a small reference implementation or inspect the provided one, print each intermediate value, compare against the fixture and add a deliberately failing test before correcting it.",
+      "instructions": "Simulate 20 epochs with synthetic overfitting, track best val checkpoint, restore weights atomically, and verify eval() disables dropout.",
       "starterCode": "# Generalization and training systems\n# 1. Validate the input contract.\n# 2. Implement the mathematical operation.\n# 3. Expose intermediate values for inspection.\n",
       "solutionCode": "# Reference implementation: examples/stage-03/training_project.py\n# Regression tests: examples/stage-03/test_training_project.py\n",
       "unitTests": "# Verify: Best epoch=3; stop epoch=5. A resumable checkpoint preserves model parameters, optimizer velocities, scheduler epoch, RNG metadata and data position.\n# Also test malformed shapes, non-finite values or an invalid state."

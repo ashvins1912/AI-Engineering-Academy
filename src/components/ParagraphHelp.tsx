@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import { InlineCodeText } from './shared/InlineCodeText'
 import notes from '../data/readingNotes.json'
 const authored: Record<string,string> = notes
 
@@ -24,7 +25,7 @@ export function ParagraphHelp({text}:{text:string}) {
   if(!builtIn && !local) return null
   return <details className="paragraph-help">
     <summary>{builtIn?'Hinglish mein padho':'Hinglish · local model'}</summary>
-    {builtIn ? <p lang="hi-Latn">{builtIn}</p> : draft ? <>
+    {builtIn ? <p lang="hi-Latn"><InlineCodeText text={builtIn}/></p> : draft ? <>
       <strong>Machine draft · verify terms and numbers against the original</strong>
       <p lang="hi-Latn">{draft}</p>
     </> : <>
@@ -48,5 +49,5 @@ export function Paragraphs({text}:{text:string}) {
     }
     return [...chunks,rest]
   })
-  return <>{passages.map((s,i)=><div key={i+s}><p>{s}</p><ParagraphHelp text={s}/></div>)}</>
+  return <>{passages.map((s,i)=><div key={i+s}><p><InlineCodeText text={s}/></p><ParagraphHelp text={s}/></div>)}</>
 }

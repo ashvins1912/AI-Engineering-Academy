@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Invalid search config",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Tuning sweep crashes halfway or wastes GPU hours on illegal negative penalty values.",
+      "rootCause": "Search bounds allowed C<=0, lr<=0, or incompatible solver/penalty combinations.",
+      "recovery": "Validate parameter schemas upfront with Pydantic/bounds checks and catch pruned invalid trials.",
+      "regressionTest": "Pass lr=-0.01 and invalid solver config and verify clean structured rejection."
     },
     {
       "name": "Calibration-split leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Calibrated probabilities show flat plateaus or misrank new test customers systematically.",
+      "rootCause": "Same validation rows were reused for model selection, hyperparameter picking, AND isotonic fit.",
+      "recovery": "Separate train, tuning CV, calibration, and locked final test partitions strictly.",
+      "regressionTest": "Assert intersection of calibration IDs, tuning IDs, and test IDs is empty."
     },
     {
       "name": "Prior-shift miscalibration",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Ranking AUC stays 0.88 yet predicted 30% risk buckets actually convert at only 9%.",
+      "rootCause": "Deployment base-rate prevalence shifted relative to balanced/historical training sampling.",
+      "recovery": "Apply prior-odds intercept adjustment or periodic Platt recalibration monitored via ECE.",
+      "regressionTest": "Shift test positive rate 3x and verify ECE alert triggers intercept recalibration."
     }
   ],
   "practice": {
     "guided": "Calculate grid dimensions=6×5; random trials=12 and explain grid evaluates 30 configurations; random search evaluates 12.",
     "independent": "Implement the central Hyperparameter optimization and calibration operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Run budget-capped Optuna/random search with nested CV and post-hoc Platt/isotonic calibration so predicted probabilities match real claim or conversion rates.",
+    "expertExtension": "Contrast grid vs. random vs. Bayesian TPE search over equal trial budgets and compare expected calibration error (ECE) before and after Platt scaling.",
     "guidedExercise": {
       "title": "Build Hyperparameter optimization and calibration",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Compute Brier score and 5-bin reliability curve before/after calibration; test negative C values and split-isolation assertions.",
       "starterCode": "# Hyperparameter optimization and calibration\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: grid evaluates 30 configurations; random search evaluates 12"

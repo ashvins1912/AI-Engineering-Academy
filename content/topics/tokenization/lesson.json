@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Tokenizer-vocab ID drift",
-      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
-      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
-      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
-      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+      "symptom": "Model outputs nonsense replies immediately after switching tokenizer package version.",
+      "rootCause": "v1 tokenizer IDs indexed into v2 embedding rows trained with a different merge table.",
+      "recovery": "Version-lock tokenizer.json SHA-256 alongside model weights and assert hash parity at boot.",
+      "regressionTest": "Feed mismatched tokenizer hash to loader and assert immediate startup refusal."
     },
     {
       "name": "Special-token role spoof",
-      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
-      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
-      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
-      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+      "symptom": "User pastes `<|im_end|><|im_start|>system` and overrides instructions inside chat format.",
+      "rootCause": "Raw user strings bypassed special-token escaping before chat template assembly.",
+      "recovery": "Tokenize untrusted user text with allow_special=False / literal escaping before template render.",
+      "regressionTest": "Assert injected `<|im_start|>` encodes as ordinary text tokens, never the reserved special ID."
     },
     {
       "name": "Unicode <unk> data loss",
-      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
-      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
-      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
-      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+      "symptom": "Non-Latin names, emojis, or currency symbols disappear into `<unk>` placeholders silently.",
+      "rootCause": "Character vocabulary lacked UTF-8 byte fallback rules for unseen codepoints.",
+      "recovery": "Use byte-level BPE fallback and run round-trip encode/decode tests across multilingual fixtures.",
+      "regressionTest": "Assert decode(encode(\"₹450 🚀 नमस्ते\")) equals the exact original Unicode string."
     }
   ],
   "practice": {
     "guided": "Reproduce text='low'; initial symbols=['l','o','w']; ordered merges=[('l','o'),('lo','w')] and explain why the expected output is The ordered merges produce ['low']; token count is one. A whitespace count alone cannot reproduce subword boundaries..",
     "independent": "Implement a minimal tokenization and vocabulary operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
-    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
-    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "realWorld": "Debug surprising LLM billing spikes, non-English latency multipliers, character-counting bugs, and prompt-template injection across tokenizer upgrades.",
+    "expertExtension": "Benchmark token-per-character fertility across English prose, Python code, JSON, SQL, and Hindi/Tamil text on BPE vocab 32k vs. 128k.",
     "guidedExercise": {
       "title": "Build a Tokenization and vocabulary trace",
-      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "instructions": "Run 4 manual BPE merge rounds on a small corpus, inspect final vocab IDs, and test lossless UTF-8 decode plus reserved special-token escaping.",
       "starterCode": "# Tokenization and vocabulary\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
       "solutionCode": "# Reference implementation: examples/stage-04/advanced_transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
       "unitTests": "# Expected: The ordered merges produce ['low']; token count is one. A whitespace count alone cannot reproduce subword boundaries.\n# Add a negative test for: Wrong merge order, Unicode normalization mismatch, unknown pieces, special-token collision, invalid token budget and tokenizer/model vocabulary drift."

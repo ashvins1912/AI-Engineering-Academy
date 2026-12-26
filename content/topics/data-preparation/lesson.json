@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Preprocessor schema drift",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Inference returns 500 KeyError or silently shifts column positions after upstream schema edits.",
+      "rootCause": "Missing columns, swapped order, or unexpected string tokens reached matrix transformers unchecked.",
+      "recovery": "Pin explicit input schema versions, column names, and handle_unknown=\"ignore\" with logging.",
+      "regressionTest": "Pass a payload with an extra column, missing required column, and unseen category string."
     },
     {
       "name": "Global transform leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Validation metrics drop sharply on launch even though offline CV passed every threshold.",
+      "rootCause": "Imputers, scalers, or target encoders were fit on the full dataset before train/test splitting.",
+      "recovery": "Split raw data first, encapsulate every stateful step in Pipeline, and serialize the fitted graph.",
+      "regressionTest": "Assert full-data scaler mean != train-only scaler mean triggers a CI leakage failure."
     },
     {
       "name": "MNAR imputation mismatch",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Imputed records systematically misprice high-risk borrowers who intentionally leave fields blank.",
+      "rootCause": "Missingness is MNAR (informative absence) yet naive median fill erases the absence signal.",
+      "recovery": "Add binary is_missing indicator flags alongside fold-fitted median or domain sentinel values.",
+      "regressionTest": "Compare AUC with vs. without missingness indicators on an MNAR synthetic cohort."
     }
   ],
   "practice": {
     "guided": "Calculate train numeric=[1,2,3]; validation=missing; category=unseen and explain training median=2; unseen category handled by frozen vocabulary.",
     "independent": "Implement the central Leakage-safe data preparation operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Ship a versioned sklearn/Polars ColumnTransformer pipeline handling nulls, rare categories, and outlier clipping identically in offline training and live API scoring.",
+    "expertExtension": "Quantify exact RMSE/AUC bias introduced by global mean imputation vs. fold-isolated median imputation with explicit missingness indicator columns.",
     "guidedExercise": {
       "title": "Build Leakage-safe data preparation",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Print fitted train mean/std vs. raw test mean/std and verify transform() handles unseen categories and nulls without crashing or refitting.",
       "starterCode": "# Leakage-safe data preparation\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: training median=2; unseen category handled by frozen vocabulary"

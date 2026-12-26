@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Empty feature-mask input",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Exported inference pipeline fails with empty tensor width after overly strict variance filtering.",
+      "rootCause": "Threshold exceeded every column variance or all features were constant in a tiny slice.",
+      "recovery": "Enforce min_selected_features >= 1 assertions and fail loudly before saving the mask.",
+      "regressionTest": "Pass an all-zero matrix and assert explicit ValueError instead of empty array downstream."
     },
     {
       "name": "Pre-CV selection leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Reported 20-feature CV score looks better than reality and degrades on untouched cohorts.",
+      "rootCause": "Top-k ranking used labels from the entire dataset before cross-validation folds were split.",
+      "recovery": "Wrap SelectFromModel/RFE inside each CV training fold so val labels never rank features.",
+      "regressionTest": "Assert changing test labels produces zero change in selected fold feature indices."
     },
     {
       "name": "Proxy feature instability",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Single upstream sensor outage collapses model accuracy after collinear backups were dropped.",
+      "rootCause": "Greedy pruning retained one brittle proxy column while discarding correlated fallback signals.",
+      "recovery": "Group correlated clusters, document upstream SLA owners, and keep resilient backup signals when critical.",
+      "regressionTest": "Simulate zeroing the top-1 feature and measure worst-case degradation vs. redundant baseline."
     }
   ],
   "practice": {
     "guided": "Calculate held-out AUC drop: feature A=.08; feature B=.01 and explain A has greater permutation importance for this model and population.",
     "independent": "Implement the central Feature selection operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Prune noisy 500-column warehouse tables down to 40 auditable, fast-serving signals to lower inference cost, reduce drift surface, and satisfy model-risk reviews.",
+    "expertExtension": "Compare permutation importance, mutual information, and L1 sparsity across 5 bootstrap resamples to quantify feature-selection stability (Jaccard index).",
     "guidedExercise": {
       "title": "Build Feature selection",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Print correlation matrix, kept mask, and CV delta before/after pruning; add tests for all-constant matrices and zero surviving features.",
       "starterCode": "# Feature selection\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: A has greater permutation importance for this model and population"

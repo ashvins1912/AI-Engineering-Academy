@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Singular design matrix",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "np.linalg.solve raises LinAlgError or returns absurd ±1e12 exploding weights.",
+      "rootCause": "Two features are exact linear combinations (singular X^T X) or sample lengths differ.",
+      "recovery": "Validate matching lengths/finiteness and solve via SVD least squares (lstsq) instead of raw inverse.",
+      "regressionTest": "Pass duplicated collinear column and assert finite minimum-norm solution or clean rejection."
     },
     {
       "name": "OLS scaling leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Out-of-sample R^2 turns negative even though training/val report looked solid.",
+      "rootCause": "Target scaling or polynomial basis terms used full-dataset statistics before train-test split.",
+      "recovery": "Wrap transforms inside a Pipeline fitted strictly on train rows and score locked test separately.",
+      "regressionTest": "Assert changing test target outlier does not shift fitted training slope."
     },
     {
       "name": "Non-linear residual mismatch",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Residual plot displays a dramatic U-shape or expanding fan skewing high-value forecasts.",
+      "rootCause": "True relationship is multiplicative/curved or variance grows with target magnitude.",
+      "recovery": "Log-transform skewed targets, add spline/interaction terms, or switch to robust Huber loss.",
+      "regressionTest": "Assert residual-vs-fitted heteroscedasticity test flags curved quadratic fixture."
     }
   ],
   "practice": {
     "guided": "Calculate x=[1,2,3], y=[3,5,7] and explain slope=2, intercept=1, MSE=0.",
     "independent": "Implement the central Linear regression operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Forecast baseline revenue, demand elasticity, or latency scaling where stakeholders require exact interpretable slope coefficients and confidence intervals.",
+    "expertExtension": "Compare closed-form normal equations (QR/SVD) against batch gradient descent conditioning across collinearity levels (VIF 1 vs. 100).",
     "guidedExercise": {
       "title": "Build Linear regression",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Print X_centered, residuals, SSE, TSS, R^2, and normal-equation slope/intercept; test singular collinear columns and mismatched lengths.",
       "starterCode": "# Linear regression\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/classical_ml.py\n",
       "unitTests": "# Assert: slope=2, intercept=1, MSE=0"

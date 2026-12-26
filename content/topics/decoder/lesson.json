@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Off-by-one target shift",
-      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
-      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
-      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
-      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+      "symptom": "Training loss plunges to ~0.01 in step 10 while greedy decoding repeats random tokens.",
+      "rootCause": "Labels aligned identically with inputs (token t predicted token t instead of t+1).",
+      "recovery": "Shift logits [:-1] against targets [1:] inside loss helper and assert position parity.",
+      "regressionTest": "Verify swapping token t+1 leaves position t logit strictly unchanged."
     },
     {
       "name": "Corrupted causal KV slot",
-      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
-      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
-      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
-      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+      "symptom": "Generated reply unexpectedly echoes another user conversation or stale deleted prompt text.",
+      "rootCause": "KV-cache slot reused or prefix-shared without zeroing/scoping by tenant_id + session hash.",
+      "recovery": "Partition KV prefix caches strictly by tenant ACL namespace and clear slots on eviction.",
+      "regressionTest": "Test two interleaved tenant prefixes and assert zero shared cache-block reuse."
     },
     {
       "name": "RoPE position overflow",
-      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
-      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
-      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
-      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+      "symptom": "Long multi-turn chat crashes server with IndexError once total tokens exceed max_position_embeddings.",
+      "rootCause": "No pre-flight length check bounded prompt + max_new_tokens against model rope limit.",
+      "recovery": "Reject or compact oldest turns whenever len(prompt) + max_new_tokens > context_limit.",
+      "regressionTest": "Pass prompt_len = max_pos - 2 with max_new_tokens=16 and assert clean truncation/400."
     }
   ],
   "practice": {
     "guided": "Reproduce token IDs=[10,11,12,13]; sequence length=3 causal visibility and explain why the expected output is Inputs=[10,11,12]; targets=[11,12,13]; mask=[[1,0,0],[1,1,0],[1,1,1]]. Future-token attention weights are zero..",
     "independent": "Implement a minimal decoder-only llms and causal masking operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
-    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
-    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "realWorld": "Serve autoregressive GPT/Llama/Qwen decoder fleets using continuous batching, causal masking verification, and strict KV-cache slot lifecycle hygiene.",
+    "expertExtension": "Compare standard MHA KV-cache bytes vs. GQA (8:1) across batch=32, seq=16k to calculate exact HBM capacity savings.",
     "guidedExercise": {
       "title": "Build a Decoder-only LLMs and causal masking trace",
-      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "instructions": "Print shifted inputs[:-1], labels[1:], causal logits, and cross-entropy loss; test single-token KV-cache append parity vs. full recompute.",
       "starterCode": "# Decoder-only LLMs and causal masking\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
       "solutionCode": "# Reference implementation: examples/stage-04/transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
       "unitTests": "# Expected: Inputs=[10,11,12]; targets=[11,12,13]; mask=[[1,0,0],[1,1,0],[1,1,1]]. Future-token attention weights are zero.\n# Add a negative test for: Mask polarity inverted, future-token leakage, shifted targets reversed, stale cache reused after weight change, context overflow and missing stop condition."

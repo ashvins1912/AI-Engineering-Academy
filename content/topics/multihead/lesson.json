@@ -256,34 +256,34 @@
   "failures": [
     {
       "name": "Head-axis transpose bug",
-      "symptom": "Token IDs map to the wrong rows, text is split unexpectedly or model input is rejected.",
-      "rootCause": "Tokenizer normalization, vocabulary, special-token IDs or model embedding version is inconsistent.",
-      "recovery": "Pin and validate tokenizer/model artifacts and inspect token-level traces before inference.",
-      "regressionTest": "Add Unicode, unknown-token, special-token and out-of-range ID tests."
+      "symptom": "Loss trains smoothly yet validation plateau never improves — silent cross-position scrambling!",
+      "rootCause": "Missing .transpose(1, 2) after .view(B, T, H, d_k) mixed token positions across heads with valid shape.",
+      "recovery": "Assert head reshape with explicit einops/einsum or unit-tested position markers per token.",
+      "regressionTest": "Pass distinct one-hot token IDs and assert zero cross-token leakage before attention matmul."
     },
     {
       "name": "Pre/post-norm instability",
-      "symptom": "Future tokens influence earlier positions, probabilities are invalid or generation never stops.",
-      "rootCause": "Incorrect mask polarity/axis, unstable softmax, invalid sampling values or missing output budget.",
-      "recovery": "Assert causal visibility and normalized weights; enforce EOS and max-new-token conditions.",
-      "regressionTest": "Test zero future weights, invalid temperature/top-p and stop-token/max-budget behavior."
+      "symptom": "Deep transformer gradients spike wildly during initial epochs with post-norm residual blocks.",
+      "rootCause": "Post-LayerNorm placed normalization outside the residual highway instead of pre-norm.",
+      "recovery": "Use Pre-Norm (RMSNorm before attn/FFN) and verify matching config across training & serving.",
+      "regressionTest": "Compare residual gradient norm ratio across 12 layers: pre-norm vs. post-norm."
     },
     {
       "name": "GQA head-ratio mismatch",
-      "symptom": "OOM, p95 latency spike, evaluation contamination or unsafe adapter loading.",
-      "rootCause": "KV-cache/activation costs were ignored, train/eval duplicates leaked or adapter/base checkpoint versions differ.",
-      "recovery": "Estimate and measure memory under expected concurrency, rebuild leakage-safe splits and verify artifact provenance.",
-      "regressionTest": "Add memory-boundary, duplicate-split, version-mismatch and cancellation tests."
+      "symptom": "Loading llama-style GQA weights throws shape mismatch on K/V projection layers.",
+      "rootCause": "Model loader assumed num_kv_heads == num_q_heads instead of repeating KV groups cleanly.",
+      "recovery": "Read num_key_value_heads from config and apply explicit repeat_kv before dot products.",
+      "regressionTest": "Test MHA (4/4) and GQA (4/2) shape assertions inside unified attention block."
     }
   ],
   "practice": {
     "guided": "Reproduce hidden vector=[1,2,3,4,5,6,7,8], heads=2 and explain why the expected output is Head 1=[1,2,3,4]; head 2=[5,6,7,8]; concatenation restores hidden width 8..",
     "independent": "Implement a minimal multi-head attention and transformer blocks operation, expose intermediate values and add valid, boundary and invalid-configuration tests.",
-    "realWorld": "Design a bounded toy LLM pipeline with explicit tokenizer/model versions, held-out evaluation, privacy constraints and latency/memory budgets.",
-    "expertExtension": "Compare alternative algorithms or serving choices; quantify context-length, rank, precision, batch-size, KV-cache, latency and quality trade-offs. State which claims require a real checkpoint and hardware benchmark.",
+    "realWorld": "Audit custom attention modules or convert checkpoints between HuggingFace, vLLM, and GQA layouts without silent cross-head data corruption.",
+    "expertExtension": "Compare FLOPs and KV-cache footprint across MHA (32/32), GQA (32/8), and MQA (32/1) for an 8B-parameter transformer.",
     "guidedExercise": {
       "title": "Build a Multi-head attention and transformer blocks trace",
-      "instructions": "Inspect or implement the reference operation, expose intermediate states, compare with the fixture and add a negative test for one common failure.",
+      "instructions": "Reshape (B, T, d_model) -> (B, H, T, d_k) -> concat -> W_O, verifying exact round-trip element positions; test non-divisible d_model % H.",
       "starterCode": "# Multi-head attention and transformer blocks\n# 1. Declare the vocabulary / tensor / context contract.\n# 2. Implement the core operation.\n# 3. Record intermediate values and validate assumptions.\n",
       "solutionCode": "# Reference implementation: examples/stage-04/advanced_transformers.py\n# Integrated trace: examples/stage-04/mini_causal_lm.py\n",
       "unitTests": "# Expected: Head 1=[1,2,3,4]; head 2=[5,6,7,8]; concatenation restores hidden width 8.\n# Add a negative test for: Hidden width not divisible by head count, wrong head ordering, mixed batch/head axes, residual width mismatch and incorrect FFN transpose."

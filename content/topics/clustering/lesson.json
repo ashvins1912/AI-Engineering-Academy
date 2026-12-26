@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Invalid k or scale input",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Empty clusters vanish or a single high-magnitude column hijacks every centroid distance.",
+      "rootCause": "k exceeded sample count or salary (dollars) dwarfed age (years) without z-score standardization.",
+      "recovery": "Validate 1 <= k <= N, reseed empty clusters explicitly, and standardize features prior to distance math.",
+      "regressionTest": "Assert unscaled-feature fixture vs. scaled fixture catches scale dominance and rejects k=0."
     },
     {
       "name": "Cluster-feature leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Downstream supervised models using cluster-ID features score overly optimistically in CV.",
+      "rootCause": "Unsupervised centroids and scalers were fit across combined train+test rows before splitting.",
+      "recovery": "Move scaler and clusterer strictly inside the training fold Pipeline and call transform() on val/test.",
+      "regressionTest": "Assert cluster centroids change zero bits when test rows are perturbed."
     },
     {
       "name": "Non-spherical cluster mismatch",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Concentric rings or crescent cohorts get sliced straight through the middle into wrong segments.",
+      "rootCause": "k-means Voronoi cells assume isotropic spherical equal-variance clusters.",
+      "recovery": "Switch to DBSCAN/HDBSCAN, spectral clustering, or non-linear feature mappings.",
+      "regressionTest": "Benchmark k-means vs. DBSCAN on two-moons data and verify k-means purity drop is flagged."
     }
   ],
   "practice": {
     "guided": "Calculate points=[(1,1),(1,2),(8,8),(9,8)]; centers=[(1,1),(8,8)] and explain assignments=[0,0,1,1]; centers=[(1,1.5),(8.5,8)].",
     "independent": "Implement the central Clustering operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Segment customers or support tickets for triage queues using scaled embeddings/RFM metrics, silhouette stability checks, and human-readable centroid labels.",
+    "expertExtension": "Compare k-means, DBSCAN, and agglomerative clustering across silhouette score, Davies-Bouldin index, and seed stability on non-spherical synthetic rings.",
     "guidedExercise": {
       "title": "Build Clustering",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Print centroid coordinates, cluster sizes, and total inertia after every EM assignment step; add tests for k<=0, k>N, and extreme unscaled unit spikes.",
       "starterCode": "# Clustering\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/advanced_algorithms.py\n",
       "unitTests": "# Assert: assignments=[0,0,1,1]; centers=[(1,1.5),(8.5,8)]"

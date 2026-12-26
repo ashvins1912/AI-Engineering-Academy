@@ -226,34 +226,34 @@
   "failures": [
     {
       "name": "Negative alpha / scale bug",
-      "symptom": "An exception or misleading output occurs.",
-      "rootCause": "Shape, type, range or missing-value assumptions were not validated.",
-      "recovery": "Validate schema before numerical operations.",
-      "regressionTest": "Test invalid shape, non-finite values and missing fields."
+      "symptom": "Large-scale features evade shrinkage while small-scale predictors collapse to zero.",
+      "rootCause": "Features were passed in raw mismatched units (dollars vs. ratios) or negative alpha slipped in.",
+      "recovery": "Assert alpha >= 0 and place StandardScaler inside the same Pipeline ahead of Ridge/Lasso.",
+      "regressionTest": "Multiply one feature by 1000x and confirm scaled Ridge produces identical predictions."
     },
     {
       "name": "Alpha-selection leakage",
-      "symptom": "Validation quality is implausibly high.",
-      "rootCause": "Fitted transforms or dependent entities crossed the split boundary.",
-      "recovery": "Fit on training data only and use group/time-aware splits.",
-      "regressionTest": "Assert disjoint groups and train-only fitted row counts."
+      "symptom": "Model underperforms live despite tight CV error across the selected regularization grid.",
+      "rootCause": "Alpha was chosen using full-dataset K-fold before reporting error on the same rows.",
+      "recovery": "Isolate tuning inside nested inner CV and evaluate the locked alpha once on untouched holdout.",
+      "regressionTest": "Assert inner alpha search excludes outer test indices completely."
     },
     {
       "name": "Correlated L1 instability",
-      "symptom": "The model appears to work but the result does not answer the intended question.",
-      "rootCause": "The selected objective, feature semantics or deployment population does not match the task.",
-      "recovery": "Revisit the problem definition and compare with a simpler baseline on a representative holdout.",
-      "regressionTest": "Add a counterexample fixture that violates the mistaken assumption."
+      "symptom": "Monthly retrain flips coefficient A from +5 to 0 and correlated B from 0 to +5.",
+      "rootCause": "Pure L1 Lasso arbitrarily selects one variable from a collinear pair under minor data jitter.",
+      "recovery": "Switch to Elastic Net (l1_ratio 0.2–0.7) or Ridge when correlated features carry shared meaning.",
+      "regressionTest": "Perturb 2% of collinear rows and measure coefficient variance drop moving L1 -> Elastic Net."
     }
   ],
   "practice": {
     "guided": "Calculate centered Σx²=5; Σxy=10; Ridge alpha=5 and explain OLS slope=2; Ridge slope=1.",
     "independent": "Implement the central Regularized regression operation and add positive and negative tests.",
-    "realWorld": "Apply the method to tabular data and document provenance, split strategy and operational metrics.",
-    "expertExtension": "Compare variants and quantify sensitivity, compute and interpretability trade-offs.",
+    "realWorld": "Predict correlated pricing, ad-spend attribution, or demand features without wild coefficient sign flips across monthly retrains.",
+    "expertExtension": "Trace full Ridge vs. Lasso coefficient paths across log-spaced alpha values and quantify sign stability across 10 bootstrap splits.",
     "guidedExercise": {
       "title": "Build Regularized regression",
-      "instructions": "Expose intermediate values, validate inputs and add a negative test.",
+      "instructions": "Standardize features, compute MSE + penalty term manually, and verify Lasso zeros weak predictors; test negative alpha and unscaled units.",
       "starterCode": "# Regularized regression\n# TODO: implement the numerical operation.\n",
       "solutionCode": "# Reference: examples/stage-02/topic_extensions.py\n",
       "unitTests": "# Assert: OLS slope=2; Ridge slope=1"
