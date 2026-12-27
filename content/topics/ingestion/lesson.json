@@ -74,36 +74,36 @@
   "architecture": {
     "diagram": "content/examples/visual/stage5-ingestion.mmd",
     "components": [
-      "Authenticated source or query",
-      "Input validation and provenance layer",
-      "Retrieval or evidence transformation",
-      "Citation/context validation",
-      "Evaluation, telemetry and audit"
+      "Source identity",
+      "Page extraction",
+      "Review",
+      "Idempotency",
+      "Deletion and quarantine"
     ],
     "dataFlow": [
       {
-        "from": "Source or query",
-        "to": "Identity and input validation",
-        "payload": "File, query, tenant and access context",
-        "purpose": "Reject malformed input and derive trusted scope"
+        "payload": "Detect a duplicate upload of a college fee notice.",
+        "purpose": "Hash original bytes and include tenant and parser version.",
+        "from": "Source identity",
+        "to": "Page extraction"
       },
       {
-        "from": "Validator",
-        "to": "Evidence processing",
-        "payload": "Versioned content and authorized metadata",
-        "purpose": "Apply the lesson-specific parsing, indexing or retrieval operation"
+        "payload": "Eight digital pages plus two scans should yield ten distinct page IDs.",
+        "purpose": "Keep page numbers and confidence.",
+        "from": "Page extraction",
+        "to": "Review"
       },
       {
-        "from": "Evidence processing",
-        "to": "Grounding and policy checks",
-        "payload": "Candidates, source spans, scores and provenance",
-        "purpose": "Validate relevance, access and source support"
+        "payload": "An OCR score of 0.74 falls below the demo gate of 0.75.",
+        "purpose": "Review layout and reading order.",
+        "from": "Review",
+        "to": "Idempotency"
       },
       {
-        "from": "Grounding checks",
-        "to": "Audit and evaluation",
-        "payload": "Answer, abstention, metrics and trace",
-        "purpose": "Measure quality, safety, latency and cost"
+        "payload": "Retry a timed-out publish without adding a second copy.",
+        "purpose": "Compare source versions inside the transaction.",
+        "from": "Idempotency",
+        "to": "Deletion and quarantine"
       }
     ],
     "trustBoundaries": [
@@ -121,24 +121,29 @@
     "fixture": "content/examples/fixtures/stage5-rag.json",
     "steps": [
       {
-        "label": "Declare provenance and access contract",
-        "explanation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Document ingestion and parsing.",
-        "expectedState": "A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs."
+        "label": "Source identity",
+        "explanation": "An ingestion worker converts original bytes into traceable, permissioned records.",
+        "expectedState": "Detect a duplicate upload of a college fee notice."
       },
       {
-        "label": "Calculate the core operation",
-        "explanation": "For each page, preserve source_id, page_index and extraction_method. A content hash H=SHA256(original_bytes) identifies identical source bytes; idempotency key=(tenant_id, H, parser_version).",
-        "expectedState": "Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version."
+        "label": "Page extraction",
+        "explanation": "Read digital text first and send sparse pages through optical character recognition (OCR).",
+        "expectedState": "Eight digital pages plus two scans should yield ten distinct page IDs."
       },
       {
-        "label": "Verify with executable reference",
-        "explanation": "Run ChunkRecord provenance fields and backend extract_document / parser adapters in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-        "expectedState": "The fixture is reproduced and the reference tests pass."
+        "label": "Review",
+        "explanation": "Hold uncertain extractions for inspection.",
+        "expectedState": "An OCR score of 0.74 falls below the demo gate of 0.75."
       },
       {
-        "label": "Inject a failure and recover",
-        "explanation": "Spoofed MIME, corrupt or encrypted PDF, scanned page without OCR, duplicate upload, parser timeout, empty extraction and decompression bomb.",
-        "expectedState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+        "label": "Idempotency",
+        "explanation": "Repeating an event should leave the same stored state.",
+        "expectedState": "Retry a timed-out publish without adding a second copy."
+      },
+      {
+        "label": "Deletion and quarantine",
+        "explanation": "Tombstones record deletions. A dead-letter queue holds failed events for diagnosis.",
+        "expectedState": "Quarantine an encrypted PDF and reject a stale replay after deletion."
       }
     ],
     "accessibility": [
@@ -147,59 +152,68 @@
       "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
     ],
     "animation": {
-      "objective": "Expose the evidence and provenance contract for Document ingestion and parsing through a deterministic fixture and inspectable intermediate states.",
+      "objective": "Retain deletion markers through the replay window.",
       "stages": [
         {
           "step": 1,
-          "title": "Declare provenance and access contract",
-          "narration": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Document ingestion and parsing.",
-          "input": "A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs.",
-          "transformation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Document ingestion and parsing.",
-          "output": "A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs.",
-          "visualState": "A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs."
+          "title": "Source identity",
+          "narration": "An ingestion worker converts original bytes into traceable, permissioned records.",
+          "input": "Bytes",
+          "transformation": "Hash original bytes and include tenant and parser version.",
+          "output": "Detect a duplicate upload of a college fee notice.",
+          "visualState": "Bytes → Validate limits → SHA-256 key"
         },
         {
           "step": 2,
-          "title": "Calculate the core operation",
-          "narration": "For each page, preserve source_id, page_index and extraction_method. A content hash H=SHA256(original_bytes) identifies identical source bytes; idempotency key=(tenant_id, H, parser_version).",
-          "input": "A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs.",
-          "transformation": "For each page, preserve source_id, page_index and extraction_method. A content hash H=SHA256(original_bytes) identifies identical source bytes; idempotency key=(tenant_id, H, parser_version).",
-          "output": "Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version.",
-          "visualState": "Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version."
+          "title": "Page extraction",
+          "narration": "Read digital text first and send sparse pages through optical character recognition (OCR).",
+          "input": "PDF",
+          "transformation": "Keep page numbers and confidence.",
+          "output": "Eight digital pages plus two scans should yield ten distinct page IDs.",
+          "visualState": "PDF → Digital text → OCR fallback → Manifest"
         },
         {
           "step": 3,
-          "title": "Verify with executable reference",
-          "narration": "Run ChunkRecord provenance fields and backend extract_document / parser adapters in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "input": "Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version.",
-          "transformation": "Run ChunkRecord provenance fields and backend extract_document / parser adapters in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "output": "The fixture is reproduced and the reference tests pass.",
-          "visualState": "The fixture is reproduced and the reference tests pass."
+          "title": "Review",
+          "narration": "Hold uncertain extractions for inspection.",
+          "input": "OCR words",
+          "transformation": "Review layout and reading order.",
+          "output": "An OCR score of 0.74 falls below the demo gate of 0.75.",
+          "visualState": "OCR words → Confidence gate → Review or accept"
         },
         {
           "step": 4,
-          "title": "Inject a failure and recover",
-          "narration": "Spoofed MIME, corrupt or encrypted PDF, scanned page without OCR, duplicate upload, parser timeout, empty extraction and decompression bomb.",
-          "input": "The fixture is reproduced and the reference tests pass.",
-          "transformation": "Spoofed MIME, corrupt or encrypted PDF, scanned page without OCR, duplicate upload, parser timeout, empty extraction and decompression bomb.",
-          "output": "The failure is rejected, bounded or surfaced with provenance and a regression test.",
-          "visualState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+          "title": "Idempotency",
+          "narration": "Repeating an event should leave the same stored state.",
+          "input": "Parsed pages",
+          "transformation": "Compare source versions inside the transaction.",
+          "output": "Retry a timed-out publish without adding a second copy.",
+          "visualState": "Parsed pages → Compare versions → Atomic write"
+        },
+        {
+          "step": 5,
+          "title": "Deletion and quarantine",
+          "narration": "Tombstones record deletions. A dead-letter queue holds failed events for diagnosis.",
+          "input": "Event",
+          "transformation": "Retain deletion markers through the replay window.",
+          "output": "Quarantine an encrypted PDF and reject a stale replay after deletion.",
+          "visualState": "Event → Check version → Delete or quarantine"
         }
       ],
       "controls": [
         {
-          "name": "topKOrChunkSize",
+          "name": "min_text_chars_per_page",
           "min": 1,
-          "max": 20,
-          "defaultValue": 5,
-          "effect": "Change a retrieval depth, chunk or candidate budget and recompute the visible ranking or chunk count."
+          "max": 100,
+          "defaultValue": 40,
+          "effect": "Change min_text_chars_per_page in the local configuration and rerun the fixture. Hash original bytes and include tenant and parser version."
         },
         {
-          "name": "thresholdOrOverlap",
+          "name": "confidence_review_threshold",
           "min": 0,
           "max": 1,
-          "defaultValue": 0.5,
-          "effect": "Change a confidence, similarity, coverage or overlap parameter and show how evidence selection changes."
+          "defaultValue": 0.75,
+          "effect": "Change confidence_review_threshold in the local configuration and rerun the fixture. Keep page numbers and confidence."
         }
       ],
       "playback": {
@@ -218,19 +232,29 @@
     "input": "A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs.",
     "steps": [
       {
-        "operation": "Record source and policy context",
-        "reasoning": "Identify trusted tenant, source version, metadata, dimensions and evidence assumptions before processing.",
-        "result": "A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs."
+        "operation": "Source identity",
+        "reasoning": "An ingestion worker converts original bytes into traceable, permissioned records.",
+        "result": "Detect a duplicate upload of a college fee notice."
       },
       {
-        "operation": "Apply the mathematical or retrieval rule",
-        "reasoning": "For each page, preserve source_id, page_index and extraction_method. A content hash H=SHA256(original_bytes) identifies identical source bytes; idempotency key=(tenant_id, H, parser_version).",
-        "result": "Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version."
+        "operation": "Page extraction",
+        "reasoning": "Read digital text first and send sparse pages through optical character recognition (OCR).",
+        "result": "Eight digital pages plus two scans should yield ten distinct page IDs."
       },
       {
-        "operation": "Validate evidence and limitations",
-        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live model quality, access policy or provider integration.",
-        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+        "operation": "Review",
+        "reasoning": "Hold uncertain extractions for inspection.",
+        "result": "An OCR score of 0.74 falls below the demo gate of 0.75."
+      },
+      {
+        "operation": "Idempotency",
+        "reasoning": "Repeating an event should leave the same stored state.",
+        "result": "Retry a timed-out publish without adding a second copy."
+      },
+      {
+        "operation": "Deletion and quarantine",
+        "reasoning": "Tombstones record deletions. A dead-letter queue holds failed events for diagnosis.",
+        "result": "Quarantine an encrypted PDF and reject a stale replay after deletion."
       }
     ],
     "expectedOutput": "Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version."
@@ -277,24 +301,24 @@
     }
   ],
   "practice": {
-    "guided": "Calculate A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs. and explain why the expected result is Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version..",
+    "guided": "Reconcile a PDF with eight digital pages and two scans. Which page disappears if the OCR result for page 9 arrives twice instead of page 10?",
     "independent": "Implement the document ingestion and parsing contract with explicit provenance, access assumptions and positive/negative tests.",
     "realWorld": "Run hourly SharePoint/Confluence/S3 sync connectors handling incremental edits, permission revocations, OCR fallback, and hard delete tombstones.",
     "expertExtension": "Design a blue-green re-index runbook handling embedding model upgrades with zero search downtime and instant rollback.",
     "guidedExercise": {
       "title": "Build a Document ingestion and parsing evidence lab",
       "instructions": "Compute SHA-256 content hashes for upsert dedup, apply soft-delete tombstones, and route corrupt binary files to a dead-letter list.",
-      "starterCode": "# Document ingestion and parsing\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
-      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/ingestion.py\n",
-      "unitTests": "# Expected: Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version.\n# Failure to test: Spoofed MIME, corrupt or encrypted PDF, scanned page without OCR, duplicate upload, parser timeout, empty extraction and decompression bomb."
+      "starterCode": "# From examples/evidence after installing the worker dependencies\nfrom ingestion.fixture import pdf\nfrom ingestion.worker import connect, ingest\ndb = connect()\nraw = pdf(digital=8, scan=2)\n# Publish the document, retry the same version, then delete it.",
+      "solutionCode": "from ingestion.fixture import pdf\nfrom ingestion.worker import connect, ingest\nimport json\ndb = connect()\nraw = pdf(digital=8, scan=2)\ndef send(version, data):\n    return ingest(db, 'college', 'fees', version, data, ['staff'])\nassert send(1, raw) == 'published'\nassert send(1, raw) == 'ignored'\npages = json.loads(db.execute('SELECT records FROM documents').fetchone()[0])\nassert send(2, None) == 'deleted'\nassert send(1, raw) == 'ignored'\nassert send(3, b'bad') == 'quarantine'",
+      "unitTests": "assert len(pages) == 10\nassert {p['page_no'] for p in pages} == set(range(1,11))\nassert sum(p['ocr_confidence'] is not None for p in pages) == 2\nassert db.execute('SELECT count(*) FROM dlq').fetchone()[0] == 1\nassert db.execute('SELECT count(*) FROM documents WHERE deleted=0').fetchone()[0] == 0"
     },
     "miniAppIntegration": {
       "projectGoal": "Add document ingestion and parsing to the multi-tenant evidence-grounded assistant.",
       "steps": [
         "Load versioned source/query fixture and trusted access scope.",
         "Validate input, provenance and resource limits.",
-        "Run the retrieval/evidence transformation and expose its trace.",
-        "Validate evidence/citations or abstention before returning output.",
+        "Extract digital text, recover scans and reconcile page IDs before publication.",
+        "Quarantine failed parses and verify tombstones before serving chunks.",
         "Record quality, security and operational metrics."
       ]
     },

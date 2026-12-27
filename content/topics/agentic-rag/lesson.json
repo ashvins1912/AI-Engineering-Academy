@@ -74,36 +74,36 @@
   "architecture": {
     "diagram": "content/examples/visual/stage5-agentic-rag.mmd",
     "components": [
-      "Authenticated source or query",
-      "Input validation and provenance layer",
-      "Retrieval or evidence transformation",
-      "Citation/context validation",
-      "Evaluation, telemetry and audit"
+      "Adaptive RAG",
+      "Query decomposition",
+      "Tool-driven search",
+      "Corrective RAG (CRAG)",
+      "Bounded loop"
     ],
     "dataFlow": [
       {
-        "from": "Source or query",
-        "to": "Identity and input validation",
-        "payload": "File, query, tenant and access context",
-        "purpose": "Reject malformed input and derive trusted scope"
+        "payload": "A single policy date takes one handbook lookup. An ambiguous “help” should trigger clarification.",
+        "purpose": "Record routing confidence and the selected path.",
+        "from": "Adaptive RAG",
+        "to": "Query decomposition"
       },
       {
-        "from": "Validator",
-        "to": "Evidence processing",
-        "payload": "Versioned content and authorized metadata",
-        "purpose": "Apply the lesson-specific parsing, indexing or retrieval operation"
+        "payload": "For “When did the policy start and what is excluded?” require both the date and exception.",
+        "purpose": "Limit independent facets with max_subqueries.",
+        "from": "Query decomposition",
+        "to": "Tool-driven search"
       },
       {
-        "from": "Evidence processing",
-        "to": "Grounding and policy checks",
-        "payload": "Candidates, source spans, scores and provenance",
-        "purpose": "Validate relevance, access and source support"
+        "payload": "Use the handbook first. Use its policy revision to check the official register on the next hop.",
+        "purpose": "Keep tool permissions and call budgets outside retrieved text.",
+        "from": "Tool-driven search",
+        "to": "Corrective RAG (CRAG)"
       },
       {
-        "from": "Grounding checks",
-        "to": "Audit and evaluation",
-        "payload": "Answer, abstention, metrics and trace",
-        "purpose": "Measure quality, safety, latency and cost"
+        "payload": "Keep the date scored 0.96. Reject “See office” at 0.30 and look up the missing exception in the register.",
+        "purpose": "Log the grade, source and rewrite.",
+        "from": "Corrective RAG (CRAG)",
+        "to": "Bounded loop"
       }
     ],
     "trustBoundaries": [
@@ -121,24 +121,29 @@
     "fixture": "content/examples/fixtures/stage5-rag.json",
     "steps": [
       {
-        "label": "Declare provenance and access contract",
-        "explanation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Adaptive and agentic RAG.",
-        "expectedState": "Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2."
+        "label": "Adaptive RAG",
+        "explanation": "Choose the amount and type of retrieval based on the question. Agentic RAG gives a controller state and tools to decide what to do next.",
+        "expectedState": "A single policy date takes one handbook lookup. An ambiguous “help” should trigger clarification."
       },
       {
-        "label": "Calculate the core operation",
-        "explanation": "Coverage=covered required facets/total required facets. The retrieval controller terminates after at most R rounds; total cost and latency are bounded by R and per-call limits.",
-        "expectedState": "A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2."
+        "label": "Query decomposition",
+        "explanation": "Turn a compound request into separately verifiable facts.",
+        "expectedState": "For “When did the policy start and what is excluded?” require both the date and exception."
       },
       {
-        "label": "Verify with executable reference",
-        "explanation": "Run bounded_adaptive_retrieval in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-        "expectedState": "The fixture is reproduced and the reference tests pass."
+        "label": "Tool-driven search",
+        "explanation": "Call a named, permitted function with a scoped query.",
+        "expectedState": "Use the handbook first. Use its policy revision to check the official register on the next hop."
       },
       {
-        "label": "Inject a failure and recover",
-        "explanation": "Infinite no-result loop, repeated query, tool timeout, prompt injection requests arbitrary tool use, budget exhaustion and rewrite broadens tenant scope.",
-        "expectedState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+        "label": "Corrective RAG (CRAG)",
+        "explanation": "Grade retrieved evidence and change the retrieval action if support is weak.",
+        "expectedState": "Keep the date scored 0.96. Reject “See office” at 0.30 and look up the missing exception in the register."
+      },
+      {
+        "label": "Bounded loop",
+        "explanation": "Stop on complete support, duplicate queries, a denied tool or exhausted budgets.",
+        "expectedState": "One of two facets gives 50% coverage. The second round reaches 100% after three calls."
       }
     ],
     "accessibility": [
@@ -147,59 +152,68 @@
       "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
     ],
     "animation": {
-      "objective": "Expose the evidence and provenance contract for Adaptive and agentic RAG through a deterministic fixture and inspectable intermediate states.",
+      "objective": "Coverage is a progress target. All mandatory facts must be present.",
       "stages": [
         {
           "step": 1,
-          "title": "Declare provenance and access contract",
-          "narration": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Adaptive and agentic RAG.",
-          "input": "Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2.",
-          "transformation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Adaptive and agentic RAG.",
-          "output": "Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2.",
-          "visualState": "Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2."
+          "title": "Adaptive RAG",
+          "narration": "Choose the amount and type of retrieval based on the question. Agentic RAG gives a controller state and tools to decide what to do next.",
+          "input": "Question",
+          "transformation": "Record routing confidence and the selected path.",
+          "output": "A single policy date takes one handbook lookup. An ambiguous “help” should trigger clarification.",
+          "visualState": "Question → Confidence gate → Clarify or search"
         },
         {
           "step": 2,
-          "title": "Calculate the core operation",
-          "narration": "Coverage=covered required facets/total required facets. The retrieval controller terminates after at most R rounds; total cost and latency are bounded by R and per-call limits.",
-          "input": "Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2.",
-          "transformation": "Coverage=covered required facets/total required facets. The retrieval controller terminates after at most R rounds; total cost and latency are bounded by R and per-call limits.",
-          "output": "A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2.",
-          "visualState": "A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2."
+          "title": "Query decomposition",
+          "narration": "Turn a compound request into separately verifiable facts.",
+          "input": "Policy question",
+          "transformation": "Limit independent facets with max_subqueries.",
+          "output": "For “When did the policy start and what is excluded?” require both the date and exception.",
+          "visualState": "Policy question → Date and exception → Two checks"
         },
         {
           "step": 3,
-          "title": "Verify with executable reference",
-          "narration": "Run bounded_adaptive_retrieval in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "input": "A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2.",
-          "transformation": "Run bounded_adaptive_retrieval in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "output": "The fixture is reproduced and the reference tests pass.",
-          "visualState": "The fixture is reproduced and the reference tests pass."
+          "title": "Tool-driven search",
+          "narration": "Call a named, permitted function with a scoped query.",
+          "input": "Allowed tool",
+          "transformation": "Keep tool permissions and call budgets outside retrieved text.",
+          "output": "Use the handbook first. Use its policy revision to check the official register on the next hop.",
+          "visualState": "Allowed tool → Scoped query → Timed result"
         },
         {
           "step": 4,
-          "title": "Inject a failure and recover",
-          "narration": "Infinite no-result loop, repeated query, tool timeout, prompt injection requests arbitrary tool use, budget exhaustion and rewrite broadens tenant scope.",
-          "input": "The fixture is reproduced and the reference tests pass.",
-          "transformation": "Infinite no-result loop, repeated query, tool timeout, prompt injection requests arbitrary tool use, budget exhaustion and rewrite broadens tenant scope.",
-          "output": "The failure is rejected, bounded or surfaced with provenance and a regression test.",
-          "visualState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+          "title": "Corrective RAG (CRAG)",
+          "narration": "Grade retrieved evidence and change the retrieval action if support is weak.",
+          "input": "Grade result",
+          "transformation": "Log the grade, source and rewrite.",
+          "output": "Keep the date scored 0.96. Reject “See office” at 0.30 and look up the missing exception in the register.",
+          "visualState": "Grade result → Keep date → Rewrite exception → Retry register"
+        },
+        {
+          "step": 5,
+          "title": "Bounded loop",
+          "narration": "Stop on complete support, duplicate queries, a denied tool or exhausted budgets.",
+          "input": "Check facts",
+          "transformation": "Coverage is a progress target. All mandatory facts must be present.",
+          "output": "One of two facets gives 50% coverage. The second round reaches 100% after three calls.",
+          "visualState": "Check facts → Check remaining budget → Answer or abstain"
         }
       ],
       "controls": [
         {
-          "name": "topKOrChunkSize",
+          "name": "max_retrieval_hops",
           "min": 1,
-          "max": 20,
-          "defaultValue": 5,
-          "effect": "Change a retrieval depth, chunk or candidate budget and recompute the visible ranking or chunk count."
+          "max": 3,
+          "defaultValue": 2,
+          "effect": "Change max_retrieval_hops in the local configuration and rerun the fixture. Record routing confidence and the selected path."
         },
         {
-          "name": "thresholdOrOverlap",
+          "name": "coverage_threshold",
           "min": 0,
           "max": 1,
-          "defaultValue": 0.5,
-          "effect": "Change a confidence, similarity, coverage or overlap parameter and show how evidence selection changes."
+          "defaultValue": 0.6,
+          "effect": "Change coverage_threshold in the local configuration and rerun the fixture. Limit independent facets with max_subqueries."
         }
       ],
       "playback": {
@@ -218,19 +232,29 @@
     "input": "Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2.",
     "steps": [
       {
-        "operation": "Record source and policy context",
-        "reasoning": "Identify trusted tenant, source version, metadata, dimensions and evidence assumptions before processing.",
-        "result": "Two-facet question asks for policy effective date and exception; first query retrieves only the effective date; max_rounds=2."
+        "operation": "Adaptive RAG",
+        "reasoning": "Choose the amount and type of retrieval based on the question. Agentic RAG gives a controller state and tools to decide what to do next.",
+        "result": "A single policy date takes one handbook lookup. An ambiguous “help” should trigger clarification."
       },
       {
-        "operation": "Apply the mathematical or retrieval rule",
-        "reasoning": "Coverage=covered required facets/total required facets. The retrieval controller terminates after at most R rounds; total cost and latency are bounded by R and per-call limits.",
-        "result": "A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2."
+        "operation": "Query decomposition",
+        "reasoning": "Turn a compound request into separately verifiable facts.",
+        "result": "For “When did the policy start and what is excluded?” require both the date and exception."
       },
       {
-        "operation": "Validate evidence and limitations",
-        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live model quality, access policy or provider integration.",
-        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+        "operation": "Tool-driven search",
+        "reasoning": "Call a named, permitted function with a scoped query.",
+        "result": "Use the handbook first. Use its policy revision to check the official register on the next hop."
+      },
+      {
+        "operation": "Corrective RAG (CRAG)",
+        "reasoning": "Grade retrieved evidence and change the retrieval action if support is weak.",
+        "result": "Keep the date scored 0.96. Reject “See office” at 0.30 and look up the missing exception in the register."
+      },
+      {
+        "operation": "Bounded loop",
+        "reasoning": "Stop on complete support, duplicate queries, a denied tool or exhausted budgets.",
+        "result": "One of two facets gives 50% coverage. The second round reaches 100% after three calls."
       }
     ],
     "expectedOutput": "A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2."
@@ -284,9 +308,9 @@
     "guidedExercise": {
       "title": "Build a Adaptive and agentic RAG evidence lab",
       "instructions": "Trace query rewrite -> retrieve -> relevance grade -> stop/retry decision on a 2-hop fixture; test max_hops termination and ACL inheritance.",
-      "starterCode": "# Adaptive and agentic RAG\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
-      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
-      "unitTests": "# Expected: A bounded rewrite retrieves the exception on round two; the controller stops at coverage threshold or max_rounds=2.\n# Failure to test: Infinite no-result loop, repeated query, tool timeout, prompt injection requests arbitrary tool use, budget exhaustion and rewrite broadens tenant scope."
+      "starterCode": "# Run in examples/stage-05\nfrom adaptive_rag import run_adaptive_retrieval, policy_tool",
+      "solutionCode": "from adaptive_rag import run_adaptive_retrieval, policy_tool\ndef investigate(limit):\n    return run_adaptive_retrieval(\"Policy date and exception?\", required_facets=[\"date\",\"exception\"],\n        tenant_id=\"acme\", caller_acl_tags=[\"support\"],retriever_fn=policy_tool,max_retrieval_hops=limit)",
+      "unitTests": "assert investigate(2).status==\"answered\"\nassert investigate(1).status==\"partial_abstain\""
     },
     "miniAppIntegration": {
       "projectGoal": "Add adaptive and agentic rag to the multi-tenant evidence-grounded assistant.",

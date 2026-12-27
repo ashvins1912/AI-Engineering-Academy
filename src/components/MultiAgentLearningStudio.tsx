@@ -1,3 +1,4 @@
+import { ReferencePanel } from '../components/ReferencePanel'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
@@ -1898,6 +1899,7 @@ export default function MultiAgentLearningStudio({
           ))}
         </nav>
       </header>
+      <div className="mas-header"><ReferencePanel pillar="graph"/></div>
 
       <main className="mas-body">
         {tab === 'overview' && <OverviewSection onJump={goTab} />}

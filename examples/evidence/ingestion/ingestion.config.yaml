@@ -1,0 +1,18 @@
+limits:
+  max_file_mb: 25
+  max_pages: 200
+  max_decompressed_ratio: 10
+  parser_timeout_sec: 30
+ocr:
+  fallback_enabled: true
+  min_text_chars_per_page: 40
+  confidence_review_threshold: 0.75
+idempotency:
+  hash_algorithm: sha256
+  upsert_key_fields: [tenant_id, content_sha256, parser_version]
+  tombstone_ttl_days: 30
+dlq:
+  enabled: true
+  route_on_corrupt: true
+  max_retries: 3
+  backoff_base_sec: 2

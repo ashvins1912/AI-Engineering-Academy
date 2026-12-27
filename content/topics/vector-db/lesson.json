@@ -74,36 +74,36 @@
   "architecture": {
     "diagram": "content/examples/visual/stage5-vector-db.mmd",
     "components": [
-      "Authenticated source or query",
-      "Input validation and provenance layer",
-      "Retrieval or evidence transformation",
-      "Citation/context validation",
-      "Evaluation, telemetry and audit"
+      "Flat and ANN",
+      "IVF",
+      "HNSW",
+      "Quantization",
+      "Namespaces, payloads and pgvector"
     ],
     "dataFlow": [
       {
-        "from": "Source or query",
-        "to": "Identity and input validation",
-        "payload": "File, query, tenant and access context",
-        "purpose": "Reject malformed input and derive trusted scope"
+        "payload": "For four points 0, 4, 6 and 10, query 4.9 has exact neighbors 4 and 6. Recovering only 4 gives Recall@2 = 0.5.",
+        "purpose": "Use identical authorized snapshots, metrics and k.",
+        "from": "Flat and ANN",
+        "to": "IVF"
       },
       {
-        "from": "Validator",
-        "to": "Evidence processing",
-        "payload": "Versioned content and authorized metadata",
-        "purpose": "Apply the lesson-specific parsing, indexing or retrieval operation"
+        "payload": "For a product catalogue, probe near category centers first. In the fixture, centers 2 and 8 split the two best results.",
+        "purpose": "Measure recall again after distribution changes.",
+        "from": "IVF",
+        "to": "HNSW"
       },
       {
-        "from": "Evidence processing",
-        "to": "Grounding and policy checks",
-        "payload": "Candidates, source spans, scores and provenance",
-        "purpose": "Validate relevance, access and source support"
+        "payload": "For interactive FAQ search, tune M for connectivity, efConstruction for build exploration and efSearch for query breadth.",
+        "purpose": "Track build time, RAM, filtered recall and tail latency.",
+        "from": "HNSW",
+        "to": "Quantization"
       },
       {
-        "from": "Grounding checks",
-        "to": "Audit and evaluation",
-        "payload": "Answer, abstention, metrics and trace",
-        "purpose": "Measure quality, safety, latency and cost"
+        "payload": "Compress a large catalogue, then rescore candidates with original vectors. Compare 1-bit and 8-bit scalar rounding in the lab.",
+        "purpose": "Keep full vectors for rescoring.",
+        "from": "Quantization",
+        "to": "Namespaces, payloads and pgvector"
       }
     ],
     "trustBoundaries": [
@@ -121,24 +121,29 @@
     "fixture": "content/examples/fixtures/stage5-rag.json",
     "steps": [
       {
-        "label": "Declare provenance and access contract",
-        "explanation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Vector indexes and databases.",
-        "expectedState": "Vectors d₁=[1,0], d₂=[0,1], d₃=[0.8,0.2], d₄=[−1,0]; query=[1,0], top_k=2."
+        "label": "Flat and ANN",
+        "explanation": "Flat search scores every eligible vector. Approximate nearest neighbor search (ANN) visits a subset, trading possible misses for less work.",
+        "expectedState": "For four points 0, 4, 6 and 10, query 4.9 has exact neighbors 4 and 6. Recovering only 4 gives Recall@2 = 0.5."
       },
       {
-        "label": "Calculate the core operation",
-        "explanation": "Exact top-K computes similarity to all N vectors. ANN structures such as HNSW trade index memory/build time and search effort for lower query latency. Recall@K=|ANN_topK∩Exact_topK|/K.",
-        "expectedState": "Exact cosine ranking is d₁ then d₃. ANN quality is measured by Recall@2 against this exact baseline, with filter correctness checked separately."
+        "label": "IVF",
+        "explanation": "An inverted file index partitions vectors around learned centroids. Train nlist groups and search the nprobe closest lists.",
+        "expectedState": "For a product catalogue, probe near category centers first. In the fixture, centers 2 and 8 split the two best results."
       },
       {
-        "label": "Verify with executable reference",
-        "explanation": "Run dense_search and backend pgvector query/index paths in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-        "expectedState": "The fixture is reproduced and the reference tests pass."
+        "label": "HNSW",
+        "explanation": "Hierarchical navigable small world indexes use sparse upper graph layers for long jumps and a dense base for local search.",
+        "expectedState": "For interactive FAQ search, tune M for connectivity, efConstruction for build exploration and efSearch for query breadth."
       },
       {
-        "label": "Inject a failure and recover",
-        "explanation": "Duplicate IDs, empty collection, wrong vector dimension, low-selectivity filters, cross-tenant result and ANN recall collapse.",
-        "expectedState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+        "label": "Quantization",
+        "explanation": "Encode coordinates or subvectors with fewer bits. Approximate distances change the candidate order.",
+        "expectedState": "Compress a large catalogue, then rescore candidates with original vectors. Compare 1-bit and 8-bit scalar rounding in the lab."
+      },
+      {
+        "label": "Namespaces, payloads and pgvector",
+        "explanation": "A namespace groups records logically. A payload is metadata such as document type or ACL. pgvector adds vector types, distance operators and ANN indexes to PostgreSQL.",
+        "expectedState": "In a SaaS handbook, filter active policies by tenant, namespace and staff permissions. Use B-tree scope keys and GIN for tags and JSONB payloads."
       }
     ],
     "accessibility": [
@@ -147,59 +152,68 @@
       "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
     ],
     "animation": {
-      "objective": "Expose the evidence and provenance contract for Vector indexes and databases through a deterministic fixture and inspectable intermediate states.",
+      "objective": "Derive scope on the server. A namespace alone grants no permission.",
       "stages": [
         {
           "step": 1,
-          "title": "Declare provenance and access contract",
-          "narration": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Vector indexes and databases.",
-          "input": "Vectors d₁=[1,0], d₂=[0,1], d₃=[0.8,0.2], d₄=[−1,0]; query=[1,0], top_k=2.",
-          "transformation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Vector indexes and databases.",
-          "output": "Vectors d₁=[1,0], d₂=[0,1], d₃=[0.8,0.2], d₄=[−1,0]; query=[1,0], top_k=2.",
-          "visualState": "Vectors d₁=[1,0], d₂=[0,1], d₃=[0.8,0.2], d₄=[−1,0]; query=[1,0], top_k=2."
+          "title": "Flat and ANN",
+          "narration": "Flat search scores every eligible vector. Approximate nearest neighbor search (ANN) visits a subset, trading possible misses for less work.",
+          "input": "Allowed points",
+          "transformation": "Use identical authorized snapshots, metrics and k.",
+          "output": "For four points 0, 4, 6 and 10, query 4.9 has exact neighbors 4 and 6. Recovering only 4 gives Recall@2 = 0.5.",
+          "visualState": "Allowed points → All distances → Exact top two"
         },
         {
           "step": 2,
-          "title": "Calculate the core operation",
-          "narration": "Exact top-K computes similarity to all N vectors. ANN structures such as HNSW trade index memory/build time and search effort for lower query latency. Recall@K=|ANN_topK∩Exact_topK|/K.",
-          "input": "Vectors d₁=[1,0], d₂=[0,1], d₃=[0.8,0.2], d₄=[−1,0]; query=[1,0], top_k=2.",
-          "transformation": "Exact top-K computes similarity to all N vectors. ANN structures such as HNSW trade index memory/build time and search effort for lower query latency. Recall@K=|ANN_topK∩Exact_topK|/K.",
-          "output": "Exact cosine ranking is d₁ then d₃. ANN quality is measured by Recall@2 against this exact baseline, with filter correctness checked separately.",
-          "visualState": "Exact cosine ranking is d₁ then d₃. ANN quality is measured by Recall@2 against this exact baseline, with filter correctness checked separately."
+          "title": "IVF",
+          "narration": "An inverted file index partitions vectors around learned centroids. Train nlist groups and search the nprobe closest lists.",
+          "input": "Train centroids",
+          "transformation": "Measure recall again after distribution changes.",
+          "output": "For a product catalogue, probe near category centers first. In the fixture, centers 2 and 8 split the two best results.",
+          "visualState": "Train centroids → Assign lists → Probe closest → Rescore"
         },
         {
           "step": 3,
-          "title": "Verify with executable reference",
-          "narration": "Run dense_search and backend pgvector query/index paths in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "input": "Exact cosine ranking is d₁ then d₃. ANN quality is measured by Recall@2 against this exact baseline, with filter correctness checked separately.",
-          "transformation": "Run dense_search and backend pgvector query/index paths in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "output": "The fixture is reproduced and the reference tests pass.",
-          "visualState": "The fixture is reproduced and the reference tests pass."
+          "title": "HNSW",
+          "narration": "Hierarchical navigable small world indexes use sparse upper graph layers for long jumps and a dense base for local search.",
+          "input": "Upper layer",
+          "transformation": "Track build time, RAM, filtered recall and tail latency.",
+          "output": "For interactive FAQ search, tune M for connectivity, efConstruction for build exploration and efSearch for query breadth.",
+          "visualState": "Upper layer → Descend → Explore base → Top matches"
         },
         {
           "step": 4,
-          "title": "Inject a failure and recover",
-          "narration": "Duplicate IDs, empty collection, wrong vector dimension, low-selectivity filters, cross-tenant result and ANN recall collapse.",
-          "input": "The fixture is reproduced and the reference tests pass.",
-          "transformation": "Duplicate IDs, empty collection, wrong vector dimension, low-selectivity filters, cross-tenant result and ANN recall collapse.",
-          "output": "The failure is rejected, bounded or surfaced with provenance and a regression test.",
-          "visualState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+          "title": "Quantization",
+          "narration": "Encode coordinates or subvectors with fewer bits. Approximate distances change the candidate order.",
+          "input": "Float vectors",
+          "transformation": "Keep full vectors for rescoring.",
+          "output": "Compress a large catalogue, then rescore candidates with original vectors. Compare 1-bit and 8-bit scalar rounding in the lab.",
+          "visualState": "Float vectors → Round to codes → Shortlist → Exact rescore"
+        },
+        {
+          "step": 5,
+          "title": "Namespaces, payloads and pgvector",
+          "narration": "A namespace groups records logically. A payload is metadata such as document type or ACL. pgvector adds vector types, distance operators and ANN indexes to PostgreSQL.",
+          "input": "Trusted scope",
+          "transformation": "Derive scope on the server. A namespace alone grants no permission.",
+          "output": "In a SaaS handbook, filter active policies by tenant, namespace and staff permissions. Use B-tree scope keys and GIN for tags and JSONB payloads.",
+          "visualState": "Trusted scope → PostgreSQL filters → Distance order → Audit IDs"
         }
       ],
       "controls": [
         {
-          "name": "topKOrChunkSize",
+          "name": "nprobe",
           "min": 1,
-          "max": 20,
-          "defaultValue": 5,
-          "effect": "Change a retrieval depth, chunk or candidate budget and recompute the visible ranking or chunk count."
+          "max": 2,
+          "defaultValue": 1,
+          "effect": "Change nprobe in the local configuration and rerun the fixture. Use identical authorized snapshots, metrics and k."
         },
         {
-          "name": "thresholdOrOverlap",
-          "min": 0,
-          "max": 1,
-          "defaultValue": 0.5,
-          "effect": "Change a confidence, similarity, coverage or overlap parameter and show how evidence selection changes."
+          "name": "efSearch",
+          "min": 1,
+          "max": 4,
+          "defaultValue": 3,
+          "effect": "Change efSearch in the local configuration and rerun the fixture. Measure recall again after distribution changes."
         }
       ],
       "playback": {
@@ -218,19 +232,29 @@
     "input": "Vectors d₁=[1,0], d₂=[0,1], d₃=[0.8,0.2], d₄=[−1,0]; query=[1,0], top_k=2.",
     "steps": [
       {
-        "operation": "Record source and policy context",
-        "reasoning": "Identify trusted tenant, source version, metadata, dimensions and evidence assumptions before processing.",
-        "result": "Vectors d₁=[1,0], d₂=[0,1], d₃=[0.8,0.2], d₄=[−1,0]; query=[1,0], top_k=2."
+        "operation": "Flat and ANN",
+        "reasoning": "Flat search scores every eligible vector. Approximate nearest neighbor search (ANN) visits a subset, trading possible misses for less work.",
+        "result": "For four points 0, 4, 6 and 10, query 4.9 has exact neighbors 4 and 6. Recovering only 4 gives Recall@2 = 0.5."
       },
       {
-        "operation": "Apply the mathematical or retrieval rule",
-        "reasoning": "Exact top-K computes similarity to all N vectors. ANN structures such as HNSW trade index memory/build time and search effort for lower query latency. Recall@K=|ANN_topK∩Exact_topK|/K.",
-        "result": "Exact cosine ranking is d₁ then d₃. ANN quality is measured by Recall@2 against this exact baseline, with filter correctness checked separately."
+        "operation": "IVF",
+        "reasoning": "An inverted file index partitions vectors around learned centroids. Train nlist groups and search the nprobe closest lists.",
+        "result": "For a product catalogue, probe near category centers first. In the fixture, centers 2 and 8 split the two best results."
       },
       {
-        "operation": "Validate evidence and limitations",
-        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live model quality, access policy or provider integration.",
-        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+        "operation": "HNSW",
+        "reasoning": "Hierarchical navigable small world indexes use sparse upper graph layers for long jumps and a dense base for local search.",
+        "result": "For interactive FAQ search, tune M for connectivity, efConstruction for build exploration and efSearch for query breadth."
+      },
+      {
+        "operation": "Quantization",
+        "reasoning": "Encode coordinates or subvectors with fewer bits. Approximate distances change the candidate order.",
+        "result": "Compress a large catalogue, then rescore candidates with original vectors. Compare 1-bit and 8-bit scalar rounding in the lab."
+      },
+      {
+        "operation": "Namespaces, payloads and pgvector",
+        "reasoning": "A namespace groups records logically. A payload is metadata such as document type or ACL. pgvector adds vector types, distance operators and ANN indexes to PostgreSQL.",
+        "result": "In a SaaS handbook, filter active policies by tenant, namespace and staff permissions. Use B-tree scope keys and GIN for tags and JSONB payloads."
       }
     ],
     "expectedOutput": "Exact cosine ranking is d₁ then d₃. ANN quality is measured by Recall@2 against this exact baseline, with filter correctness checked separately."
@@ -284,9 +308,9 @@
     "guidedExercise": {
       "title": "Build a Vector indexes and databases evidence lab",
       "instructions": "Compare brute-force exact top-k vs. approximate filtered search; test low-selectivity tenant filter starvation and tombstone delete verification.",
-      "starterCode": "# Vector indexes and databases\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
-      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
-      "unitTests": "# Expected: Exact cosine ranking is d₁ then d₃. ANN quality is measured by Recall@2 against this exact baseline, with filter correctness checked separately.\n# Failure to test: Duplicate IDs, empty collection, wrong vector dimension, low-selectivity filters, cross-tenant result and ANN recall collapse."
+      "starterCode": "# Run in examples/stage-05\nfrom vector_indexes import compare",
+      "solutionCode": "from vector_indexes import compare\none = compare(\"acme\", [\"staff\"])\nboth = compare(\"acme\", [\"staff\"], nprobe=2)",
+      "unitTests": "assert one[\"ivf\"][1] == .5\nassert both[\"ivf\"][1] == 1\nassert all(\"b\" not in ids for ids,_ in compare(\"acme\",[\"staff\"],deleted=[\"b\"]).values())"
     },
     "miniAppIntegration": {
       "projectGoal": "Add vector indexes and databases to the multi-tenant evidence-grounded assistant.",

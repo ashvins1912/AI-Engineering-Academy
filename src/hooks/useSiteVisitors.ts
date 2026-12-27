@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export interface PublicVisitorStats {
+  localOnly?: boolean
   uniqueVisitors: number
   totalVisits: number
   activeLast24h: number
@@ -124,6 +125,7 @@ function recordStaticFallbackVisit(): TrackResponse {
   return {
     isNewVisitor,
     stats: {
+      localOnly: true,
       uniqueVisitors: 1,
       totalVisits,
       activeLast24h: 1,

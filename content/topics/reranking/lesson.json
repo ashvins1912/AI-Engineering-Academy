@@ -74,36 +74,36 @@
   "architecture": {
     "diagram": "content/examples/visual/stage5-reranking.mmd",
     "components": [
-      "Authenticated source or query",
-      "Input validation and provenance layer",
-      "Retrieval or evidence transformation",
-      "Citation/context validation",
-      "Evaluation, telemetry and audit"
+      "Reciprocal rank fusion (RRF)",
+      "Cross-encoder",
+      "ColBERT and late interaction",
+      "MRR and nDCG",
+      "Deadline and cutoff"
     ],
     "dataFlow": [
       {
-        "from": "Source or query",
-        "to": "Identity and input validation",
-        "payload": "File, query, tenant and access context",
-        "purpose": "Reject malformed input and derive trusted scope"
+        "payload": "Combine exact SKU-409 matches with semantic refund candidates.",
+        "purpose": "Filter tenant and ACL before both rankings.",
+        "from": "Reciprocal rank fusion (RRF)",
+        "to": "Cross-encoder"
       },
       {
-        "from": "Validator",
-        "to": "Evidence processing",
-        "payload": "Versioned content and authorized metadata",
-        "purpose": "Apply the lesson-specific parsing, indexing or retrieval operation"
+        "payload": "“Paisa wapas” means money back. Test code-mixed support queries against labelled refund passages.",
+        "purpose": "Pin the model and tokenizer. Limit pair length and batch size.",
+        "from": "Cross-encoder",
+        "to": "ColBERT and late interaction"
       },
       {
-        "from": "Evidence processing",
-        "to": "Grounding and policy checks",
-        "payload": "Candidates, source spans, scores and provenance",
-        "purpose": "Validate relevance, access and source support"
+        "payload": "A catalogue can reuse passage token vectors across many SKU queries.",
+        "purpose": "Budget storage for multiple vectors per passage.",
+        "from": "ColBERT and late interaction",
+        "to": "MRR and nDCG"
       },
       {
-        "from": "Grounding checks",
-        "to": "Audit and evaluation",
-        "payload": "Answer, abstention, metrics and trace",
-        "purpose": "Measure quality, safety, latency and cost"
+        "payload": "Moving the first hit from rank four to rank one raises reciprocal rank from 0.25 to 1. Use nDCG for multiple graded answers.",
+        "purpose": "DCG sums (2^grade − 1) / log₂(rank + 1). Use the same judged pool for both runs.",
+        "from": "MRR and nDCG",
+        "to": "Deadline and cutoff"
       }
     ],
     "trustBoundaries": [
@@ -121,24 +121,29 @@
     "fixture": "content/examples/fixtures/stage5-rag.json",
     "steps": [
       {
-        "label": "Declare provenance and access contract",
-        "explanation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Reranking and relevance optimization.",
-        "expectedState": "One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score."
+        "label": "Reciprocal rank fusion (RRF)",
+        "explanation": "Add 1 / (rrf_k + rank) for each list containing the chunk. Start ranks at one.",
+        "expectedState": "Combine exact SKU-409 matches with semantic refund candidates."
       },
       {
-        "label": "Calculate the core operation",
-        "explanation": "DCG@K=Σᵢ(2^relᵢ−1)/log₂(i+1); nDCG=DCG/IDCG. Measure candidate Recall@K before reranking and p95 latency after it.",
-        "expectedState": "The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates."
+        "label": "Cross-encoder",
+        "explanation": "A cross-encoder jointly processes a query and passage to predict relevance. Score only the bounded shortlist.",
+        "expectedState": "“Paisa wapas” means money back. Test code-mixed support queries against labelled refund passages."
       },
       {
-        "label": "Verify with executable reference",
-        "explanation": "Run rerank_by_scores and ndcg_at_k in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-        "expectedState": "The fixture is reproduced and the reference tests pass."
+        "label": "ColBERT and late interaction",
+        "explanation": "Encode query and document tokens separately. For each query token take the maximum similarity to any document token, then sum these maxima.",
+        "expectedState": "A catalogue can reuse passage token vectors across many SKU queries."
       },
       {
-        "label": "Inject a failure and recover",
-        "explanation": "Relevant document absent from candidate pool, score mismatch, candidate duplication, evidence truncation, timeout and heuristic score mistaken for cross-encoder quality.",
-        "expectedState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+        "label": "MRR and nDCG",
+        "explanation": "Mean reciprocal rank averages 1 / first relevant rank across queries, using zero for misses. Normalized discounted cumulative gain divides graded gain by its ideal ordering at k.",
+        "expectedState": "Moving the first hit from rank four to rank one raises reciprocal rank from 0.25 to 1. Use nDCG for multiple graded answers."
+      },
+      {
+        "label": "Deadline and cutoff",
+        "explanation": "Keep top_n above the relevance floor. A timeout can return authorized RRF candidates with a degraded flag.",
+        "expectedState": "If scoring exceeds 120 ms, preserve stage-one order. A completed pass with all low scores must abstain."
       }
     ],
     "accessibility": [
@@ -147,59 +152,68 @@
       "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
     ],
     "animation": {
-      "objective": "Expose the evidence and provenance contract for Reranking and relevance optimization through a deterministic fixture and inspectable intermediate states.",
+      "objective": "Never bypass ACLs or downstream evidence checks.",
       "stages": [
         {
           "step": 1,
-          "title": "Declare provenance and access contract",
-          "narration": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Reranking and relevance optimization.",
-          "input": "One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score.",
-          "transformation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Reranking and relevance optimization.",
-          "output": "One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score.",
-          "visualState": "One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score."
+          "title": "Reciprocal rank fusion (RRF)",
+          "narration": "Add 1 / (rrf_k + rank) for each list containing the chunk. Start ranks at one.",
+          "input": "Scoped corpus",
+          "transformation": "Filter tenant and ACL before both rankings.",
+          "output": "Combine exact SKU-409 matches with semantic refund candidates.",
+          "visualState": "Scoped corpus → BM25 and dense → RRF top k"
         },
         {
           "step": 2,
-          "title": "Calculate the core operation",
-          "narration": "DCG@K=Σᵢ(2^relᵢ−1)/log₂(i+1); nDCG=DCG/IDCG. Measure candidate Recall@K before reranking and p95 latency after it.",
-          "input": "One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score.",
-          "transformation": "DCG@K=Σᵢ(2^relᵢ−1)/log₂(i+1); nDCG=DCG/IDCG. Measure candidate Recall@K before reranking and p95 latency after it.",
-          "output": "The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates.",
-          "visualState": "The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates."
+          "title": "Cross-encoder",
+          "narration": "A cross-encoder jointly processes a query and passage to predict relevance. Score only the bounded shortlist.",
+          "input": "Query and passage",
+          "transformation": "Pin the model and tokenizer. Limit pair length and batch size.",
+          "output": "“Paisa wapas” means money back. Test code-mixed support queries against labelled refund passages.",
+          "visualState": "Query and passage → Joint attention → Pair score"
         },
         {
           "step": 3,
-          "title": "Verify with executable reference",
-          "narration": "Run rerank_by_scores and ndcg_at_k in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "input": "The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates.",
-          "transformation": "Run rerank_by_scores and ndcg_at_k in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "output": "The fixture is reproduced and the reference tests pass.",
-          "visualState": "The fixture is reproduced and the reference tests pass."
+          "title": "ColBERT and late interaction",
+          "narration": "Encode query and document tokens separately. For each query token take the maximum similarity to any document token, then sum these maxima.",
+          "input": "Token vectors",
+          "transformation": "Budget storage for multiple vectors per passage.",
+          "output": "A catalogue can reuse passage token vectors across many SKU queries.",
+          "visualState": "Token vectors → Per-token maxima → Sum MaxSim"
         },
         {
           "step": 4,
-          "title": "Inject a failure and recover",
-          "narration": "Relevant document absent from candidate pool, score mismatch, candidate duplication, evidence truncation, timeout and heuristic score mistaken for cross-encoder quality.",
-          "input": "The fixture is reproduced and the reference tests pass.",
-          "transformation": "Relevant document absent from candidate pool, score mismatch, candidate duplication, evidence truncation, timeout and heuristic score mistaken for cross-encoder quality.",
-          "output": "The failure is rejected, bounded or surfaced with provenance and a regression test.",
-          "visualState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+          "title": "MRR and nDCG",
+          "narration": "Mean reciprocal rank averages 1 / first relevant rank across queries, using zero for misses. Normalized discounted cumulative gain divides graded gain by its ideal ordering at k.",
+          "input": "Label grades",
+          "transformation": "DCG sums (2^grade − 1) / log₂(rank + 1). Use the same judged pool for both runs.",
+          "output": "Moving the first hit from rank four to rank one raises reciprocal rank from 0.25 to 1. Use nDCG for multiple graded answers.",
+          "visualState": "Label grades → Discount by rank → Compare with ideal"
+        },
+        {
+          "step": 5,
+          "title": "Deadline and cutoff",
+          "narration": "Keep top_n above the relevance floor. A timeout can return authorized RRF candidates with a degraded flag.",
+          "input": "Submit shortlist",
+          "transformation": "Never bypass ACLs or downstream evidence checks.",
+          "output": "If scoring exceeds 120 ms, preserve stage-one order. A completed pass with all low scores must abstain.",
+          "visualState": "Submit shortlist → Check deadline → Filter or fall back"
         }
       ],
       "controls": [
         {
-          "name": "topKOrChunkSize",
-          "min": 1,
-          "max": 20,
-          "defaultValue": 5,
-          "effect": "Change a retrieval depth, chunk or candidate budget and recompute the visible ranking or chunk count."
+          "name": "stage1_candidate_pool",
+          "min": 5,
+          "max": 100,
+          "defaultValue": 50,
+          "effect": "Change stage1_candidate_pool in the local configuration and rerun the fixture. Filter tenant and ACL before both rankings."
         },
         {
-          "name": "thresholdOrOverlap",
-          "min": 0,
-          "max": 1,
-          "defaultValue": 0.5,
-          "effect": "Change a confidence, similarity, coverage or overlap parameter and show how evidence selection changes."
+          "name": "rerank_timeout_ms",
+          "min": 10,
+          "max": 300,
+          "defaultValue": 120,
+          "effect": "Change rerank_timeout_ms in the local configuration and rerun the fixture. Pin the model and tokenizer. Limit pair length and batch size."
         }
       ],
       "playback": {
@@ -218,19 +232,29 @@
     "input": "One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score.",
     "steps": [
       {
-        "operation": "Record source and policy context",
-        "reasoning": "Identify trusted tenant, source version, metadata, dimensions and evidence assumptions before processing.",
-        "result": "One query retrieves five passages; the relevant passage begins at rank 4 and reranker assigns it the highest relevance score."
+        "operation": "Reciprocal rank fusion (RRF)",
+        "reasoning": "Add 1 / (rrf_k + rank) for each list containing the chunk. Start ranks at one.",
+        "result": "Combine exact SKU-409 matches with semantic refund candidates."
       },
       {
-        "operation": "Apply the mathematical or retrieval rule",
-        "reasoning": "DCG@K=Σᵢ(2^relᵢ−1)/log₂(i+1); nDCG=DCG/IDCG. Measure candidate Recall@K before reranking and p95 latency after it.",
-        "result": "The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates."
+        "operation": "Cross-encoder",
+        "reasoning": "A cross-encoder jointly processes a query and passage to predict relevance. Score only the bounded shortlist.",
+        "result": "“Paisa wapas” means money back. Test code-mixed support queries against labelled refund passages."
       },
       {
-        "operation": "Validate evidence and limitations",
-        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live model quality, access policy or provider integration.",
-        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+        "operation": "ColBERT and late interaction",
+        "reasoning": "Encode query and document tokens separately. For each query token take the maximum similarity to any document token, then sum these maxima.",
+        "result": "A catalogue can reuse passage token vectors across many SKU queries."
+      },
+      {
+        "operation": "MRR and nDCG",
+        "reasoning": "Mean reciprocal rank averages 1 / first relevant rank across queries, using zero for misses. Normalized discounted cumulative gain divides graded gain by its ideal ordering at k.",
+        "result": "Moving the first hit from rank four to rank one raises reciprocal rank from 0.25 to 1. Use nDCG for multiple graded answers."
+      },
+      {
+        "operation": "Deadline and cutoff",
+        "reasoning": "Keep top_n above the relevance floor. A timeout can return authorized RRF candidates with a degraded flag.",
+        "result": "If scoring exceeds 120 ms, preserve stage-one order. A completed pass with all low scores must abstain."
       }
     ],
     "expectedOutput": "The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates."
@@ -284,9 +308,9 @@
     "guidedExercise": {
       "title": "Build a Reranking and relevance optimization evidence lab",
       "instructions": "Reorder top-10 candidate passages via joint query-passage scoring, apply min_score cutoff, and verify timeout fallback preserves Stage-1 RRF order.",
-      "starterCode": "# Reranking and relevance optimization\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
-      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
-      "unitTests": "# Expected: The relevant candidate moves to rank 1; report nDCG before/after and added reranking latency. A reranker cannot recover a document absent from candidates.\n# Failure to test: Relevant document absent from candidate pool, score mismatch, candidate duplication, evidence truncation, timeout and heuristic score mistaken for cross-encoder quality."
+      "starterCode": "# Run in examples/stage-05\nfrom reranker import stage_one, scorer, rerank_with_fallback",
+      "solutionCode": "from reranker import stage_one, scorer, rerank_with_fallback\nquery = \"paisa wapas\"\nrows = stage_one(query,\"acme\",[\"staff\"])\ndef rank(fn):\n    return rerank_with_fallback(query,rows,tenant_id=\"acme\",caller_acl_tags=[\"staff\"],scorer_fn=fn)",
+      "unitTests": "assert rank(scorer({})).items[0].doc_id==\"policy\"\nassert rank(lambda q,items:[0]*len(items)).abstained"
     },
     "miniAppIntegration": {
       "projectGoal": "Add reranking and relevance optimization to the multi-tenant evidence-grounded assistant.",

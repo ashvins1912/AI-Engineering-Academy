@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "component": "grounded_answer_generation",
+  "provenance": {"require_tenant_id": true, "enforce_acl_before_packing": true, "fence_untrusted_sources": true, "source_tag_name": "source"},
+  "decoding": {"temperature": 0.1, "max_output_tokens": 800, "max_context_tokens": 8192},
+  "retrieval_gates": {"min_evidence_score": 0.45, "abstention_phrase": "I could not find verified evidence in the indexed documents.", "require_conflict_disclosure": true},
+  "citation_verification": {"enabled": true, "citation_verify_regex": true, "pattern": "\\[S(\\d+)\\]", "reject_out_of_range_ids": true, "fail_closed_on_missing_citations": true, "min_citation_precision": 1.0, "require_span_match": true, "abstain_on_conflict": true},
+  "prompt_injection_defense": {"enabled": true, "strip_instruction_like_lines": true, "quarantine_on_injection_hit": false}
+}

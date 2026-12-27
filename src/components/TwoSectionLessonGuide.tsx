@@ -1,3 +1,6 @@
+import SearchControls from './SearchControls'
+import { FocusControls, FocusTheory } from './Stage5Focus'
+import { focusSteps } from '../data/stage5Focus'
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import {
   AlertTriangle,
@@ -159,7 +162,7 @@ export default function TwoSectionLessonGuide({
           <strong>Structured Two-Section Study Guide</strong>
           <span>
             Learn in plain English first (Section 1), then build step-by-step with NumPy, PyTorch,
-            Hugging Face, SQL &amp; Google Colab (Section 2).
+            Hugging Face &amp; Google Colab (Section 2).
           </span>
         </div>
         <div className="bc-segmented tsg-mode-tabs" role="tablist" aria-label="Lesson view mode">
@@ -197,7 +200,7 @@ export default function TwoSectionLessonGuide({
           SECTION 1: PLAIN-ENGLISH THEORY, EXAMPLES, DFD, OPTIMIZATION & SAFETY
          ===================================================================== */}
       {(viewMode === 'both' || viewMode === 'theory') && (
-        <section id="tsg-section-1" className="tsg-panel" aria-label="Section 1 Theory and Intuition">
+        focusSteps(lesson.id) ? <FocusTheory id={lesson.id}/> : <section id="tsg-section-1" className="tsg-panel" aria-label="Section 1 Theory and Intuition">
           <div className="tsg-panel-header">
             <span className="tsg-section-label sky">
               <BookOpen size={14} />
@@ -573,7 +576,7 @@ export default function TwoSectionLessonGuide({
               <Code2 size={14} />
               <span>Section 2 · Builder&apos;s Step-by-Step Code Guide &amp; Virtual Playground</span>
             </span>
-            <h2>Build &amp; Test {lesson.title} (NumPy, PyTorch, Hugging Face, SQL &amp; Colab)</h2>
+            <h2>Build &amp; Test {lesson.title} (NumPy, PyTorch, Hugging Face &amp; Colab)</h2>
             <p className="tsg-lead">{guide.implementation.builderOverview}</p>
           </div>
 
@@ -702,7 +705,7 @@ export default function TwoSectionLessonGuide({
 
               <div className="tsg-output-pane">
                 <div className="tsg-pane-bar">
-                  <span>Expected Verified Output</span>
+                  <span>Expected Output</span>
                   <span>Sanity Check</span>
                 </div>
                 <pre className="tsg-pre output">
@@ -721,11 +724,16 @@ export default function TwoSectionLessonGuide({
           </div>
 
           {/* Interactive Accuracy & Hallucination-Safe Virtual Playground */}
+          {focusSteps(lesson.id) ? (
+            ['stage-5:chunking','stage-5:rag-embeddings'].includes(lesson.id)
+              ? <FocusControls key={lesson.id} id={lesson.id}/>
+              : <SearchControls key={lesson.id} lesson={lesson}/>
+          ) : <>
           <div className="tsg-sim-box">
             <div className="tsg-dfd-head">
               <div>
                 <div className="tsg-card-kicker indigo">
-                  <Layers size={13} aria-hidden="true" /> Interactive Accuracy &amp; Hallucination-Safe Virtual Playground
+                  <Layers size={13} aria-hidden="true" /> Shared simulation · illustrative accuracy and risk
                 </div>
                 <h3>Adjust Real Engineering Controls &amp; Watch Expected Accuracy vs. Risk</h3>
               </div>
@@ -880,6 +888,7 @@ export default function TwoSectionLessonGuide({
               </ul>
             </div>
           </div>
+          </>}
         </section>
       )}
     </div>

@@ -1,7 +1,2 @@
 flowchart TD
- A[Retrieval strategies source or query] --> B[Validate identity, policy and provenance]
- B --> C[Core evidence / retrieval operation]
- C --> D[Expose ranking, offsets and source trace]
- D --> E[Validate grounding, ACL and resource budget]
- E --> F[Evaluation, audit and regression tests]
- F -. improve .-> B
+  N0["Dense and sparse"] --> N1["Query expansion"] --> N2["Multi-query"] --> N3["Routing"] --> N4["Hybrid RRF and reranking"]

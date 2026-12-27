@@ -1,7 +1,2 @@
 flowchart TD
- A[Grounded answer generation source or query] --> B[Validate identity, policy and provenance]
- B --> C[Core evidence / retrieval operation]
- C --> D[Expose ranking, offsets and source trace]
- D --> E[Validate grounding, ACL and resource budget]
- E --> F[Evaluation, audit and regression tests]
- F -. improve .-> B
+  N0["Evidence and scope"] --> N1["Context assembly"] --> N2["Indirect prompt injection"] --> N3["Citation and support"] --> N4["Abstention and conflicts"]

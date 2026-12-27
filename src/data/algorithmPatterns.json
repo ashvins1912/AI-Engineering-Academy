@@ -673,17 +673,17 @@
   },
   "ingestion": {
     "name": "Page reconciliation",
-    "input": "x is the count of pages recovered by OCR from two scans.",
-    "reason": "Add eight digital pages. Missing page ko empty success mark mat karo.",
-    "code": "def solve(x):\n    return 8+x==10",
+    "input": "x contains total pages, digital page IDs and accepted OCR page IDs.",
+    "reason": "Count and compare IDs. A duplicate can hide a missing page.",
+    "code": "def solve(x):\n    total, digital, ocr = x\n    parsed = digital + ocr\n    missing = set(range(1, total + 1)) - set(parsed)\n    complete = total > 0 and total == len(digital) + len(ocr) and not missing\n    return [complete, sorted(missing)]",
     "examples": [
       {
-        "value": "2",
-        "expected": "True"
+        "value": "(10,[1,2,3,4,5,6,7,8],[9,10])",
+        "expected": "[True, []]"
       },
       {
-        "value": "1",
-        "expected": "False"
+        "value": "(10,[1,2,3,4,5,6,7,8],[9,9])",
+        "expected": "[False, [10]]"
       }
     ]
   },

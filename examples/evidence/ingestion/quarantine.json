@@ -1,0 +1,9 @@
+{
+  "Rules": [{
+    "ID": "ExpireQuarantinedObjects",
+    "Status": "Enabled",
+    "Filter": {"Prefix": "quarantine/"},
+    "Expiration": {"Days": 30},
+    "NoncurrentVersionExpiration": {"NoncurrentDays": 30}
+  }]
+}

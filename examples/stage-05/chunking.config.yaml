@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "strategy_default": "parent_child",
+  "provenance": {"require_tenant_id": true, "inherit_acl_from_parent": true, "sanitize_headings": true, "max_line_length_chars": 10000},
+  "fixed": {"chunk_size_chars": 240, "overlap_chars": 40},
+  "recursive": {"target_tokens": 450, "overlap_tokens": 60, "separators": ["\n## ", "\n### ", "\n\n", "\n", ". ", " "]},
+  "parent_child": {"parent_max_tokens": 1400, "child_target_tokens": 320, "child_overlap_tokens": 40, "prepend_breadcrumb": true, "keep_tables_atomic": true, "keep_code_blocks_atomic": true},
+  "semantic": {"similarity_threshold": 0.55, "breakpoint_percentile": null, "min_chunk_tokens": 120, "max_chunk_tokens": 600},
+  "contextual": {"enabled": true, "template": "[Doc: {doc_id} {version} | Section: {heading_path}] {text}"}
+}

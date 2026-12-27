@@ -1,0 +1,16 @@
+{
+  "rrf_k": 60,
+  "dense_weight": 1,
+  "sparse_weight": 1,
+  "candidate_k": 4,
+  "rerank_top_n": 2,
+  "rerank_tau": 0.45,
+  "expansion_count": 1,
+  "multi_query_count": 2,
+  "routing": {
+    "identifier": "exact",
+    "short_query": "expand",
+    "compound": "multi",
+    "default": "hybrid"
+  }
+}

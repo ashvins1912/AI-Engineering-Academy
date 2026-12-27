@@ -74,36 +74,36 @@
   "architecture": {
     "diagram": "content/examples/visual/stage5-graphrag.mmd",
     "components": [
-      "Authenticated source or query",
-      "Input validation and provenance layer",
-      "Retrieval or evidence transformation",
-      "Citation/context validation",
-      "Evaluation, telemetry and audit"
+      "Triples and extraction",
+      "Entity resolution",
+      "Local GraphRAG",
+      "Global GraphRAG and communities",
+      "Graph and vector fusion"
     ],
     "dataFlow": [
       {
-        "from": "Source or query",
-        "to": "Identity and input validation",
-        "payload": "File, query, tenant and access context",
-        "purpose": "Reject malformed input and derive trusted scope"
+        "payload": "Compliance — use graph paths to trace a supplier to a policy owner. Use vector search for a broad question about contract wording.",
+        "purpose": "Retain the source ID, exact span, version and confidence.",
+        "from": "Triples and extraction",
+        "to": "Entity resolution"
       },
       {
-        "from": "Validator",
-        "to": "Evidence processing",
-        "payload": "Versioned content and authorized metadata",
-        "purpose": "Apply the lesson-specific parsing, indexing or retrieval operation"
+        "payload": "Fraud review — investigate shared accounts through verified IDs. Similar merchant descriptions can suggest leads for human review.",
+        "purpose": "Preserve the original mention and the merge decision.",
+        "from": "Entity resolution",
+        "to": "Local GraphRAG"
       },
       {
-        "from": "Evidence processing",
-        "to": "Grounding and policy checks",
-        "payload": "Candidates, source spans, scores and provenance",
-        "purpose": "Validate relevance, access and source support"
+        "payload": "Incident RCA — follow service dependencies to a failed database. Hybrid search can find incident notes by error code and symptoms.",
+        "purpose": "Check the caller’s tenant, ACL, allowed predicates and depth on every hop.",
+        "from": "Local GraphRAG",
+        "to": "Global GraphRAG and communities"
       },
       {
-        "from": "Grounding checks",
-        "to": "Audit and evaluation",
-        "payload": "Answer, abstention, metrics and trace",
-        "purpose": "Measure quality, safety, latency and cost"
+        "payload": "Thematic synthesis — compare recurring issues across business units. Use local retrieval for one team’s ticket history.",
+        "purpose": "Build reports from authorized evidence and record their sources. This demo uses connected components as a simple baseline.",
+        "from": "Global GraphRAG and communities",
+        "to": "Graph and vector fusion"
       }
     ],
     "trustBoundaries": [
@@ -121,24 +121,29 @@
     "fixture": "content/examples/fixtures/stage5-rag.json",
     "steps": [
       {
-        "label": "Declare provenance and access contract",
-        "explanation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to GraphRAG and knowledge graphs.",
-        "expectedState": "Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2."
+        "label": "Triples and extraction",
+        "explanation": "A triple (subject, predicate, object) asserts a directed fact. A property graph stores entities as nodes and typed relationships as edges with attributes.",
+        "expectedState": "Compliance — use graph paths to trace a supplier to a policy owner. Use vector search for a broad question about contract wording."
       },
       {
-        "label": "Calculate the core operation",
-        "explanation": "A bounded breadth-first traversal explores only edges meeting confidence threshold τ and depth≤H. Every traversed relation must retain source ID, source span and extraction confidence.",
-        "expectedState": "The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported."
+        "label": "Entity resolution",
+        "explanation": "Resolve mentions such as Acme Ltd and Acme to a canonical identity only when type, scope and match confidence agree.",
+        "expectedState": "Fraud review — investigate shared accounts through verified IDs. Similar merchant descriptions can suggest leads for human review."
       },
       {
-        "label": "Verify with executable reference",
-        "explanation": "Run bounded_graph_traversal in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-        "expectedState": "The fixture is reproduced and the reference tests pass."
+        "label": "Local GraphRAG",
+        "explanation": "Start at an entity and gather nearby evidence. Breadth-first search follows edges one hop at a time and skips visited nodes.",
+        "expectedState": "Incident RCA — follow service dependencies to a failed database. Hybrid search can find incident notes by error code and symptoms."
       },
       {
-        "label": "Inject a failure and recover",
-        "explanation": "Ambiguous entity, alias collision, unsupported or stale edge, unbounded traversal, cross-tenant edge and missing provenance.",
-        "expectedState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+        "label": "Global GraphRAG and communities",
+        "explanation": "Community detection groups related nodes by connection structure. Global search combines grounded community reports to answer corpus-wide questions.",
+        "expectedState": "Thematic synthesis — compare recurring issues across business units. Use local retrieval for one team’s ticket history."
+      },
+      {
+        "label": "Graph and vector fusion",
+        "explanation": "Blend a graph proximity score with vector similarity for the same authorized evidence IDs. Keep the paths alongside the ranking.",
+        "expectedState": "For the office lookup, E1 has proximity 1 and cosine 0.6. With graph weight 0.65 it scores 0.86. E2 has proximity 0.5 and cosine 1, giving 0.675."
       }
     ],
     "accessibility": [
@@ -147,59 +152,89 @@
       "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
     ],
     "animation": {
-      "objective": "Expose the evidence and provenance contract for GraphRAG and knowledge graphs through a deterministic fixture and inspectable intermediate states.",
+      "objective": "Validate every typed hop and distinguish the office location from the employee’s residence.",
       "stages": [
         {
           "step": 1,
-          "title": "Declare provenance and access contract",
-          "narration": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to GraphRAG and knowledge graphs.",
-          "input": "Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2.",
-          "transformation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to GraphRAG and knowledge graphs.",
-          "output": "Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2.",
-          "visualState": "Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2."
+          "title": "Triples and extraction",
+          "narration": "A triple (subject, predicate, object) asserts a directed fact. A property graph stores entities as nodes and typed relationships as edges with attributes.",
+          "input": "Alice works for Acme",
+          "transformation": "Retain the source ID, exact span, version and confidence.",
+          "output": "Compliance — use graph paths to trace a supplier to a policy owner. Use vector search for a broad question about contract wording.",
+          "visualState": "Alice works for Acme → Recognize entities → Validate works_for → Attach E1"
         },
         {
           "step": 2,
-          "title": "Calculate the core operation",
-          "narration": "A bounded breadth-first traversal explores only edges meeting confidence threshold τ and depth≤H. Every traversed relation must retain source ID, source span and extraction confidence.",
-          "input": "Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2.",
-          "transformation": "A bounded breadth-first traversal explores only edges meeting confidence threshold τ and depth≤H. Every traversed relation must retain source ID, source span and extraction confidence.",
-          "output": "The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported.",
-          "visualState": "The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported."
+          "title": "Entity resolution",
+          "narration": "Resolve mentions such as Acme Ltd and Acme to a canonical identity only when type, scope and match confidence agree.",
+          "input": "Acme Ltd",
+          "transformation": "Preserve the original mention and the merge decision.",
+          "output": "Fraud review — investigate shared accounts through verified IDs. Similar merchant descriptions can suggest leads for human review.",
+          "visualState": "Acme Ltd → Reviewed alias → Threshold check → Acme"
         },
         {
           "step": 3,
-          "title": "Verify with executable reference",
-          "narration": "Run bounded_graph_traversal in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "input": "The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported.",
-          "transformation": "Run bounded_graph_traversal in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "output": "The fixture is reproduced and the reference tests pass.",
-          "visualState": "The fixture is reproduced and the reference tests pass."
+          "title": "Local GraphRAG",
+          "narration": "Start at an entity and gather nearby evidence. Breadth-first search follows edges one hop at a time and skips visited nodes.",
+          "input": "Alice",
+          "transformation": "Check the caller’s tenant, ACL, allowed predicates and depth on every hop.",
+          "output": "Incident RCA — follow service dependencies to a failed database. Hybrid search can find incident notes by error code and symptoms.",
+          "visualState": "Alice → E1 works_for → Acme → E2 located_in → Bengaluru"
         },
         {
           "step": 4,
-          "title": "Inject a failure and recover",
-          "narration": "Ambiguous entity, alias collision, unsupported or stale edge, unbounded traversal, cross-tenant edge and missing provenance.",
-          "input": "The fixture is reproduced and the reference tests pass.",
-          "transformation": "Ambiguous entity, alias collision, unsupported or stale edge, unbounded traversal, cross-tenant edge and missing provenance.",
-          "output": "The failure is rejected, bounded or surfaced with provenance and a regression test.",
-          "visualState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+          "title": "Global GraphRAG and communities",
+          "narration": "Community detection groups related nodes by connection structure. Global search combines grounded community reports to answer corpus-wide questions.",
+          "input": "Scoped graph",
+          "transformation": "Build reports from authorized evidence and record their sources. This demo uses connected components as a simple baseline.",
+          "output": "Thematic synthesis — compare recurring issues across business units. Use local retrieval for one team’s ticket history.",
+          "visualState": "Scoped graph → Group nodes → Summarize with references → Compare themes"
+        },
+        {
+          "step": 5,
+          "title": "Graph and vector fusion",
+          "narration": "Blend a graph proximity score with vector similarity for the same authorized evidence IDs. Keep the paths alongside the ranking.",
+          "input": "Authorized IDs",
+          "transformation": "Use vector search for similar wording, graph traversal for explicit paths and hybrid retrieval when both matter.",
+          "output": "For the office lookup, E1 has proximity 1 and cosine 0.6. With graph weight 0.65 it scores 0.86. E2 has proximity 0.5 and cosine 1, giving 0.675.",
+          "visualState": "Authorized IDs → Path and vector scores → Blend scores → Check supporting edges"
         }
       ],
       "controls": [
         {
-          "name": "topKOrChunkSize",
-          "min": 1,
-          "max": 20,
-          "defaultValue": 5,
-          "effect": "Change a retrieval depth, chunk or candidate budget and recompute the visible ranking or chunk count."
+          "name": "max_hops",
+          "min": 0,
+          "max": 4,
+          "defaultValue": 2,
+          "effect": "Limit the number of directed relationships followed."
         },
         {
-          "name": "thresholdOrOverlap",
+          "name": "min_edge_confidence",
           "min": 0,
           "max": 1,
-          "defaultValue": 0.5,
-          "effect": "Change a confidence, similarity, coverage or overlap parameter and show how evidence selection changes."
+          "defaultValue": 0.85,
+          "effect": "Remove edges below the confidence floor before grouping or traversal."
+        },
+        {
+          "name": "entity_merge_threshold",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 0.9,
+          "effect": "Require sufficient evidence to resolve Acme Ltd to Acme."
+        },
+        {
+          "name": "community_level",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 0,
+          "effect": "Remove partnership bridges at the finer level."
+        },
+        {
+          "name": "graph_weight",
+          "min": 0,
+          "max": 1,
+          "defaultValue": 0.65,
+          "effect": "Trade graph proximity against vector cosine."
         }
       ],
       "playback": {
@@ -218,19 +253,29 @@
     "input": "Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2.",
     "steps": [
       {
-        "operation": "Record source and policy context",
-        "reasoning": "Identify trusted tenant, source version, metadata, dimensions and evidence assumptions before processing.",
-        "result": "Alice —works_for→ Acme (E1); Acme —located_in→ Bengaluru (E2); max_hops=2."
+        "operation": "Triples and extraction",
+        "reasoning": "A triple (subject, predicate, object) asserts a directed fact. A property graph stores entities as nodes and typed relationships as edges with attributes.",
+        "result": "Compliance — use graph paths to trace a supplier to a policy owner. Use vector search for a broad question about contract wording."
       },
       {
-        "operation": "Apply the mathematical or retrieval rule",
-        "reasoning": "A bounded breadth-first traversal explores only edges meeting confidence threshold τ and depth≤H. Every traversed relation must retain source ID, source span and extraction confidence.",
-        "result": "The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported."
+        "operation": "Entity resolution",
+        "reasoning": "Resolve mentions such as Acme Ltd and Acme to a canonical identity only when type, scope and match confidence agree.",
+        "result": "Fraud review — investigate shared accounts through verified IDs. Similar merchant descriptions can suggest leads for human review."
       },
       {
-        "operation": "Validate evidence and limitations",
-        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live model quality, access policy or provider integration.",
-        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+        "operation": "Local GraphRAG",
+        "reasoning": "Start at an entity and gather nearby evidence. Breadth-first search follows edges one hop at a time and skips visited nodes.",
+        "result": "Incident RCA — follow service dependencies to a failed database. Hybrid search can find incident notes by error code and symptoms."
+      },
+      {
+        "operation": "Global GraphRAG and communities",
+        "reasoning": "Community detection groups related nodes by connection structure. Global search combines grounded community reports to answer corpus-wide questions.",
+        "result": "Thematic synthesis — compare recurring issues across business units. Use local retrieval for one team’s ticket history."
+      },
+      {
+        "operation": "Graph and vector fusion",
+        "reasoning": "Blend a graph proximity score with vector similarity for the same authorized evidence IDs. Keep the paths alongside the ranking.",
+        "result": "For the office lookup, E1 has proximity 1 and cosine 0.6. With graph weight 0.65 it scores 0.86. E2 has proximity 0.5 and cosine 1, giving 0.675."
       }
     ],
     "expectedOutput": "The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported."
@@ -284,9 +329,9 @@
     "guidedExercise": {
       "title": "Build a GraphRAG and knowledge graphs evidence lab",
       "instructions": "Run cycle-safe BFS depth<=2 on a toy contract-entity graph returning node paths + supporting chunk IDs; test cyclic A->B->A graphs.",
-      "starterCode": "# GraphRAG and knowledge graphs\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
-      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
-      "unitTests": "# Expected: The path Alice→Acme→Bengaluru is returned with both E1 and E2 provenance; removing E2 makes the final location unsupported.\n# Failure to test: Ambiguous entity, alias collision, unsupported or stale edge, unbounded traversal, cross-tenant edge and missing provenance."
+      "starterCode": "# Run in examples/stage-05\nfrom graphrag import retrieve, DOCS",
+      "solutionCode": "from graphrag import retrieve, DOCS\nresult = retrieve(\"Alice\",\"campus\",[\"staff\"])\npath = result[\"paths\"][1]\nprint(path)",
+      "unitTests": "assert [step[\"source\"] for step in path] == [\"E1\",\"E2\"]\nassert path[-1][\"triple\"] == (\"Acme\",\"located_in\",\"Bengaluru\")\nredacted = retrieve(\"Alice\",\"campus\",[\"staff\"],sources=DOCS[:1]+DOCS[2:])\nassert \"Bengaluru\" not in str(redacted)"
     },
     "miniAppIntegration": {
       "projectGoal": "Add graphrag and knowledge graphs to the multi-tenant evidence-grounded assistant.",
@@ -366,46 +411,46 @@
   },
   "references": [
     {
-      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-      "url": "https://arxiv.org/abs/2005.11401",
-      "sourceType": "paper",
-      "checkedOn": "2026-12-03"
-    },
-    {
-      "title": "Sentence Transformers Documentation",
-      "url": "https://sbert.net/",
+      "title": "Neo4j Cypher patterns",
+      "url": "https://neo4j.com/docs/cypher-manual/current/patterns/",
       "sourceType": "official-docs",
-      "checkedOn": "2026-12-03"
+      "checkedOn": "2026-12-27"
     },
     {
-      "title": "pgvector Documentation",
-      "url": "https://github.com/pgvector/pgvector",
+      "title": "GraphRAG local search",
+      "url": "https://microsoft.github.io/graphrag/query/local_search/",
       "sourceType": "official-docs",
-      "checkedOn": "2026-12-03"
+      "checkedOn": "2026-12-27"
     },
     {
-      "title": "OWASP Top 10 for Large Language Model Applications",
-      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
-      "sourceType": "standard",
-      "checkedOn": "2026-12-03"
+      "title": "GraphRAG global search",
+      "url": "https://microsoft.github.io/graphrag/query/global_search/",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-27"
+    },
+    {
+      "title": "GraphRAG community reports",
+      "url": "https://microsoft.github.io/graphrag/index/outputs/#community_reports",
+      "sourceType": "official-docs",
+      "checkedOn": "2026-12-27"
     }
   ],
   "codeWalkthrough": [
     {
-      "lines": "Input, identity and provenance validation",
-      "explanation": "Validate source IDs, tenant scope, file/query bounds, dimensions and transformation versions."
+      "lines": "extract",
+      "explanation": "Resolve the alias, validate endpoint types and preserve the exact evidence span."
     },
     {
-      "lines": "bounded_graph_traversal",
-      "explanation": "A bounded breadth-first traversal explores only edges meeting confidence threshold τ and depth≤H. Every traversed relation must retain source ID, source span and extraction confidence."
+      "lines": "retrieve",
+      "explanation": "Follow permitted edges with a queue and a visited set. Keep the ordered evidence IDs."
     },
     {
-      "lines": "Evidence validation and metrics",
-      "explanation": "Check exact source spans, relevance ranking, confidence or time/region bounds as appropriate."
+      "lines": "communities",
+      "explanation": "Group only authorized entities. Inspect how removing partnership bridges changes the report."
     },
     {
-      "lines": "Backend integration and security tests",
-      "explanation": "Inspect the related API module and run its test file; passing local tests are not production acceptance."
+      "lines": "fused",
+      "explanation": "Combine inverse path length and nonnegative cosine on source IDs. Never infer a new edge from rank."
     }
   ]
 }

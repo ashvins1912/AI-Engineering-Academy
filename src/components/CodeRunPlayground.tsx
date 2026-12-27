@@ -222,9 +222,9 @@ export function CodeRunPlayground({ lessonId, lessonTitle, starterSource }: {
   return <section className="code-run-panel" aria-label={`Python playground for ${lessonTitle}`}>
     <div className="code-run-heading">
       <div><span className="eyebrow">SECURE EXECUTION WORKBENCH</span><h4>Run this lesson's Python code</h4><p>Python 3.11 · 32 KiB source limit · authenticated, quota-limited API</p></div>
-      <span className={configured ? 'code-run-availability ready' : 'code-run-availability'}>{configured ? 'AUTH READY' : 'NOT CONNECTED'}</span>
+      <span className={configured ? 'code-run-availability ready' : 'code-run-availability'}>{configured ? 'AUTH READY' : 'REMOTE OFFLINE'}</span>
     </div>
-    {!configured && <div className="code-run-notice"><ShieldCheck size={17}/><div><strong>Execution is not connected</strong><p>Configure <code>VITE_CODE_RUNS_API_URL</code> and inject <code>window.__ACADEMY_AUTH__.getAccessToken()</code> from the host sign-in system. No learner code is sent until both are available.</p></div></div>}
+    {!configured && <div className="code-run-notice"><ShieldCheck size={17}/><div><strong>Remote Python is offline. Use the local JavaScript lab above or run the Python files locally.</strong><p>Configure <code>VITE_CODE_RUNS_API_URL</code> and inject <code>window.__ACADEMY_AUTH__.getAccessToken()</code> from the host sign-in system. No learner code is sent until both are available.</p></div></div>}
     <label className="code-run-editor-label" htmlFor={`code-run-${lessonKey}`}>Your Python source</label>
     <textarea id={`code-run-${lessonKey}`} className="code-run-editor" value={source} onChange={event => setSource(event.target.value)} spellCheck={false} disabled={sourceLocked} aria-describedby={`code-run-help-${lessonKey}`}/>
     <div className="code-run-controls"><span id={`code-run-help-${lessonKey}`}>{new TextEncoder().encode(source).length.toLocaleString()} / 32,768 bytes · source is held in memory only</span>

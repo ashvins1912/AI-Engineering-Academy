@@ -1,3 +1,4 @@
+import { LessonConfig } from '../components/LessonConfig'
 import { CompanyLab } from './company/CompanyLab'
 import { Probe } from './Probe'
 import { GuidedPuzzle } from './GuidedPuzzle'
@@ -525,6 +526,7 @@ function Reader({
             </details>
           )}
       </section>
+      {n.id.startsWith('stage-') && <LessonConfig reader key={n.id} lessonId={n.id}/>}
       {n.group === 'FDE' && <FdeGuide id={n.id} choose={choose} />}
       <button className="ctx-primary" onClick={() => open(lesson.id)}>
         Open lesson · {lesson.title}

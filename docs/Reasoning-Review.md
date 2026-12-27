@@ -2,7 +2,7 @@
 
 All 978 study entries have a comparison or applied example and a limit or practical failure check. Shared scenarios are counted once per collection. Field games use their linked FDE example. AI & ML and Handbook entries pair the imported example with a specific caveat. The original method limitations remain available separately.
 
-The validator scanned 59173 nonblank line occurrences (28637 distinct trimmed lines) in the resolved study data. This includes titles, summaries, reference blocks, code, walkthroughs, questions, options, steps, comparisons, field guides and incident data. A line is newline-delimited within a field. Shared and projected text can occur more than once. The scan excludes separate reader pages and external resources.
+The validator scanned 59176 nonblank line occurrences (28638 distinct trimmed lines) in the resolved study data. This includes titles, summaries, reference blocks, code, walkthroughs, questions, options, steps, comparisons, field guides and incident data. A line is newline-delimited within a field. Shared and projected text can occur more than once. The scan excludes separate reader pages and external resources.
 
 | Collection | Entries | Distinct examples | Lines | Review hits |
 |---|---:|---:|---:|---:|
@@ -16,9 +16,9 @@ The validator scanned 59173 nonblank line occurrences (28637 distinct trimmed li
 | Field game | 9 | 9 | 321 | 7 |
 | Incident game | 16 | 16 | 1249 | 17 |
 | Engine notes | 2 | 2 | 60 | 2 |
-| From Scratch | 542 | 464 | 27010 | 326 |
+| From Scratch | 542 | 464 | 27012 | 326 |
 | Agentic coding | 30 | 30 | 1336 | 18 |
-| Core | 106 | 103 | 4659 | 103 |
+| Core | 106 | 103 | 4660 | 103 |
 
 ## Worked checks
 

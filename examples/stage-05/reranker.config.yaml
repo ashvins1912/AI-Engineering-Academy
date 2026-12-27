@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "component": "two_stage_reranker",
+  "acl_and_residency": {
+    "require_tenant_id": true, "enforce_pre_acl_in_stage1": true,
+    "pii_redaction_before_external_rerank": true,
+    "restricted_tier_endpoint": "http://reranker-vpc.internal:8080/rerank",
+    "default_endpoint": "https://reranker.example.internal/v1/rerank"
+  },
+  "fusion_rrf": {"enabled": true, "rrf_k": 60, "stage1_candidate_pool": 50},
+  "reranker": {"model_id": "BAAI/bge-reranker-v2-m3", "batch_size": 16, "max_sequence_length": 512, "final_top_n": 5, "min_rerank_score": 0.65},
+  "resilience": {"rerank_timeout_ms": 120, "fallback_mode": "rrf_fail_open", "max_retries": 0}
+}

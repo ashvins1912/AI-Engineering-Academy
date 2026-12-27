@@ -1,0 +1,7 @@
+{
+  "top_k": 2,
+  "ivf": {"nlist": 2, "nprobe": 1},
+  "graph": {"M": 2, "efSearch": 3},
+  "quantization_bits": 8,
+  "pgvector": {"m": 16, "ef_construction": 64, "ef_search": 80, "lists": 4, "probes": 2}
+}

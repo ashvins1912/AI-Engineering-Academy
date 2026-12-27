@@ -1,0 +1,8 @@
+{
+  "max_hops": 2,
+  "min_edge_confidence": 0.85,
+  "allowed_relations": ["works_for", "located_in", "partners_with"],
+  "entity_merge_threshold": 0.9,
+  "community_level": 0,
+  "graph_weight": 0.65
+}
