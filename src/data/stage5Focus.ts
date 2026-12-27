@@ -125,9 +125,32 @@ const adaptive:Step[] = [
   ['Corrective RAG (CRAG)','Grade retrieved evidence and change the retrieval action if support is weak.','Keep the date scored 0.96. Reject “See office” at 0.30 and look up the missing exception in the register.','Log the grade, source and rewrite.','Repeating the same query rarely adds evidence.',['Grade result','Keep date','Rewrite exception','Retry register']],
   ['Bounded loop','Stop on complete support, duplicate queries, a denied tool or exhausted budgets.','One of two facets gives 50% coverage. The second round reaches 100% after three calls.','Coverage is a progress target. All mandatory facts must be present.','Partial evidence should lead to abstention.',['Check facts','Check remaining budget','Answer or abstain']]
 ]
+const graph: Step[] = [
+  ['Triples and extraction','A triple (subject, predicate, object) asserts a directed fact. A property graph stores entities as nodes and typed relationships as edges with attributes.',
+   'Compliance — use graph paths to trace a supplier to a policy owner. Use vector search for a broad question about contract wording.',
+   'Retain the source ID, exact span, version and confidence.', 'An extracted relationship can reverse who owns what.',
+   ['Alice works for Acme','Recognize entities','Validate works_for','Attach E1']],
+  ['Entity resolution','Resolve mentions such as Acme Ltd and Acme to a canonical identity only when type, scope and match confidence agree.',
+   'Fraud review — investigate shared accounts through verified IDs. Similar merchant descriptions can suggest leads for human review.',
+   'Preserve the original mention and the merge decision.', 'Merging unrelated companies creates a false path between accounts.',
+   ['Acme Ltd','Reviewed alias','Threshold check','Acme']],
+  ['Local GraphRAG','Start at an entity and gather nearby evidence. Breadth-first search follows edges one hop at a time and skips visited nodes.',
+   'Incident RCA — follow service dependencies to a failed database. Hybrid search can find incident notes by error code and symptoms.',
+   'Check the caller’s tenant, ACL, allowed predicates and depth on every hop.', 'Alice works for Acme and Acme has a Bengaluru office. Neither fact proves that Alice lives in Bengaluru.',
+   ['Alice','E1 works_for','Acme','E2 located_in','Bengaluru']],
+  ['Global GraphRAG and communities','Community detection groups related nodes by connection structure. Global search combines grounded community reports to answer corpus-wide questions.',
+   'Thematic synthesis — compare recurring issues across business units. Use local retrieval for one team’s ticket history.',
+   'Build reports from authorized evidence and record their sources. This demo uses connected components as a simple baseline.', 'A cached report can expose revoked records even when local edges are filtered.',
+   ['Scoped graph','Group nodes','Summarize with references','Compare themes']],
+  ['Graph and vector fusion','Blend a graph proximity score with vector similarity for the same authorized evidence IDs. Keep the paths alongside the ranking.',
+   'For the office lookup, E1 has proximity 1 and cosine 0.6. With graph weight 0.65 it scores 0.86. E2 has proximity 0.5 and cosine 1, giving 0.675.',
+   'Use vector search for similar wording, graph traversal for explicit paths and hybrid retrieval when both matter.', 'A high vector score alone cannot prove a missing relationship.',
+   ['Authorized IDs','Path and vector scores','Blend scores','Check supporting edges']]
+]
 const topics: Record<string, [Step[],string,string,string]> = {
   'stage-5:agentic-rag':[adaptive,'What is still missing?','A student has the start date but still needs the exception. The clerk checks just the missing clause in the official register.','When should a corrective loop stop?'],
   'stage-5:reranking':[reranking,'Who should read the shortlist?','The librarian finds possible chapters. A subject expert checks each chapter against the actual question.','What if the scorer runs out of time?'],
+  'stage-5:graphrag':[graph,'Which links can you prove?','A college directory links a student to a department and the department to its office. That path tells you where to submit a form, but it does not give the student’s home address.','When would you combine graph and vector search?'],
   'stage-5:ingestion':[ingestion,'From PDF to evidence','A clerk checks a page register before filing a notice.','How do you prevent duplicate publication?'],
   'stage-5:chunking':[chunks,'Can the reader see the exception?','Imagine photocopying a college rule. Include its exception or point back to the complete chapter.','How would you choose a chunk size?'],
   'stage-5:rag-embeddings':[spaces,'Can you compare two maps?','Two campus maps may use different origins and scales. Keep each pin on the map that produced it.','How do you migrate without interruption?'],
@@ -154,7 +177,7 @@ export function focusBlueprint(id:string): AtlasLessonBlueprint | undefined {
       architecturalRule:invariant,breaksUnderLoad:risk
     })),
     whereCandidatesSlip:steps.slice(2).map(([name,,,fix,risk])=>({boldMistake:name,failureUnderLoad:risk,fix})),
-    comparisonTable:{title:'Use cases, checks and failure modes',rows:[]},
+    comparisonTable:{title:steps===graph?'GraphRAG, vector search or hybrid retrieval?':'Use cases, checks and failure modes',rows:[]},
     interviewQuotes:[{prompt,quote:steps===chunks?'Label answer spans and compare coverage, duplicates and cost across window sizes.':steps===indexes?'Measure recall against a filtered exact scan, then check returned IDs and query plans separately.':steps===ingestion?ingestion[3][1]+' '+ingestion[3][3]:steps[4][1]+' '+steps[4][3]}]
   }
 }

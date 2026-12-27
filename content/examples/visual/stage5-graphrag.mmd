@@ -1,7 +1,2 @@
 flowchart TD
- A[GraphRAG and knowledge graphs source or query] --> B[Validate identity, policy and provenance]
- B --> C[Core evidence / retrieval operation]
- C --> D[Expose ranking, offsets and source trace]
- D --> E[Validate grounding, ACL and resource budget]
- E --> F[Evaluation, audit and regression tests]
- F -. improve .-> B
+  N0["Triples and extraction"] --> N1["Entity resolution"] --> N2["Local GraphRAG"] --> N3["Global GraphRAG and communities"] --> N4["Graph and vector fusion"]

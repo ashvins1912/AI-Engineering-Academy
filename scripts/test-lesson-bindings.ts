@@ -12,7 +12,7 @@ const stage5Programs:string[] = []
 const signatures:Record<string,RegExp> = {
   ingestion:/missing/, chunking:/parent_id/, 'rag-embeddings':/watermark_match/,
   'vector-db':/ivfRecall/, retrieval:/rrf_k/, generation:/packed.get/,
-  reranking:/degraded/, 'agentic-rag':/policy_register/
+  graphrag:/communities/, reranking:/degraded/, 'agentic-rag':/policy_register/
 }
 let fixtures=0
 let presets=0
@@ -67,6 +67,15 @@ for (const stage of curriculum) for (const module of stage.modules) for (const l
       run(preset.env, (passed:boolean)=>{assert(passed);checks++}, (_:string,data:unknown)=>{artifact=data}, {log:()=>{}})
       if (signatures[slug]) presets++
       const i = Number(preset.id)
+      if (slug==='graphrag') {
+        assert(!JSON.stringify(artifact).includes('E3') && !JSON.stringify(artifact).includes('E4'))
+        if (i===0) assert.deepEqual(artifact.paths[1].map((step:{source:string})=>step.source),['E1','E2'])
+        if (i===1) assert(!JSON.stringify(artifact).includes('Bengaluru'))
+        if (i===2) assert.equal(artifact.paths.length,0)
+        if (i===3) assert.equal(artifact.communities.length,2)
+        if (i===4) assert.equal(artifact.candidates[0].id,'E2')
+        if (i===5) assert.equal(artifact.paths.length,1)
+      }
       if (slug==='retrieval') assert.equal(artifact.route,['expand','exact','multi','hybrid','abstain'][i])
       if (slug==='agentic-rag') assert.equal(artifact.reason,['complete','call_limit','clarify','call_limit','duplicate'][i])
       if (slug==='reranking') assert.equal(artifact.degraded,i===1)
@@ -76,7 +85,7 @@ for (const stage of curriculum) for (const module of stage.modules) for (const l
     }
   }
 }
-assert.equal(fixtures,8)
+assert.equal(fixtures,9)
 console.log(fixtures,'Stage 05 fixtures and',presets,'live presets')
 if (process.argv.includes('--libraries')) {
   const lib = spawnSync('python3', ['-B','-c',`

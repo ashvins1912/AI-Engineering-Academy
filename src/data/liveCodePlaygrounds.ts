@@ -1957,6 +1957,78 @@ function answerLab(generation:boolean, agent=false): DomainTemplate {
   }
 }
 
+function graphLab(): DomainTemplate {
+  const blocks:[CodeBadgeType,string,string,string][] = [
+    ['INPUT','Extract typed triples','Resolve only a reviewed alias. Match both endpoint types and retain the source span.',String.raw`const rows=[
+ ["E1","Alice works for Acme Ltd.",.98,[.6,.8],"campus","staff"],
+ ["E2","Acme is based in Bengaluru.",.91,[1,0],"campus",ENV.revoke_location?"legal":"staff"],
+ ["E3","Acme is based in Pune.",.99,[1,0],"campus","legal"],
+ ["E4","Acme is based in Mumbai.",1,[1,0],"other","staff"],
+ ["E5","Orion is based in Pune.",.97,[.8,.6],"campus","staff"],
+ ["E6","Acme partners with Orion.",.86,[0,1],"campus","staff"]
+];
+const permitted=row=>row[4]==="campus" && row[5]==="staff";
+const types={Alice:"person",Acme:"company",Orion:"company",Pune:"city",Bengaluru:"city"};
+const schema={"works for":["works_for","person","company"],"is based in":["located_in","company","city"],"partners with":["partners_with","company","company"]};
+const canonical=s=>s==="Acme Ltd" && ENV.entity_merge_threshold<=.94?"Acme":s;
+const edges=[];
+for(const row of rows.filter(permitted)){
+  const [id,text,confidence,vector]=row;
+  const match=text.match(/^(.+?) (works for|is based in|partners with) (.+)\.$/);
+  if(!match || confidence<ENV.min_edge_confidence) continue;
+  const [rel,from,to]=schema[match[2]], a=canonical(match[1]), b=canonical(match[3]);
+  if(ENV.allowed_relations.split(",").includes(rel) && types[a]===from && types[b]===to)
+    edges.push({id,a,rel,b,row,vector,span:[0,text.length],version:"v1"});
+}`],
+    ['COMPUTE','Follow authorized edges','Use a queue for breadth-first traversal. A path is not a new direct relation.',`const queue=[["Alice",[]]], seen=new Set(["Alice"]), paths=[], proximity={};
+while(queue.length){
+  const [node,path]=queue.shift();
+  if(path.length>=ENV.max_hops) continue;
+  for(const e of edges){
+    if(!permitted(e.row) || e.a!==node || seen.has(e.b)) continue;
+    const next=path.concat({triple:[e.a,e.rel,e.b],source:e.id,span:e.span,version:e.version});
+    seen.add(e.b); queue.push([e.b,next]); paths.push(next);
+    proximity[e.id]=1/next.length;
+  }
+}`],
+    ['COMPUTE','Build global groups','Use weak components of the permitted graph. At level one omit partnership bridges.',`const groups=[];
+for(const e of edges){
+  if(ENV.community_level===1 && e.rel==="partners_with") continue;
+  const merged=new Set([e.a,e.b]);
+  for(let i=groups.length-1;i>=0;i--){
+    if(groups[i].has(e.a)||groups[i].has(e.b)){
+      groups[i].forEach(x=>merged.add(x)); groups.splice(i,1);
+    }
+  }
+  groups.push(merged);
+}
+const communities=groups.map(g=>Array.from(g).sort());`],
+    ['OUTPUT','Fuse authorized candidates','Compare inverse path length with cosine to the unit query [1,0]. Global matches need separate evidence.',`const w=ENV.graph_weight;
+const candidates=edges.map(e=>({id:e.id,score:w*(proximity[e.id]||0)+(1-w)*e.vector[0]/Math.hypot(...e.vector)}))
+  .filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+const report={paths,communities,candidates};
+emitArtifact("Graph evidence",report);
+console.log(report);
+assert(!candidates.some(x=>["E3","E4"].includes(x.id)),"Restricted edges excluded");
+assert(!ENV.revoke_location || !JSON.stringify(report).includes("Bengaluru"),"Revoked edge absent everywhere");
+assert(paths.every(p=>p.length<=ENV.max_hops),"Bounded paths");`]
+  ]
+  return {
+    ...compileAnnotatedCode(blocks.map(([badge,title,note,code],i)=>({
+      id:'graph-'+i,stageId:'graph-step-'+i,badge,title,label:title,lines:code.split('\n'),
+      sublabel:note,whatItDoes:note,whyItMatters:'Every returned relation needs an authorized source.',
+      dataShape:'6 records',complexity:'O(V × E) for this edge-list scan'
+    }))),
+    summary:'Follow Alice to her employer, check the office location and compare local paths with global groups.',
+    presets:['Two hops','Revoke location','Reject alias','Separate communities','Vector only','Employment only'].map((label,i)=>({
+      id:String(i),label,summary:'Inspect the source IDs and compare each result with the original path.',
+      env:{max_hops:2,min_edge_confidence:.85,allowed_relations:i===5?'works_for':'works_for,located_in,partners_with',
+        entity_merge_threshold:i===2 ? .95 : .9,community_level:i===3?1:0,graph_weight:i===4?0:.65,revoke_location:i===1}
+    })),
+    pythonReference:lessonBinding('stage-5:graphrag').source
+  }
+}
+
 function searchLab(index: boolean): DomainTemplate {
   const blocks = index ? indexBlocks : retrievalBlocks
   const badges: CodeBadgeType[] = ['INPUT','COMPUTE','COMPUTE','OUTPUT']
@@ -2117,6 +2189,7 @@ function evidenceLab(ingestion: boolean): DomainTemplate {
 
 function selectTemplateForSlug(slug: string, stageNum: number): DomainTemplate {
   const s = slug.toLowerCase()
+  if (s === 'graphrag') return graphLab()
   if (s === 'agentic-rag') return answerLab(false,true)
   if (s === 'generation' || s === 'reranking') return answerLab(s === 'generation')
   if (s === 'vector-db' || s === 'retrieval') return searchLab(s === 'vector-db')

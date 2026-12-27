@@ -4,6 +4,8 @@ import { getLivePlaygroundForLesson } from '../data/liveCodePlaygrounds'
 import { runInVirtualSandbox } from '../utils/sandboxRunner'
 
 const ranges:Record<string,[number,number,number]> = {
+  max_hops:[0,4,1],min_edge_confidence:[0,1,.01],entity_merge_threshold:[0,1,.01],
+  community_level:[0,1,1],graph_weight:[0,1,.05],
   max_rounds:[1,5,1],coverage:[.1,1,.1],router_confidence_min:[.1,1,.05],max_subqueries:[1,4,1],
   max_tool_calls:[1,6,1],hop_timeout_ms:[5,300,5],min_relevance:[.1,1,.05],
   M:[1,3,1],efSearch:[1,4,1],nlist:[1,4,1],nprobe:[1,4,1],top_k:[1,50,1],quantization_bits:[1,16,1],
@@ -34,6 +36,13 @@ export default function SearchControls({lesson}:{lesson:Lesson}) {
         const i=Number(e.target.value)
         select(i);update(lab.presets[i].env);show('')
       }}>{lab.presets.map((p,i)=><option key={p.id} value={i}>{p.label}</option>)}</select></label>
+      {typeof env.allowed_relations === 'string' && <label>Allowed relations
+        <select value={env.allowed_relations} onChange={e=>{update({...env,allowed_relations:e.target.value});show('')}}>
+          <option value="works_for,located_in,partners_with">All three relations</option>
+          <option value="works_for,located_in">Employment and location</option>
+          <option value="works_for">Employment only</option>
+        </select>
+      </label>}
       {Object.entries(env).map(([name,value])=>{
         if (!ranges[name] || typeof value!=='number') return null
         const [min,max,step] = ranges[name]

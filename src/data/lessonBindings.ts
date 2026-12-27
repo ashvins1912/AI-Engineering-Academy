@@ -9,6 +9,35 @@ const queries: Record<string, string> = {
 }
 
 const extraChecks:Record<string,string> = {
+  graphrag: `# Directed schema and reviewed alias for a scoped example.
+types = {"Alice":"person","Acme":"company","Bengaluru":"city","Pune":"city"}
+schema = {"works_for":("person","company"),"located_in":("company","city")}
+alias = {"Acme Ltd":"Acme"}
+edges = [
+    ("Alice","works_for","Acme Ltd","E1","campus","staff",.6),
+    ("Acme","located_in","Bengaluru","E2","campus","staff",1.),
+    ("Acme","located_in","Pune","E3","campus","legal",1.)]
+def traverse(tenant, group, max_hops=2, graph_weight=.65):
+    queue, visited, hits = [("Alice",())], {"Alice"}, []
+    while queue:
+        node, path = queue.pop(0)
+        if len(path) >= max_hops:
+            continue
+        for left, rel, right, source, owner, tag, cosine in edges:
+            if owner != tenant or tag != group:
+                continue
+            a, b = alias.get(left,left), alias.get(right,right)
+            if a != node or b in visited or schema.get(rel) != (types[a],types[b]):
+                continue
+            refs = path + (source,)
+            hits.append((graph_weight/len(refs)+(1-graph_weight)*cosine,b,refs))
+            visited.add(b)
+            queue.append((b,refs))
+    return sorted(hits, reverse=True)
+hits = traverse("campus","staff")
+assert hits[-1][1:] == ("Bengaluru",("E1","E2"))
+assert not traverse("other","staff")
+assert len(traverse("campus","staff",1)) == 1`,
   'vector-db': `# Filter before assigning points to their closest centroid.
 rows = [(0,"acme"),(4,"acme"),(6,"acme"),(10,"acme"),(4.9,"other")]
 points = [p for p,t in rows if t=="acme"]
@@ -45,6 +74,11 @@ assert set(required)==evidence`
 }
 
 const numpyExamples: Record<string,string> = {
+  graphrag: `# Unit passage vectors in traversal order and query [1, 0].
+vectors = numpy.array([[.6,.8],[1.,0.]])
+proximity = 1/numpy.array([len(path) for _,_,path in hits])
+scores = .65*proximity + .35*(vectors @ numpy.array([1.,0.]))
+numpy.testing.assert_allclose(scores,[.86,.675])`,
   'vector-db': `xs = numpy.array(points)
 distances = abs(xs[:,None]-numpy.array(centers))
 assert distances.argmin(axis=1).tolist()==[0,0,1,1]`,

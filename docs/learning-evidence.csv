@@ -42,7 +42,7 @@ stage-3:forward,Forward propagation and tensor contracts,worked example + math,a
 stage-6:frameworks,Agent framework comparison,worked example + math,animation,4,project excerpt,see project,frameworks,direct,yes
 stage-5:generation,Grounded answer generation,worked example + math,animation,3,project excerpt,see project,generation,direct,yes
 stage-2:gmm,Gaussian mixture models and EM,worked example + math,animation,3,project pointer,see project,gmm,direct,yes
-stage-5:graphrag,GraphRAG and knowledge graphs,worked example + math,animation,3,project pointer,see project,graphrag,direct,yes
+stage-5:graphrag,GraphRAG and knowledge graphs,worked example + math,animation,3,project excerpt,see project,graphrag,direct,yes
 stage-6:human-loop,Human-in-the-loop controls,worked example + math,animation,3,project excerpt,see project,human-loop,direct,yes
 stage-2:hyperparameter-tuning,Hyperparameter optimization and calibration,worked example + math,animation,3,project pointer,see project,hyperparameter-tuning,direct,yes
 stage-7:ibm-acp,IBM/BeeAI Agent Communication Protocol — history and A2A migration,worked example + math,animation,4,project excerpt,see project,ibm-acp,direct,yes

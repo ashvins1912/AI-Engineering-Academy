@@ -1,3 +1,6 @@
+import graphSource from '../../examples/stage-05/graphrag.py?raw'
+import graphCfg from '../../examples/stage-05/graphrag.config.json?raw'
+import graphTests from '../../examples/stage-05/test_graphrag.py?raw'
 import agentSource from '../../examples/stage-05/adaptive_rag.py?raw'
 import agentCfg from '../../examples/stage-05/adaptive_rag.config.yaml?raw'
 import agentTests from '../../examples/stage-05/test_adaptive_rag.py?raw'
@@ -46,6 +49,8 @@ const files: Record<string, Record<string, string>> = {
 
 const searchFiles = {'vector_indexes.py':vectorSource,'hybrid_retrieval.py':retrievalSource,'retrieval.config.json':retrievalSettings,'test_search.py':searchTests}
 const packs:Record<string,[string,string,Record<string,string>]> = {
+  graphrag:['python graphrag.py','Use 0–4 hops and confidence, merge and graph weights from 0 to 1. Allow works_for, located_in or partners_with. Level 0 groups connected entities. Level 1 omits partnership links. The offline fixture uses reviewed aliases, rule-based extraction and fixed vectors. For production, scope identity resolution and invalidate summaries on access changes.',
+    {'graphrag.config.json':graphCfg,'graphrag.py':graphSource,'test_graphrag.py':graphTests}],
   'agentic-rag':['python adaptive_rag.py','Set positive limits for calls, rounds, subqueries and hop time. Confidence, coverage and relevance must be above 0 and at most 1. The browser simulates latency. Python enforces deadlines and accepts only records with tenant, ACL, document ID, version and text. In production propagate deadlines and cancellation to each tool.',
     {'adaptive_rag.config.yaml':agentCfg,'adaptive_rag.py':agentSource,'test_adaptive_rag.py':agentTests}],
   'vector-db':['python vector_indexes.py indexes.config.json','Use 1 ≤ nprobe ≤ nlist ≤ authorized point count and 1–16 quantization bits. M and efSearch control the teaching graph. In production use the PostgreSQL HNSW settings in the SQL file, with ef_construction at least twice m. Run the SQL in a disposable pgvector database and inspect both plans. Planner overrides are for the tiny fixture only.',
