@@ -1,3 +1,4 @@
+import { focusBlueprint } from './stage5Focus'
 import type { Lesson } from './curriculum'
 
 export interface AtlasScaleMetric {
@@ -1546,6 +1547,8 @@ export function getAtlasBlueprint(
   stageIndex: number
 ): AtlasLessonBlueprint {
   const slug = getSlug(lesson.id)
+  const focus = focusBlueprint(lesson.id)
+  if (focus) return focus
   if (FLAGSHIP_BLUEPRINTS[slug]) {
     return FLAGSHIP_BLUEPRINTS[slug]
   }

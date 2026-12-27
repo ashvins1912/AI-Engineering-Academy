@@ -1,3 +1,6 @@
+import SearchControls from './SearchControls'
+import { FocusControls, FocusTheory } from './Stage5Focus'
+import { focusSteps } from '../data/stage5Focus'
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import {
   AlertTriangle,
@@ -197,7 +200,7 @@ export default function TwoSectionLessonGuide({
           SECTION 1: PLAIN-ENGLISH THEORY, EXAMPLES, DFD, OPTIMIZATION & SAFETY
          ===================================================================== */}
       {(viewMode === 'both' || viewMode === 'theory') && (
-        <section id="tsg-section-1" className="tsg-panel" aria-label="Section 1 Theory and Intuition">
+        focusSteps(lesson.id) ? <FocusTheory id={lesson.id}/> : <section id="tsg-section-1" className="tsg-panel" aria-label="Section 1 Theory and Intuition">
           <div className="tsg-panel-header">
             <span className="tsg-section-label sky">
               <BookOpen size={14} />
@@ -721,6 +724,11 @@ export default function TwoSectionLessonGuide({
           </div>
 
           {/* Interactive Accuracy & Hallucination-Safe Virtual Playground */}
+          {focusSteps(lesson.id) ? (
+            ['stage-5:chunking','stage-5:rag-embeddings'].includes(lesson.id)
+              ? <FocusControls key={lesson.id} id={lesson.id}/>
+              : <SearchControls key={lesson.id} lesson={lesson}/>
+          ) : <>
           <div className="tsg-sim-box">
             <div className="tsg-dfd-head">
               <div>
@@ -880,6 +888,7 @@ export default function TwoSectionLessonGuide({
               </ul>
             </div>
           </div>
+          </>}
         </section>
       )}
     </div>

@@ -74,36 +74,36 @@
   "architecture": {
     "diagram": "content/examples/visual/stage5-retrieval.mmd",
     "components": [
-      "Authenticated source or query",
-      "Input validation and provenance layer",
-      "Retrieval or evidence transformation",
-      "Citation/context validation",
-      "Evaluation, telemetry and audit"
+      "Dense and sparse",
+      "Query expansion",
+      "Multi-query",
+      "Routing",
+      "Hybrid RRF and reranking"
     ],
     "dataFlow": [
       {
-        "from": "Source or query",
-        "to": "Identity and input validation",
-        "payload": "File, query, tenant and access context",
-        "purpose": "Reject malformed input and derive trusted scope"
+        "payload": "“Money back” suggests refund by meaning. INV-8841-XZ must retain every hyphen.",
+        "purpose": "Apply the same ACL to both branches.",
+        "from": "Dense and sparse",
+        "to": "Query expansion"
       },
       {
-        "from": "Validator",
-        "to": "Evidence processing",
-        "payload": "Versioned content and authorized metadata",
-        "purpose": "Apply the lesson-specific parsing, indexing or retrieval operation"
+        "payload": "Append “refund” to “money back” for the sparse leg. Preserve original words and skip expansion for IDs.",
+        "purpose": "Log the added terms and cap expansion_count.",
+        "from": "Query expansion",
+        "to": "Multi-query"
       },
       {
-        "from": "Evidence processing",
-        "to": "Grounding and policy checks",
-        "payload": "Candidates, source spans, scores and provenance",
-        "purpose": "Validate relevance, access and source support"
+        "payload": "Split “refund and delivery” into two searches with independent ranks. Keep both facets represented.",
+        "purpose": "Cap multi_query_count and preserve scope on every branch.",
+        "from": "Multi-query",
+        "to": "Routing"
       },
       {
-        "from": "Grounding checks",
-        "to": "Audit and evaluation",
-        "payload": "Answer, abstention, metrics and trace",
-        "purpose": "Measure quality, safety, latency and cost"
+        "payload": "Use exact constraints for invoices, expansion for short queries and parallel searches for independent questions. Stage 12 extends this deterministic router.",
+        "purpose": "Never relax a missing explicit ID.",
+        "from": "Routing",
+        "to": "Hybrid RRF and reranking"
       }
     ],
     "trustBoundaries": [
@@ -121,24 +121,29 @@
     "fixture": "content/examples/fixtures/stage5-rag.json",
     "steps": [
       {
-        "label": "Declare provenance and access contract",
-        "explanation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Retrieval strategies.",
-        "expectedState": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'."
+        "label": "Dense and sparse",
+        "explanation": "Dense retrieval compares embedding vectors. Sparse BM25 uses term frequency, document length and corpus rarity.",
+        "expectedState": "“Money back” suggests refund by meaning. INV-8841-XZ must retain every hyphen."
       },
       {
-        "label": "Calculate the core operation",
-        "explanation": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
-        "expectedState": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence."
+        "label": "Query expansion",
+        "explanation": "Add controlled alternate terms to one query to close a vocabulary gap.",
+        "expectedState": "Append “refund” to “money back” for the sparse leg. Preserve original words and skip expansion for IDs."
       },
       {
-        "label": "Verify with executable reference",
-        "explanation": "Run bm25_scores, dense_search, reciprocal_rank_fusion and hybrid_search in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-        "expectedState": "The fixture is reproduced and the reference tests pass."
+        "label": "Multi-query",
+        "explanation": "Run separate searches for distinct subquestions or rewrites and combine results by stable ID.",
+        "expectedState": "Split “refund and delivery” into two searches with independent ranks. Keep both facets represented."
       },
       {
-        "label": "Inject a failure and recover",
-        "explanation": "Exact identifier missed by dense-only search, sparse synonym gap, duplicate candidates, stale version, ACL filter applied after retrieval and unbounded query expansion.",
-        "expectedState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+        "label": "Routing",
+        "explanation": "Select a retrieval path using intent, identifiers and query structure before spending the search budget.",
+        "expectedState": "Use exact constraints for invoices, expansion for short queries and parallel searches for independent questions. Stage 12 extends this deterministic router."
+      },
+      {
+        "label": "Hybrid RRF and reranking",
+        "explanation": "Reciprocal rank fusion adds weight / (k + one-based rank) across lists. Raw weighted sums instead require comparable score scales.",
+        "expectedState": "With k = 60 and unit weights, ranks 1 and 2 contribute 1/61 + 1/62. Rerank the shortlist on query coverage, then abstain below tau."
       }
     ],
     "accessibility": [
@@ -147,59 +152,68 @@
       "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
     ],
     "animation": {
-      "objective": "Expose the evidence and provenance contract for Retrieval strategies through a deterministic fixture and inspectable intermediate states.",
+      "objective": "Keep candidate_k, rerank_top_n and the relevance threshold separate.",
       "stages": [
         {
           "step": 1,
-          "title": "Declare provenance and access contract",
-          "narration": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Retrieval strategies.",
-          "input": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
-          "transformation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Retrieval strategies.",
-          "output": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
-          "visualState": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'."
+          "title": "Dense and sparse",
+          "narration": "Dense retrieval compares embedding vectors. Sparse BM25 uses term frequency, document length and corpus rarity.",
+          "input": "Authorize",
+          "transformation": "Apply the same ACL to both branches.",
+          "output": "“Money back” suggests refund by meaning. INV-8841-XZ must retain every hyphen.",
+          "visualState": "Authorize → Tokenize and encode → Two ranked lists"
         },
         {
           "step": 2,
-          "title": "Calculate the core operation",
-          "narration": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
-          "input": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
-          "transformation": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
-          "output": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence.",
-          "visualState": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence."
+          "title": "Query expansion",
+          "narration": "Add controlled alternate terms to one query to close a vocabulary gap.",
+          "input": "Short phrase",
+          "transformation": "Log the added terms and cap expansion_count.",
+          "output": "Append “refund” to “money back” for the sparse leg. Preserve original words and skip expansion for IDs.",
+          "visualState": "Short phrase → Known synonyms → One expanded query"
         },
         {
           "step": 3,
-          "title": "Verify with executable reference",
-          "narration": "Run bm25_scores, dense_search, reciprocal_rank_fusion and hybrid_search in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "input": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence.",
-          "transformation": "Run bm25_scores, dense_search, reciprocal_rank_fusion and hybrid_search in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "output": "The fixture is reproduced and the reference tests pass.",
-          "visualState": "The fixture is reproduced and the reference tests pass."
+          "title": "Multi-query",
+          "narration": "Run separate searches for distinct subquestions or rewrites and combine results by stable ID.",
+          "input": "Compound request",
+          "transformation": "Cap multi_query_count and preserve scope on every branch.",
+          "output": "Split “refund and delivery” into two searches with independent ranks. Keep both facets represented.",
+          "visualState": "Compound request → Split facets → Bound fan-out → Merge IDs"
         },
         {
           "step": 4,
-          "title": "Inject a failure and recover",
-          "narration": "Exact identifier missed by dense-only search, sparse synonym gap, duplicate candidates, stale version, ACL filter applied after retrieval and unbounded query expansion.",
-          "input": "The fixture is reproduced and the reference tests pass.",
-          "transformation": "Exact identifier missed by dense-only search, sparse synonym gap, duplicate candidates, stale version, ACL filter applied after retrieval and unbounded query expansion.",
-          "output": "The failure is rejected, bounded or surfaced with provenance and a regression test.",
-          "visualState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+          "title": "Routing",
+          "narration": "Select a retrieval path using intent, identifiers and query structure before spending the search budget.",
+          "input": "Inspect intent",
+          "transformation": "Never relax a missing explicit ID.",
+          "output": "Use exact constraints for invoices, expansion for short queries and parallel searches for independent questions. Stage 12 extends this deterministic router.",
+          "visualState": "Inspect intent → ID or compound? → Choose route → Apply limits"
+        },
+        {
+          "step": 5,
+          "title": "Hybrid RRF and reranking",
+          "narration": "Reciprocal rank fusion adds weight / (k + one-based rank) across lists. Raw weighted sums instead require comparable score scales.",
+          "input": "Rank lists",
+          "transformation": "Keep candidate_k, rerank_top_n and the relevance threshold separate.",
+          "output": "With k = 60 and unit weights, ranks 1 and 2 contribute 1/61 + 1/62. Rerank the shortlist on query coverage, then abstain below tau.",
+          "visualState": "Rank lists → Fuse IDs → Rerank → Answer or abstain"
         }
       ],
       "controls": [
         {
-          "name": "topKOrChunkSize",
+          "name": "rrf_k",
           "min": 1,
-          "max": 20,
-          "defaultValue": 5,
-          "effect": "Change a retrieval depth, chunk or candidate budget and recompute the visible ranking or chunk count."
+          "max": 100,
+          "defaultValue": 60,
+          "effect": "Change rrf_k in the local configuration and rerun the fixture. Apply the same ACL to both branches."
         },
         {
-          "name": "thresholdOrOverlap",
+          "name": "rerank_tau",
           "min": 0,
           "max": 1,
-          "defaultValue": 0.5,
-          "effect": "Change a confidence, similarity, coverage or overlap parameter and show how evidence selection changes."
+          "defaultValue": 0.45,
+          "effect": "Change rerank_tau in the local configuration and rerun the fixture. Log the added terms and cap expansion_count."
         }
       ],
       "playback": {
@@ -218,19 +232,29 @@
     "input": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'.",
     "steps": [
       {
-        "operation": "Record source and policy context",
-        "reasoning": "Identify trusted tenant, source version, metadata, dimensions and evidence assumptions before processing.",
-        "result": "Corpus has POL-17 policy ID and a paraphrase 'money returned'; query='POL-17 refund'."
+        "operation": "Dense and sparse",
+        "reasoning": "Dense retrieval compares embedding vectors. Sparse BM25 uses term frequency, document length and corpus rarity.",
+        "result": "“Money back” suggests refund by meaning. INV-8841-XZ must retain every hyphen."
       },
       {
-        "operation": "Apply the mathematical or retrieval rule",
-        "reasoning": "BM25 weights term frequency, inverse document frequency and document length. RRF score(d)=Σᵣ wᵣ/(k+rankᵣ(d)); fusion combines ranks without assuming dense and sparse scores are calibrated alike.",
-        "result": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence."
+        "operation": "Query expansion",
+        "reasoning": "Add controlled alternate terms to one query to close a vocabulary gap.",
+        "result": "Append “refund” to “money back” for the sparse leg. Preserve original words and skip expansion for IDs."
       },
       {
-        "operation": "Validate evidence and limitations",
-        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live model quality, access policy or provider integration.",
-        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+        "operation": "Multi-query",
+        "reasoning": "Run separate searches for distinct subquestions or rewrites and combine results by stable ID.",
+        "result": "Split “refund and delivery” into two searches with independent ranks. Keep both facets represented."
+      },
+      {
+        "operation": "Routing",
+        "reasoning": "Select a retrieval path using intent, identifiers and query structure before spending the search budget.",
+        "result": "Use exact constraints for invoices, expansion for short queries and parallel searches for independent questions. Stage 12 extends this deterministic router."
+      },
+      {
+        "operation": "Hybrid RRF and reranking",
+        "reasoning": "Reciprocal rank fusion adds weight / (k + one-based rank) across lists. Raw weighted sums instead require comparable score scales.",
+        "result": "With k = 60 and unit weights, ranks 1 and 2 contribute 1/61 + 1/62. Rerank the shortlist on query coverage, then abstain below tau."
       }
     ],
     "expectedOutput": "Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence."
@@ -284,9 +308,9 @@
     "guidedExercise": {
       "title": "Build a Retrieval strategies evidence lab",
       "instructions": "Merge ranked BM25 and dense lists using RRF formula 1/(k + rank), apply ACL filters on both legs, and test zero-token/punctuation queries.",
-      "starterCode": "# Retrieval strategies\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
-      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/main.py\n",
-      "unitTests": "# Expected: Sparse BM25 strongly surfaces the exact policy identifier; dense similarity can surface paraphrases; reciprocal-rank fusion combines ranking evidence.\n# Failure to test: Exact identifier missed by dense-only search, sparse synonym gap, duplicate candidates, stale version, ACL filter applied after retrieval and unbounded query expansion."
+      "starterCode": "# Run in examples/stage-05\nfrom hybrid_retrieval import search",
+      "solutionCode": "from hybrid_retrieval import search\nroute, hits = search(\"POL-17 refund\",\"acme\",[\"staff\"])",
+      "unitTests": "assert route==\"exact\" and hits[0][0]==\"policy\"\nassert search(\"...\",\"acme\",[\"staff\"])[0]==\"abstain\"\nassert search(\"money back\",\"acme\",[\"staff\"])[0]==\"expand\""
     },
     "miniAppIntegration": {
       "projectGoal": "Add retrieval strategies to the multi-tenant evidence-grounded assistant.",

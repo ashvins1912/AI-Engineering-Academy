@@ -1,0 +1,17 @@
+{
+  "blue": {
+    "model_id": "academy/offline-topics", "revision": "v1", "dimensions": 3,
+    "query_prefix": "query: ", "document_prefix": "passage: ",
+    "metric": "cosine", "normalize": true, "batch_size": 2
+  },
+  "green": {
+    "model_id": "academy/offline-topics", "revision": "v2", "dimensions": 4,
+    "query_prefix": "query: ", "document_prefix": "passage: ",
+    "metric": "dot", "normalize": true, "batch_size": 2
+  },
+  "migration": {
+    "active": "blue", "candidate": "green", "shadow": true,
+    "min_top1_accuracy": 1.0, "max_regressions": 0, "max_p95_ms": 150,
+    "require_watermark_match": true, "retain_previous": true
+  }
+}

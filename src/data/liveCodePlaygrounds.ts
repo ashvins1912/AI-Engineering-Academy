@@ -1,3 +1,4 @@
+import { indexBlocks, retrievalBlocks, groundingBlocks, rerankBlocks, agentBlocks } from './searchPlaygrounds'
 import { lessonBinding } from './lessonBindings'
 import type { Lesson } from './curriculum'
 import type { BeginnerCurriculumTopic } from './beginnerCurriculumTypes'
@@ -1924,6 +1925,146 @@ function buildCapstoneE2ETemplate(): DomainTemplate {
   }
 }
 
+function answerLab(generation:boolean, agent=false): DomainTemplate {
+  const blocks = agent ? agentBlocks : generation ? groundingBlocks : rerankBlocks
+  const correct = 'Refunds within 30 days. [S1]\nFinal sale excluded. [S2]'
+  const presets: PlaygroundPreset[] = agent ?
+    ['Corrective pass','Tool limit','Clarify','Timeout','Duplicate rewrite'].map((label,i)=>({
+      id:String(i),label,summary:'Observe routing, grading and the stop reason.',
+      env:{query:i===2?'help':'policy date and exception',max_rounds:i===4?4:2,coverage:.6,router_confidence_min:.8,
+        max_subqueries:2,max_tool_calls:i===1?2:3,hop_timeout_ms:i===3?10:i===4?35:150,
+        duplicate_query_dedup:true,min_relevance:.75}
+    })) : generation ?
+    ['Verified','Fabricated ID','Wrong amount','Conflict','Missing evidence','Foreign marker'].map((label,i)=>({
+      id:String(i),label,summary:'Only release a complete, supported answer.',
+      env:{max_context_tokens:i===4?2:128,min_evidence_score:.45,conflict:i===3,expected:i===0,
+        abstention_message:'Insufficient evidence',answer:i===1?correct.replace('S2','S9'):i===2?correct.replace('30','90'):i===5?correct.replace('S2','Page X'):correct}
+    })) :
+    ['Pair scoring','Timeout','Hinglish','No evidence'].map((label,i)=>({
+      id:String(i),label,summary:'Compare authorized first-stage order with the second pass.',
+      env:{query:i===2?'paisa wapas':i===3?'unrelated':'SKU-409 refund',rrf_k:60,top_k:50,top_n:5,
+        min_rerank_score:.65,rerank_timeout_ms:120,simulated_ms:i===1?150:40}
+    }))
+  const badges:CodeBadgeType[]=['INPUT','COMPUTE','OUTPUT']
+  return {
+    ...compileAnnotatedCode(blocks.map(([title,note,code],i)=>({
+      badge:badges[i],title,lines:code.split('\n'),label:title,sublabel:note,id:String(i),stageId:'step-'+i,
+      whatItDoes:note,whyItMatters:agent?'Avoid repeated tool calls.':generation?'Reject unsupported claims.':'Preserve scope even during a timeout.',
+      dataShape:agent?'2 facets':generation?'4 sources':'5 records',complexity:'Small in-memory fixture'
+    }))),
+    summary:agent?'Route, retrieve and correct with local tools.':generation?'Pack, verify and abstain.':'Fuse, score and test the timeout path.',
+    presets,pythonReference:lessonBinding(agent?'stage-5:agentic-rag':generation?'stage-5:generation':'stage-5:reranking').source
+  }
+}
+
+function searchLab(index: boolean): DomainTemplate {
+  const blocks = index ? indexBlocks : retrievalBlocks
+  const badges: CodeBadgeType[] = ['INPUT','COMPUTE','COMPUTE','OUTPUT']
+  const presets: PlaygroundPreset[] = index
+    ? ['Narrow IVF','All lists','Low graph budget','One-bit quantization'].map((label,i)=>({
+      id:String(i),label,summary:'Compare each candidate set with the filtered exact top two.',
+      env:{M:2,efSearch:i===2?1:3,nlist:2,nprobe:i===1?2:1,top_k:2,quantization_bits:i===3?1:8}
+    }))
+    : ['money back','INV-8841-XZ','refund and delivery','refund within thirty days','unrelated'].map((query,i)=>({
+      id:String(i),label:query,summary:'Inspect the selected route, query variants, RRF and reranked hits.',
+      env:{query,rrf_k:60,dense_weight:1,sparse_weight:1,candidate_k:4,rerank_top_n:2,
+        rerank_tau:.45,expansion_count:1,multi_query_count:2}
+    }))
+  return {
+    ...compileAnnotatedCode(blocks.map(([title,note,code],i)=>({
+      badge:badges[i],title,lines:code.split('\n'),label:title,sublabel:note,id:String(i),stageId:'step-'+i,
+      whatItDoes:note,whyItMatters:index?'Measure recall against the same authorized corpus.':'Keep exact identifiers and avoid ungrounded answers.',
+      dataShape:index?'4 points':'3 permitted records',complexity:'Small in-memory fixture'
+    }))),
+    summary:index?'Exact vs IVF, a single-layer graph and quantization.':'Route, score, fuse, rerank and abstain.',
+    presets, pythonReference:lessonBinding(index?'stage-5:vector-db':'stage-5:retrieval').source
+  }
+}
+
+function focusLab(chunking: boolean): DomainTemplate {
+  const blocks: [CodeBadgeType, string, string, string[]][] = chunking ? [
+    ['INPUT','Read source tokens','Keep source positions and validate window budgets.',[
+      'const {strategy, target_tokens, overlap_tokens, parent_tokens, similarity_threshold} = ENV;',
+      'const words = "Refunds take thirty days. Refund exceptions need approval. Pods scale automatically.".split(" ");',
+      'if (![target_tokens, overlap_tokens, parent_tokens].every(Number.isInteger) || overlap_tokens < 0 || target_tokens <= overlap_tokens || parent_tokens < target_tokens) throw Error("Invalid budgets");',
+      'const chunks = [];'
+    ]],
+    ['COMPUTE','Choose boundaries','Use sentence ends, fixed parent spans or adjacent sentence vectors.',[
+      'if (strategy === "semantic") {',
+      '  const ends = [4, 8, 11], vectors = [[1,0],[0.96,0.28],[0,1]]; // unit vectors',
+      '  let start = 0;',
+      '  ends.forEach((end,i) => {',
+      '    const next = vectors[i+1];',
+      '    const cosine = next && vectors[i].reduce((s,x,j) => s+x*next[j],0);',
+      '    if (!next || cosine < similarity_threshold) { chunks.push({start,end}); start=end; }',
+      '  });',
+      '} else {',
+      '  const width = strategy === "parent_child" ? parent_tokens : words.length;',
+      '  for (let p=0; p<words.length; p+=width) {',
+      '    const limit = Math.min(p+width,words.length);',
+      '    for (let start=p; start<limit;) {',
+      '      let end = Math.min(start+target_tokens,limit);',
+      '      if (strategy === "recursive" && end < limit) {',
+      '        for (let j=end; j>start+overlap_tokens; j--) if (words[j-1].endsWith(".")) { end=j; break; }',
+      '      }',
+      '      chunks.push({start,end,parent_id:"policy-v1-"+p,parent_end:limit});',
+      '      if (end === limit) break;',
+      '      start = end-overlap_tokens;',
+      '    }',
+      '  }',
+      '}'
+    ]],
+    ['OUTPUT','Inspect coverage','Every source word must appear inside a valid span.',[
+      'const prefix = strategy === "contextual" ? "[Policy v1] " : "";',
+      'emitArtifact("Source spans",chunks.map(c=>({...c,text:prefix+words.slice(c.start,c.end).join(" ")})));',
+      'console.log(strategy,chunks);',
+      'assert(words.every((_,i)=>chunks.some(c=>c.start<=i && i<c.end)), "All words covered");',
+      'assert(chunks.every(c=>c.start<c.end && c.end<=(c.parent_end ?? words.length)), "Inside parent");'
+    ]]
+  ] : [
+    ['INPUT','Validate the space','Use the same pinned fixture revision for both roles.',[
+      'const {metric,normalize,dimensions,revision,query_prefix,document_prefix} = ENV;',
+      'const texts = [query_prefix+"money back", document_prefix+"refund", document_prefix+"delivery"];',
+      'const vectors = [[1,0],[1,0],[3,4]]; // supplied toy encoder outputs',
+      'if (revision!=="fixture-v1" || vectors.some(v=>v.length!==dimensions)) throw Error("Re-encode before switching spaces");'
+    ]],
+    ['COMPUTE','Compare candidates','Cosine uses unit vectors. Rank L2 by negative distance.',[
+      'const [q,...docs] = vectors.map(v=>{',
+      '  const length = Math.hypot(...v);',
+      '  if (!length) throw Error("Zero vector");',
+      '  return normalize || metric==="cosine" ? v.map(x=>x/length) : v;',
+      '});',
+      'const scores = docs.map(d=>metric==="L2" ? -Math.hypot(...d.map((x,i)=>x-q[i])) : d.reduce((sum,x,i)=>sum+x*q[i],0));'
+    ]],
+    ['OUTPUT','Shadow gate','Only promote a synchronized candidate that returns the labelled hit.',[
+      'const hit = scores[0] > scores[1];',
+      'const route = hit && ENV.watermark_match ? "green" : "blue";',
+      'emitArtifact("Ranking",{texts,scores,route});',
+      'console.log(scores,route);',
+      'assert(route==="blue" || (hit && ENV.watermark_match),"No unsafe switch");'
+    ]]
+  ]
+  const presets: PlaygroundPreset[] = chunking ?
+    ['recursive','semantic','parent_child','fixed','contextual'].map(strategy=>({
+      id:strategy,label:strategy,summary:'Word windows with sentence fallback, or semantic groups using fixed unit vectors.',
+      env:{strategy,target_tokens:6,overlap_tokens:1,parent_tokens:8,similarity_threshold:0.55}
+    })) :
+    ['cosine','dot','L2','shadow lag'].map((label,i)=>({
+      id:String(i),label,summary:'Compare [1,0] and [3,4] against [1,0].',
+      env:{metric:i===3?'cosine':label,normalize:i===0,dimensions:2,revision:'fixture-v1',
+        query_prefix:'query: ',document_prefix:'passage: ',watermark_match:i!==3}
+    }))
+  return {
+    ...compileAnnotatedCode(blocks.map(([badge,title,note,lines],i)=>({
+      badge,title,lines,label:title,sublabel:note,id:String(i),stageId:'step-'+i,
+      whatItDoes:note,whyItMatters:chunking?'Preserve answer spans.':'Avoid comparing incompatible spaces.',
+      dataShape:chunking?'11 words':'3 × 2',complexity:'Fixed-size example'
+    }))),
+    summary:chunking?'Compare five boundary strategies on one policy.':'Compare metric choice and shadow cutover on fixed vectors.',
+    presets, pythonReference:lessonBinding(chunking?'stage-5:chunking':'stage-5:rag-embeddings').source
+  }
+}
+
 function evidenceLab(ingestion: boolean): DomainTemplate {
   const blocks: [CodeBadgeType, string, string, string[]][] = ingestion ? [
     ['INPUT', 'Read page manifest', 'Eight digital pages and two simulated scans.', [
@@ -1976,6 +2117,10 @@ function evidenceLab(ingestion: boolean): DomainTemplate {
 
 function selectTemplateForSlug(slug: string, stageNum: number): DomainTemplate {
   const s = slug.toLowerCase()
+  if (s === 'agentic-rag') return answerLab(false,true)
+  if (s === 'generation' || s === 'reranking') return answerLab(s === 'generation')
+  if (s === 'vector-db' || s === 'retrieval') return searchLab(s === 'vector-db')
+  if (s === 'chunking' || s === 'rag-embeddings') return focusLab(s === 'chunking')
   if (s === 'ingestion' || s === 'eval-ci') return evidenceLab(s === 'ingestion')
   const dlNlpTemplate = selectDlTransformerNlpTemplate(s)
   if (dlNlpTemplate) return dlNlpTemplate

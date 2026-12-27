@@ -5,7 +5,7 @@ stage-12:advanced-retrieval,Advanced Retrieval and Context Engineering,worked ex
 stage-6:agent-eval,Agent evaluation,worked example + math,animation,4,project excerpt,see project,agent-eval,direct,yes
 stage-6:agent-loop,Agent loop and control flow,worked example + math,animation,3,project excerpt,see project,agent-loop,direct,yes
 stage-12:agent-orchestration,Advanced Agent Orchestration and Durable Execution,worked example + math,animation,4,project excerpt,see project,agent-orchestration,direct,yes
-stage-5:agentic-rag,Adaptive and agentic RAG,worked example + math,animation,3,project pointer,see project,agentic-rag,direct,yes
+stage-5:agentic-rag,Adaptive and agentic RAG,worked example + math,animation,3,project excerpt,see project,agentic-rag,direct,yes
 stage-12:ai-red-team,AI Red Teaming and Adversarial Validation,worked example + math,animation,4,project excerpt,see project,ai-red-team,direct,yes
 stage-2:anomaly-detection,Anomaly detection,worked example + math,animation,3,project pointer,see project,anomaly-detection,direct,yes
 stage-4:attention,"Self-attention Q, K and V",worked example + math,animation,3,project pointer,see project,attention,direct,yes
@@ -16,7 +16,7 @@ stage-1:calculus,Derivatives and gradients,worked example + math,animation,3,pro
 stage-11:capstone-build,Build the Enterprise RAG and Agent Vertical Slice,worked example + math,animation,5,project excerpt,see project,capstone-build,direct,yes
 stage-11:capstone-delivery,Deploy and Operate the Enterprise AI Platform,worked example + math,animation,5,project excerpt,see project,capstone-delivery,direct,yes
 stage-11:capstone-design,Enterprise Architecture and Threat Modeling,worked example + math,animation,5,project excerpt,see project,capstone-design,direct,yes
-stage-5:chunking,Chunking strategies,worked example + math,animation,3,project pointer,see project,chunking,direct,yes
+stage-5:chunking,Chunking strategies,worked example + math,animation,3,project excerpt,see project,chunking,direct,yes
 stage-9:cicd,"CI/CD Pipelines — quality gates, immutable releases and rollback",worked example + math,animation,4,project excerpt,see project,cicd,direct,yes
 stage-7:client-acp,Agent Client Protocol — IDE and coding-agent integration,worked example + math,animation,4,project excerpt,see project,client-acp,direct,yes
 stage-2:clustering,Clustering,worked example + math,animation,3,project pointer,see project,clustering,direct,yes
@@ -40,7 +40,7 @@ stage-2:feature-selection,Feature selection,worked example + math,animation,3,pr
 stage-4:finetuning,Fine-tuning and parameter-efficient adaptation,worked example + math,animation,3,project pointer,see project,finetuning,direct,yes
 stage-3:forward,Forward propagation and tensor contracts,worked example + math,animation,3,project pointer,see project,forward,direct,yes
 stage-6:frameworks,Agent framework comparison,worked example + math,animation,4,project excerpt,see project,frameworks,direct,yes
-stage-5:generation,Grounded answer generation,worked example + math,animation,3,project pointer,see project,generation,direct,yes
+stage-5:generation,Grounded answer generation,worked example + math,animation,3,project excerpt,see project,generation,direct,yes
 stage-2:gmm,Gaussian mixture models and EM,worked example + math,animation,3,project pointer,see project,gmm,direct,yes
 stage-5:graphrag,GraphRAG and knowledge graphs,worked example + math,animation,3,project pointer,see project,graphrag,direct,yes
 stage-6:human-loop,Human-in-the-loop controls,worked example + math,animation,3,project excerpt,see project,human-loop,direct,yes
@@ -50,7 +50,7 @@ stage-10:incidents,Incident Response and Recovery — operate AI systems safely 
 stage-4:inference,Inference engineering and memory estimation,worked example + math,animation,3,project pointer,see project,inference,direct,yes
 stage-12:inference-performance,Inference Performance and Capacity Engineering,worked example + math,animation,4,project excerpt,see project,inference-performance,direct,yes
 stage-9:infra,"Infrastructure as Code — Terraform, state, security and environment parity",worked example + math,animation,4,project excerpt,see project,infra,direct,yes
-stage-5:ingestion,Document ingestion and parsing,worked example + math,animation,3,project pointer,see project,ingestion,direct,yes
+stage-5:ingestion,Document ingestion and parsing,worked example + math,animation,3,project excerpt,see project,ingestion,direct,yes
 stage-9:kubernetes,"Kubernetes for AI Services — scheduling, probes, scaling and GPU workloads",worked example + math,animation,4,project excerpt,see project,kubernetes,direct,yes
 stage-6:langgraph,Graph-based agent orchestration,worked example + math,animation,4,project excerpt,see project,langgraph,direct,yes
 stage-2:linear-regression,Linear regression,worked example + math,animation,3,project pointer,see project,linear-regression,direct,yes
@@ -81,12 +81,12 @@ stage-1:probability,Probability and statistics,worked example + math,animation,3
 stage-10:prompt-injection,Prompt Injection and Data Exfiltration — trust boundaries for LLM applications,worked example + math,animation,5,project excerpt,see project,prompt-injection,direct,yes
 stage-12:protocol-interop,"Agent Protocol Interoperability: MCP, A2A and ACP",worked example + math,animation,4,project excerpt,see project,protocol-interop,direct,yes
 stage-1:python-core,Python for data work,worked example + math,animation,3,project pointer,see project,python-core,direct,yes
-stage-5:rag-embeddings,Embedding models and vector spaces,worked example + math,animation,3,project pointer,see project,rag-embeddings,direct,yes
+stage-5:rag-embeddings,Embedding models and vector spaces,worked example + math,animation,3,project excerpt,see project,rag-embeddings,direct,yes
 stage-5:rag-eval,RAG evaluation and optimization,worked example + math,animation,3,project pointer,see project,rag-eval,direct,yes
 stage-9:registry,"Model and prompt registry — versioning, approval and rollback",worked example + math,animation,4,project excerpt,see project,registry,direct,yes
 stage-2:regularized-regression,Regularized regression,worked example + math,animation,3,project pointer,see project,regularized-regression,direct,yes
-stage-5:reranking,Reranking and relevance optimization,worked example + math,animation,3,project pointer,see project,reranking,direct,yes
-stage-5:retrieval,Retrieval strategies,worked example + math,animation,3,project pointer,see project,retrieval,direct,yes
+stage-5:reranking,Reranking and relevance optimization,worked example + math,animation,3,project excerpt,see project,reranking,direct,yes
+stage-5:retrieval,Retrieval strategies,worked example + math,animation,3,project excerpt,see project,retrieval,direct,yes
 stage-9:rollouts,"Deployment Strategies for AI Services — blue-green, canary, shadow, A/B and rollback",worked example + math,animation,5,project excerpt,see project,rollouts,direct,yes
 stage-4:sampling,Generation and decoding,worked example + math,animation,3,project pointer,see project,sampling,direct,yes
 stage-3:sequence,"RNNs, LSTMs and sequence models",worked example + math,animation,3,project pointer,see project,sequence,direct,yes
@@ -103,7 +103,7 @@ stage-10:tracing,Tracing and Telemetry — observe distributed AI request paths,
 stage-3:training,Generalization and training systems,worked example + math,animation,3,project pointer,see project,training,direct,yes
 stage-2:trees,Decision trees and ensembles,worked example + math,animation,3,project pointer,see project,trees,direct,yes
 stage-2:validation,Validation and leakage,worked example + math,animation,3,project pointer,see project,validation,direct,yes
-stage-5:vector-db,Vector indexes and databases,worked example + math,animation,3,project pointer,see project,vector-db,direct,yes
+stage-5:vector-db,Vector indexes and databases,worked example + math,animation,3,project excerpt,see project,vector-db,direct,yes
 stage-1:vectors,"Vectors, matrices and tensor shapes",worked example + math,animation,3,project pointer,see project,vectors,direct,yes
 stage-5:visual-rag,Visual RAG for PDFs and images,worked example + math,animation,3,project pointer,see project,visual-rag,direct,yes
 stage-8:workflow-patterns,Workflow patterns — deterministic orchestration,worked example + math,animation,4,project excerpt,see project,workflow-patterns,direct,yes

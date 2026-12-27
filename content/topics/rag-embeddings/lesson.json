@@ -74,36 +74,36 @@
   "architecture": {
     "diagram": "content/examples/visual/stage5-rag-embeddings.mmd",
     "components": [
-      "Authenticated source or query",
-      "Input validation and provenance layer",
-      "Retrieval or evidence transformation",
-      "Citation/context validation",
-      "Evaluation, telemetry and audit"
+      "Role-prefixed query and documents",
+      "Pinned encoder batch",
+      "Dimension and norm checks",
+      "Cosine ranking",
+      "Shadow comparison"
     ],
     "dataFlow": [
       {
-        "from": "Source or query",
-        "to": "Identity and input validation",
-        "payload": "File, query, tenant and access context",
-        "purpose": "Reject malformed input and derive trusted scope"
+        "from": "Role-prefixed query and documents",
+        "to": "Pinned encoder batch",
+        "payload": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1].",
+        "purpose": "Use the same model revision for both roles. Add the query and document prefixes expected by that revision."
       },
       {
-        "from": "Validator",
-        "to": "Evidence processing",
-        "payload": "Versioned content and authorized metadata",
-        "purpose": "Apply the lesson-specific parsing, indexing or retrieval operation"
+        "from": "Pinned encoder batch",
+        "to": "Dimension and norm checks",
+        "payload": "The batch contains one query vector and two document vectors.",
+        "purpose": "Reject incompatible dimensions and zero vectors. Compute the first document length as the square root of 0.64 + 0.36."
       },
       {
-        "from": "Evidence processing",
-        "to": "Grounding and policy checks",
-        "payload": "Candidates, source spans, scores and provenance",
-        "purpose": "Validate relevance, access and source support"
+        "from": "Dimension and norm checks",
+        "to": "Cosine ranking",
+        "payload": "All three vectors have dimension two and unit length.",
+        "purpose": "The dot product equals cosine for these unit vectors. Multiply the first coordinate by one and the second by zero."
       },
       {
-        "from": "Grounding checks",
-        "to": "Audit and evaluation",
-        "payload": "Answer, abstention, metrics and trace",
-        "purpose": "Measure quality, safety, latency and cost"
+        "from": "Cosine ranking",
+        "to": "Shadow comparison",
+        "payload": "Document one scores 0.8 and document two scores 0.0.",
+        "purpose": "Encode each shadow query separately for the candidate space. Compare labelled top hits after replaying source updates."
       }
     ],
     "trustBoundaries": [
@@ -121,24 +121,24 @@
     "fixture": "content/examples/fixtures/stage5-rag.json",
     "steps": [
       {
-        "label": "Declare provenance and access contract",
-        "explanation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Embedding models and vector spaces.",
-        "expectedState": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1]."
+        "label": "Select the encoding contract",
+        "explanation": "Use the same model revision for both roles. Add the query and document prefixes expected by that revision.",
+        "expectedState": "The batch contains one query vector and two document vectors."
       },
       {
-        "label": "Calculate the core operation",
-        "explanation": "cos(a,b)=(a·b)/(||a||₂||b||₂). For normalized vectors, cosine equals dot product. Query and document vectors must share compatible model revision, dimension and normalization policy.",
-        "expectedState": "Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth."
+        "label": "Check lengths",
+        "explanation": "Reject incompatible dimensions and zero vectors. Compute the first document length as the square root of 0.64 + 0.36.",
+        "expectedState": "All three vectors have dimension two and unit length."
       },
       {
-        "label": "Verify with executable reference",
-        "explanation": "Run cosine_similarity, dense_search and backend embedding adapters in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-        "expectedState": "The fixture is reproduced and the reference tests pass."
+        "label": "Score both documents",
+        "explanation": "The dot product equals cosine for these unit vectors. Multiply the first coordinate by one and the second by zero.",
+        "expectedState": "Document one scores 0.8 and document two scores 0.0."
       },
       {
-        "label": "Inject a failure and recover",
-        "explanation": "Model/version mismatch, vector dimension mismatch, zero vector, non-finite values, multilingual drift and partial re-embedding.",
-        "expectedState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+        "label": "Protect the migration",
+        "explanation": "Encode each shadow query separately for the candidate space. Compare labelled top hits after replaying source updates.",
+        "expectedState": "Keep the current index if the new watermark lags or the candidate misses the labelled hit."
       }
     ],
     "accessibility": [
@@ -147,59 +147,59 @@
       "Do not rely on color alone to distinguish tenants, evidence validity or retrieval rank."
     ],
     "animation": {
-      "objective": "Expose the evidence and provenance contract for Embedding models and vector spaces through a deterministic fixture and inspectable intermediate states.",
+      "objective": "Encode each shadow query separately for the candidate space. Compare labelled top hits after replaying source updates.",
       "stages": [
         {
           "step": 1,
-          "title": "Declare provenance and access contract",
-          "narration": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Embedding models and vector spaces.",
+          "title": "Select the encoding contract",
+          "narration": "Use the same model revision for both roles. Add the query and document prefixes expected by that revision.",
           "input": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1].",
-          "transformation": "Identify source identity, tenant/ACL, version, offsets, model or media dimensions relevant to Embedding models and vector spaces.",
-          "output": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1].",
-          "visualState": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1]."
+          "transformation": "Use the same model revision for both roles. Add the query and document prefixes expected by that revision.",
+          "output": "The batch contains one query vector and two document vectors.",
+          "visualState": "The batch contains one query vector and two document vectors."
         },
         {
           "step": 2,
-          "title": "Calculate the core operation",
-          "narration": "cos(a,b)=(a·b)/(||a||₂||b||₂). For normalized vectors, cosine equals dot product. Query and document vectors must share compatible model revision, dimension and normalization policy.",
-          "input": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1].",
-          "transformation": "cos(a,b)=(a·b)/(||a||₂||b||₂). For normalized vectors, cosine equals dot product. Query and document vectors must share compatible model revision, dimension and normalization policy.",
-          "output": "Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth.",
-          "visualState": "Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth."
+          "title": "Check lengths",
+          "narration": "Reject incompatible dimensions and zero vectors. Compute the first document length as the square root of 0.64 + 0.36.",
+          "input": "The batch contains one query vector and two document vectors.",
+          "transformation": "Reject incompatible dimensions and zero vectors. Compute the first document length as the square root of 0.64 + 0.36.",
+          "output": "All three vectors have dimension two and unit length.",
+          "visualState": "All three vectors have dimension two and unit length."
         },
         {
           "step": 3,
-          "title": "Verify with executable reference",
-          "narration": "Run cosine_similarity, dense_search and backend embedding adapters in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "input": "Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth.",
-          "transformation": "Run cosine_similarity, dense_search and backend embedding adapters in examples/stage-05/rag_algorithms.py and the Stage 5 regression suite.",
-          "output": "The fixture is reproduced and the reference tests pass.",
-          "visualState": "The fixture is reproduced and the reference tests pass."
+          "title": "Score both documents",
+          "narration": "The dot product equals cosine for these unit vectors. Multiply the first coordinate by one and the second by zero.",
+          "input": "All three vectors have dimension two and unit length.",
+          "transformation": "The dot product equals cosine for these unit vectors. Multiply the first coordinate by one and the second by zero.",
+          "output": "Document one scores 0.8 and document two scores 0.0.",
+          "visualState": "Document one scores 0.8 and document two scores 0.0."
         },
         {
           "step": 4,
-          "title": "Inject a failure and recover",
-          "narration": "Model/version mismatch, vector dimension mismatch, zero vector, non-finite values, multilingual drift and partial re-embedding.",
-          "input": "The fixture is reproduced and the reference tests pass.",
-          "transformation": "Model/version mismatch, vector dimension mismatch, zero vector, non-finite values, multilingual drift and partial re-embedding.",
-          "output": "The failure is rejected, bounded or surfaced with provenance and a regression test.",
-          "visualState": "The failure is rejected, bounded or surfaced with provenance and a regression test."
+          "title": "Protect the migration",
+          "narration": "Encode each shadow query separately for the candidate space. Compare labelled top hits after replaying source updates.",
+          "input": "Document one scores 0.8 and document two scores 0.0.",
+          "transformation": "Encode each shadow query separately for the candidate space. Compare labelled top hits after replaying source updates.",
+          "output": "Keep the current index if the new watermark lags or the candidate misses the labelled hit.",
+          "visualState": "Keep the current index if the new watermark lags or the candidate misses the labelled hit."
         }
       ],
       "controls": [
         {
-          "name": "topKOrChunkSize",
+          "name": "dimensions",
           "min": 1,
-          "max": 20,
-          "defaultValue": 5,
-          "effect": "Change a retrieval depth, chunk or candidate budget and recompute the visible ranking or chunk count."
+          "max": 1024,
+          "defaultValue": 3,
+          "effect": "Change dimensions in the local configuration and rerun the fixture. Pin encoder revision, input role, pooling and dimension."
         },
         {
-          "name": "thresholdOrOverlap",
-          "min": 0,
-          "max": 1,
-          "defaultValue": 0.5,
-          "effect": "Change a confidence, similarity, coverage or overlap parameter and show how evidence selection changes."
+          "name": "batch_size",
+          "min": 1,
+          "max": 64,
+          "defaultValue": 2,
+          "effect": "Change batch_size in the local configuration and rerun the fixture. Preserve magnitude when the model requires it."
         }
       ],
       "playback": {
@@ -218,19 +218,24 @@
     "input": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1].",
     "steps": [
       {
-        "operation": "Record source and policy context",
-        "reasoning": "Identify trusted tenant, source version, metadata, dimensions and evidence assumptions before processing.",
-        "result": "Normalized query q=[1,0]; document d₁=[0.8,0.6]; d₂=[0,1]."
+        "operation": "Select the encoding contract",
+        "reasoning": "Use the same model revision for both roles. Add the query and document prefixes expected by that revision.",
+        "result": "The batch contains one query vector and two document vectors."
       },
       {
-        "operation": "Apply the mathematical or retrieval rule",
-        "reasoning": "cos(a,b)=(a·b)/(||a||₂||b||₂). For normalized vectors, cosine equals dot product. Query and document vectors must share compatible model revision, dimension and normalization policy.",
-        "result": "Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth."
+        "operation": "Check lengths",
+        "reasoning": "Reject incompatible dimensions and zero vectors. Compute the first document length as the square root of 0.64 + 0.36.",
+        "result": "All three vectors have dimension two and unit length."
       },
       {
-        "operation": "Validate evidence and limitations",
-        "reasoning": "Compare with the Python reference; identify what the synthetic fixture cannot establish about live model quality, access policy or provider integration.",
-        "result": "The local contract is reproduced; real deployments require representative golden-set and security evaluation."
+        "operation": "Score both documents",
+        "reasoning": "The dot product equals cosine for these unit vectors. Multiply the first coordinate by one and the second by zero.",
+        "result": "Document one scores 0.8 and document two scores 0.0."
+      },
+      {
+        "operation": "Protect the migration",
+        "reasoning": "Encode each shadow query separately for the candidate space. Compare labelled top hits after replaying source updates.",
+        "result": "Keep the current index if the new watermark lags or the candidate misses the labelled hit."
       }
     ],
     "expectedOutput": "Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth."
@@ -284,9 +289,9 @@
     "guidedExercise": {
       "title": "Build a Embedding models and vector spaces evidence lab",
       "instructions": "Compute L2 norm, cosine similarity, and dot product across normalized vs. unnormalized vectors; test zero-norm empty text and prefix mismatch.",
-      "starterCode": "# Embedding models and vector spaces\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
-      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/embeddings.py\n",
-      "unitTests": "# Expected: Cosine(q,d₁)=0.8 and cosine(q,d₂)=0.0. Similarity is a ranking signal, not a probability of truth.\n# Failure to test: Model/version mismatch, vector dimension mismatch, zero vector, non-finite values, multilingual drift and partial re-embedding."
+      "starterCode": "# Run from examples/stage-05\nfrom embedding_spaces import CONFIG, score, vector\n# Compare the raw and normalized dot product for [1,0] and [3,4].",
+      "solutionCode": "from embedding_spaces import CONFIG, score, vector\nfrom math import hypot\nspec = dict(CONFIG[\"blue\"], dimensions=2)\nq, d = [1,0], [3,4]\nassert hypot(*d) == 5\nassert score(q, d, \"dot\") == 3\nassert score(q, vector(d, spec), \"dot\") == score(q, d, \"cosine\") == 0.6",
+      "unitTests": "from embedding_spaces import Index\ntry:\n    vector([0,0], spec)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"Zero vector accepted\")\nobserved = []\nindex = Index(spec, lambda batch: observed.extend(batch) or [[1,0]])\nindex.rebuild({\"1\":\"refund\"}, 1)\nindex.top(\"money back\")\nassert observed == [\"passage: refund\", \"query: money back\"]"
     },
     "miniAppIntegration": {
       "projectGoal": "Add embedding models and vector spaces to the multi-tenant evidence-grounded assistant.",

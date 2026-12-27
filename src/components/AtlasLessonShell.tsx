@@ -1,3 +1,5 @@
+import { FocusTable } from './Stage5Focus'
+import { focusSteps } from '../data/stage5Focus'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   AlertTriangle,
@@ -501,6 +503,7 @@ export default function AtlasLessonShell({
             <h2>{blueprint.anchor.title}</h2>
             <p className="atlas-prose">{blueprint.anchor.analogy}</p>
 
+            {blueprint.anchor.scaleMetrics.length > 0 && <>
             <p className="atlas-prose">Illustrative targets only. Measure on your own hardware, workload and evaluation set.</p>
             <div className="atlas-scale-grid">
               {blueprint.anchor.scaleMetrics.map(metric => (
@@ -512,6 +515,7 @@ export default function AtlasLessonShell({
               ))}
             </div>
 
+            </>}
             <div id="atlas-scope" className="atlas-scope-callout">
               <div className="atlas-scope-head">
                 <Target size={15} />
@@ -641,7 +645,7 @@ export default function AtlasLessonShell({
             </div>
             <h2>{blueprint.comparisonTable.title}</h2>
 
-            <div className="atlas-table-wrap">
+            {focusSteps(activeLesson.id) ? <FocusTable id={activeLesson.id}/> : <div className="atlas-table-wrap">
               <table className="atlas-compare-table">
                 <thead>
                   <tr>
@@ -664,7 +668,7 @@ export default function AtlasLessonShell({
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>}
           </section>
 
           {/* SECTION 5: INTERVIEW CHEAT-SHEET (3 VERBATIM QUOTES) */}
@@ -705,7 +709,7 @@ export default function AtlasLessonShell({
               <p>{activeLesson.workedExample}</p>
             </div>
 
-            <StageLabsDrawer stageId={activeStage.id} />
+            {!focusSteps(activeLesson.id) && <StageLabsDrawer stageId={activeStage.id} />}
             <TopicLearningStudio lesson={activeLesson} />
           </section>
 

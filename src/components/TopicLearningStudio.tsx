@@ -1,3 +1,4 @@
+import { focusSteps } from '../data/stage5Focus'
 import { useEffect, useMemo, useState } from 'react'
 import { InlineCodeText } from './shared/InlineCodeText'
 import {
@@ -172,7 +173,7 @@ export default function TopicLearningStudio({ lesson }: Props) {
       {stage === 4 && <Stage4MasteryLabs initialTopic={stage4Topic}/>}
       {stage === 4 && <TransformerLabs/>}
       {stage === 5 && <Stage5MasteryLabs initialTopic={topicId}/>}
-      {stage === 5 && <RAGLabs/>}
+      {!focusSteps(lesson.id) && <>{stage === 5 && <RAGLabs/>}</>}
       <TopicSpecialistLab stage={stage} topicId={topicId}/>
       <CanonicalTopicContent topicId={topicId}/>
 

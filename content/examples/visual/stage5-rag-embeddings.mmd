@@ -1,7 +1,2 @@
 flowchart TD
- A[Embedding models and vector spaces source or query] --> B[Validate identity, policy and provenance]
- B --> C[Core evidence / retrieval operation]
- C --> D[Expose ranking, offsets and source trace]
- D --> E[Validate grounding, ACL and resource budget]
- E --> F[Evaluation, audit and regression tests]
- F -. improve .-> B
+  N0["Role-prefixed query and documents"] --> N1["Pinned encoder batch"] --> N2["Dimension and norm checks"] --> N3["Cosine ranking"] --> N4["Shadow comparison"]

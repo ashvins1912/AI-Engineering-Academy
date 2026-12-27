@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "component": "adaptive_rag_controller",
+  "routing": {"complexity_router_enabled": true, "simple_query_mode": "single_shot_hybrid", "complexity_threshold": 0.65, "router_confidence_min": 0.8},
+  "budgets": {"max_retrieval_hops": 2, "max_subqueries_per_hop": 2, "hop_timeout_ms": 400, "total_budget_ms": 1200, "max_context_tokens": 8192, "max_tool_calls": 3},
+  "adequacy_and_crag": {"coverage_threshold": 0.60, "relevance_grade_threshold": 0.55, "stop_on_no_result": true, "deduplicate_query_hashes": true, "abstention_phrase": "Insufficient verified evidence within the retrieval budget."},
+  "security_and_provenance": {"bind_acl_server_side": true, "preserve_hop_provenance": true, "block_prompt_injection_tool_args": true}
+}

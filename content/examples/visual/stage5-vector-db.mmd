@@ -1,7 +1,2 @@
 flowchart TD
- A[Vector indexes and databases source or query] --> B[Validate identity, policy and provenance]
- B --> C[Core evidence / retrieval operation]
- C --> D[Expose ranking, offsets and source trace]
- D --> E[Validate grounding, ACL and resource budget]
- E --> F[Evaluation, audit and regression tests]
- F -. improve .-> B
+  N0["Flat and ANN"] --> N1["IVF"] --> N2["HNSW"] --> N3["Quantization"] --> N4["Namespaces, payloads and pgvector"]

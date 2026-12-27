@@ -8,6 +8,14 @@ import { lessonBinding } from '../src/data/lessonBindings'
 
 const imports = { numpy: 'import numpy', pytorch: 'import torch', huggingface: 'from datasets import Dataset' }
 const programs: string[] = []
+const stage5Programs:string[] = []
+const signatures:Record<string,RegExp> = {
+  ingestion:/missing/, chunking:/parent_id/, 'rag-embeddings':/watermark_match/,
+  'vector-db':/ivfRecall/, retrieval:/rrf_k/, generation:/packed.get/,
+  reranking:/degraded/, 'agentic-rag':/policy_register/
+}
+let fixtures=0
+let presets=0
 const queries: string[] = []
 let count = 0
 for (const stage of curriculum) for (const module of stage.modules) for (const lesson of module.lessons) {
@@ -25,6 +33,10 @@ for (const stage of curriculum) for (const module of stage.modules) for (const l
       queries.push(tab.code)
       continue
     }
+    if (stage.id==='stage-5' && signatures[slug]) {
+      assert.doesNotMatch(tab.code,/CompactCRNN|Conv2D|torchvision|ranked_epochs|sigmoid|mnist|ctc_loss/i)
+      stage5Programs.push(tab.code)
+    }
     assert(tab.code.includes(pattern.code), lesson.id)
     for (const e of pattern.examples) assert(tab.code.includes('solve('+e.value+') == '+e.expected))
     if (tab.id !== 'colab') {
@@ -34,15 +46,46 @@ for (const stage of curriculum) for (const module of stage.modules) for (const l
       assert(venvSetup.windows.includes(line.split(' ')[1]))
     } else programs.push(tab.code)
   }
-  if (slug === 'ingestion' || slug === 'eval-ci') {
+  if ((stage.id==='stage-5' && signatures[slug]) || slug==='eval-ci') {
     const lab = getLivePlaygroundForLesson(lesson, Number(stage.id.split('-')[1]))
+    assert.equal(lab.id,'lesson-'+lesson.id)
+    if(signatures[slug]){
+      fixtures++
+      assert.match(lab.executableCode,signatures[slug])
+      assert.doesNotMatch(lab.executableCode,/useHybrid|HR_Only|Conv2D|sigmoid|sentiment|semantic cache/i)
+    }
+    if (slug === 'chunking' || slug === 'rag-embeddings') {
+      assert.doesNotMatch(lab.executableCode,/bm25|useHybrid|sigmoid/i)
+      assert.match(lab.executableCode,slug === 'chunking' ? /parent_id/ : /watermark_match/)
+      const numpy = codeTabs.find(t=>t.id==='numpy')!
+      assert.match(numpy.code,slug === 'chunking' ? /numpy.percentile/ : /unit\(docs\)/)
+    }
     for (const preset of lab.presets) {
       let checks = 0
       const run = new Function('ENV','assert','emitArtifact','console',lab.executableCode)
-      run(preset.env, (passed:boolean)=>{assert(passed);checks++}, ()=>{}, {log:()=>{}})
+      let artifact:any
+      run(preset.env, (passed:boolean)=>{assert(passed);checks++}, (_:string,data:unknown)=>{artifact=data}, {log:()=>{}})
+      if (signatures[slug]) presets++
+      const i = Number(preset.id)
+      if (slug==='retrieval') assert.equal(artifact.route,['expand','exact','multi','hybrid','abstain'][i])
+      if (slug==='agentic-rag') assert.equal(artifact.reason,['complete','call_limit','clarify','call_limit','duplicate'][i])
+      if (slug==='reranking') assert.equal(artifact.degraded,i===1)
+      if (slug==='generation') assert.equal(artifact.accepted,i===0)
+      if (slug==='vector-db') assert.equal(artifact.ivfRecall,i===1?1:.5)
       assert(checks > 0)
     }
   }
+}
+assert.equal(fixtures,8)
+console.log(fixtures,'Stage 05 fixtures and',presets,'live presets')
+if (process.argv.includes('--libraries')) {
+  const lib = spawnSync('python3', ['-B','-c',`
+import json,sys
+for code in json.load(sys.stdin):
+    exec(code,{})
+`], {input:JSON.stringify(stage5Programs),encoding:'utf8'})
+  assert.equal(lib.status,0,lib.stderr)
+  console.log(stage5Programs.length,'Stage 05 Python tabs executed')
 }
 assert.equal(queries.length,3)
 const result = spawnSync('python3', ['-I','-c', `
