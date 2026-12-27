@@ -1,3 +1,5 @@
+import { LessonConfig } from './LessonConfig'
+import { lessonBinding } from '../data/lessonBindings'
 import { useMemo, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Clipboard, Code2, Play, Terminal, Wrench } from 'lucide-react'
 import type { Lesson } from '../data/curriculum'
@@ -24,7 +26,7 @@ const specs: Record<string, Partial<PracticeSpec>> = {
   'linear-regression': { install: ['python -m pip install numpy scikit-learn'], code: 'import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nX = np.array([[1], [2], [3], [4]], dtype=float)\ny = np.array([3, 5, 7, 9], dtype=float)\nmodel = LinearRegression().fit(X, y)\nprint("slope:", model.coef_[0])\nprint("intercept:", model.intercept_)\nprint("prediction at 5:", model.predict([[5]])[0])', run: 'python lesson.py', expected: 'Slope near 2, intercept near 1, prediction near 11.', debug: ['Keep X two-dimensional: (n_samples, n_features).', 'Fit preprocessing only on training data.', 'Compare train and validation residuals for overfit or leakage.'] },
   'logistic-regression': { code: 'import numpy as np\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import classification_report\n\nX = np.array([[0], [1], [2], [3], [4], [5]])\ny = np.array([0, 0, 0, 1, 1, 1])\nmodel = LogisticRegression().fit(X, y)\nprob = model.predict_proba([[2.5]])[0, 1]\nprint("P(class=1):", round(prob, 3))\nprint(classification_report(y, model.predict(X), zero_division=0))', run: 'python lesson.py', expected: 'A probability between 0 and 1 plus per-class precision/recall/F1.', debug: ['Scale features using training-set statistics.', 'Use predict_proba for threshold analysis.', 'For imbalanced data inspect PR-AUC and class-wise recall.'] },
   attention: { code: 'import numpy as np\n\nQ = np.array([[1.0, 0.0]])\nK = np.array([[1.0, 0.0], [0.0, 1.0]])\nV = np.array([[2.0, 0.0], [0.0, 4.0]])\nscores = Q @ K.T / np.sqrt(Q.shape[-1])\nweights = np.exp(scores - scores.max(axis=-1, keepdims=True))\nweights /= weights.sum(axis=-1, keepdims=True)\nprint("scores:", scores)\nprint("weights:", weights)\nprint("context:", weights @ V)', run: 'python lesson.py', expected: 'Attention weights sum to 1; context is the weighted sum of V.', debug: ['Scale scores by sqrt(key dimension).', 'Apply masks before softmax, not after.', 'Check softmax axis and tensor shapes.'] },
-  ingestion: { install: ['python -m pip install pypdf'], code: 'from pathlib import Path\nfrom pypdf import PdfReader\n\npath = Path("sample.pdf")\nreader = PdfReader(path)\nfor page_no, page in enumerate(reader.pages, start=1):\n    text = page.extract_text() or ""\n    print({"page": page_no, "characters": len(text), "preview": text[:160]})', run: 'python lesson.py', expected: 'One extracted-text record per PDF page with page provenance.', debug: ['Scanned PDFs need OCR; empty extracted text is not necessarily an empty page.', 'Keep page numbers and document IDs with every chunk.', 'Validate file size, page count and MIME/signature before parsing.'] },
+  ingestion: { code: lessonBinding('stage-5:ingestion').source, install: [], run: 'python lesson.py', expected: 'Both checks pass. Two occurrences of page 9 cannot replace page 10.', debug: ['Scanned PDFs need OCR; empty extracted text is not necessarily an empty page.', 'Keep page numbers and document IDs with every chunk.', 'Validate file size, page count and MIME/signature before parsing.'] },
   chunking: { code: 'def chunk_words(text: str, size: int = 120, overlap: int = 20):\n    words = text.split()\n    if size <= 0 or overlap < 0 or overlap >= size:\n        raise ValueError("require size > overlap >= 0")\n    chunks = []\n    start = 0\n    while start < len(words):\n        end = min(start + size, len(words))\n        chunks.append({"start": start, "end": end, "text": " ".join(words[start:end])})\n        if end == len(words):\n            break\n        start = end - overlap\n    return chunks\n\nprint(chunk_words("A short document with enough words to split.", 4, 1))', run: 'python lesson.py', expected: 'Chunks overlap by the requested number of words and retain source offsets.', debug: ['Reject overlap greater than or equal to chunk size.', 'Preserve heading, page and source metadata.', 'Evaluate boundary-spanning questions with Recall@K.'] },
   retrieval: { install: ['python -m pip install sentence-transformers numpy'], code: 'import numpy as np\nfrom sentence_transformers import SentenceTransformer\n\ndocs = ["Reset a password from account settings.", "Refunds are available within 30 days."]\nmodel = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")\nvectors = model.encode(docs, normalize_embeddings=True)\nquery = model.encode(["How do I get my money back?"], normalize_embeddings=True)\nscores = (query @ vectors.T)[0]\nfor i in np.argsort(scores)[::-1]:\n    print(round(float(scores[i]), 3), docs[i])', run: 'python lesson.py', expected: 'Documents ranked by cosine similarity; scores are not calibrated probabilities.', debug: ['Use the same embedding model for query and documents.', 'Apply tenant/document ACL filters before returning candidates.', 'Measure Recall@K against labelled queries.'] },
   'agent-loop': { code: 'MAX_STEPS = 4\ntools = {"add": lambda a, b: a + b}\n\ndef run_agent(goal: str):\n    state = {"goal": goal, "observations": [], "done": False}\n    for step in range(MAX_STEPS):\n        # A model would choose this action; the demo is deterministic.\n        action = {"tool": "add", "args": {"a": 2, "b": 3}}\n        if action["tool"] not in tools:\n            raise ValueError("unknown tool")\n        result = tools[action["tool"]](**action["args"])\n        state["observations"].append(result)\n        state["done"] = True\n        if state["done"]:\n            return state\n    raise TimeoutError("step budget exhausted")\n\nprint(run_agent("Calculate 2 + 3"))', run: 'python lesson.py', expected: 'A bounded run returns an observation and stops; no unbounded loop.', debug: ['Validate tool name and argument schema.', 'Enforce authorization outside the model.', 'Set step, time, token and tool-call budgets.'] },
@@ -157,7 +159,8 @@ export default function LessonPractice({ lesson }: { lesson: Lesson }) {
     () => getLivePlaygroundForLesson(lesson, stage, spec.code),
     [lesson, stage, spec.code]
   )
-  const setup = [...new Set([...base.install, ...(specs[slug]?.install ?? [])])]
+  const setup = ['ingestion','tokenization','eval-ci'].includes(slug) ? base.install.slice(0, 3)
+    : [...new Set([...base.install, ...(specs[slug]?.install ?? [])])]
   const [step, setStep] = useState(0)
   const [copied, setCopied] = useState(false)
   const copy = async () => {
@@ -166,7 +169,11 @@ export default function LessonPractice({ lesson }: { lesson: Lesson }) {
   const flow = lesson.workflow
   const debug = specs[slug]?.debug ?? base.debug
   const production = specs[slug]?.production ?? base.production
-  const references = stage === 7
+  const references = slug === 'ingestion' ? [
+    {label:'PyMuPDF layout and tables', url:'https://pymupdf.readthedocs.io/en/latest/recipes-text.html'},
+    {label:'Tesseract OCR', url:'https://tesseract-ocr.github.io/tessdoc/'},
+    {label:'Microsoft Graph drive changes', url:'https://learn.microsoft.com/en-us/graph/api/driveitem-delta'}
+  ] : stage === 7
     ? [{ label: 'MCP specification', url: 'https://modelcontextprotocol.io/specification/' }, { label: 'MCP Python SDK', url: 'https://github.com/modelcontextprotocol/python-sdk' }]
     : stage === 5
       ? [{ label: 'Sentence Transformers', url: 'https://sbert.net/' }, { label: 'pgvector', url: 'https://github.com/pgvector/pgvector' }]
@@ -201,7 +208,8 @@ export default function LessonPractice({ lesson }: { lesson: Lesson }) {
     <div className="practice-setup"><div className="practice-setup-meta"><span>ENVIRONMENT SETUP</span><span>Python 3.11+ · isolated virtual environment</span></div><pre><code>{[...setup, '# Create lesson.py and paste the example below'].join('\n')}</code></pre></div>
 
     <div className="practice-subhead"><Code2 size={17}/><div><strong>2. Implement the core mechanism</strong><span>Inspect every line, animate the virtual execution flow, edit values, and run live right in your browser.</span></div></div>
-    <LiveCodeVisualizerPlayground spec={liveSpec} />
+    <p>{['ingestion','tokenization','eval-ci'].includes(slug) ? 'Local JavaScript test harness · works without the remote Python service.' : 'Shared practice simulation · the mechanism may span several lessons.'}</p>
+    <LiveCodeVisualizerPlayground key={lesson.id} spec={liveSpec} />
 
     <div className="practice-code-head"><span>{spec.language.toUpperCase()} · STARTER IMPLEMENTATION</span><button onClick={copy}><Clipboard size={13}/>{copied ? 'Copied' : 'Copy code'}</button></div>
     <pre className="practice-code"><code>{spec.code}</code></pre>
@@ -217,7 +225,8 @@ export default function LessonPractice({ lesson }: { lesson: Lesson }) {
     <div className="practice-subhead"><ShieldCheckIcon/><div><strong>4. Production engineering checklist</strong><span>Do not stop at a local happy-path demo.</span></div></div>
     <ul className="practice-checks production-checks">{production.map((item, i) => <li key={i}>{item}</li>)}</ul>
 
-    <div className="practice-subhead"><Code2 size={17}/><div><strong>5. Primary references</strong><span>Prefer official, maintained documentation and verify the installed version.</span></div></div>
+    <LessonConfig lessonId={lesson.id}/>
+    <div className="practice-subhead"><Code2 size={17}/><div><strong>6. Primary references</strong><span>Prefer official, maintained documentation and verify the installed version.</span></div></div>
     <ul className="practice-references">{references.map(ref => <li key={ref.url}><a href={ref.url} target="_blank" rel="noreferrer">{ref.label} ↗</a></li>)}</ul>
     <div className="practice-assignment"><span>YOUR SUBMISSION</span><strong>Independent practice</strong><p>{lesson.exercises.join(' · ')}</p><p><b>Done when:</b> {lesson.assessment}</p></div>
   </section>

@@ -1,3 +1,4 @@
+import { CapacityLab } from './CapacityLab'
 import { Runtime, OptionalTutor } from './Runtime'
 import { DesignCoach } from './DesignCoach'
 import { fixtures } from './fixtures'
@@ -300,6 +301,8 @@ function Builder({
           </button>
         )}
       </section>
+      <CapacityLab key={s.id} system={s} estimates={complete ? r.values : reference.values}/>
+      {!complete && <small>Capacity lab uses the reference until all seven decisions are set.</small>}
       <section className="pg-metrics" aria-label="Estimated metrics" aria-live="polite">
         {dimensions.map((d, i) => (
           <div key={d}>

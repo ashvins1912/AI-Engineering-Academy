@@ -501,6 +501,7 @@ export default function AtlasLessonShell({
             <h2>{blueprint.anchor.title}</h2>
             <p className="atlas-prose">{blueprint.anchor.analogy}</p>
 
+            <p className="atlas-prose">Illustrative targets only. Measure on your own hardware, workload and evaluation set.</p>
             <div className="atlas-scale-grid">
               {blueprint.anchor.scaleMetrics.map(metric => (
                 <div className="atlas-scale-card" key={metric.label}>

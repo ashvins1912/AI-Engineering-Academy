@@ -11,7 +11,7 @@
     "preview": "node server.ts",
     "typecheck": "tsc -b",
     "validate:study-context": "node --import tsx scripts/check-study-context.ts",
-    "validate:curriculum": "node scripts/validate-curriculum.mjs && npm run validate:study-context",
+    "validate:curriculum": "node scripts/validate-curriculum.mjs && npm run validate:study-context && node --import tsx scripts/test-lesson-bindings.ts",
     "validate:phase3": "node scripts/validate-phase3.mjs",
     "validate:phase4": "node scripts/validate-phase4.mjs",
     "validate:phase5": "node scripts/validate-phase5.mjs",

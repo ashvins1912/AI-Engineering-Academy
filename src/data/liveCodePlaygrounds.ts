@@ -1,3 +1,4 @@
+import { lessonBinding } from './lessonBindings'
 import type { Lesson } from './curriculum'
 import type { BeginnerCurriculumTopic } from './beginnerCurriculumTypes'
 import { selectDlTransformerNlpTemplate } from './dlTransformerNlpPlaygrounds'
@@ -1923,8 +1924,59 @@ function buildCapstoneE2ETemplate(): DomainTemplate {
   }
 }
 
+function evidenceLab(ingestion: boolean): DomainTemplate {
+  const blocks: [CodeBadgeType, string, string, string[]][] = ingestion ? [
+    ['INPUT', 'Read page manifest', 'Eight digital pages and two simulated scans.', [
+      'const digital = [1,2,3,4,5,6,7,8];',
+      'const scans = [{page:9, confidence:0.94}, {page:ENV.lastPage, confidence:ENV.confidence}];'
+    ]],
+    ['COMPUTE', 'Route OCR results', 'Only accept confident pages. Review uncertain scans.', [
+      'const recovered = scans.filter(s => s.confidence >= ENV.minimum).map(s => s.page);',
+      'const parsed = digital.concat(recovered);',
+      'const missing = Array.from({length:10}, (_,i) => i+1).filter(n => !parsed.includes(n));'
+    ]],
+    ['GUARD', 'Apply deletion and coverage checks', 'A stale write must never resurrect a deleted document.', [
+      'const complete = parsed.length === 10 && missing.length === 0;',
+      'const action = ENV.deleted ? "ignore" : complete ? "publish" : "review";',
+      'emitArtifact("Page manifest", {digital, recovered, missing, action});',
+      'console.log(action, "missing pages", missing);',
+      'assert(action === ENV.expected, "Matches expected ingestion route");'
+    ]]
+  ] : [
+    ['INPUT', 'Load evaluation results', 'Use a held-out score and count of unauthorized answers.', [
+      'const {score, leaks, minimum} = ENV;'
+    ]],
+    ['GUARD', 'Gate the release', 'Block any leak regardless of average quality.', [
+      'const allowed = score >= minimum && score <= 100 && leaks === 0;',
+      'console.log(allowed ? "release" : "block");',
+      'assert(allowed === ENV.expected, "Expected release decision");'
+    ]]
+  ]
+  const presets: PlaygroundPreset[] = ingestion
+    ? ['publish', 'low confidence', 'duplicate page', 'deleted'].map((label, i) => ({
+        id: String(i), label, summary: 'Predict publish, review or ignore.',
+        env: {lastPage: i === 2 ? 9 : 10, confidence: i === 1 ? .74 : .9, minimum: .75,
+          deleted: i === 3, expected: ['publish','review','review','ignore'][i]}
+      }))
+    : ['boundary', 'regression', 'ACL leak'].map((label, i) => ({
+        id: String(i), label, summary: 'Predict the release decision.',
+        env: {score: i === 1 ? 87 : 88, minimum: 88, leaks: i === 2 ? 1 : 0, expected: i === 0}
+      }))
+  return {
+    ...compileAnnotatedCode(blocks.map(([badge, title, note, lines], i) => ({
+      id: String(i), stageId: 'step-' + i, badge, title, label: title, sublabel: note,
+      whatItDoes: note, whyItMatters: 'Reject incomplete or unsafe evidence before publication.',
+      dataShape: ingestion ? '10 pages' : '1 release', complexity: 'O(1) for fixed fixture', lines
+    }))),
+    summary: ingestion ? 'Local page reconciliation with simulated OCR confidence. Run the Python worker below for PDF extraction.' : 'Local evaluation gate with synthetic results.',
+    pythonReference: lessonBinding(ingestion ? 'stage-5:ingestion' : 'stage-9:eval-ci').source,
+    presets
+  }
+}
+
 function selectTemplateForSlug(slug: string, stageNum: number): DomainTemplate {
   const s = slug.toLowerCase()
+  if (s === 'ingestion' || s === 'eval-ci') return evidenceLab(s === 'ingestion')
   const dlNlpTemplate = selectDlTransformerNlpTemplate(s)
   if (dlNlpTemplate) return dlNlpTemplate
   const aiToolsProtocolTemplate = selectAiToolsProtocolTemplate(s)

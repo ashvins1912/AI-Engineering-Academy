@@ -446,7 +446,7 @@ function Academy() {
                       : (visitorStats?.uniqueVisitors ?? 0).toLocaleString()}
                   </strong>
                   <span>
-                    Unique visitors ({(visitorStats?.totalVisits ?? 0).toLocaleString()} visits)
+                    {visitorStats?.localOnly ? 'This browser' : 'Unique visitors'} ({(visitorStats?.totalVisits ?? 0).toLocaleString()} visits)
                   </span>
                 </div>
               </div>

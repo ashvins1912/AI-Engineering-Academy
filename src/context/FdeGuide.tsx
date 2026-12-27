@@ -1,3 +1,4 @@
+import { ReferencePanel } from '../components/ReferencePanel'
 import { useState } from 'react'
 import { byId } from './catalog'
 import { fieldById, fieldPath } from './fde'
@@ -23,6 +24,7 @@ export function FdeGuide({ id, choose }: { id: string; choose: (id: string) => v
         FDE pathway · Lesson {index + 1} of {fieldPath.length}
       </small>
       <h3>Before you begin</h3>
+      {id === 'hub:fde-iac-terraform-envs' && <ReferencePanel pillar="terraform"/>}
       {requires.length ? (
         <details open={requires.length <= 3}>
           <summary>Prior lessons ({requires.length})</summary>

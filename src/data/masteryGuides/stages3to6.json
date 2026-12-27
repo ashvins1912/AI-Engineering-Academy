@@ -236,7 +236,7 @@
       "after": "Layout-aware async workers preserve tables/metadata cleanly and deduplicate idempotently via SHA-256 hashes.",
       "whyMade": "Preventing dirty upstream extraction from silently poisoning every downstream RAG query."
     },
-    "configAndKnobs": "max_file_mb, max_pages, ocr_fallback=True, content_sha256 upsert key, acl_tags, dlq_on_corrupt=True.",
+    "configAndKnobs": "Demo ingestion.config.yaml limits files to 25 MiB and 200 pages. Below 40 characters, try OCR. Send confidence below 0.75 for review. Deduplicate by (tenant_id, content_sha256, parser_version). Store acl_tags per document and send corrupt files to the DLQ.",
     "correlatedTopics": ["chunking", "visual-rag", "data-quality", "tenant-security"]
   },
   "chunking": {

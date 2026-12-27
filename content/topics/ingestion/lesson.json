@@ -277,24 +277,24 @@
     }
   ],
   "practice": {
-    "guided": "Calculate A 10-page PDF contains 8 digital pages and 2 scanned pages; manifest records source hash, parser version and page IDs. and explain why the expected result is Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version..",
+    "guided": "Reconcile a PDF with eight digital pages and two scans. Which page disappears if the OCR result for page 9 arrives twice instead of page 10?",
     "independent": "Implement the document ingestion and parsing contract with explicit provenance, access assumptions and positive/negative tests.",
     "realWorld": "Run hourly SharePoint/Confluence/S3 sync connectors handling incremental edits, permission revocations, OCR fallback, and hard delete tombstones.",
     "expertExtension": "Design a blue-green re-index runbook handling embedding model upgrades with zero search downtime and instant rollback.",
     "guidedExercise": {
       "title": "Build a Document ingestion and parsing evidence lab",
       "instructions": "Compute SHA-256 content hashes for upsert dedup, apply soft-delete tombstones, and route corrupt binary files to a dead-letter list.",
-      "starterCode": "# Document ingestion and parsing\n# 1. Validate source/query identity and policy scope.\n# 2. Implement the core evidence transformation.\n# 3. Preserve provenance and expose intermediate values.\n",
-      "solutionCode": "# Reference: examples/stage-05/rag_algorithms.py\n# Related backend integration: backend/app/ingestion.py\n",
-      "unitTests": "# Expected: Exactly 10 page records are emitted; 2 pages are marked as OCR-derived with confidence/provenance, and every segment links to its source and parser version.\n# Failure to test: Spoofed MIME, corrupt or encrypted PDF, scanned page without OCR, duplicate upload, parser timeout, empty extraction and decompression bomb."
+      "starterCode": "# From examples/evidence after installing the worker dependencies\nfrom ingestion.fixture import pdf\nfrom ingestion.worker import connect, ingest\ndb = connect()\nraw = pdf(digital=8, scan=2)\n# Publish the document, retry the same version, then delete it.",
+      "solutionCode": "from ingestion.fixture import pdf\nfrom ingestion.worker import connect, ingest\nimport json\ndb = connect()\nraw = pdf(digital=8, scan=2)\ndef send(version, data):\n    return ingest(db, 'college', 'fees', version, data, ['staff'])\nassert send(1, raw) == 'published'\nassert send(1, raw) == 'ignored'\npages = json.loads(db.execute('SELECT records FROM documents').fetchone()[0])\nassert send(2, None) == 'deleted'\nassert send(1, raw) == 'ignored'\nassert send(3, b'bad') == 'quarantine'",
+      "unitTests": "assert len(pages) == 10\nassert {p['page_no'] for p in pages} == set(range(1,11))\nassert sum(p['ocr_confidence'] is not None for p in pages) == 2\nassert db.execute('SELECT count(*) FROM dlq').fetchone()[0] == 1\nassert db.execute('SELECT count(*) FROM documents WHERE deleted=0').fetchone()[0] == 0"
     },
     "miniAppIntegration": {
       "projectGoal": "Add document ingestion and parsing to the multi-tenant evidence-grounded assistant.",
       "steps": [
         "Load versioned source/query fixture and trusted access scope.",
         "Validate input, provenance and resource limits.",
-        "Run the retrieval/evidence transformation and expose its trace.",
-        "Validate evidence/citations or abstention before returning output.",
+        "Extract digital text, recover scans and reconcile page IDs before publication.",
+        "Quarantine failed parses and verify tombstones before serving chunks.",
         "Record quality, security and operational metrics."
       ]
     },

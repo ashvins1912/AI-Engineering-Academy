@@ -159,7 +159,7 @@ export default function TwoSectionLessonGuide({
           <strong>Structured Two-Section Study Guide</strong>
           <span>
             Learn in plain English first (Section 1), then build step-by-step with NumPy, PyTorch,
-            Hugging Face, SQL &amp; Google Colab (Section 2).
+            Hugging Face &amp; Google Colab (Section 2).
           </span>
         </div>
         <div className="bc-segmented tsg-mode-tabs" role="tablist" aria-label="Lesson view mode">
@@ -573,7 +573,7 @@ export default function TwoSectionLessonGuide({
               <Code2 size={14} />
               <span>Section 2 · Builder&apos;s Step-by-Step Code Guide &amp; Virtual Playground</span>
             </span>
-            <h2>Build &amp; Test {lesson.title} (NumPy, PyTorch, Hugging Face, SQL &amp; Colab)</h2>
+            <h2>Build &amp; Test {lesson.title} (NumPy, PyTorch, Hugging Face &amp; Colab)</h2>
             <p className="tsg-lead">{guide.implementation.builderOverview}</p>
           </div>
 
@@ -702,7 +702,7 @@ export default function TwoSectionLessonGuide({
 
               <div className="tsg-output-pane">
                 <div className="tsg-pane-bar">
-                  <span>Expected Verified Output</span>
+                  <span>Expected Output</span>
                   <span>Sanity Check</span>
                 </div>
                 <pre className="tsg-pre output">
@@ -725,7 +725,7 @@ export default function TwoSectionLessonGuide({
             <div className="tsg-dfd-head">
               <div>
                 <div className="tsg-card-kicker indigo">
-                  <Layers size={13} aria-hidden="true" /> Interactive Accuracy &amp; Hallucination-Safe Virtual Playground
+                  <Layers size={13} aria-hidden="true" /> Shared simulation · illustrative accuracy and risk
                 </div>
                 <h3>Adjust Real Engineering Controls &amp; Watch Expected Accuracy vs. Risk</h3>
               </div>

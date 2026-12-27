@@ -1,3 +1,4 @@
+import { lessonBinding } from './lessonBindings'
 import type { Lesson } from './curriculum'
 import type { StackModuleId } from './aiStackModules'
 
@@ -25,6 +26,7 @@ export interface BuilderStepNote {
 }
 
 export interface CodeStackTab {
+  lessonId: string
   id: 'numpy' | 'pytorch' | 'huggingface' | 'sql' | 'colab'
   label: string
   language: string
@@ -1962,11 +1964,7 @@ export function getTwoSectionGuide(
   }
   const matchedPlaybook = matchingPlaybookMap[domain]
 
-  const numpyTab = tpl.numpySnippet(lesson.title)
-  const pytorchTab = tpl.pytorchSnippet(lesson.title)
-  const hfTab = tpl.hfSnippet(lesson.title)
-  const sqlTab = tpl.sqlSnippet(lesson.title)
-  const colabTab = tpl.colabSnippet(lesson.title)
+  const binding = lessonBinding(lesson.id)
 
   return {
     theory: {
@@ -2083,80 +2081,17 @@ export function getTwoSectionGuide(
       }
     },
     implementation: {
-      builderOverview: `Build "${lesson.lab}" step by step like a working AI engineer: set up an isolated Python venv, verify the math in NumPy, scale it in PyTorch, test on real Hugging Face Hub data, wire day-to-day SQL/monitoring queries, and run it free in Google Colab.`,
-      venvSetup: fiveStep.venvSetup,
+      builderOverview: `Test ${lesson.title} on two small examples. Each Python tab uses the same lesson function. The libraries change how you check its outputs.`,
+      venvSetup: {
+        macLinux: 'python3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install numpy torch datasets',
+        windows: 'python -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npython -m pip install numpy torch datasets',
+        note: 'Python / Colab uses the standard library. Install only the package imported in the optional tab you choose.'
+      },
       stepByStepNotes: [
-        {
-          stepNumber: 'Step 01',
-          level: 'Basic',
-          title: 'Set up a clean, reproducible environment',
-          plainExplanation: 'Install pinned packages (NumPy, PyTorch, Hugging Face datasets) or open Google Colab with a free T4 GPU. Fix random seeds so every experiment is repeatable.',
-          whatToVerify: 'Confirm Python 3.11+, torch version, and GPU/CPU device printout with zero import errors.'
-        },
-        {
-          stepNumber: 'Step 02',
-          level: 'Basic',
-          title: 'Build the transparent NumPy / SQL baseline first',
-          plainExplanation: 'Write the core calculation in 15–25 lines of plain NumPy or SQL on tiny hand-checkable numbers so you truly understand every shape, score, and edge case.',
-          whatToVerify: 'Match the expected numerical output line-by-line and assert zero NaN/Inf values.'
-        },
-        {
-          stepNumber: 'Step 03',
-          level: 'Intermediate',
-          title: 'Scale up with PyTorch & real Hugging Face data',
-          plainExplanation: `Swap toy arrays for real public data (${tpl.hfDataset}) and modern PyTorch/Hugging Face primitives. Track both training and validation metrics cleanly.`,
-          whatToVerify: `Verify ${tpl.primaryMetric} meets target (${tpl.idealTarget}) on held-out validation rows.`
-        },
-        {
-          stepNumber: 'Step 04',
-          level: 'Advanced',
-          title: 'Add daily-work SQL logging, guardrails & optimization',
-          plainExplanation: 'Wrap the pipeline with input validation, confidence/abstention checks, and SQL telemetry so your team can monitor accuracy, drift, and cost daily.',
-          whatToVerify: 'Pass an adversarial / unanswerable test case cleanly without crashing or hallucinating.'
-        }
+        {stepNumber:'Step 01', level:'Basic', title:'Predict the result', plainExplanation:lesson.workedExample, whatToVerify:binding.tabs.at(-1)!.summary},
+        {stepNumber:'Step 02', level:'Intermediate', title:lesson.lab, plainExplanation:lesson.workflow.join(' → '), whatToVerify:lesson.assessment}
       ],
-      codeTabs: [
-        {
-          id: 'numpy',
-          label: '1. NumPy (From Scratch)',
-          language: 'python',
-          summary: 'Understand the exact math in plain arrays with zero hidden magic.',
-          code: numpyTab.code,
-          expectedOutput: numpyTab.output
-        },
-        {
-          id: 'pytorch',
-          label: '2. PyTorch (Deep Learning)',
-          language: 'python',
-          summary: 'Modern GPU-ready PyTorch tensor, autograd, and inference pattern.',
-          code: pytorchTab.code,
-          expectedOutput: pytorchTab.output
-        },
-        {
-          id: 'huggingface',
-          label: '3. Hugging Face Data & Models',
-          language: 'python',
-          summary: `Uses real public Hub dataset (${tpl.hfDataset}) and evaluate metrics.`,
-          code: hfTab.code,
-          expectedOutput: hfTab.output
-        },
-        {
-          id: 'sql',
-          label: '4. SQL & Daily Work Setup',
-          language: 'sql',
-          summary: 'Production PostgreSQL / pgvector / DuckDB query used in real engineering teams.',
-          code: sqlTab.code,
-          expectedOutput: sqlTab.output
-        },
-        {
-          id: 'colab',
-          label: '5. Google Colab Ready Guide',
-          language: 'python',
-          summary: 'Copy-paste into colab.research.google.com to run free on CPU or T4 GPU.',
-          code: colabTab.code,
-          expectedOutput: colabTab.output
-        }
-      ],
+      codeTabs: binding.tabs,
       dayToDayWorkNotes: [
         `Start every real work ticket by writing a 20-row golden check in SQL or Python before touching model weights.`,
         `Keep environment secrets (.env) strictly out of notebooks and Git; use Colab Secrets or server environment variables.`,
@@ -2167,7 +2102,10 @@ export function getTwoSectionGuide(
         intermediate: `Load 500+ rows from Hugging Face (${tpl.hfDataset}), measure ${tpl.primaryMetric}, and log Train vs. Validation results.`,
         advanced: `Add the SQL telemetry query + hallucination/abstention gate, inject a malformed or unanswerable test case, and benchmark p95 latency.`
       },
-      references: tpl.references
+      references: lesson.id === 'stage-5:ingestion' ? [
+        {title:'PyMuPDF text extraction', source:'PyMuPDF', level:'Intermediate', whyRead:'Inspect layout and table extraction.', url:'https://pymupdf.readthedocs.io/en/latest/recipes-text.html'},
+        {title:'Tesseract OCR', source:'Tesseract', level:'Intermediate', whyRead:'Review OCR setup and recognition quality.', url:'https://tesseract-ocr.github.io/tessdoc/'}
+      ] : tpl.references
     }
   }
 }
